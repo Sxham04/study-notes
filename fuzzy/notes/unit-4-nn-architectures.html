@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 4 Notes — Fuzzy Logic &amp; Neural Network</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Fuzzy Logic &amp; Neural Network · CSN441 · Unit 4 (End-term syllabus)</div>
+  <h1>Neural Network Architectures &amp; Deep Learning</h1>
+  <p class="src">No course slides for this unit were provided, so the scope is built from the DIT end-term papers (CSF342 2023-24 &amp; 2024-25, CSF649 2024-25, EEF457 2023-24) and the syllabus books: Fausett, <i>Fundamentals of Neural Networks</i> (MLP, backprop, Hopfield, Kohonen, competitive nets); Haykin, <i>Neural Networks</i> (RBF); Goodfellow et al., <i>Deep Learning</i> (CNN, RNN, LSTM, autoencoders). Every numerical was recomputed by script. Back: <a href="unit-3-neural-networks.html">Unit 3</a> · Next: <a href="unit-5-reasoning.html">Unit 5</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#types">Network architectures (overview)</a></li>
+  <li><a href="#slp">Single-layer perceptron &amp; the XOR problem</a></li>
+  <li><a href="#mlp">Multilayer perceptron / feed-forward network</a></li>
+  <li><a href="#bp">Forward &amp; back propagation</a></li>
+  <li><a href="#gd">Gradient descent</a></li>
+  <li><a href="#comp">Competitive learning</a></li>
+  <li><a href="#som">Self-organizing map (Kohonen)</a></li>
+  <li><a href="#rbf">Radial basis function network</a></li>
+  <li><a href="#hop">Hopfield network</a></li>
+  <li><a href="#cog">Cognitron &amp; Neocognitron</a></li>
+  <li><a href="#cnn">Convolutional neural network</a></li>
+  <li><a href="#rnn">Recurrent neural network</a></li>
+  <li><a href="#lstm">LSTM</a></li>
+  <li><a href="#seq">Sequence learning &amp; labelling</a></li>
+  <li><a href="#ae">Autoencoders</a></li>
+  <li><a href="#rl">Reinforcement learning</a></li>
+  <li><a href="#es">Expert system vs neural network</a></li>
+  <li><a href="#pyq">End-term PYQ map</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="types">1. Neural network architectures — overview</h2>
+<p>The <b>architecture</b> of a network is the arrangement of its neurons into layers and the pattern of connections between them. Four standard types:</p>
+<table>
+<tr><th>Type</th><th>Structure</th><th>Example</th></tr>
+<tr><td><b>Single-layer feed-forward</b></td><td>Input layer connects directly to one output layer; no hidden layer; signals flow one way</td><td>Perceptron, Adaline</td></tr>
+<tr><td><b>Multilayer feed-forward</b></td><td>Input → one or more hidden layers → output; no loops</td><td>MLP trained by backprop, RBF network, CNN</td></tr>
+<tr><td><b>Recurrent (feedback)</b></td><td>At least one feedback loop: output of a neuron is fed back as input (with a delay)</td><td>Hopfield, RNN, LSTM</td></tr>
+<tr><td><b>Competitive / lateral</b></td><td>Output neurons are connected to each other and compete; only the winner fires</td><td>Kohonen SOM, Hamming net, MAXNET</td></tr>
+</table>
+<p><b>Learning paradigms</b> (PYQ: "various learning methods"):</p>
+<ul>
+  <li><b>Supervised</b> — a teacher gives the target output for every input; weights are changed to reduce the error. <i>Perceptron, delta rule, backprop, RBF output layer.</i></li>
+  <li><b>Unsupervised</b> — no targets; the network finds clusters/regularities itself. <i>Hebbian, competitive learning, Kohonen SOM, autoencoder.</i></li>
+  <li><b>Reinforcement</b> — no target, only a scalar reward/penalty telling how good the action was. <i>Q-learning, game-playing agents.</i></li>
+</ul>
+<p>Learning <b>rules</b>: Hebbian, perceptron, delta (Unit 3), plus <b>competitive (winner-take-all)</b>, <b>Boltzmann</b> (stochastic), <b>generalised delta = backprop</b> (this unit).</p>
+
+<!-- ============================================================ -->
+<h2 id="slp">2. Single-layer perceptron &amp; the XOR problem</h2>
+<div class="def"><b>Single-layer perceptron (SLP):</b> one layer of McCulloch–Pitts style neurons with adjustable weights and a hard-limit (step) activation, y = f(Σ w<sub>i</sub>x<sub>i</sub> + b). Trained by the perceptron rule w<sub>new</sub> = w<sub>old</sub> + η(t − y)x (Unit 3).</div>
+<ul>
+  <li>Its decision boundary w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b = 0 is a <b>straight line</b> (hyperplane in n-D).</li>
+  <li>So it can only solve <b>linearly separable</b> problems: AND, OR, NOT — yes; <b>XOR — no</b>.</li>
+  <li>Convergence theorem: if the classes are linearly separable, the perceptron rule reaches a correct w in a finite number of steps.</li>
+</ul>
+<div class="two">
+<figure class="plot" data-plot='{"x":[-0.3,1.3],"y":[-0.3,1.3],"xl":"x₁","yl":"x₂","xt":[0,1],"yt":[0,1],"w":300,"h":230,"s":[{"pts":[[-0.3,0.8],[0.8,-0.3]],"c":"b","l":"OR boundary x₁+x₂=0.5","dash":1}],"mark":[[0,0,"0"],[0,1,"1"],[1,0,"1"],[1,1,"1"]]}'><figcaption>OR: one line separates the 0 from the 1s.</figcaption></figure>
+<figure class="plot" data-plot='{"x":[-0.3,1.3],"y":[-0.3,1.3],"xl":"x₁","yl":"x₂","xt":[0,1],"yt":[0,1],"w":300,"h":230,"s":[{"pts":[[-0.3,0.8],[0.8,-0.3]],"c":"b","l":"x₁+x₂=0.5"},{"pts":[[0.2,1.3],[1.3,0.2]],"c":"a","l":"x₁+x₂=1.5"}],"mark":[[0,0,"0"],[0,1,"1"],[1,0,"1"],[1,1,"0"]]}'><figcaption>XOR: needs two lines (the 1s lie in the band between them).</figcaption></figure>
+</div>
+<h3>Why XOR is impossible for one neuron (proof)</h3>
+<p>Suppose y = 1 iff w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b ≥ 0. XOR needs:</p>
+<table class="mono">
+<tr><th>(x₁,x₂)</th><th>t</th><th>Condition</th></tr>
+<tr><td>(0,0)</td><td>0</td><td>b &lt; 0</td></tr>
+<tr><td>(0,1)</td><td>1</td><td>w₂ + b ≥ 0</td></tr>
+<tr><td>(1,0)</td><td>1</td><td>w₁ + b ≥ 0</td></tr>
+<tr><td>(1,1)</td><td>0</td><td>w₁ + w₂ + b &lt; 0</td></tr>
+</table>
+<p>Adding rows 2 and 3: w<sub>1</sub> + w<sub>2</sub> + 2b ≥ 0 ⇒ w<sub>1</sub> + w<sub>2</sub> + b ≥ −b &gt; 0 (since b &lt; 0), which contradicts row 4. No weights exist. ∎</p>
+<h3>Simulating perceptron learning on XOR (PYQ EEF457 Q4b)</h3>
+<p>Start w = [0, 0], b = 0, η = 1, step output y = 1 if net ≥ 0. Present (0,0), (0,1), (1,0), (1,1) each epoch.</p>
+<table class="mono">
+<tr><th>Epoch</th><th>w at end</th><th>b at end</th><th>Errors in epoch</th></tr>
+<tr><td class="c">1</td><td>[−1, 0]</td><td class="c">−1</td><td class="c">3</td></tr>
+<tr><td class="c">2</td><td>[−1, 0]</td><td class="c">0</td><td class="c">3</td></tr>
+<tr><td class="c">3</td><td>[−1, 0]</td><td class="c">0</td><td class="c">4</td></tr>
+<tr><td class="c">4</td><td>[−1, 0]</td><td class="c">0</td><td class="c">4</td></tr>
+</table>
+<p><b>Observations:</b> (1) the error count never reaches 0; (2) the weights keep changing and return to the same values — they <b>cycle</b>, so training never stops; (3) at best 3 of 4 patterns can be correct at once; (4) this is exactly what the convergence theorem allows, since its condition (linear separability) fails; (5) the fix is a <b>hidden layer</b> (next section). Minsky &amp; Papert (1969) used this to show the limits of the perceptron, which stalled NN research until backprop (1986).</p>
+
+<!-- ============================================================ -->
+<h2 id="mlp">3. Multilayer perceptron (MLP) / multilayer feed-forward network</h2>
+<div class="def"><b>Multilayer feed-forward network:</b> a network with an input layer, one or more <b>hidden layers</b> of neurons, and an output layer, in which every connection goes forward from one layer to the next (no feedback, no connections within a layer). With differentiable (sigmoid/tanh/ReLU) activations and backprop training it is called a <b>multilayer perceptron (MLP)</b>.</div>
+<figure><svg viewBox="0 0 520 250" width="520" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="13" role="img" aria-label="MLP with 3 inputs, 4 hidden, 2 outputs">
+<g stroke="#8a8f98" stroke-width="1">
+<path d="M90,60L260,40M90,60L260,100M90,60L260,160M90,60L260,220M90,130L260,40M90,130L260,100M90,130L260,160M90,130L260,220M90,200L260,40M90,200L260,100M90,200L260,160M90,200L260,220"/>
+<path d="M260,40L430,90M260,100L430,90M260,160L430,90M260,220L430,90M260,40L430,170M260,100L430,170M260,160L430,170M260,220L430,170"/></g>
+<g stroke="#1d1d1f"><circle cx="90" cy="60" r="15" fill="#fff"/><circle cx="90" cy="130" r="15" fill="#fff"/><circle cx="90" cy="200" r="15" fill="#fff"/>
+<circle cx="260" cy="40" r="15" fill="#e1f0f1"/><circle cx="260" cy="100" r="15" fill="#e1f0f1"/><circle cx="260" cy="160" r="15" fill="#e1f0f1"/><circle cx="260" cy="220" r="15" fill="#e1f0f1"/>
+<circle cx="430" cy="90" r="15" fill="#f6e7dc"/><circle cx="430" cy="170" r="15" fill="#f6e7dc"/></g>
+<text x="90" y="65" text-anchor="middle">x₁</text><text x="90" y="135" text-anchor="middle">x₂</text><text x="90" y="205" text-anchor="middle">x₃</text>
+<text x="430" y="95" text-anchor="middle">y₁</text><text x="430" y="175" text-anchor="middle">y₂</text>
+<text x="90" y="245" text-anchor="middle" font-size="12">Input layer</text><text x="260" y="248" text-anchor="middle" font-size="12">Hidden layer (v<sub>ij</sub>)</text><text x="430" y="215" text-anchor="middle" font-size="12">Output layer (w<tspan font-size="9">jk</tspan>)</text>
+<text x="175" y="18" text-anchor="middle" font-size="12" fill="#5f6368">weights v</text><text x="345" y="18" text-anchor="middle" font-size="12" fill="#5f6368">weights w</text></svg>
+<figcaption>3-4-2 multilayer feed-forward network. Signals flow left to right only. Input nodes only distribute; they do no computation.</figcaption></figure>
+<h3>Role of the hidden layer</h3>
+<ul>
+  <li>Each hidden neuron draws one line (hyperplane); the output neuron combines them, so the network can form <b>convex regions</b> (1 hidden layer) and <b>arbitrary regions</b> (2 hidden layers).</li>
+  <li>The hidden layer learns an internal <b>representation (features)</b> of the input that makes the problem linearly separable for the output layer.</li>
+  <li><b>Universal approximation theorem</b>: one hidden layer with enough sigmoid neurons can approximate any continuous function on a closed bounded region to any accuracy.</li>
+</ul>
+<h3>XOR with a 2-2-1 network (hand-set weights, step activation)</h3>
+<p>h<sub>1</sub> = step(x<sub>1</sub> + x<sub>2</sub> − 0.5) (an OR unit), h<sub>2</sub> = step(x<sub>1</sub> + x<sub>2</sub> − 1.5) (an AND unit), y = step(h<sub>1</sub> − h<sub>2</sub> − 0.5) ("OR but not AND").</p>
+<table class="mono">
+<tr><th class="c">x₁</th><th class="c">x₂</th><th class="c">h₁ (OR)</th><th class="c">h₂ (AND)</th><th class="c">y</th></tr>
+<tr><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><td class="c">0</td><td class="c">1</td><td class="c">1</td><td class="c">0</td><td class="c">1</td></tr>
+<tr><td class="c">1</td><td class="c">0</td><td class="c">1</td><td class="c">0</td><td class="c">1</td></tr>
+<tr><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">0</td></tr>
+</table>
+<h3>Uses and limitations (PYQ CSF342 Q4c)</h3>
+<div class="two">
+<div><b>Uses</b><ul><li>Classification: handwritten digits, spam, medical diagnosis</li><li>Regression / function approximation: price prediction, load forecasting</li><li>Pattern recognition: speech, faces</li><li>Control and time-series prediction</li></ul></div>
+<div><b>Limitations</b><ul><li>Black box — weights are hard to interpret</li><li>Needs lots of labelled data; slow training</li><li>Gets stuck in local minima; sensitive to η and initial weights</li><li>Overfitting; vanishing gradient with many sigmoid layers</li><li>No memory of earlier inputs (use RNN) and ignores spatial structure of images (use CNN)</li></ul></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="bp">4. Forward propagation and back propagation (backprop)</h2>
+<div class="def"><b>Back propagation (generalised delta rule):</b> a supervised algorithm for training multilayer feed-forward networks. The input is propagated <b>forward</b> to get the output and error; the error is then propagated <b>backward</b> layer by layer, computing for each weight the gradient ∂E/∂w by the chain rule, and every weight is moved down the gradient: Δw = −η ∂E/∂w.</div>
+<table>
+<tr><th></th><th>Forward propagation</th><th>Backward propagation</th></tr>
+<tr><td>Direction</td><td>Input → hidden → output</td><td>Output → hidden → input</td></tr>
+<tr><td>What flows</td><td>Activations (signals)</td><td>Error terms δ (gradients)</td></tr>
+<tr><td>Purpose</td><td>Compute prediction y and error E</td><td>Compute ∂E/∂w and update weights</td></tr>
+<tr><td>Used in</td><td>Training and testing (inference)</td><td>Training only</td></tr>
+</table>
+<p class="src">PYQ CSF649 Q2.4 asks "which is used for error resolution": <b>backward propagation</b> — it assigns each weight its share of the output error (credit assignment) and corrects it.</p>
+
+<h3>Derivation (PYQ EEF457 Q5a) — sigmoid activation, one hidden layer</h3>
+<p>Notation: input x<sub>i</sub>; hidden net z_in<sub>j</sub> = Σ<sub>i</sub> v<sub>ij</sub>x<sub>i</sub>, output z<sub>j</sub> = f(z_in<sub>j</sub>); output net y_in<sub>k</sub> = Σ<sub>j</sub> w<sub>jk</sub>z<sub>j</sub>, output y<sub>k</sub> = f(y_in<sub>k</sub>); target t<sub>k</sub>. Biases are weights from a unit fixed at 1.</p>
+<ol class="steps">
+  <li><b>Error:</b> <span class="eq">E = ½ Σ<sub>k</sub> (t<sub>k</sub> − y<sub>k</sub>)²</span></li>
+  <li><b>Sigmoid derivative:</b> f(x) = 1/(1 + e<sup>−x</sup>) ⇒ f′(x) = f(x)[1 − f(x)]. (Bipolar sigmoid: f′ = ½(1 + f)(1 − f).)</li>
+  <li><b>Output weights w<sub>jk</sub></b>, chain rule: <span class="eq">∂E/∂w<sub>jk</sub> = ∂E/∂y<sub>k</sub> · ∂y<sub>k</sub>/∂y_in<sub>k</sub> · ∂y_in<sub>k</sub>/∂w<sub>jk</sub> = −(t<sub>k</sub> − y<sub>k</sub>) · f′(y_in<sub>k</sub>) · z<sub>j</sub></span>
+  Define the output error term <span class="eq">δ<sub>k</sub> = (t<sub>k</sub> − y<sub>k</sub>) f′(y_in<sub>k</sub>) = (t<sub>k</sub> − y<sub>k</sub>) y<sub>k</sub>(1 − y<sub>k</sub>)</span>
+  so <span class="eq">Δw<sub>jk</sub> = −η ∂E/∂w<sub>jk</sub> = η δ<sub>k</sub> z<sub>j</sub></span></li>
+  <li><b>Hidden weights v<sub>ij</sub></b>: z<sub>j</sub> affects every output k, so sum over k: <span class="eq">∂E/∂v<sub>ij</sub> = −Σ<sub>k</sub> (t<sub>k</sub> − y<sub>k</sub>) f′(y_in<sub>k</sub>) w<sub>jk</sub> · f′(z_in<sub>j</sub>) · x<sub>i</sub> = −[Σ<sub>k</sub> δ<sub>k</sub>w<sub>jk</sub>] f′(z_in<sub>j</sub>) x<sub>i</sub></span>
+  Define the hidden error term <span class="eq">δ<sub>j</sub> = f′(z_in<sub>j</sub>) Σ<sub>k</sub> δ<sub>k</sub> w<sub>jk</sub> = z<sub>j</sub>(1 − z<sub>j</sub>) Σ<sub>k</sub> δ<sub>k</sub> w<sub>jk</sub></span>
+  so <span class="eq">Δv<sub>ij</sub> = η δ<sub>j</sub> x<sub>i</sub></span></li>
+  <li><b>Update:</b> w<sub>new</sub> = w<sub>old</sub> + Δw for every weight. Repeat for every pattern, for many <b>epochs</b>, until E is small.</li>
+</ol>
+<div class="tip">Why "back" propagation? The δ of a hidden unit is computed from the δ's of the layer <i>after</i> it (δ<sub>j</sub> uses δ<sub>k</sub>). So errors are calculated starting at the output and passed backward through the same weights the signal used going forward. The hidden layer has no target of its own; backprop is how it gets an error.</div>
+
+<h3>Backprop algorithm (steps to write in the exam)</h3>
+<ol class="steps">
+  <li>Initialise all weights and biases to small random values; choose η.</li>
+  <li>For each training pair (x, t): <b>Forward pass</b> — compute z<sub>j</sub> = f(Σ v<sub>ij</sub>x<sub>i</sub> + v<sub>0j</sub>), then y<sub>k</sub> = f(Σ w<sub>jk</sub>z<sub>j</sub> + w<sub>0k</sub>).</li>
+  <li><b>Output error terms:</b> δ<sub>k</sub> = (t<sub>k</sub> − y<sub>k</sub>) f′(y_in<sub>k</sub>).</li>
+  <li><b>Backward pass:</b> δ<sub>j</sub> = f′(z_in<sub>j</sub>) Σ<sub>k</sub> δ<sub>k</sub>w<sub>jk</sub>.</li>
+  <li><b>Update:</b> w<sub>jk</sub> += η δ<sub>k</sub> z<sub>j</sub>; v<sub>ij</sub> += η δ<sub>j</sub> x<sub>i</sub> (bias: input = 1).</li>
+  <li>Repeat until the total error is below tolerance or the epoch limit is reached.</li>
+</ol>
+
+<h3>Worked numerical — one backprop step</h3>
+<p>2-2-1 network, sigmoid, no bias, η = 1. Inputs x<sub>1</sub> = 0.35, x<sub>2</sub> = 0.9, target t = 0.5. Weights: input→hidden w<sub>13</sub> = 0.1, w<sub>23</sub> = 0.8, w<sub>14</sub> = 0.4, w<sub>24</sub> = 0.6; hidden→output w<sub>35</sub> = 0.3, w<sub>45</sub> = 0.9.</p>
+<figure><svg viewBox="0 0 420 170" width="420" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="12" role="img" aria-label="2-2-1 network for the worked example">
+<g stroke="#8a8f98"><path d="M60,45L210,45M60,45L210,125M60,125L210,45M60,125L210,125M210,45L360,85M210,125L360,85"/></g>
+<g stroke="#1d1d1f"><circle cx="60" cy="45" r="16" fill="#fff"/><circle cx="60" cy="125" r="16" fill="#fff"/><circle cx="210" cy="45" r="16" fill="#e1f0f1"/><circle cx="210" cy="125" r="16" fill="#e1f0f1"/><circle cx="360" cy="85" r="16" fill="#f6e7dc"/></g>
+<text x="60" y="49" text-anchor="middle">1</text><text x="60" y="129" text-anchor="middle">2</text><text x="210" y="49" text-anchor="middle">3</text><text x="210" y="129" text-anchor="middle">4</text><text x="360" y="89" text-anchor="middle">5</text>
+<text x="20" y="49">0.35</text><text x="25" y="129">0.9</text><text x="135" y="38">0.1</text><text x="96" y="70">0.4</text><text x="96" y="110">0.8</text><text x="135" y="140">0.6</text><text x="285" y="55">0.3</text><text x="285" y="125">0.9</text><text x="382" y="89">t = 0.5</text></svg>
+<figcaption>Node 1, 2 = inputs; 3, 4 = hidden; 5 = output.</figcaption></figure>
+<p><b>Forward pass</b></p>
+<table class="mono">
+<tr><th>Unit</th><th>Net input</th><th>Output f(net)</th></tr>
+<tr><td>3</td><td>0.1(0.35) + 0.8(0.9) = 0.755</td><td>0.6803</td></tr>
+<tr><td>4</td><td>0.4(0.35) + 0.6(0.9) = 0.680</td><td>0.6637</td></tr>
+<tr><td>5</td><td>0.3(0.6803) + 0.9(0.6637) = 0.8014</td><td>0.6903</td></tr>
+</table>
+<p>Error = t − y<sub>5</sub> = 0.5 − 0.6903 = <b>−0.1903</b>; E = ½(0.1903)² = 0.0181.</p>
+<p><b>Backward pass</b></p>
+<table class="mono">
+<tr><th>Term</th><th>Calculation</th><th>Value</th></tr>
+<tr><td>δ₅</td><td>(t − y₅) y₅(1 − y₅) = (−0.1903)(0.6903)(0.3097)</td><td>−0.04068</td></tr>
+<tr><td>δ₃</td><td>y₃(1 − y₃) w₃₅ δ₅ = (0.6803)(0.3197)(0.3)(−0.04068)</td><td>−0.002654</td></tr>
+<tr><td>δ₄</td><td>y₄(1 − y₄) w₄₅ δ₅ = (0.6637)(0.3363)(0.9)(−0.04068)</td><td>−0.008172</td></tr>
+</table>
+<p><b>Weight updates</b> (Δw = η δ<sub>to</sub> · output<sub>from</sub>)</p>
+<table class="mono">
+<tr><th>Weight</th><th>Old</th><th>Δw</th><th>New</th></tr>
+<tr><td>w₃₅</td><td>0.3</td><td>−0.04068 × 0.6803 = −0.02767</td><td>0.2723</td></tr>
+<tr><td>w₄₅</td><td>0.9</td><td>−0.04068 × 0.6637 = −0.02700</td><td>0.8730</td></tr>
+<tr><td>w₁₃</td><td>0.1</td><td>−0.002654 × 0.35 = −0.00093</td><td>0.0991</td></tr>
+<tr><td>w₂₃</td><td>0.8</td><td>−0.002654 × 0.9 = −0.00239</td><td>0.7976</td></tr>
+<tr><td>w₁₄</td><td>0.4</td><td>−0.008172 × 0.35 = −0.00286</td><td>0.3971</td></tr>
+<tr><td>w₂₄</td><td>0.6</td><td>−0.008172 × 0.9 = −0.00735</td><td>0.5926</td></tr>
+</table>
+<p><b>Check:</b> with the new weights the output is 0.6820 and the error −0.1820 — smaller in magnitude than −0.1903, so the step reduced the error. ✔</p>
+<div class="tip">Use the <i>old</i> w<sub>35</sub>, w<sub>45</sub> when computing δ<sub>3</sub>, δ<sub>4</sub> — compute all δ's first, then update all weights.</div>
+
+<h3>Perceptron vs neuron in deep learning (PYQ CSF649 Q2.4)</h3>
+<table>
+<tr><th>Perceptron</th><th>Neuron (unit) in a deep network</th></tr>
+<tr><td>Hard-limit (step) activation, output 0/1 or ±1</td><td>Smooth/differentiable activation: sigmoid, tanh, ReLU, softmax</td></tr>
+<tr><td>Trained by perceptron rule (only when wrong)</td><td>Trained by backprop + gradient descent on a loss</td></tr>
+<tr><td>Alone: linear classifier only</td><td>Stacked in many layers: learns non-linear functions</td></tr>
+<tr><td>Not differentiable, so cannot be used in backprop</td><td>Gradient exists, so error can flow through it</td></tr>
+</table>
+<h3>Problems with backprop and remedies</h3>
+<ul>
+  <li><b>Local minima / plateaus</b> → momentum term Δw(t) = ηδx + αΔw(t−1); random restarts.</li>
+  <li><b>Slow convergence</b> → adaptive η (Adam, RMSProp), normalised inputs.</li>
+  <li><b>Vanishing gradient</b> (sigmoid′ ≤ 0.25 multiplied layer after layer) → ReLU, batch normalisation, LSTM for sequences.</li>
+  <li><b>Overfitting</b> → more data, early stopping, dropout, L2 regularisation.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="gd">5. Gradient descent</h2>
+<div class="def"><b>Gradient descent:</b> an iterative optimisation method that minimises a cost function E(w) by repeatedly moving the weights a small step in the direction of the <b>negative gradient</b> (steepest descent): <span class="eq">w<sub>new</sub> = w<sub>old</sub> − η ∇E(w<sub>old</sub>)</span> where η is the learning rate.</div>
+<ul>
+  <li>The gradient ∇E points uphill; the minus sign takes us downhill.</li>
+  <li><b>η too small</b> → very slow; <b>η too large</b> → overshoots, oscillates or diverges.</li>
+  <li>Stops when the gradient ≈ 0 (a minimum — possibly only a local one).</li>
+</ul>
+<div class="two">
+<div>
+<h3 class="sub">Worked example</h3>
+<p>Minimise E(w) = (w − 3)², E′(w) = 2(w − 3), w<sub>0</sub> = 0, η = 0.1.</p>
+<table class="mono">
+<tr><th class="c">Step</th><th class="c">Gradient</th><th class="c">w</th></tr>
+<tr><td class="c">0</td><td class="c">—</td><td class="c">0</td></tr>
+<tr><td class="c">1</td><td class="c">−6</td><td class="c">0.6</td></tr>
+<tr><td class="c">2</td><td class="c">−4.8</td><td class="c">1.08</td></tr>
+<tr><td class="c">3</td><td class="c">−3.84</td><td class="c">1.464</td></tr>
+<tr><td class="c">4</td><td class="c">−3.072</td><td class="c">1.7712</td></tr>
+</table>
+<p>w → 3 (the minimum); each step is 80% of the previous one.</p>
+</div>
+<figure class="plot" data-plot='{"x":[-0.5,6],"y":[0,10],"xl":"w","yl":"E(w)","w":330,"h":220,"s":[{"f":"(x-3)*(x-3)","c":"b","l":"E = (w−3)²"}],"mark":[[0,9,"w₀"],[0.6,5.76,"w₁"],[1.08,3.69,"w₂"],[1.464,2.36,"w₃"],[3,0,"min"]]}'><figcaption>Each step slides down the curve towards the minimum.</figcaption></figure>
+</div>
+<h3>Variants</h3>
+<table>
+<tr><th>Variant</th><th>Gradient computed on</th><th>Pros / cons</th></tr>
+<tr><td><b>Batch GD</b></td><td>Whole training set per update</td><td>Smooth, exact gradient; slow, memory-heavy</td></tr>
+<tr><td><b>Stochastic GD (SGD)</b></td><td>One sample per update</td><td>Fast, noisy (noise can escape local minima)</td></tr>
+<tr><td><b>Mini-batch GD</b></td><td>Small batch (e.g. 32) per update</td><td>Standard compromise; GPU-friendly</td></tr>
+</table>
+<p>Improvements: <b>momentum</b> (adds a fraction of the previous step), <b>AdaGrad/RMSProp/Adam</b> (per-weight adaptive learning rates).</p>
+
+<!-- ============================================================ -->
+<h2 id="comp">6. Competitive learning</h2>
+<div class="def"><b>Competitive learning:</b> an unsupervised learning method in which the output neurons compete to respond to an input; only the neuron whose weight vector is closest to the input (the <b>winner</b>) is activated and updated — <b>winner-take-all</b>.</div>
+<ol class="steps">
+  <li>Present input x. For each output neuron j compute distance D(j) = ‖x − w<sub>j</sub>‖² (or the largest net input w<sub>j</sub>·x).</li>
+  <li>Winner J = the neuron with minimum D(j). Lateral inhibition suppresses all others (output 1 for J, 0 for the rest).</li>
+  <li>Update only the winner: <span class="eq">w<sub>J</sub>(new) = w<sub>J</sub>(old) + α[x − w<sub>J</sub>(old)]</span> — the winner's weights move towards the input.</li>
+</ol>
+<p>Over time each neuron becomes a prototype (cluster centre) of one group of inputs. Basic elements: a set of similar neurons with random weights, a limit on each neuron's "strength", and a competition mechanism. Examples: MAXNET, Hamming net, Kohonen SOM, learning vector quantisation (LVQ — supervised version).</p>
+<p><b>Hamming net</b> (PYQ mid C4c): a two-layer classifier for bipolar patterns. Layer 1 (feed-forward) computes how many bits the input shares with each stored exemplar: y<sub>j</sub> = n/2 + ½ e<sub>j</sub>·x (n − Hamming distance). Layer 2 is a <b>MAXNET</b> (recurrent competitive layer, mutual inhibition −ε) that iterates until only the largest output survives — the closest exemplar.</p>
+
+<!-- ============================================================ -->
+<h2 id="som">7. Self-organizing map (SOM) — Kohonen network</h2>
+<div class="def"><b>Self-organizing map (Kohonen, 1982):</b> an unsupervised competitive neural network that maps high-dimensional input vectors onto a low-dimensional (usually 2-D) grid of neurons, so that inputs that are similar end up on neighbouring neurons — it preserves the <b>topology</b> of the input space.</div>
+<figure><svg viewBox="0 0 440 210" width="440" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="12" role="img" aria-label="Kohonen SOM: inputs fully connected to a 2-D grid of neurons">
+<g stroke="#8a8f98" stroke-width=".8"><path d="M70,60L260,40M70,60L300,80M70,60L340,120M70,110L260,40M70,110L300,80M70,110L340,120M70,160L260,40M70,160L300,80M70,160L340,120"/></g>
+<g stroke="#1d1d1f" fill="#fff"><circle cx="70" cy="60" r="13"/><circle cx="70" cy="110" r="13"/><circle cx="70" cy="160" r="13"/></g>
+<g stroke="#1d1d1f" fill="#e1f0f1">
+<circle cx="260" cy="40" r="10"/><circle cx="300" cy="40" r="10"/><circle cx="340" cy="40" r="10"/><circle cx="380" cy="40" r="10"/>
+<circle cx="260" cy="80" r="10"/><circle cx="300" cy="80" r="10" fill="#f6e7dc"/><circle cx="340" cy="80" r="10" fill="#f6e7dc"/><circle cx="380" cy="80" r="10"/>
+<circle cx="260" cy="120" r="10"/><circle cx="300" cy="120" r="10" fill="#f6e7dc"/><circle cx="340" cy="120" r="10" fill="#8a3b12"/><circle cx="380" cy="120" r="10" fill="#f6e7dc"/>
+<circle cx="260" cy="160" r="10"/><circle cx="300" cy="160" r="10"/><circle cx="340" cy="160" r="10" fill="#f6e7dc"/><circle cx="380" cy="160" r="10"/></g>
+<text x="70" y="64" text-anchor="middle">x₁</text><text x="70" y="114" text-anchor="middle">x₂</text><text x="70" y="164" text-anchor="middle">x₃</text>
+<text x="70" y="195" text-anchor="middle">Input layer</text><text x="320" y="195" text-anchor="middle">Kohonen (output) layer — 2-D grid</text>
+<text x="395" y="105" font-size="11">winner</text></svg>
+<figcaption>Every input is connected to every grid neuron. Dark = winner (BMU); light = its neighbourhood, which is also updated.</figcaption></figure>
+<h3>Kohonen SOM algorithm</h3>
+<ol class="steps">
+  <li>Initialise weights w<sub>ij</sub> (random), learning rate α, neighbourhood radius R.</li>
+  <li>For each input x: compute <span class="eq">D(j) = Σ<sub>i</sub> (w<sub>ij</sub> − x<sub>i</sub>)²</span> for every neuron j.</li>
+  <li>Find the winner (best matching unit) J with minimum D(J).</li>
+  <li>Update the winner <b>and all neurons within radius R</b> of it: <span class="eq">w<sub>ij</sub>(new) = w<sub>ij</sub>(old) + α[x<sub>i</sub> − w<sub>ij</sub>(old)]</span></li>
+  <li>After each epoch, reduce α (e.g. α ← 0.5α) and shrink R.</li>
+  <li>Stop when weights stop changing (or α is very small).</li>
+</ol>
+<h3>Worked numerical (Fausett example)</h3>
+<p>Two cluster units, 4-component input, α = 0.6, R = 0. Weight columns: w<sub>1</sub> = (0.2, 0.6, 0.5, 0.9), w<sub>2</sub> = (0.8, 0.4, 0.7, 0.3). Input x = (1, 1, 0, 0).</p>
+<p>D(1) = (0.2−1)² + (0.6−1)² + (0.5−0)² + (0.9−0)² = 0.64 + 0.16 + 0.25 + 0.81 = <b>1.86</b><br>
+D(2) = (0.8−1)² + (0.4−1)² + (0.7−0)² + (0.3−0)² = 0.04 + 0.36 + 0.49 + 0.09 = <b>0.98</b> ⇒ winner J = 2.</p>
+<p>w<sub>2</sub>(new) = w<sub>2</sub> + 0.6(x − w<sub>2</sub>) = (0.8 + 0.6·0.2, 0.4 + 0.6·0.6, 0.7 − 0.6·0.7, 0.3 − 0.6·0.3) = <b>(0.92, 0.76, 0.28, 0.12)</b>. w<sub>1</sub> unchanged.</p>
+<p><b>Applications:</b> clustering customers, visualising high-dimensional data, speech (phonetic typewriter), image compression, document organisation (WEBSOM).</p>
+
+<!-- ============================================================ -->
+<h2 id="rbf">8. Radial basis function (RBF) network</h2>
+<div class="def"><b>RBF network:</b> a three-layer feed-forward network whose hidden neurons use a <b>radial basis function</b> — a function whose output depends only on the distance of the input from a centre c<sub>j</sub>, most often the Gaussian <span class="eq">φ<sub>j</sub>(x) = exp(−‖x − c<sub>j</sub>‖² / 2σ<sub>j</sub>²)</span> — and whose output layer is a linear weighted sum <span class="eq">y = Σ<sub>j</sub> w<sub>j</sub> φ<sub>j</sub>(x) + b</span></div>
+<div class="two">
+<figure><svg viewBox="0 0 300 200" width="300" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="12" role="img" aria-label="RBF network architecture">
+<g stroke="#8a8f98"><path d="M50,60L150,40M50,60L150,100M50,60L150,160M50,140L150,40M50,140L150,100M50,140L150,160M150,40L250,100M150,100L250,100M150,160L250,100"/></g>
+<g stroke="#1d1d1f"><circle cx="50" cy="60" r="14" fill="#fff"/><circle cx="50" cy="140" r="14" fill="#fff"/><circle cx="150" cy="40" r="15" fill="#e1f0f1"/><circle cx="150" cy="100" r="15" fill="#e1f0f1"/><circle cx="150" cy="160" r="15" fill="#e1f0f1"/><circle cx="250" cy="100" r="15" fill="#f6e7dc"/></g>
+<text x="50" y="64" text-anchor="middle">x₁</text><text x="50" y="144" text-anchor="middle">x₂</text><text x="150" y="44" text-anchor="middle">φ₁</text><text x="150" y="104" text-anchor="middle">φ₂</text><text x="150" y="164" text-anchor="middle">φ₃</text><text x="250" y="104" text-anchor="middle">Σ</text>
+<text x="200" y="60">w</text><text x="272" y="104">y</text><text x="150" y="195" text-anchor="middle" font-size="11">hidden: Gaussian (no weights on input links)</text></svg>
+<figcaption>Input → RBF hidden layer → linear output.</figcaption></figure>
+<figure class="plot" data-plot='{"x":[-3,3],"y":[0,1],"xl":"‖x−c‖","yl":"φ","w":300,"h":200,"s":[{"f":"Math.exp(-x*x/2)","c":"b","l":"σ = 1"},{"f":"Math.exp(-x*x/0.5)","c":"a","l":"σ = 0.5","dash":1}],"xt":[-3,-2,-1,0,1,2,3]}'><figcaption>Gaussian basis: 1 at the centre, falls off with distance; σ sets the width.</figcaption></figure>
+</div>
+<h3>Training (hybrid, two stages)</h3>
+<ol class="steps">
+  <li><b>Centres c<sub>j</sub></b>: choose unsupervised — random training points or <b>k-means</b> clustering.</li>
+  <li><b>Widths σ<sub>j</sub></b>: e.g. σ = d<sub>max</sub>/√(2M) (d<sub>max</sub> = largest distance between centres, M = number of centres).</li>
+  <li><b>Output weights</b>: supervised — least squares (pseudo-inverse) or the delta rule. The output is linear in w, so this is fast and has a single minimum.</li>
+</ol>
+<h3>XOR with an RBF network (Cover's theorem in action)</h3>
+<p>Centres c<sub>1</sub> = (1, 1), c<sub>2</sub> = (0, 0), φ(x) = exp(−‖x − c‖²).</p>
+<table class="mono">
+<tr><th>x</th><th class="c">φ₁</th><th class="c">φ₂</th><th class="c">XOR</th></tr>
+<tr><td>(0,0)</td><td class="c">0.1353</td><td class="c">1.0000</td><td class="c">0</td></tr>
+<tr><td>(0,1)</td><td class="c">0.3679</td><td class="c">0.3679</td><td class="c">1</td></tr>
+<tr><td>(1,0)</td><td class="c">0.3679</td><td class="c">0.3679</td><td class="c">1</td></tr>
+<tr><td>(1,1)</td><td class="c">1.0000</td><td class="c">0.1353</td><td class="c">0</td></tr>
+</table>
+<p>In the (φ<sub>1</sub>, φ<sub>2</sub>) plane, (0,1) and (1,0) map to the same point near the origin, and the two 0-class points lie far out; the line φ<sub>1</sub> + φ<sub>2</sub> = 0.9 now separates them. <b>Cover's theorem:</b> a pattern problem cast non-linearly into a higher-dimensional space is more likely to be linearly separable.</p>
+<h3>RBF vs MLP</h3>
+<table>
+<tr><th>RBF network</th><th>MLP</th></tr>
+<tr><td>One hidden layer only</td><td>One or more hidden layers</td></tr>
+<tr><td>Hidden unit: distance to a centre (Gaussian) — <b>local</b> response</td><td>Hidden unit: weighted sum + sigmoid — <b>global</b> response</td></tr>
+<tr><td>Output layer linear</td><td>Output usually non-linear</td></tr>
+<tr><td>Fast two-stage training</td><td>Slower backprop over all layers</td></tr>
+<tr><td>Needs more hidden units for high-dimensional input</td><td>Fewer units, better generalisation far from data</td></tr>
+</table>
+<p><b>Applications:</b> function approximation, time-series prediction, classification, control systems, face recognition, interpolation.</p>
+
+<!-- ============================================================ -->
+<h2 id="hop">9. Hopfield network</h2>
+<div class="def"><b>Hopfield network (J. J. Hopfield, 1982):</b> a single-layer, fully connected <b>recurrent</b> neural network that works as an <b>associative (content-addressable) memory</b>. Each neuron's output is fed back to every other neuron; given a noisy or incomplete pattern, the network iterates until it settles in the nearest stored pattern.</div>
+<figure><svg viewBox="0 0 320 220" width="320" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="13" role="img" aria-label="Four fully connected Hopfield neurons">
+<g stroke="#8a8f98"><path d="M90,60L230,60M90,60L90,160M90,60L230,160M230,60L90,160M230,60L230,160M90,160L230,160"/></g>
+<g stroke="#1d1d1f" fill="#e1f0f1"><circle cx="90" cy="60" r="18"/><circle cx="230" cy="60" r="18"/><circle cx="90" cy="160" r="18"/><circle cx="230" cy="160" r="18"/></g>
+<text x="90" y="65" text-anchor="middle">y₁</text><text x="230" y="65" text-anchor="middle">y₂</text><text x="90" y="165" text-anchor="middle">y₃</text><text x="230" y="165" text-anchor="middle">y₄</text>
+<text x="160" y="52" text-anchor="middle" font-size="11">w₁₂ = w₂₁</text><text x="160" y="205" text-anchor="middle" font-size="11">no self-loops (wᵢᵢ = 0)</text>
+<g stroke="#1d1d1f"><path d="M40,60H70M40,160H70M280,60H250M280,160H250"/></g><text x="22" y="64" font-size="11">x₁</text><text x="22" y="164" font-size="11">x₃</text><text x="284" y="64" font-size="11">x₂</text><text x="284" y="164" font-size="11">x₄</text></svg>
+<figcaption>Every neuron is both input and output; connections are symmetric.</figcaption></figure>
+<h3>Architecture — key properties</h3>
+<ul>
+  <li>Single layer of n neurons, each connected to all the others.</li>
+  <li><b>Symmetric weights</b> w<sub>ij</sub> = w<sub>ji</sub>; <b>no self-connection</b> w<sub>ii</sub> = 0.</li>
+  <li>Neurons are binary {0, 1} or bipolar {−1, +1}, with a step (sign) activation.</li>
+  <li>Updates are usually <b>asynchronous</b> — one randomly chosen neuron at a time (guarantees convergence).</li>
+  <li>Trained in one shot by a Hebbian rule — no iterative training.</li>
+</ul>
+<h3>Storage (training) rule — binary vs bipolar patterns</h3>
+<table>
+<tr><th>Patterns</th><th>Weight matrix for P stored patterns s(p)</th></tr>
+<tr><td><b>Bipolar</b> {−1, +1}</td><td><span class="eq">w<sub>ij</sub> = Σ<sub>p</sub> s<sub>i</sub>(p) s<sub>j</sub>(p),  i ≠ j;  w<sub>ii</sub> = 0 &nbsp;&nbsp;(W = Σ s sᵀ − P·I)</span></td></tr>
+<tr><td><b>Binary</b> {0, 1}</td><td><span class="eq">w<sub>ij</sub> = Σ<sub>p</sub> [2s<sub>i</sub>(p) − 1][2s<sub>j</sub>(p) − 1],  i ≠ j;  w<sub>ii</sub> = 0</span>(convert 0 → −1 first, then use the bipolar rule)</td></tr>
+</table>
+<h3>Recall (testing) algorithm</h3>
+<ol class="steps">
+  <li>Set initial activations y = x (the test pattern).</li>
+  <li>Pick a unit i (random order). Compute <span class="eq">y_in<sub>i</sub> = x<sub>i</sub> + Σ<sub>j</sub> y<sub>j</sub>w<sub>ji</sub></span> (many books drop the x<sub>i</sub> term — say which one you use).</li>
+  <li>Activation: y<sub>i</sub> = 1 if y_in<sub>i</sub> &gt; θ<sub>i</sub>; unchanged if = θ<sub>i</sub>; 0 (binary) or −1 (bipolar) if &lt; θ<sub>i</sub>. Usually θ = 0.</li>
+  <li>Broadcast y<sub>i</sub> to all units. Repeat until no unit changes (stable state).</li>
+</ol>
+<h3>Energy function — why it converges</h3>
+<div class="eq">E = −½ Σ<sub>i</sub> Σ<sub>j≠i</sub> y<sub>i</sub> y<sub>j</sub> w<sub>ij</sub> − Σ<sub>i</sub> x<sub>i</sub>y<sub>i</sub> + Σ<sub>i</sub> θ<sub>i</sub>y<sub>i</sub></div>
+<p>With symmetric weights and asynchronous updates, every change of a unit can only lower E (or leave it the same). E is bounded below, so the network must stop at a <b>local minimum</b> of energy — these minima are the stored memories (attractors).</p>
+<h3>Worked numerical (bipolar)</h3>
+<p>Store s = (1, 1, −1, −1). W = s sᵀ − I:</p>
+<pre>        y1  y2  y3  y4
+W =  [   0   1  -1  -1 ]
+     [   1   0  -1  -1 ]
+     [  -1  -1   0   1 ]
+     [  -1  -1   1   0 ]</pre>
+<p>Test with a noisy copy x = (1, <b>−1</b>, −1, −1) (bit 2 wrong). Use y_in<sub>i</sub> = Σ<sub>j</sub> w<sub>ij</sub>y<sub>j</sub>, θ = 0, update order 2, 1, 3, 4. Energy E = −½ yᵀWy.</p>
+<table class="mono">
+<tr><th>Step</th><th>Unit</th><th>y_in</th><th>New y</th><th>E</th></tr>
+<tr><td>start</td><td>—</td><td>—</td><td>(1, −1, −1, −1)</td><td class="c">0</td></tr>
+<tr><td>1</td><td>2</td><td>1 + 1 + 1 = 3</td><td>(1, <b>1</b>, −1, −1)</td><td class="c">−6</td></tr>
+<tr><td>2</td><td>1</td><td>1 + 1 + 1 = 3</td><td>(1, 1, −1, −1)</td><td class="c">−6</td></tr>
+<tr><td>3</td><td>3</td><td>−1 − 1 − 1 = −3</td><td>(1, 1, −1, −1)</td><td class="c">−6</td></tr>
+<tr><td>4</td><td>4</td><td>−1 − 1 − 1 = −3</td><td>(1, 1, −1, −1)</td><td class="c">−6</td></tr>
+</table>
+<p>The wrong bit was corrected in one update; a full sweep makes no change, so the net is stable at the stored pattern, and the energy fell from 0 to −6. Binary version: s = (1, 1, 0, 0) → 2s − 1 = (1, 1, −1, −1) gives the <b>same W</b>.</p>
+<ul>
+  <li><b>Capacity</b>: about <b>0.15 n</b> patterns for n neurons (Hopfield's estimate; theory gives 0.138n). Beyond that, recall fails.</li>
+  <li><b>Spurious states</b>: unwanted minima — e.g. the complement −s of each stored s, and mixtures of patterns.</li>
+  <li><b>Applications</b>: pattern completion/denoising, image restoration, optimisation (travelling salesman), associative memory.</li>
+  <li><b>Continuous Hopfield</b> net uses a sigmoid activation and differential equations; used for optimisation.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="cog">10. Cognitron and Neocognitron</h2>
+<div class="def"><b>Cognitron (K. Fukushima, 1975):</b> a multilayer, self-organizing (unsupervised) neural network for visual pattern recognition, built from <b>excitatory</b> and <b>inhibitory</b> neurons. Each neuron in a layer receives input only from a small <b>connection region</b> (local area) of the previous layer, and is trained by a competitive Hebbian-like rule: only the most active neuron in a neighbourhood strengthens its weights.</div>
+<ul>
+  <li>Excitatory neurons pass a signal forward; inhibitory neurons compute the average activity of the region and subtract it (lateral inhibition), so only strongly matching neurons respond.</li>
+  <li>Deeper layers see larger areas of the image and respond to more complex features.</li>
+  <li>Weakness: it is <b>not shift-invariant</b> — the same pattern at a different position needs different neurons.</li>
+</ul>
+<div class="def"><b>Neocognitron (Fukushima, 1980):</b> the improved, hierarchical version that recognises patterns <b>regardless of position and small distortion</b>. It alternates two kinds of layers: <b>S-cells</b> (simple, feature-extracting, trainable) and <b>C-cells</b> (complex, which pool S-cell outputs to tolerate shifts).</div>
+<figure class="flow" data-flow='["Input U0","","S1 (edges)","","C1 (pool)","","S2","","C2","","…","","Output C (class)"]'><figcaption>Neocognitron: alternating S (feature) and C (shift-tolerance) layers. This is the direct ancestor of the CNN (S ≈ convolution, C ≈ pooling).</figcaption></figure>
+<table>
+<tr><th>Cognitron</th><th>Neocognitron</th></tr>
+<tr><td>1975</td><td>1980</td></tr>
+<tr><td>Layers of excitatory + inhibitory cells</td><td>Alternating S-cell and C-cell layers</td></tr>
+<tr><td>Not shift/position invariant</td><td><b>Shift- and distortion-invariant</b></td></tr>
+<tr><td>Unsupervised only</td><td>Unsupervised or supervised training of S-cells</td></tr>
+<tr><td>Simple patterns</td><td>Handwritten characters; inspired CNNs</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="cnn">11. Convolutional neural network (CNN)</h2>
+<div class="def"><b>Convolutional neural network:</b> a deep feed-forward network designed for grid data such as images. It replaces full connections with <b>convolution</b> — small learnable filters (kernels) slid over the input — so it learns local features (edges → textures → parts → objects) with <b>shared weights</b>, followed by pooling and fully connected layers for classification.</div>
+<figure class="flow" data-flow='["Input image","","Conv + ReLU","","Pooling","","Conv + ReLU","","Pooling","flatten","Fully connected","","Softmax → class"]'><figcaption>Typical CNN pipeline (e.g. LeNet-5, AlexNet, ResNet). Conv/pool = feature extraction; FC + softmax = classification.</figcaption></figure>
+<h3>Layers</h3>
+<table>
+<tr><th>Layer</th><th>What it does</th></tr>
+<tr><td><b>Convolution</b></td><td>Each filter (e.g. 3×3) slides over the input; at each position, output = Σ (patch × kernel) + bias. One filter → one <b>feature map</b>. Hyperparameters: number of filters, size f, stride s, padding p.</td></tr>
+<tr><td><b>ReLU</b></td><td>max(0, x) element-wise — adds non-linearity, avoids vanishing gradient.</td></tr>
+<tr><td><b>Pooling</b></td><td>Down-samples each map (max or average over 2×2, stride 2) — fewer parameters, some translation invariance.</td></tr>
+<tr><td><b>Fully connected</b></td><td>Flattened features → ordinary MLP layers.</td></tr>
+<tr><td><b>Softmax</b></td><td>Turns final scores into class probabilities.</td></tr>
+</table>
+<p><b>Output size:</b> <span class="eq">O = (N − F + 2P)/S + 1</span> e.g. 32×32 input, 5×5 filter, P = 0, S = 1 → 28×28; then 2×2 pool, S = 2 → 14×14. With P = 2, a 5×5 filter keeps 32×32 ("same" padding). Parameters of a conv layer with six 5×5 filters on an RGB input: (5·5·3 + 1)·6 = <b>456</b>.</p>
+<h3>Worked numerical — convolution, ReLU, pooling</h3>
+<div class="two">
+<div><p>Input I (4×4) and kernel K (2×2), stride 1, no padding:</p>
+<pre>I = 1 2 0 1     K =  1  0
+    0 1 3 1          0 -1
+    2 1 0 2
+    1 0 1 3</pre>
+<p>Top-left: 1·1 + 2·0 + 0·0 + 1·(−1) = 0. Output is (4 − 2)/1 + 1 = 3×3:</p>
+<pre>Conv =  0 -1 -1      ReLU = 0 0 0
+       -1  1  1             0 1 1
+        2  0 -3             2 0 0</pre></div>
+<div><p>Max / average pooling, 2×2, stride 2, on M:</p>
+<pre>M = 1 3 | 2 1
+    4 6 | 5 0
+    ----+----
+    3 1 | 1 2
+    0 2 | 7 4</pre>
+<pre>Max pool = 6 5     Avg pool = 3.5 2.0
+           3 7                1.5 3.5</pre></div>
+</div>
+<h3>Why CNN for images — three ideas</h3>
+<ol>
+  <li><b>Local receptive fields</b> — each neuron looks at a small patch (pixels near each other are related).</li>
+  <li><b>Weight sharing</b> — the same filter is used everywhere → far fewer parameters than an MLP (a 224×224×3 image into a 1000-unit FC layer needs 150 million weights; a 3×3×3 filter needs 27).</li>
+  <li><b>Pooling / sub-sampling</b> — robustness to small shifts and distortions.</li>
+</ol>
+<h3>CNN vs RNN (PYQ CSF342 2023-24 Q3b)</h3>
+<table>
+<tr><th>CNN</th><th>RNN</th></tr>
+<tr><td>Feed-forward, no memory</td><td>Recurrent — hidden state carries memory</td></tr>
+<tr><td>Spatial data: images, video frames</td><td>Sequential data: text, speech, time series</td></tr>
+<tr><td>Fixed-size input and output</td><td>Variable-length sequences</td></tr>
+<tr><td>Shares weights across <b>space</b> (filters)</td><td>Shares weights across <b>time</b> (same W each step)</td></tr>
+<tr><td>Parallel, fast to train</td><td>Sequential, slower; vanishing gradient</td></tr>
+<tr><td>Image classification, object detection</td><td>Translation, speech recognition, captioning</td></tr>
+</table>
+<p><b>Applications of CNN:</b> image classification, face recognition, object detection (YOLO), medical imaging, self-driving cars, OCR — and your mini-project (waste classification with ResNet-18).</p>
+
+<!-- ============================================================ -->
+<h2 id="rnn">12. Recurrent neural network (RNN)</h2>
+<div class="def"><b>Recurrent neural network:</b> a network with feedback connections, so the output of a layer at time t − 1 is fed back as input at time t. Its <b>hidden state</b> h<sub>t</sub> acts as memory of the sequence seen so far, which makes it suited to sequential data (text, speech, time series).</div>
+<div class="eq">h<sub>t</sub> = tanh(W<sub>xh</sub>x<sub>t</sub> + W<sub>hh</sub>h<sub>t−1</sub> + b<sub>h</sub>), &nbsp;&nbsp; y<sub>t</sub> = softmax(W<sub>hy</sub>h<sub>t</sub> + b<sub>y</sub>)</div>
+<figure><svg viewBox="0 0 520 180" width="520" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="13" role="img" aria-label="RNN folded and unrolled in time">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<rect x="40" y="70" width="50" height="40" rx="5" fill="#e1f0f1" stroke="#1d1d1f"/><text x="65" y="95" text-anchor="middle">h</text>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#ar)"><path d="M65,150V112"/><path d="M65,68V30"/><path d="M90,80C125,80,125,40,65,45C25,50,20,80,38,82"/></g>
+<text x="65" y="168" text-anchor="middle">x</text><text x="65" y="22" text-anchor="middle">y</text><text x="118" y="52" font-size="11">W<tspan font-size="9">hh</tspan></text>
+<text x="160" y="95" font-size="20">=</text>
+<g fill="#e1f0f1" stroke="#1d1d1f"><rect x="210" y="70" width="50" height="40" rx="5"/><rect x="310" y="70" width="50" height="40" rx="5"/><rect x="410" y="70" width="50" height="40" rx="5"/></g>
+<text x="235" y="95" text-anchor="middle">h₁</text><text x="335" y="95" text-anchor="middle">h₂</text><text x="435" y="95" text-anchor="middle">h₃</text>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#ar)"><path d="M235,150V112"/><path d="M335,150V112"/><path d="M435,150V112"/><path d="M235,68V30"/><path d="M335,68V30"/><path d="M435,68V30"/><path d="M262,90H308"/><path d="M362,90H408"/><path d="M462,90H500"/></g>
+<text x="235" y="168" text-anchor="middle">x₁</text><text x="335" y="168" text-anchor="middle">x₂</text><text x="435" y="168" text-anchor="middle">x₃</text><text x="235" y="22" text-anchor="middle">y₁</text><text x="335" y="22" text-anchor="middle">y₂</text><text x="435" y="22" text-anchor="middle">y₃</text><text x="285" y="84" text-anchor="middle" font-size="11">W<tspan font-size="9">hh</tspan></text><text x="385" y="84" text-anchor="middle" font-size="11">W<tspan font-size="9">hh</tspan></text></svg>
+<figcaption>Folded RNN (left) and the same network unrolled over 3 time steps (right). The same weights are reused at every step.</figcaption></figure>
+<ul>
+  <li><b>Training:</b> back propagation through time (BPTT) — unroll the network, apply backprop, sum gradients of the shared weights over all time steps.</li>
+  <li><b>Problem:</b> gradients are multiplied by W<sub>hh</sub> once per time step → they <b>vanish</b> (long-term dependencies are forgotten) or <b>explode</b> (fix: gradient clipping). LSTM/GRU fix vanishing.</li>
+  <li>Older recurrent nets: <b>Hopfield</b> (fully recurrent), <b>Elman</b> (hidden → context units), <b>Jordan</b> (output → context units).</li>
+</ul>
+<h3>Types of RNN (by input/output length) — PYQ CSF649 Q2.3(b)</h3>
+<table>
+<tr><th>Type</th><th>Input → output</th><th>Example</th></tr>
+<tr><td>One-to-one</td><td>1 → 1</td><td>Ordinary classification (plain NN)</td></tr>
+<tr><td><b>One-to-many</b></td><td>1 input → a sequence</td><td>Image captioning (image → sentence), music generation from a seed note</td></tr>
+<tr><td>Many-to-one</td><td>sequence → 1</td><td>Sentiment analysis (review → positive/negative)</td></tr>
+<tr><td><b>Many-to-many</b> (unequal lengths, encoder–decoder)</td><td>sequence → sequence of different length</td><td><b>Machine (language) translation</b></td></tr>
+<tr><td>Many-to-many (equal lengths)</td><td>one output per input step</td><td>POS tagging, named-entity recognition, video frame labelling</td></tr>
+</table>
+<p><b>Answer to the PYQ:</b> language translation uses <b>many-to-many</b> RNN (sequence-to-sequence, encoder–decoder): the encoder reads the whole source sentence into a context vector, and the decoder generates the target sentence word by word; the two lengths may differ.</p>
+
+<!-- ============================================================ -->
+<h2 id="lstm">13. Long Short-Term Memory (LSTM)</h2>
+<div class="def"><b>LSTM (Hochreiter &amp; Schmidhuber, 1997):</b> a special RNN unit that can remember information for long periods. Besides the hidden state h<sub>t</sub>, it keeps a <b>cell state</b> C<sub>t</sub> (a "conveyor belt" of memory) and uses three <b>gates</b> — forget, input and output — each a sigmoid layer giving values 0 (block) to 1 (pass), to control what is erased, written and read. This solves the vanishing-gradient problem of plain RNNs.</div>
+<figure><svg viewBox="0 0 520 230" width="520" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="12" role="img" aria-label="LSTM cell with forget, input and output gates">
+<defs><marker id="al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<rect x="60" y="20" width="400" height="180" rx="12" fill="#fdfcf9" stroke="#1d1d1f"/>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#al)"><path d="M10,45H160"/><path d="M180,45H300"/><path d="M320,45H510"/><path d="M10,180H95"/><path d="M370,180H510"/></g>
+<text x="12" y="38">C<tspan font-size="9">t−1</tspan></text><text x="480" y="38">C<tspan font-size="9">t</tspan></text><text x="12" y="173">h<tspan font-size="9">t−1</tspan></text><text x="480" y="173">h<tspan font-size="9">t</tspan></text>
+<g fill="#fff" stroke="#1d1d1f"><circle cx="170" cy="45" r="10"/><circle cx="310" cy="45" r="10"/><circle cx="310" cy="95" r="10"/><circle cx="400" cy="140" r="10"/></g>
+<text x="170" y="49" text-anchor="middle">×</text><text x="310" y="49" text-anchor="middle">+</text><text x="310" y="99" text-anchor="middle">×</text><text x="400" y="144" text-anchor="middle">×</text>
+<g fill="#f6e7dc" stroke="#1d1d1f"><rect x="145" y="120" width="50" height="26" rx="4"/><rect x="215" y="120" width="50" height="26" rx="4"/><rect x="285" y="120" width="50" height="26" rx="4"/><rect x="355" y="160" width="50" height="26" rx="4"/></g>
+<rect x="380" y="70" width="40" height="22" rx="4" fill="#e1f0f1" stroke="#1d1d1f"/>
+<text x="170" y="138" text-anchor="middle">σ  f<tspan font-size="9">t</tspan></text><text x="240" y="138" text-anchor="middle">σ  i<tspan font-size="9">t</tspan></text><text x="310" y="138" text-anchor="middle">tanh C̃</text><text x="380" y="178" text-anchor="middle">σ  o<tspan font-size="9">t</tspan></text><text x="400" y="85" text-anchor="middle">tanh</text>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#al)"><path d="M170,120V57"/><path d="M240,120V95H298"/><path d="M310,120V107"/><path d="M310,85V57"/><path d="M400,45V68"/><path d="M400,92V128"/><path d="M405,173H420V140H412"/><path d="M400,152V180"/></g>
+<text x="170" y="215" text-anchor="middle" font-size="11">forget gate</text><text x="240" y="215" text-anchor="middle" font-size="11">input gate</text><text x="310" y="215" text-anchor="middle" font-size="11">candidate</text><text x="380" y="215" text-anchor="middle" font-size="11">output gate</text></svg>
+<figcaption>LSTM cell (each gate also receives h<sub>t−1</sub> and x<sub>t</sub>). Top line = cell state; it is changed only by × (forget) and + (add new info).</figcaption></figure>
+<table>
+<tr><th>Step</th><th>Equation</th><th>Meaning</th></tr>
+<tr><td>Forget gate</td><td>f<sub>t</sub> = σ(W<sub>f</sub>[h<sub>t−1</sub>, x<sub>t</sub>] + b<sub>f</sub>)</td><td>What to erase from old memory</td></tr>
+<tr><td>Input gate</td><td>i<sub>t</sub> = σ(W<sub>i</sub>[h<sub>t−1</sub>, x<sub>t</sub>] + b<sub>i</sub>)</td><td>How much new info to write</td></tr>
+<tr><td>Candidate</td><td>C̃<sub>t</sub> = tanh(W<sub>C</sub>[h<sub>t−1</sub>, x<sub>t</sub>] + b<sub>C</sub>)</td><td>New candidate values</td></tr>
+<tr><td>Cell update</td><td>C<sub>t</sub> = f<sub>t</sub> ⊙ C<sub>t−1</sub> + i<sub>t</sub> ⊙ C̃<sub>t</sub></td><td>Keep some old + add some new</td></tr>
+<tr><td>Output gate</td><td>o<sub>t</sub> = σ(W<sub>o</sub>[h<sub>t−1</sub>, x<sub>t</sub>] + b<sub>o</sub>)</td><td>What part of memory to output</td></tr>
+<tr><td>Hidden state</td><td>h<sub>t</sub> = o<sub>t</sub> ⊙ tanh(C<sub>t</sub>)</td><td>Output at time t</td></tr>
+</table>
+<p><b>Why it fixes vanishing gradients:</b> the cell state is updated by addition, not repeated multiplication by a weight matrix; when f<sub>t</sub> ≈ 1 the gradient flows back along C almost unchanged, so information from many steps ago survives.</p>
+<p><b>Applications:</b> machine translation, speech recognition, text generation, handwriting recognition, stock/time-series forecasting. <b>GRU</b> is a simpler variant with two gates (update, reset) and no separate cell state.</p>
+
+<!-- ============================================================ -->
+<h2 id="seq">14. Sequence learning and sequence labelling</h2>
+<div class="def"><b>Sequence learning:</b> learning from data in which order matters — the input, the output or both are sequences (x<sub>1</sub>, …, x<sub>T</sub>), and each element depends on the ones before it. Tasks: sequence prediction (next value), sequence classification (one label for a whole sequence), sequence generation, sequence-to-sequence transformation, and <b>sequence labelling</b>.</div>
+<div class="def"><b>Sequence labelling:</b> assigning a label to <i>every element</i> of an input sequence, e.g. a part-of-speech tag for every word, a phoneme for every audio frame, a character for every slice of handwriting.</div>
+<h3>Ways to deal with sequence labelling (PYQ CSF342 Q2.3b)</h3>
+<ol>
+  <li><b>Sliding window + ordinary classifier</b> — label each element from a fixed window of neighbours using an MLP. Simple, but context is limited to the window size.</li>
+  <li><b>Hidden Markov Models (HMM)</b> — probabilistic: hidden labels form a Markov chain, each emits an observation; the best label sequence is found with the <b>Viterbi</b> algorithm.</li>
+  <li><b>Conditional Random Fields (CRF)</b> — discriminative model of the whole label sequence given the input; captures label-to-label dependencies (e.g. "I-PER" cannot follow "O").</li>
+  <li><b>Recurrent networks (RNN / LSTM)</b> — one output per time step (many-to-many, equal length); the hidden state carries context from the past.</li>
+  <li><b>Bidirectional RNN/LSTM</b> — one RNN reads left→right, another right→left; each label sees past <i>and</i> future context. Often topped with a CRF layer (BiLSTM-CRF).</li>
+  <li><b>Connectionist Temporal Classification (CTC)</b> — for <i>unsegmented</i> data where input and label sequences are not aligned (speech, handwriting); the network outputs a "blank" symbol and CTC sums over all alignments.</li>
+  <li><b>Encoder–decoder / Transformers</b> — attention lets every position look at every other; current state of the art.</li>
+</ol>
+<p>Classes of sequence labelling (Graves): <b>temporal classification</b> (unsegmented, use CTC), <b>segment classification</b> (segments known), <b>sequence classification</b> (one label per sequence).</p>
+
+<!-- ============================================================ -->
+<h2 id="ae">15. Autoencoders</h2>
+<div class="def"><b>Autoencoder:</b> an unsupervised feed-forward neural network trained to <b>reproduce its input at its output</b> (target = input). It has an <b>encoder</b> h = f(x) that compresses the input into a smaller <b>code</b> (latent / bottleneck representation) and a <b>decoder</b> x̂ = g(h) that reconstructs the input from the code. Training minimises the reconstruction loss L(x, x̂) = ‖x − x̂‖².</div>
+<figure><svg viewBox="0 0 480 190" width="480" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="12" role="img" aria-label="Autoencoder: encoder, bottleneck code, decoder">
+<polygon points="70,20 200,65 200,125 70,170" fill="#e1f0f1" stroke="#1d1d1f"/>
+<rect x="210" y="65" width="60" height="60" rx="5" fill="#8a3b12"/>
+<polygon points="410,20 280,65 280,125 410,170" fill="#f6e7dc" stroke="#1d1d1f"/>
+<text x="135" y="100" text-anchor="middle">Encoder f</text><text x="240" y="100" text-anchor="middle" fill="#fff">code h</text><text x="345" y="100" text-anchor="middle">Decoder g</text>
+<text x="40" y="100" text-anchor="middle" font-size="14">x</text><text x="440" y="100" text-anchor="middle" font-size="14">x̂</text>
+<text x="240" y="150" text-anchor="middle" font-size="11">bottleneck</text><text x="240" y="185" text-anchor="middle" font-size="11">loss = ‖x − x̂‖²</text></svg>
+<figcaption>Input → compressed code → reconstruction. After training, the encoder alone is a feature extractor / dimensionality reducer.</figcaption></figure>
+<h3>Types</h3>
+<table>
+<tr><th>Type</th><th>Idea</th><th>Use</th></tr>
+<tr><td><b>Undercomplete</b></td><td>Code smaller than input — the bottleneck forces it to learn the most important features</td><td>Dimensionality reduction (non-linear PCA)</td></tr>
+<tr><td><b>Sparse</b></td><td>Code may be large, but a sparsity penalty keeps most hidden units inactive</td><td>Feature learning</td></tr>
+<tr><td><b>Denoising (DAE)</b></td><td>Input is corrupted (noise, masked pixels); target is the clean input</td><td>Noise removal, robust features</td></tr>
+<tr><td><b>Contractive (CAE)</b></td><td>Penalty λ‖∂h/∂x‖² makes the code insensitive to small input changes</td><td>Robust representations</td></tr>
+<tr><td><b>Variational (VAE)</b></td><td>Encoder outputs a mean μ and variance σ² of a distribution; sample z ~ N(μ, σ²); loss = reconstruction + KL(q(z|x) ‖ N(0, I))</td><td><b>Generating</b> new data (images, molecules)</td></tr>
+<tr><td><b>Convolutional</b></td><td>Conv layers in encoder, transposed conv in decoder</td><td>Images</td></tr>
+<tr><td><b>Stacked / deep</b></td><td>Several encoder layers, trained layer by layer</td><td>Pre-training deep nets</td></tr>
+</table>
+<h3>Sparse autoencoder — operation (PYQ CSF342 Q1.3)</h3>
+<ol class="steps">
+  <li>Forward pass: hidden activations a<sub>j</sub> = σ(W x + b) — the hidden layer can be <i>larger</i> than the input (overcomplete).</li>
+  <li>Average activation of each hidden unit over the m training samples: ρ̂<sub>j</sub> = (1/m) Σ a<sub>j</sub>(x<sup>(i)</sup>).</li>
+  <li>Choose a small target sparsity ρ (e.g. 0.05): each neuron should fire only ~5% of the time.</li>
+  <li>Loss = reconstruction error + sparsity penalty: <span class="eq">J = ‖x − x̂‖² + β Σ<sub>j</sub> KL(ρ ‖ ρ̂<sub>j</sub>), &nbsp; KL(ρ‖ρ̂) = ρ log(ρ/ρ̂) + (1 − ρ) log[(1 − ρ)/(1 − ρ̂)]</span>(alternative: L1 penalty λ Σ |a<sub>j</sub>|).</li>
+  <li>Backprop through both terms; the penalty pushes ρ̂<sub>j</sub> towards ρ, so each unit specialises on one feature.</li>
+</ol>
+<p>Example: ρ = 0.05, a unit averaging ρ̂ = 0.2 gets penalty 0.05 ln(0.25) + 0.95 ln(0.95/0.8) = −0.0693 + 0.1633 = <b>0.094</b>; at ρ̂ = 0.05 the penalty is 0.</p>
+<div class="two">
+<div><b>Advantages</b><ul><li>Unsupervised — no labels needed</li><li>Non-linear dimensionality reduction (more powerful than PCA)</li><li>Denoising, anomaly detection (high reconstruction error = anomaly)</li><li>Feature learning / pre-training; VAEs generate data</li></ul></div>
+<div><b>Disadvantages</b><ul><li>May just learn the identity function (copy) if not constrained</li><li>Lossy, blurry reconstructions</li><li>Codes are hard to interpret</li><li>Need lots of data and tuning; specific to the training data domain</li></ul></div>
+</div>
+<p><b>Applications:</b> image compression, denoising, anomaly/fraud detection, recommendation systems, image generation (VAE).</p>
+
+<!-- ============================================================ -->
+<h2 id="rl">16. Reinforcement learning (short note)</h2>
+<div class="def"><b>Reinforcement learning:</b> learning by interaction — an <b>agent</b> takes <b>actions</b> in an <b>environment</b>, moves between <b>states</b>, and receives a scalar <b>reward</b>; it learns a <b>policy</b> (state → action) that maximises the total (discounted) future reward. There is no teacher giving the correct action, only a critic giving reward.</div>
+<figure class="flow" data-flow='["Agent","action aₜ","Environment","state sₜ₊₁, reward rₜ₊₁","Agent"]'><figcaption>The agent–environment loop.</figcaption></figure>
+<ul>
+  <li><b>Exploration vs exploitation</b>: try new actions vs use the best known one (ε-greedy).</li>
+  <li><b>Q-learning</b>: Q(s, a) ← Q(s, a) + α[r + γ max<sub>a′</sub> Q(s′, a′) − Q(s, a)], γ = discount factor.</li>
+  <li>Deep RL uses a neural network to approximate Q (DQN — Atari games, AlphaGo).</li>
+  <li>Applications: game playing, robotics, self-driving, recommendation, resource scheduling.</li>
+</ul>
+<table>
+<tr><th>Supervised</th><th>Unsupervised</th><th>Reinforcement</th></tr>
+<tr><td>Labelled (x, t) pairs</td><td>Only x</td><td>States, actions, rewards</td></tr>
+<tr><td>Feedback: correct answer</td><td>No feedback</td><td>Feedback: reward (delayed)</td></tr>
+<tr><td>Classification, regression</td><td>Clustering, compression</td><td>Sequential decisions, control</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="es">17. Expert system vs neural network (PYQ CSF649 Q2.2)</h2>
+<div class="def"><b>Expert system:</b> a computer program that imitates the decision-making of a human expert in a narrow domain, using a <b>knowledge base</b> of facts and IF–THEN rules obtained from experts and an <b>inference engine</b> that applies the rules (forward or backward chaining) to reach conclusions; it can explain its reasoning. Examples: MYCIN (blood infections), DENDRAL (chemistry), XCON.</div>
+<p>Components: knowledge base · inference engine · working memory (facts of the current case) · explanation facility · knowledge-acquisition facility · user interface.</p>
+<table>
+<tr><th>Point</th><th>Expert system</th><th>Neural network</th></tr>
+<tr><td>Knowledge</td><td>Explicit rules from experts</td><td>Implicit, in weights learned from data</td></tr>
+<tr><td>Data needed</td><td>Little data, much expert time</td><td>Lots of (labelled) data</td></tr>
+<tr><td>Learning</td><td>None — rules must be edited by hand</td><td>Learns and adapts from examples</td></tr>
+<tr><td>Explanation</td><td>Can show the chain of rules (transparent)</td><td>Black box</td></tr>
+<tr><td>Noisy / incomplete input</td><td>Brittle</td><td>Robust, generalises</td></tr>
+<tr><td>Reasoning</td><td>Symbolic, logical</td><td>Numeric, pattern-based</td></tr>
+</table>
+<p><b>Case studies:</b> (1) <b>Loan-eligibility / tax rules or drug-interaction checking → expert system</b>: rules are known and fixed by law/policy, decisions must be explained and audited, little data. (2) <b>Recognising tumours in X-ray images or handwritten digits → neural network</b>: no one can write the rules for "what a tumour looks like", there are thousands of labelled images, and the input is noisy and high-dimensional. Hybrid <b>neuro-fuzzy / neuro-expert</b> systems combine both: rules for explanation, NN for learning.</p>
+
+<!-- ============================================================ -->
+<h2 id="pyq">18. End-term PYQ map for this unit</h2>
+<table>
+<tr><th>Question (paper)</th><th>Marks</th><th>Section</th></tr>
+<tr><td>Hopfield: working, architecture, binary &amp; bipolar patterns (CSF342 24-25)</td><td>8</td><td><a href="#hop">9</a></td></tr>
+<tr><td>What is Hopfield network? Example (CSF342 23-24)</td><td>5</td><td><a href="#hop">9</a></td></tr>
+<tr><td>Autoencoder and types; sparse autoencoder (CSF342 24-25)</td><td>8</td><td><a href="#ae">15</a></td></tr>
+<tr><td>Autoencoders in detail, advantages/disadvantages (CSF342 23-24)</td><td>10</td><td><a href="#ae">15</a></td></tr>
+<tr><td>Sequence learning; ways of sequence labelling (CSF342 24-25)</td><td>9</td><td><a href="#seq">14</a></td></tr>
+<tr><td>LSTM short note (CSF342 23-24)</td><td>5</td><td><a href="#lstm">13</a></td></tr>
+<tr><td>Gradient descent (CSF342 23-24)</td><td>5</td><td><a href="#gd">5</a></td></tr>
+<tr><td>Cognitron vs Neocognitron (CSF342 23-24)</td><td>10</td><td><a href="#cog">10</a></td></tr>
+<tr><td>CNN with diagram; compare with RNN (CSF342 23-24)</td><td>10</td><td><a href="#cnn">11</a></td></tr>
+<tr><td>Multilayer feed-forward NN: architecture, use, limitations (CSF342 23-24; EEF457)</td><td>10</td><td><a href="#mlp">3</a></td></tr>
+<tr><td>SOM / Kohonen network (CSF342 23-24)</td><td>10</td><td><a href="#som">7</a></td></tr>
+<tr><td>RBF: architecture, applications (CSF342 23-24)</td><td>10</td><td><a href="#rbf">8</a></td></tr>
+<tr><td>Multi-layer perceptron with examples (CSF342 23-24; CSF649)</td><td>10</td><td><a href="#mlp">3</a></td></tr>
+<tr><td>Short notes: SLP, MLP, competitive learning, reinforcement learning (CSF649)</td><td>8</td><td><a href="#slp">2</a>, <a href="#mlp">3</a>, <a href="#comp">6</a>, <a href="#rl">16</a></td></tr>
+<tr><td>ANN, multilayer FF, recurrent networks; one-to-many vs many-to-many RNN (CSF649)</td><td>15</td><td><a href="#types">1</a>, <a href="#rnn">12</a></td></tr>
+<tr><td>Forward vs backward propagation; perceptron vs neuron (CSF649)</td><td>15</td><td><a href="#bp">4</a></td></tr>
+<tr><td>Expert system vs neural network with case studies (CSF649)</td><td>15</td><td><a href="#es">17</a></td></tr>
+<tr><td>Derive back propagation (EEF457)</td><td>10</td><td><a href="#bp">4</a></td></tr>
+<tr><td>Perceptron learning for XOR (EEF457)</td><td>10</td><td><a href="#slp">2</a></td></tr>
+<tr><td>Activation functions incl. softmax with graphs (CSF649) — see Unit 3 §4; softmax(z)<sub>k</sub> = e<sup>z<sub>k</sub></sup>/Σ e<sup>z<sub>j</sub></sup>, e.g. (2, 1, 0.1) → (0.659, 0.242, 0.099)</td><td>15</td><td><a href="unit-3-neural-networks.html#act">U3 §4</a></td></tr>
+</table>
+<div class="tip">End-term pattern (CSF342 2024-25): 3 hours, 100 marks — Section 1 any 5 of 6 × 8; Section 2 any 4 of 5 × 15. Units 1–3 topics (defuzzification, biological neuron, activation functions, soft computing) still appear, so revise those notes too.</div>
+
+<footer>
+Go deeper: Fausett, <i>Fundamentals of Neural Networks</i> ch. 3 (Hopfield, associative memory), ch. 4 (Kohonen, competitive nets), ch. 6 (backprop); Goodfellow, Bengio &amp; Courville, <i>Deep Learning</i> (free at deeplearningbook.org) ch. 9 (CNN), 10 (RNN/LSTM), 14 (autoencoders). Video: NPTEL <i>Fuzzy Logic and Neural Networks</i>, Prof. D. K. Pratihar (<a href="https://onlinecourses.nptel.ac.in/noc22_ge04/preview">course page</a>).<br>
+Stuck? Ask Claude: "give me a 2-2-1 backprop step with different weights and check my δ's", or "store two patterns in a Hopfield net and test a noisy one".
+</footer>
+</main>
+<script src="../assets/diagrams.js"></script>
+<script src="../assets/plots.js"></script>
+</body>
+</html>

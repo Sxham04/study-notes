@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 5 Notes — Fuzzy Logic &amp; Neural Network</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Fuzzy Logic &amp; Neural Network · CSN441 · Unit 5 (End-term syllabus)</div>
+  <h1>Reasoning, Uncertainty &amp; Fuzzy Inference</h1>
+  <p class="src">No course slides for this unit were provided, so the scope is built from the DIT end-term papers (CSF342 2023-24 &amp; 2024-25, CSF649 2024-25, EEF457 2023-24) and standard texts: Russell &amp; Norvig, <i>Artificial Intelligence: A Modern Approach</i> (logic, inference rules, probability, Bayesian networks); Klir &amp; Yuan and Ross, <i>Fuzzy Logic with Engineering Applications</i> (approximate reasoning, fuzzy inference systems). Every numerical was recomputed by script. Back: <a href="unit-4-nn-architectures.html">Unit 4</a> · Fuzzy basics: <a href="unit-2-fuzzy-logic.html">Unit 2</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#reason">Reasoning &amp; its types</a></li>
+  <li><a href="#ded">Deductive vs inductive reasoning</a></li>
+  <li><a href="#pl">Propositional logic &amp; connectives</a></li>
+  <li><a href="#inf">Rules of inference</a></li>
+  <li><a href="#quant">Predicate logic &amp; quantifiers</a></li>
+  <li><a href="#unc">Uncertainty</a></li>
+  <li><a href="#prob">Probability: prior, posterior</a></li>
+  <li><a href="#bayes">Bayes' theorem</a></li>
+  <li><a href="#bbn">Bayesian belief network</a></li>
+  <li><a href="#ar">Approximate (fuzzy) reasoning</a></li>
+  <li><a href="#fis">Fuzzy inference system</a></li>
+  <li><a href="#fc">Fuzzy control; pros &amp; cons of fuzzy logic</a></li>
+  <li><a href="#fnn">Fuzzy logic vs neural networks</a></li>
+  <li><a href="#pyq">End-term PYQ map</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="reason">1. Reasoning and its types</h2>
+<div class="def"><b>Reasoning:</b> the mental (or computational) process of drawing logical <b>conclusions</b> and making predictions from available <b>knowledge, facts and beliefs</b>. In AI, reasoning is how a system uses its knowledge base to infer new facts that are not stored explicitly.</div>
+<p><b>Principle of reasoning:</b> start from premises that are accepted as true, apply valid <b>rules of inference</b>, and every conclusion reached is justified by those premises. A reasoning step is <b>valid</b> if the conclusion must be true whenever the premises are true; it is <b>sound</b> if it is valid <i>and</i> the premises really are true.</p>
+<table>
+<tr><th>Type</th><th>Idea</th><th>Example</th></tr>
+<tr><td><b>Deductive</b></td><td>General rule → specific conclusion; certain</td><td>All men are mortal; Socrates is a man ⇒ Socrates is mortal</td></tr>
+<tr><td><b>Inductive</b></td><td>Specific observations → general rule; probable</td><td>Every swan I have seen is white ⇒ all swans are white</td></tr>
+<tr><td><b>Abductive</b></td><td>Observation → most likely explanation</td><td>The grass is wet ⇒ it probably rained</td></tr>
+<tr><td><b>Common-sense</b></td><td>Informal, from experience</td><td>Touching a hot pan burns ⇒ don't touch</td></tr>
+<tr><td><b>Monotonic</b></td><td>Adding knowledge never withdraws a conclusion</td><td>Mathematical proofs</td></tr>
+<tr><td><b>Non-monotonic</b></td><td>New knowledge can withdraw a conclusion</td><td>Birds fly; Tweety is a bird ⇒ flies… until we learn Tweety is a penguin</td></tr>
+<tr><td><b>Approximate (fuzzy)</b></td><td>Imprecise premises → imprecise conclusion</td><td>If tomato is red then ripe; tomato is very red ⇒ very ripe (§10)</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="ded">2. Deductive vs inductive reasoning (PYQ CSF342 Q1.1)</h2>
+<table>
+<tr><th>Point</th><th>Deductive</th><th>Inductive</th></tr>
+<tr><td>Direction</td><td><b>Top-down</b>: general → specific</td><td><b>Bottom-up</b>: specific → general</td></tr>
+<tr><td>Starts from</td><td>Premises / general rules</td><td>Observations / examples</td></tr>
+<tr><td>Conclusion</td><td><b>Certain</b> if premises are true (valid)</td><td><b>Probable</b>; may be wrong even if premises are true</td></tr>
+<tr><td>New knowledge?</td><td>No — conclusion is already contained in the premises</td><td>Yes — generalises beyond the data</td></tr>
+<tr><td>Falsified by one counter-example?</td><td>Not if the argument is valid and premises hold</td><td>Yes (one black swan)</td></tr>
+<tr><td>Used in</td><td>Mathematics, logic, rule-based expert systems</td><td>Science, machine learning, neural networks</td></tr>
+<tr><td>Example</td><td>All mammals have lungs; a whale is a mammal ⇒ a whale has lungs</td><td>The sun has risen in the east every day ⇒ it always rises in the east</td></tr>
+</table>
+<div class="tip">Link to the course: a fuzzy/expert rule base reasons <i>deductively</i> (rules → conclusion); a neural network learns <i>inductively</i> (examples → general mapping).</div>
+
+<!-- ============================================================ -->
+<h2 id="pl">3. Propositional logic (PL) and connectives</h2>
+<div class="def"><b>Propositional logic:</b> the simplest form of logic, in which knowledge is represented by <b>propositions</b> — declarative statements that are either <b>true (T)</b> or <b>false (F)</b>, never both — combined with logical connectives. It is also called Boolean or sentential logic.</div>
+<ul>
+  <li>"It is raining" (P), "5 is prime" — propositions. "Close the door!", "What time is it?", "x + 2 = 5" — <b>not</b> propositions.</li>
+  <li><b>Atomic</b> proposition: one symbol (P, Q). <b>Compound</b>: atoms joined by connectives, e.g. (P ∧ Q) → R.</li>
+  <li><b>Tautology</b>: always true (P ∨ ¬P). <b>Contradiction</b>: always false (P ∧ ¬P). <b>Contingency</b>: sometimes true.</li>
+</ul>
+<h3>The five connectives</h3>
+<table>
+<tr><th>Connective</th><th>Symbol</th><th>Read as</th><th>True when</th><th>Example (P = "it rains", Q = "I take an umbrella")</th></tr>
+<tr><td>Negation</td><td>¬P</td><td>not P</td><td>P is false</td><td>It does not rain</td></tr>
+<tr><td>Conjunction</td><td>P ∧ Q</td><td>P and Q</td><td>both true</td><td>It rains and I take an umbrella</td></tr>
+<tr><td>Disjunction</td><td>P ∨ Q</td><td>P or Q</td><td>at least one true</td><td>It rains or I take an umbrella</td></tr>
+<tr><td>Implication</td><td>P → Q</td><td>if P then Q</td><td>false <b>only</b> when P = T, Q = F</td><td>If it rains then I take an umbrella</td></tr>
+<tr><td>Biconditional</td><td>P ↔ Q</td><td>P if and only if Q</td><td>both have the same value</td><td>I take an umbrella iff it rains</td></tr>
+</table>
+<h3>Truth table</h3>
+<table class="mono">
+<tr><th class="c">P</th><th class="c">Q</th><th class="c">¬P</th><th class="c">P∧Q</th><th class="c">P∨Q</th><th class="c">P→Q</th><th class="c">P↔Q</th></tr>
+<tr><td class="c">T</td><td class="c">T</td><td class="c">F</td><td class="c">T</td><td class="c">T</td><td class="c">T</td><td class="c">T</td></tr>
+<tr><td class="c">T</td><td class="c">F</td><td class="c">F</td><td class="c">F</td><td class="c">T</td><td class="c">F</td><td class="c">F</td></tr>
+<tr><td class="c">F</td><td class="c">T</td><td class="c">T</td><td class="c">F</td><td class="c">T</td><td class="c">T</td><td class="c">F</td></tr>
+<tr><td class="c">F</td><td class="c">F</td><td class="c">T</td><td class="c">F</td><td class="c">F</td><td class="c">T</td><td class="c">T</td></tr>
+</table>
+<p><b>Precedence:</b> ¬ (highest), ∧, ∨, →, ↔ (lowest). So ¬P ∨ Q ∧ R means (¬P) ∨ (Q ∧ R).</p>
+<h3>Useful equivalences</h3>
+<table>
+<tr><th>Law</th><th>Equivalence</th></tr>
+<tr><td>Implication</td><td>P → Q ≡ ¬P ∨ Q</td></tr>
+<tr><td>Contrapositive</td><td>P → Q ≡ ¬Q → ¬P (converse Q → P and inverse ¬P → ¬Q are <b>not</b> equivalent)</td></tr>
+<tr><td>Biconditional</td><td>P ↔ Q ≡ (P → Q) ∧ (Q → P)</td></tr>
+<tr><td>De Morgan</td><td>¬(P ∧ Q) ≡ ¬P ∨ ¬Q; ¬(P ∨ Q) ≡ ¬P ∧ ¬Q</td></tr>
+<tr><td>Double negation</td><td>¬¬P ≡ P</td></tr>
+<tr><td>Distributive</td><td>P ∧ (Q ∨ R) ≡ (P ∧ Q) ∨ (P ∧ R)</td></tr>
+</table>
+<h3>Worked example — truth value of a compound proposition</h3>
+<p>Show (P → Q) ∧ P → Q is a tautology:</p>
+<table class="mono">
+<tr><th class="c">P</th><th class="c">Q</th><th class="c">P→Q</th><th class="c">(P→Q)∧P</th><th class="c">… → Q</th></tr>
+<tr><td class="c">T</td><td class="c">T</td><td class="c">T</td><td class="c">T</td><td class="c">T</td></tr>
+<tr><td class="c">T</td><td class="c">F</td><td class="c">F</td><td class="c">F</td><td class="c">T</td></tr>
+<tr><td class="c">F</td><td class="c">T</td><td class="c">T</td><td class="c">F</td><td class="c">T</td></tr>
+<tr><td class="c">F</td><td class="c">F</td><td class="c">T</td><td class="c">F</td><td class="c">T</td></tr>
+</table>
+<p>Last column all T ⇒ tautology. This is exactly <b>modus ponens</b>.</p>
+<p><b>Limitations of PL:</b> cannot express "all", "some", or relations between objects ("every student likes some subject") — that needs predicate logic (§5).</p>
+
+<!-- ============================================================ -->
+<h2 id="inf">4. Rules of inference (PYQ CSF342 Q1.2)</h2>
+<div class="def"><b>Rule of inference:</b> a template that produces a new, valid conclusion from given premises. Written as premises above a line, conclusion below (∴ = therefore). Each rule corresponds to a tautology.</div>
+<table>
+<tr><th>Rule</th><th>Form</th><th>Example</th></tr>
+<tr><td><b>Modus ponens</b></td><td>P → Q, P ∴ Q</td><td>If it rains the road is wet. It rains. ∴ The road is wet.</td></tr>
+<tr><td><b>Modus tollens</b></td><td>P → Q, ¬Q ∴ ¬P</td><td>If it rains the road is wet. The road is not wet. ∴ It did not rain.</td></tr>
+<tr><td><b>Hypothetical syllogism</b></td><td>P → Q, Q → R ∴ P → R</td><td>If I study I pass; if I pass I graduate. ∴ If I study I graduate.</td></tr>
+<tr><td><b>Disjunctive syllogism</b></td><td>P ∨ Q, ¬P ∴ Q</td><td>The light is red or green. It is not red. ∴ It is green.</td></tr>
+<tr><td><b>Addition</b></td><td>P ∴ P ∨ Q</td><td>Ram is a student. ∴ Ram is a student or a teacher.</td></tr>
+<tr><td><b>Simplification</b></td><td>P ∧ Q ∴ P</td><td>It is cold and windy. ∴ It is cold.</td></tr>
+<tr><td><b>Conjunction</b></td><td>P, Q ∴ P ∧ Q</td><td>It is cold. It is windy. ∴ It is cold and windy.</td></tr>
+<tr><td><b>Resolution</b></td><td>P ∨ Q, ¬P ∨ R ∴ Q ∨ R</td><td>Basis of automated theorem proving</td></tr>
+</table>
+<h3>Proof of modus tollens by truth table</h3>
+<table class="mono">
+<tr><th class="c">P</th><th class="c">Q</th><th class="c">P→Q</th><th class="c">¬Q</th><th class="c">¬P</th><th>premises both T?</th></tr>
+<tr><td class="c">T</td><td class="c">T</td><td class="c">T</td><td class="c">F</td><td class="c">F</td><td>no</td></tr>
+<tr><td class="c">T</td><td class="c">F</td><td class="c">F</td><td class="c">T</td><td class="c">F</td><td>no</td></tr>
+<tr><td class="c">F</td><td class="c">T</td><td class="c">T</td><td class="c">F</td><td class="c">T</td><td>no</td></tr>
+<tr><td class="c">F</td><td class="c">F</td><td class="c">T</td><td class="c">T</td><td class="c"><b>T</b></td><td><b>yes → conclusion ¬P is T</b></td></tr>
+</table>
+<p>Only row 4 has both premises true, and there ¬P is true ⇒ the rule is valid. Same method proves disjunctive syllogism (only row P = F, Q = T has P ∨ Q and ¬P true, and there Q = T) and simplification (only row P = Q = T has P ∧ Q true, and there P = T).</p>
+<h3>Chained example</h3>
+<p>Premises: (1) We go swimming or we watch a film: W ∨ F. (2) We did not watch a film: ¬F. (3) If it rains, we do not swim: R → ¬W. Show that it did not rain.</p>
+<ol class="steps">
+  <li>From (1) W ∨ F and (2) ¬F, by <b>disjunctive syllogism</b>: W.</li>
+  <li>W is the same as ¬(¬W). From (3) R → ¬W and ¬(¬W), by <b>modus tollens</b>: ¬R — it did not rain.</li>
+  <li>From W and ¬R, by <b>conjunction</b>: W ∧ ¬R; by <b>simplification</b> either part can be recovered again.</li>
+</ol>
+<div class="tip">Fallacies examiners like: <b>affirming the consequent</b> (P → Q, Q ∴ P — invalid) and <b>denying the antecedent</b> (P → Q, ¬P ∴ ¬Q — invalid). Contrast them with modus ponens/tollens.</div>
+
+<!-- ============================================================ -->
+<h2 id="quant">5. Predicate logic and quantifiers</h2>
+<p><b>First-order predicate logic</b> adds objects, predicates and quantifiers: Student(x), Likes(x, y).</p>
+<ul>
+  <li><b>Universal quantifier ∀</b> — "for all": ∀x Student(x) → Studies(x) ("every student studies"). True only if true for every x.</li>
+  <li><b>Existential quantifier ∃</b> — "there exists": ∃x Student(x) ∧ Topper(x) ("some student is a topper"). True if true for at least one x.</li>
+  <li>Negation: ¬∀x P(x) ≡ ∃x ¬P(x); ¬∃x P(x) ≡ ∀x ¬P(x).</li>
+</ul>
+<h3>Fuzzy quantifiers — numerical (PYQ CSF649 Q1.5)</h3>
+<p>P(x) = "x is tall": P(x<sub>1</sub>) = 0.8, P(x<sub>2</sub>) = 0.6, P(x<sub>3</sub>) = 0.3.</p>
+<ul>
+  <li><b>Universal</b> (all are tall) = min over x = min(0.8, 0.6, 0.3) = <b>0.3</b> — "for all" is a big AND.</li>
+  <li><b>Existential</b> (at least one is tall) = max over x = max(0.8, 0.6, 0.3) = <b>0.8</b> — "there exists" is a big OR.</li>
+</ul>
+<table>
+<tr><th>Universal ∀</th><th>Existential ∃</th></tr>
+<tr><td>Statement holds for <b>every</b> element</td><td>Holds for <b>at least one</b> element</td></tr>
+<tr><td>Crisp: one counter-example makes it false</td><td>Crisp: one example makes it true</td></tr>
+<tr><td>Fuzzy truth = min</td><td>Fuzzy truth = max</td></tr>
+<tr><td>"All students in the class are tall" = 0.3</td><td>"Some student in the class is tall" = 0.8</td></tr>
+</table>
+<p class="src">See also Unit 2 §11 for fuzzy propositions and quantifiers.</p>
+
+<!-- ============================================================ -->
+<h2 id="unc">6. Uncertainty (PYQ CSF342 Q2.2b)</h2>
+<div class="def"><b>Uncertainty:</b> the situation in which an agent does not know for sure whether a fact is true or what the outcome of an action will be, because its knowledge is incomplete, imprecise, noisy or unreliable. Classical logic cannot handle it, since every statement there must be exactly true or false.</div>
+<h3>Sources of uncertainty</h3>
+<ul>
+  <li><b>Incomplete knowledge</b> — not all facts are known (a doctor cannot test everything).</li>
+  <li><b>Unreliable / noisy data</b> — sensor errors, measurement errors.</li>
+  <li><b>Vague, imprecise language</b> — "tall", "hot", "high fever" (handled by <b>fuzzy logic</b>).</li>
+  <li><b>Randomness</b> — the outcome itself is a chance event (dice, weather).</li>
+  <li><b>Theoretical ignorance / laziness</b> — the full rule set is too large to write ("toothache → cavity ∨ gum problem ∨ abscess ∨ …").</li>
+  <li><b>Conflicting expert opinions</b>, changes in the environment.</li>
+</ul>
+<h3>Ways to handle uncertainty</h3>
+<table>
+<tr><th>Method</th><th>Handles</th></tr>
+<tr><td>Probability theory, Bayes' rule, Bayesian networks</td><td>Randomness, degree of belief</td></tr>
+<tr><td>Certainty factors (MYCIN), CF ∈ [−1, 1]</td><td>Expert confidence in rules</td></tr>
+<tr><td>Dempster–Shafer theory (belief, plausibility)</td><td>Ignorance — belief need not sum to 1</td></tr>
+<tr><td>Fuzzy logic</td><td>Vagueness — degree of membership</td></tr>
+<tr><td>Non-monotonic / default reasoning</td><td>Assumptions that may be withdrawn</td></tr>
+</table>
+<p class="src">Fuzziness vs probability (Unit 2 §5): probability measures how likely a crisp event is; membership measures how much an object belongs to a vague set.</p>
+
+<!-- ============================================================ -->
+<h2 id="prob">7. Probability basics — prior and posterior</h2>
+<ul>
+  <li>Probability of event A: 0 ≤ P(A) ≤ 1; P(A) + P(¬A) = 1.</li>
+  <li><b>Joint</b> probability P(A ∧ B) = P(A, B). <b>Conditional</b>: <span class="eq">P(A | B) = P(A ∧ B) / P(B)</span></li>
+  <li><b>Product rule</b>: P(A ∧ B) = P(A | B) P(B) = P(B | A) P(A).</li>
+  <li><b>Total probability</b>: P(B) = P(B | A)P(A) + P(B | ¬A)P(¬A).</li>
+  <li><b>Independence</b>: P(A ∧ B) = P(A)P(B), i.e. P(A | B) = P(A).</li>
+</ul>
+<h3>Prior vs posterior probability</h3>
+<table>
+<tr><th>Prior probability P(H)</th><th>Posterior probability P(H | E)</th></tr>
+<tr><td>Belief in a hypothesis <b>before</b> seeing the evidence</td><td>Updated belief <b>after</b> taking the evidence into account</td></tr>
+<tr><td>Unconditional</td><td>Conditional on evidence E</td></tr>
+<tr><td>From past data / general knowledge</td><td>Computed by Bayes' theorem from prior + likelihood</td></tr>
+<tr><td>Example: P(cough disease) = 1/20 000 for any patient</td><td>Example: P(cough disease | fever) = 0.00094 for a patient who has fever</td></tr>
+<tr><td>Fixed for the population</td><td>Changes as more evidence arrives (today's posterior = tomorrow's prior)</td></tr>
+</table>
+<p>The other two terms: <b>likelihood</b> P(E | H) — how probable the evidence is if H is true; <b>evidence / marginal</b> P(E) — total probability of the evidence.</p>
+
+<!-- ============================================================ -->
+<h2 id="bayes">8. Bayes' theorem</h2>
+<div class="eq">P(H | E) = P(E | H) · P(H) / P(E) &nbsp;&nbsp;&nbsp; posterior = likelihood × prior / evidence</div>
+<p><b>Derivation:</b> by the product rule P(H ∧ E) = P(H | E)P(E) = P(E | H)P(H); divide by P(E). It lets us find P(cause | effect), which is hard to measure, from P(effect | cause), which is easy to measure.</p>
+<h3>Worked numerical (PYQ CSF342 2024-25 Q2.2a)</h3>
+<p>Disease "cough" causes fever 75% of the time; P(cough) = 1/20 000; P(fever) = 4%. Find the probability that a patient with fever has the cough disease.</p>
+<ol class="steps">
+  <li>Let H = patient has cough disease, E = patient has fever.</li>
+  <li>Given: P(E | H) = 0.75, P(H) = 1/20 000 = 0.00005, P(E) = 0.04.</li>
+  <li>P(H | E) = (0.75 × 0.00005) / 0.04 = 0.0000375 / 0.04 = <b>0.0009375</b>.</li>
+  <li>So about <b>1 in 1067</b> patients with fever has the cough disease (≈ 0.094%).</li>
+</ol>
+<p><b>Interpretation:</b> even though the disease causes fever 75% of the time, the disease is so rare (small prior) and fever so common that a fever alone is weak evidence. This is why the prior matters.</p>
+<h3>Second example (with total probability)</h3>
+<p>1% of people have a disease. A test detects it 90% of the time (P(+ | D) = 0.9) and gives a false positive 5% of the time (P(+ | ¬D) = 0.05). P(+) = 0.9(0.01) + 0.05(0.99) = 0.0585. P(D | +) = 0.009 / 0.0585 = <b>0.154</b> — only 15% of positives are really ill.</p>
+<p><b>Applications:</b> medical diagnosis, spam filtering (naïve Bayes), fault diagnosis, weather forecasting, robot localisation.</p>
+
+<!-- ============================================================ -->
+<h2 id="bbn">9. Bayesian belief network (BBN) (PYQ CSF342 Q2.3a)</h2>
+<div class="def"><b>Bayesian belief network:</b> a probabilistic graphical model that represents a set of random variables and their conditional dependencies by a <b>directed acyclic graph (DAG)</b>. Each node is a variable; each arrow means "directly influences"; each node carries a <b>conditional probability table (CPT)</b> P(X | Parents(X)). Also called a Bayes network, belief network or causal network.</div>
+<h3>Principle</h3>
+<ul>
+  <li>Each variable is <b>conditionally independent of its non-descendants given its parents</b>.</li>
+  <li>So the full joint distribution factorises into small local tables: <span class="eq">P(X<sub>1</sub>, …, X<sub>n</sub>) = Π<sub>i</sub> P(X<sub>i</sub> | Parents(X<sub>i</sub>))</span></li>
+  <li>This needs far fewer numbers than the full joint table (2<sup>n</sup> − 1 entries for n Boolean variables).</li>
+</ul>
+<h3>Classic example — burglar alarm (Pearl / Russell–Norvig)</h3>
+<p>Harry has an alarm that goes off on a burglary (B) and sometimes on an earthquake (E). Neighbours John (J) and Mary (M) call when they hear it.</p>
+<figure><svg viewBox="0 0 520 300" width="520" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="12" role="img" aria-label="Burglary alarm Bayesian network">
+<defs><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<g stroke="#1d1d1f"><ellipse cx="130" cy="40" rx="62" ry="20" fill="#e1f0f1"/><ellipse cx="390" cy="40" rx="62" ry="20" fill="#e1f0f1"/><ellipse cx="260" cy="135" rx="50" ry="20" fill="#f6e7dc"/><ellipse cx="130" cy="230" rx="62" ry="20" fill="#e1f0f1"/><ellipse cx="390" cy="230" rx="62" ry="20" fill="#e1f0f1"/></g>
+<text x="130" y="44" text-anchor="middle">Burglary B</text><text x="390" y="44" text-anchor="middle">Earthquake E</text><text x="260" y="139" text-anchor="middle">Alarm A</text><text x="130" y="234" text-anchor="middle">JohnCalls J</text><text x="390" y="234" text-anchor="middle">MaryCalls M</text>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#ab)"><path d="M160,58L228,118"/><path d="M360,58L292,118"/><path d="M230,151L160,212"/><path d="M290,151L360,212"/></g>
+<text x="130" y="76" text-anchor="middle" font-size="11">P(B) = 0.001</text><text x="390" y="76" text-anchor="middle" font-size="11">P(E) = 0.002</text>
+<text x="260" y="175" text-anchor="middle" font-size="10.5">P(A|B,E): TT .95 · TF .94 · FT .29 · FF .001</text>
+<text x="130" y="268" text-anchor="middle" font-size="11">P(J|A) = .90, P(J|¬A) = .05</text><text x="390" y="268" text-anchor="middle" font-size="11">P(M|A) = .70, P(M|¬A) = .01</text></svg>
+<figcaption>DAG + CPTs. 10 numbers instead of 2<sup>5</sup> − 1 = 31 for the full joint.</figcaption></figure>
+<p><b>Q1. Probability that the alarm sounds, both call, but there is neither a burglary nor an earthquake:</b></p>
+<p>P(J, M, A, ¬B, ¬E) = P(J | A) P(M | A) P(A | ¬B, ¬E) P(¬B) P(¬E) = 0.90 × 0.70 × 0.001 × 0.999 × 0.998 = <b>0.00063</b>.</p>
+<p><b>Q2. Given both John and Mary call, what is the probability of a burglary?</b> (inference by enumeration — sum out A and E)</p>
+<p>P(B, J, M) = Σ<sub>E,A</sub> P(B)P(E)P(A|B,E)P(J|A)P(M|A) = 0.000592; P(¬B, J, M) = 0.001492.<br>
+P(B | J, M) = 0.000592 / (0.000592 + 0.001492) = <b>0.284</b>. Prior was 0.001 — the evidence raised belief in a burglary about 284 times.</p>
+<h3>Working (steps to write)</h3>
+<ol class="steps">
+  <li>Identify the variables and draw arrows from causes to effects (DAG, no cycles).</li>
+  <li>Fill in a CPT for each node given its parents (root nodes get priors).</li>
+  <li>Write the joint as the product of the CPT entries.</li>
+  <li>For a query P(X | evidence), sum the joint over the hidden variables and normalise (enumeration; or variable elimination, or sampling for big nets).</li>
+</ol>
+<p><b>Applications:</b> medical diagnosis, spam filtering, fault diagnosis, risk analysis, gene networks, decision support.</p>
+
+<!-- ============================================================ -->
+<h2 id="ar">10. Approximate (fuzzy) reasoning (PYQ CSF649 Q1.6)</h2>
+<div class="def"><b>Approximate reasoning:</b> the process of drawing an imprecise conclusion from imprecise premises using fuzzy sets, fuzzy rules (implications) and the <b>compositional rule of inference</b>. It is how humans reason with vague words: "if the tomato is red then it is ripe; this tomato is very red ⇒ it is very ripe".</div>
+<h3>Types of approximate reasoning (Zadeh)</h3>
+<table>
+<tr><th>Type</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><b>Categorical</b></td><td>Premises/conclusion use fuzzy predicates but no fuzzy quantifiers or probabilities</td><td>Carole is very young; Carole and Mary are about the same age ⇒ Mary is more or less young</td></tr>
+<tr><td><b>Qualitative</b></td><td>Input–output relation described by fuzzy if–then rules (fuzzy controllers)</td><td>If pressure is high then volume is small</td></tr>
+<tr><td><b>Syllogistic</b></td><td>Premises contain fuzzy quantifiers</td><td>Most students are young; most young are single ⇒ most² students are single</td></tr>
+<tr><td><b>Dispositional</b></td><td>Premises are dispositions — usually-true statements with an implicit "usually"</td><td>Snow is (usually) white</td></tr>
+</table>
+<h3>Key techniques</h3>
+<ol>
+  <li><b>Linguistic variables</b> and hedges ("very", "more or less" → μ², √μ).</li>
+  <li><b>Fuzzy implication</b> R = A → B: Zadeh max-min, Mamdani min, Larsen product (Unit 2 §12).</li>
+  <li><b>Compositional rule of inference</b>: B′ = A′ ∘ R (max-min composition).</li>
+  <li><b>Generalized modus ponens (GMP)</b>: premise "x is A′", rule "if x is A then y is B" ⇒ "y is B′", B′ = A′ ∘ R.</li>
+  <li><b>Generalized modus tollens (GMT)</b>: "y is B′", rule "if x is A then y is B" ⇒ "x is A′", A′ = R ∘ B′.</li>
+  <li><b>Generalized hypothetical syllogism</b>: A → B, B → C ⇒ A → C.</li>
+  <li>Aggregation of many rules and <b>defuzzification</b> (fuzzy inference system, §11).</li>
+</ol>
+<table>
+<tr><th></th><th>Crisp modus ponens</th><th>Generalized modus ponens</th></tr>
+<tr><td>Premise</td><td>x is A</td><td>x is A′ (similar to A)</td></tr>
+<tr><td>Rule</td><td>if x is A then y is B</td><td>if x is A then y is B</td></tr>
+<tr><td>Conclusion</td><td>y is B</td><td>y is B′ = A′ ∘ (A → B)</td></tr>
+<tr><td>Match needed</td><td>Exact</td><td>Partial — degree of match carries over</td></tr>
+</table>
+<h3>Worked numerical — GMP with Mamdani implication</h3>
+<p>X = {x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>}, Y = {y<sub>1</sub>, y<sub>2</sub>}. A = {1/x<sub>1</sub>, 0.6/x<sub>2</sub>, 0.2/x<sub>3</sub>}, B = {0.4/y<sub>1</sub>, 1/y<sub>2</sub>}. Rule: if x is A then y is B. Given "x is A′", A′ = {0.8/x<sub>1</sub>, 1/x<sub>2</sub>, 0.3/x<sub>3</sub>}. Find B′.</p>
+<ol class="steps">
+  <li>Relation by Mamdani (min) implication, R(x, y) = min(μ<sub>A</sub>(x), μ<sub>B</sub>(y)):
+<pre>        y1   y2
+R = x1 [0.4  1.0]
+    x2 [0.4  0.6]
+    x3 [0.2  0.2]</pre></li>
+  <li>B′(y) = max<sub>x</sub> min(A′(x), R(x, y)):<br>
+  B′(y<sub>1</sub>) = max(min(0.8,0.4), min(1,0.4), min(0.3,0.2)) = max(0.4, 0.4, 0.2) = <b>0.4</b><br>
+  B′(y<sub>2</sub>) = max(min(0.8,1), min(1,0.6), min(0.3,0.2)) = max(0.8, 0.6, 0.2) = <b>0.8</b></li>
+  <li>B′ = {0.4/y<sub>1</sub>, 0.8/y<sub>2</sub>}. Check: with A′ = A the same steps give B′ = {0.4, 1} = B — GMP reduces to ordinary modus ponens.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="fis">11. Fuzzy inference system (FIS) / fuzzy rule-based system</h2>
+<div class="def"><b>Fuzzy inference system:</b> a system that maps crisp inputs to crisp outputs using fuzzy set theory: it <b>fuzzifies</b> the inputs, evaluates a base of fuzzy <b>IF–THEN rules</b>, <b>aggregates</b> the rule outputs, and <b>defuzzifies</b> the result. It is the core of every fuzzy controller and fuzzy expert system.</div>
+<figure class="flow" data-flow='["Crisp input","","Fuzzification","μ values","Inference engine","fuzzy output","Defuzzification","","Crisp output"]'><figcaption>FIS pipeline. The inference engine uses the knowledge base = rule base + database (MF definitions).</figcaption></figure>
+<h3>Components (PYQ CSF649 Q1.1, CSF342 Q2.1a)</h3>
+<table>
+<tr><th>Component</th><th>Function</th><th>Example (fan speed controller)</th></tr>
+<tr><td><b>Fuzzification interface</b></td><td>Converts each crisp input into membership degrees of the linguistic terms</td><td>Temperature 28 °C → Warm 0.6, Hot 0.4</td></tr>
+<tr><td><b>Rule base</b></td><td>Set of IF–THEN rules from experts</td><td>IF temp is Hot THEN speed is High</td></tr>
+<tr><td><b>Database</b></td><td>Defines the MFs of every linguistic term and the universes</td><td>Hot = trapezoid(25, 32, 40, 40)</td></tr>
+<tr><td><b>Inference engine (decision-making unit)</b></td><td>Computes each rule's firing strength (AND = min, OR = max), applies implication (clip/scale the consequent) and aggregates all rules (max)</td><td>Speed High clipped at 0.4</td></tr>
+<tr><td><b>Defuzzification interface</b></td><td>Converts the aggregated fuzzy set into one crisp value (CoG, MoM, CoS, weighted average — Unit 2 §13)</td><td>Speed = 62%</td></tr>
+</table>
+<h3>Functionality — five steps of Mamdani inference</h3>
+<ol class="steps">
+  <li><b>Fuzzify inputs</b> — find μ of each input in each relevant fuzzy set.</li>
+  <li><b>Apply fuzzy operators</b> in the antecedent — AND → min, OR → max — to get the rule's firing strength α.</li>
+  <li><b>Apply implication</b> — cut (min, Mamdani) or scale (product, Larsen) the consequent MF at α.</li>
+  <li><b>Aggregate</b> all rule outputs into one fuzzy set — max.</li>
+  <li><b>Defuzzify</b> — e.g. centroid.</li>
+</ol>
+<p><b>Fuzzification</b> matters because rules are written in words; it measures how far each crisp reading fits each word, letting several rules fire partly at once (smooth control). <b>Defuzzification</b> matters because actuators (a motor, a valve) need one number, not a fuzzy set.</p>
+
+<h3>Worked example — washing machine (Mamdani and Sugeno)</h3>
+<p>Inputs Dirt d ∈ [0, 100] and Grease g ∈ [0, 100], with Small(u) = 1 − u/100, Large(u) = u/100. Output wash time t ∈ [0, 60] min with Short(t) = 1 − t/60, Long(t) = t/60. Rules:</p>
+<ul><li>R1: IF dirt is Large AND grease is Large THEN time is Long.</li><li>R2: IF dirt is Small OR grease is Small THEN time is Short.</li></ul>
+<p>Inputs: d = 60, g = 30.</p>
+<ol class="steps">
+  <li>Fuzzify: Dirt Small 0.4, Large 0.6; Grease Small 0.7, Large 0.3.</li>
+  <li>Firing strengths: α<sub>1</sub> = min(0.6, 0.3) = <b>0.3</b>; α<sub>2</sub> = max(0.4, 0.7) = <b>0.7</b>.</li>
+  <li>Implication (clip): Long cut at 0.3, Short cut at 0.7.</li>
+  <li>Aggregate (max): μ(t) = 0.7 on [0, 18]; 1 − t/60 on [18, 42]; 0.3 on [42, 60].</li>
+  <li>Defuzzify (CoG): split into a rectangle, a trapezoid and a rectangle.
+<table class="mono">
+<tr><th>Piece</th><th>Area</th><th>∫ t μ dt</th></tr>
+<tr><td>[0,18], μ = 0.7</td><td>12.6</td><td>113.4</td></tr>
+<tr><td>[18,42], μ = 1 − t/60</td><td>12.0</td><td>340.8</td></tr>
+<tr><td>[42,60], μ = 0.3</td><td>5.4</td><td>275.4</td></tr>
+<tr><td><b>Total</b></td><td><b>30.0</b></td><td><b>729.6</b></td></tr>
+</table>
+  t* = 729.6 / 30 = <b>24.32 min</b>. (MoM: the maximum 0.7 is on [0, 18] ⇒ 9 min.)</li>
+</ol>
+<figure class="plot" data-plot='{"x":[0,60],"y":[0,1],"xl":"t (min)","yl":"µ","xt":[0,18,24.32,42,60],"w":460,"h":210,"s":[{"pts":[[0,1],[60,0]],"c":"b","l":"Short","dash":1},{"pts":[[0,0],[60,1]],"c":"c","l":"Long","dash":1},{"pts":[[0,0.7],[18,0.7],[42,0.3],[60,0.3]],"c":"a","l":"aggregated output","fill":1}],"mark":[[24.32,0,"CoG 24.32"]]}'><figcaption>Clipped and aggregated output set; centroid at 24.32 min.</figcaption></figure>
+<p><b>Sugeno version:</b> consequents are constants — R1: t = 50, R2: t = 10. Output = weighted average = (0.3 × 50 + 0.7 × 10)/(0.3 + 0.7) = <b>22 min</b>. No defuzzification step needed.</p>
+<h3>Mamdani vs Sugeno (Takagi–Sugeno–Kang)</h3>
+<table>
+<tr><th>Mamdani</th><th>Sugeno</th></tr>
+<tr><td>Consequent is a fuzzy set: "then y is High"</td><td>Consequent is a function: y = c or y = ax + by + c</td></tr>
+<tr><td>Needs defuzzification (CoG etc.)</td><td>Weighted average of rule outputs</td></tr>
+<tr><td>Intuitive, human-readable, good for expert knowledge</td><td>Computationally efficient, good for optimisation &amp; adaptive (ANFIS) control</td></tr>
+<tr><td>Output surface less smooth</td><td>Continuous output surface</td></tr>
+</table>
+<p><b>Rule-based system</b> (PYQ EEF457 Q5b): a system whose knowledge is stored as IF–THEN rules and which reasons by firing them (forward chaining: data → goal; backward chaining: goal → data). A fuzzy rule-based system is the FIS above, where rules use linguistic terms and fire to a degree.</p>
+
+<!-- ============================================================ -->
+<h2 id="fc">12. Fuzzy control; advantages and disadvantages of fuzzy logic</h2>
+<h3>Benefits of fuzzy control (PYQ EEF457 Q1d)</h3>
+<ul>
+  <li>No exact mathematical model of the plant is needed — the controller is built from expert rules.</li>
+  <li>Handles non-linear, time-varying and poorly understood systems.</li>
+  <li>Robust to noise and parameter changes; smooth control action (several rules fire partially).</li>
+  <li>Rules in plain words — easy to understand, design and modify.</li>
+  <li>Cheap to implement on microcontrollers; fast development.</li>
+  <li>Applications: washing machines, air-conditioners, camera autofocus, anti-lock brakes, the Sendai subway, cement kilns, elevator control.</li>
+</ul>
+<div class="two">
+<div><h4>Advantages of fuzzy logic (PYQ CSF342 2023-24)</h4><ul><li>Models vagueness and human reasoning</li><li>Works with imprecise, noisy input</li><li>Simple, readable rules; easy to modify</li><li>No precise model needed</li><li>Low cost, fast to build</li><li>Can be combined with NN (neuro-fuzzy)</li></ul></div>
+<div><h4>Disadvantages</h4><ul><li>Rules and MFs depend on expert knowledge; no systematic design</li><li>Cannot learn from data by itself</li><li>Hard to verify/validate; needs lots of tuning</li><li>Accuracy may be lower — results are approximate</li><li>Rule base explodes with many inputs</li><li>Not suitable where exact answers are needed</li></ul></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="fnn">13. Fuzzy logic vs neural networks (PYQ CSF342 Q1.5)</h2>
+<table>
+<tr><th>Point</th><th>Fuzzy logic</th><th>Neural network</th></tr>
+<tr><td>Based on</td><td>Human reasoning with vague words</td><td>Structure of the biological brain</td></tr>
+<tr><td>Knowledge</td><td>Explicit IF–THEN rules from experts</td><td>Implicit in weights learned from data</td></tr>
+<tr><td>Learning</td><td>No (fixed rules)</td><td>Yes (training)</td></tr>
+<tr><td>Interpretability</td><td>Transparent</td><td>Black box</td></tr>
+<tr><td>Data needed</td><td>Little</td><td>Lots</td></tr>
+<tr><td>Reasoning type</td><td>Deductive (rules → output)</td><td>Inductive (examples → mapping)</td></tr>
+<tr><td>Example</td><td>AC: IF room is hot THEN fan high</td><td>Recognising handwritten digits</td></tr>
+</table>
+<p><b>Neuro-fuzzy systems</b> (e.g. ANFIS) combine both: a fuzzy rule structure whose MF parameters are tuned by neural-network learning — interpretable <i>and</i> adaptive. Soft computing = FL + NN + GA + probabilistic reasoning (Unit 1).</p>
+
+<!-- ============================================================ -->
+<h2 id="pyq">14. End-term PYQ map for this unit</h2>
+<table>
+<tr><th>Question (paper)</th><th>Marks</th><th>Section</th></tr>
+<tr><td>Principle of reasoning; deductive vs inductive (CSF342 24-25)</td><td>8</td><td><a href="#reason">1</a>, <a href="#ded">2</a></td></tr>
+<tr><td>Modus tollens, disjunctive syllogism, simplification (CSF342 24-25)</td><td>8</td><td><a href="#inf">4</a></td></tr>
+<tr><td>Propositional logic and connectives (CSF342 24-25)</td><td>8</td><td><a href="#pl">3</a></td></tr>
+<tr><td>Soft computing; NN vs fuzzy logic (CSF342 24-25)</td><td>8</td><td><a href="#fnn">13</a> + Unit 1</td></tr>
+<tr><td>Functionality of FIS; sagittal diagram &amp; crisp max-min composition (CSF342 24-25)</td><td>15</td><td><a href="#fis">11</a> + <a href="unit-2-fuzzy-logic.html">Unit 2 §10</a></td></tr>
+<tr><td>Bayes: cough with fever; uncertainty; prior vs posterior (CSF342 24-25)</td><td>15</td><td><a href="#bayes">8</a>, <a href="#unc">6</a>, <a href="#prob">7</a></td></tr>
+<tr><td>Bayesian belief network (CSF342 24-25)</td><td>6</td><td><a href="#bbn">9</a></td></tr>
+<tr><td>Components of a fuzzy logic system; fuzzification &amp; defuzzification (CSF649)</td><td>8</td><td><a href="#fis">11</a></td></tr>
+<tr><td>Universal &amp; existential quantifier, P(x) = "x is tall" (CSF649)</td><td>8</td><td><a href="#quant">5</a></td></tr>
+<tr><td>Types of approximate reasoning; key techniques (CSF649)</td><td>8</td><td><a href="#ar">10</a></td></tr>
+<tr><td>Rule-based system; fuzzification &amp; defuzzification (EEF457)</td><td>10</td><td><a href="#fis">11</a></td></tr>
+<tr><td>Benefits of fuzzy control (EEF457)</td><td>5</td><td><a href="#fc">12</a></td></tr>
+<tr><td>Advantages &amp; disadvantages of fuzzy logic (CSF342 23-24)</td><td>5</td><td><a href="#fc">12</a></td></tr>
+</table>
+<div class="tip">Crisp max-min composition in the 2024-25 paper: R = {(x1,y1),(x1,y3),(x2,y4),(x3,y5)}, S = {(y1,z2),(y3,z2),(y4,z3)} ⇒ R∘S = {(x1,z2),(x2,z3)} — follow each arrow chain x → y → z in the sagittal diagram (x3 → y5 has no onward link). Full method in Unit 2 §10.</div>
+
+<footer>
+Go deeper: Russell &amp; Norvig, <i>AI: A Modern Approach</i> ch. 7 (propositional logic, inference rules), ch. 12–13 (uncertainty, Bayes, Bayesian networks); Ross, <i>Fuzzy Logic with Engineering Applications</i> ch. 7–8 (approximate reasoning, fuzzy rule-based systems); MathWorks "Mamdani and Sugeno fuzzy inference systems" docs. Video: NPTEL <i>Introduction to Soft Computing</i>, Prof. D. Samanta (<a href="https://onlinecourses.nptel.ac.in/noc25_cs48/preview">course page</a>), fuzzy inference weeks.<br>
+Stuck? Ask Claude: "give me a 2-rule Mamdani problem with triangular MFs and check my centroid", or "make me a Bayes network question with 4 nodes".
+</footer>
+</main>
+<script src="../assets/diagrams.js"></script>
+<script src="../assets/plots.js"></script>
+</body>
+</html>

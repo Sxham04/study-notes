@@ -1,0 +1,33 @@
+﻿Classes: ['cardboard', 'glass', 'metal', 'paper', 'plastic', 'trash']
+Train 1768 | Val 379 | Test 380 | device cuda
+Epoch  1/15  train loss 0.934 acc 0.654 | val loss 0.526 acc 0.823
+Epoch  2/15  train loss 0.385 acc 0.864 | val loss 0.407 acc 0.852
+Epoch  3/15  train loss 0.275 acc 0.907 | val loss 0.395 acc 0.860
+Epoch  4/15  train loss 0.192 acc 0.945 | val loss 0.409 acc 0.844
+Epoch  5/15  train loss 0.140 acc 0.958 | val loss 0.306 acc 0.894
+Epoch  6/15  train loss 0.125 acc 0.963 | val loss 0.309 acc 0.897
+Epoch  7/15  train loss 0.072 acc 0.985 | val loss 0.282 acc 0.905
+Epoch  8/15  train loss 0.057 acc 0.988 | val loss 0.247 acc 0.926
+Epoch  9/15  train loss 0.052 acc 0.988 | val loss 0.262 acc 0.913
+Epoch 10/15  train loss 0.047 acc 0.990 | val loss 0.274 acc 0.897
+Epoch 11/15  train loss 0.034 acc 0.994 | val loss 0.268 acc 0.910
+Epoch 12/15  train loss 0.032 acc 0.993 | val loss 0.257 acc 0.910
+Epoch 13/15  train loss 0.029 acc 0.996 | val loss 0.247 acc 0.916
+Epoch 14/15  train loss 0.025 acc 0.998 | val loss 0.246 acc 0.918
+Epoch 15/15  train loss 0.027 acc 0.995 | val loss 0.247 acc 0.916
+
+Best val acc 0.926 | Test acc 0.908
+              precision    recall  f1-score   support
+
+   cardboard      0.981     0.883     0.930        60
+       glass      0.886     0.921     0.903        76
+       metal      0.864     0.919     0.891        62
+       paper      0.896     0.966     0.930        89
+     plastic      0.926     0.863     0.894        73
+       trash      0.941     0.800     0.865        20
+
+    accuracy                          0.908       380
+   macro avg      0.916     0.892     0.902       380
+weighted avg      0.910     0.908     0.908       380
+
+Saved outputs to D:\files\stud\fuzzy\miniproject\outputs

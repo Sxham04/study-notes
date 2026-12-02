@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 4 Q&amp;A — Evolutionary Computing</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> <a href="unit-3-swarm-intelligence.html">Unit 3</a> <a href="unit-4-multimodal-and-moea.html">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html" aria-current="page">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
+<header class="unit">
+  <div class="kicker">Evolutionary Computing · CSN442 · Unit 4 — Question bank</div>
+  <h1>Unit 4 Q&amp;A: Multimodal Problems, Diversity &amp; MOEAs</h1>
+  <p class="src">Built from the <a href="unit-4-multimodal-and-moea.html">Unit 4 notes</a>, the professor's <i>Unit IV</i> deck, Eiben &amp; Smith (2nd ed.) and the two end-term papers: End-term 2024-25 (CSF343) and M.Tech End-term 2023-24 (CSF650). Every syllabus topic has at least two questions; topics asked in an end-term have more. Numericals use fresh numbers, each checked by script.</p>
+</header>
+
+<div class="qa-tools"><button type="button" data-qa="open">Show all answers</button><button type="button" data-qa="close">Hide all</button><span id="qa-count"></span></div>
+
+<p>How to use: read the question, answer it aloud or on paper, then click it to check. <span class="tag pyq">End-term …</span> = asked in an end-term paper (exact wording). <span class="tag rep">Repeated</span> = asked in more than one paper. Marks tags show the expected answer length.</p>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#mm">Multimodal problems</a> (Q1–Q8)</li>
+  <li><a href="#need">Need for diversity</a> (Q9–Q13)</li>
+  <li><a href="#imp">Implicit measures of diversity</a> (Q14–Q20)</li>
+  <li><a href="#exp">Explicit diversity maintenance</a> (Q21–Q28)</li>
+  <li><a href="#moea">Multi-objective optimization &amp; MOEAs</a> (Q29–Q40)</li>
+  <li><a href="#nsga">NSGA-II, SPEA2, MOEA/D &amp; performance</a> (Q41–Q48)</li>
+  <li><a href="#num">Numerical drills</a> (Q49–Q56)</li>
+  <li><a href="#mcq">Quick self-test (MCQs)</a></li>
+  <li><a href="#cov">Syllabus coverage</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="mm">1. Multimodal problems</h2>
+<p class="src">Notes: <a href="unit-4-multimodal-and-moea.html#mm">§1 Multimodal problems</a> · <a href="unit-4-multimodal-and-moea.html#mmai">§2 "Multimodal in AI"</a></p>
+
+<details class="qa"><summary><span class="qnum">Q1</span> Define a multimodal optimization problem. How is it different from a unimodal one? <span class="tag">2 marks</span></summary><div class="a">
+<p><b>Multimodal problem:</b> a problem with <u>more than one optimal or nearly optimal solution</u>, i.e. f(x) has several local maxima (peaks). A <b>unimodal</b> function has a single peak, so any uphill path reaches the global optimum.</p>
+<p>Formally: maximize f(x), x ∈ S; f is multimodal if it has more than one local maximum in S. Example: choosing two warehouse sites where Delhi + Jaipur, Agra + Gurgaon and Meerut + Alwar all give almost the same transport cost.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q2</span> What is multimodal in AI? <span class="tag pyq">End-term 2024-25 Q1.4</span> <span class="tag">4 marks</span></summary><div class="a">
+<p>The phrase has two meanings. Give one line on each, then concentrate on the course meaning.</p>
+<table>
+<tr><th>Multimodal optimization (this unit)</th><th>Multimodal AI (data modalities)</th></tr>
+<tr><td>Search space has many optima (modes)</td><td>Model uses several data types: text, image, audio, video, sensors</td></tr>
+<tr><td>Goal: find the global optimum and/or several good optima</td><td>Goal: combine information from all modalities</td></tr>
+<tr><td>Tools: niching, fitness sharing, crowding, island models</td><td>Tools: fusion networks (EAs can search their architecture)</td></tr>
+<tr><td>Example: warehouse sites, alternative routes</td><td>Example: answering a text question about a photo</td></tr>
+</table>
+<p>In the 2024-25 paper it was paired with multi-objective optimization, so the expected answer is <b>multimodal optimization</b>.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q3</span> Explain various applications of multimodal AI with suitable examples. <span class="tag pyq">M.Tech End-term 2023-24 Q1(c)</span> <span class="tag">5 marks</span></summary><div class="a">
+<p>Open with both meanings (Q2), then give applications of each.</p>
+<ul>
+  <li><b>Multimodal AI:</b> medical diagnosis (scan + doctor's report), autonomous driving (camera + LiDAR + radar), video captioning, visual question answering, voice assistants (speech + text), e-commerce search by image + text.</li>
+  <li><b>Multimodal optimization:</b> alternative delivery routes, several timetables meeting all constraints, several bridge designs of equal quality, investment portfolios with similar return, several ML models with similar accuracy.</li>
+</ul>
+<p>Link to EC: evolutionary algorithms (neuro-evolution, neural architecture search) can design the fusion networks used in multimodal AI.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q4</span> Define: fitness landscape, local optimum, global optimum, basin of attraction, niche. <span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Fitness landscape</td><td>Plot of fitness over the search space (Wright, 1932); peaks = good, valleys = poor</td></tr>
+<tr><td>Local optimum</td><td>Better than all its neighbours, not necessarily the best overall</td></tr>
+<tr><td>Global optimum</td><td>Best solution in the whole search space</td></tr>
+<tr><td>Basin of attraction</td><td>Region from which local search climbs to one particular optimum</td></tr>
+<tr><td>Niche</td><td>A peak / region; individuals on it form a species (sub-population)</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q5</span> What is genetic drift? Why does it matter on a multimodal problem? <span class="tag">2 marks</span></summary><div class="a">
+<p><b>Genetic drift:</b> loss of population diversity caused only by random sampling in selection. Even when two peaks have <u>equal</u> fitness, a finite population drifts by chance until it sits on just one peak, so the other good solution is lost.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q6</span> What is premature convergence? List its causes. <span class="tag">3 marks</span></summary><div class="a">
+<p><b>Premature convergence:</b> the whole population becomes similar too early, often on a local optimum, before the best solution is found.</p>
+<p><b>Causes:</b> high selection pressure (a "super-individual" copied many times), small population, genetic drift, low mutation rate, strong elitism.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q7</span> Why does a plain EA fail on a multimodal problem? <span class="tag">3 marks</span></summary><div class="a">
+<p>A plain EA finds one good solution, selection copies it, and the rest of the population becomes similar to it. It then (1) misses the other useful optima and (2) if that peak is only local, also misses the global optimum. Drift finishes off any minority on other peaks. The cure is <b>diversity maintenance</b> (Sections 3–4).</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q8</span> Why would a designer want several optima instead of one? Give real examples. <span class="tag">3 marks</span></summary><div class="a">
+<ol>
+  <li>The global optimum may be hidden behind local ones; exploring several peaks finds it.</li>
+  <li>Alternatives of similar quality let the designer choose by criteria not in f(x) (cost, material, location).</li>
+  <li>Robustness: if the problem changes, another peak may become the best.</li>
+</ol>
+<p><b>Examples (slides):</b> several efficient routes between cities, different college timetables, several ML models with similar accuracy, bridge designs, investment portfolios.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="need">2. Need for diversity</h2>
+<p class="src">Notes: <a href="unit-4-multimodal-and-moea.html#need">§3 Need for diversity</a> · <a href="unit-4-multimodal-and-moea.html#meas">§4 Measuring diversity</a></p>
+
+<details class="qa"><summary><span class="qnum">Q9</span> Define diversity. Why is diversity needed in an EA? <span class="tag">5 marks</span></summary><div class="a">
+<p><b>Diversity:</b> maintaining different individuals or solutions in the population.</p>
+<ol>
+  <li><b>Exploration:</b> search different regions. If every individual becomes Route A (Delhi–Agra–Gwalior), routes B and C are never explored.</li>
+  <li><b>Avoid premature convergence</b> on a local optimum.</li>
+  <li><b>Preserve multiple solutions</b>: find all important peaks in a multimodal problem.</li>
+  <li><b>Adaptability:</b> if a road closes, a population that kept alternative routes switches quickly.</li>
+</ol>
+<p>Conclusion: without diversity an EA behaves like a hill-climber that stops on the nearest peak.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q10</span> Exploration vs exploitation: what does diversity balance? <span class="tag">4 marks</span></summary><div class="a">
+<table>
+<tr><th>Point</th><th>Exploration</th><th>Exploitation</th></tr>
+<tr><td>Meaning</td><td>Visit new regions</td><td>Refine good regions already found</td></tr>
+<tr><td>Operators</td><td>Mutation, random initialisation, recombining distant parents</td><td>Selection pressure, elitism, small mutations, local search</td></tr>
+<tr><td>Effect on diversity</td><td>Increases it</td><td>Decreases it</td></tr>
+<tr><td>Too much</td><td>Random search, slow convergence</td><td>Premature convergence</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q11</span> How is diversity measured? Distinguish genotypic, phenotypic and objective-space diversity. <span class="tag">4 marks</span></summary><div class="a">
+<table>
+<tr><th>Level</th><th>Distance</th><th>Example</th></tr>
+<tr><td>Genotypic (encoding)</td><td>Hamming distance (bits), edit distance (permutations)</td><td>d(10110, 10010) = 1</td></tr>
+<tr><td>Phenotypic (decoded solution)</td><td>Euclidean distance; behaviour difference</td><td>d(1.2, 1.5) = 0.3</td></tr>
+<tr><td>Objective space</td><td>Distance between objective vectors</td><td>Crowding distance (NSGA-II)</td></tr>
+</table>
+<p>Population-level measures: average pairwise Hamming distance, and per-locus entropy (Q13).</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q12</span> What happens if an EA keeps too much diversity? <span class="tag">2 marks</span></summary><div class="a">
+<p>It never concentrates on the good regions, so it behaves like random search: convergence is slow and the best solutions are not refined. Diversity must be <u>balanced</u> with selection pressure, not maximised.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q13</span> Give the per-locus entropy formula. What do H = 0 and H = 1 mean? <span class="tag">2 marks</span></summary><div class="a">
+<p class="eq">H = −p log₂p − (1 − p) log₂(1 − p), &nbsp; p = fraction of 1s at that bit position</p>
+<p>H = 0: the locus has converged (all 0s or all 1s). H = 1: maximum diversity (half 0s, half 1s, p = 0.5).</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="imp">3. Implicit measures of diversity</h2>
+<p class="src">Notes: <a href="unit-4-multimodal-and-moea.html#imp">§5 Implicit measures of diversity</a></p>
+
+<details class="qa"><summary><span class="qnum">Q14</span> Define implicit measures of diversity and list the common examples. <span class="tag">5 marks</span></summary><div class="a">
+<p><b>Implicit measures:</b> do <u>not</u> directly calculate distance or similarity between individuals. Diversity is encouraged indirectly through normal EA operations (selection, crossover, mutation, replacement) or through how the population is structured.</p>
+<ul>
+  <li><b>Mutation</b>: adds new genetic material (101101101001 → 101111101001).</li>
+  <li><b>Crossover</b>: new combinations reach new regions.</li>
+  <li><b>Random initialisation</b>: the search starts from many regions.</li>
+  <li><b>Reproductive effects of sharing</b>: crowded regions get fewer chances to reproduce (slide list).</li>
+  <li><b>Random selection</b>: weaker but different individuals sometimes survive.</li>
+  <li><b>Population structure</b> (Eiben &amp; Smith): island model, cellular EA, mating restrictions (Q17–Q19).</li>
+</ul>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q15</span> How do mutation and crossover keep diversity? Give a crossover example. <span class="tag">3 marks</span></summary><div class="a">
+<p>Mutation randomly changes genes, so individuals can never all become identical. Crossover mixes parents into new combinations that may lie in unexplored regions. One-point crossover after bit 3 (slide): P1 = 111|100, P2 = 000|011 → O1 = 111011, O2 = 000100.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q16</span> What is the main limitation of implicit measures? <span class="tag">2 marks</span></summary><div class="a">
+<p>They may not give <u>enough</u> diversity: control is weak. Mutation alone is usually too weak to stop a large population from concentrating around one solution. Explicit methods give strong, direct control.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q17</span> Explain the island model. What are its design parameters? <span class="tag">5 marks</span></summary><div class="a">
+<p>The population is split into several <b>islands (demes)</b>, each running its own EA. After every <b>epoch</b> a few individuals <b>migrate</b> to neighbouring islands.</p>
+<ul>
+  <li><b>Parameters:</b> migration interval (e.g. 25–150 generations), migration size (often 2–5), topology (ring, grid, fully connected), who migrates (best or random), who is replaced (worst or random).</li>
+  <li><b>Effect:</b> islands explore different peaks (exploration); migration mixes good building blocks (exploitation). It is also the coarse-grained parallel EA of Unit 5.</li>
+</ul>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q18</span> Explain the cellular (diffusion-model) EA. <span class="tag">4 marks</span></summary><div class="a">
+<p>Individuals sit on a grid (usually a torus) and interact only with neighbours. For each cell: choose a mate in the neighbourhood → recombine → mutate → offspring replaces the cell's individual if better. Good solutions spread slowly ("diffuse") across the grid, so different grid regions hold different niches for a long time. Also called the fine-grained parallel EA (one processor per cell).</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q19</span> What is automatic speciation using mating restrictions? <span class="tag">2 marks</span></summary><div class="a">
+<p>Each individual carries extra tag (mating) genes; only individuals with similar tags or similar genotypes may recombine. Separate "species" form on different peaks, like biological species that cannot interbreed. The tags also evolve, so the number of species is found automatically.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q20</span> Compare the island model and the cellular EA. <span class="tag">3 marks</span></summary><div class="a">
+<table>
+<tr><th>Point</th><th>Island model</th><th>Cellular EA</th></tr>
+<tr><td>Structure</td><td>A few separate sub-populations</td><td>One population on a grid</td></tr>
+<tr><td>Interaction</td><td>Full EA inside an island; occasional migration</td><td>Only with grid neighbours, every step</td></tr>
+<tr><td>Grain (parallel EC)</td><td>Coarse-grained</td><td>Fine-grained</td></tr>
+<tr><td>Spread of good genes</td><td>Jumps at migration times</td><td>Slow, continuous diffusion</td></tr>
+</table>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="exp">4. Explicit diversity maintenance</h2>
+<p class="src">Notes: <a href="unit-4-multimodal-and-moea.html#exp">§6 Explicit diversity maintenance</a> · <a href="unit-4-multimodal-and-moea.html#cmp">§7 Implicit vs explicit</a></p>
+
+<details class="qa"><summary><span class="qnum">Q21</span> Define explicit diversity maintenance. What can it measure? <span class="tag">3 marks</span></summary><div class="a">
+<p><b>Explicit diversity maintenance:</b> directly measures how different individuals are and uses that information during selection or replacement.</p>
+<p>It may measure: distance between individuals, number of nearby individuals, density of a region, similarity between solutions, or distance from other solutions. Methods: fitness sharing, crowding, niching, clearing, elitist archive.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q22</span> Explain fitness sharing with the slide's simple example. <span class="tag">4 marks</span></summary><div class="a">
+<p>Individuals close together <u>share</u> the available fitness, so crowded solutions get a reduced effective fitness:</p>
+<p class="eq">f′(i) = f(i) / (number of similar individuals)</p>
+<table>
+<tr><th>Solution</th><th>Raw f</th><th>Similar solutions</th><th>Shared f′</th></tr>
+<tr><td>A</td><td>100</td><td>5</td><td>20</td></tr>
+<tr><td>B</td><td>100</td><td>1</td><td>100</td></tr>
+</table>
+<p>B wins because its region is less crowded, so selection now explores B's region.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q23</span> Write the formal sharing function. What are σ<sub>share</sub> and α? Why is the niche count always ≥ 1? <span class="tag">4 marks</span></summary><div class="a">
+<p class="eq">sh(d) = 1 − (d / σ<sub>share</sub>)<sup>α</sup> if d &lt; σ<sub>share</sub>, else 0 &nbsp;&nbsp; f′(i) = f(i) / Σ<sub>j</sub> sh(d(i, j))</p>
+<p>σ<sub>share</sub> = niche radius (how close counts as "similar"); α = shape (α = 1 → linear fall-off). The sum includes j = i, and sh(0) = 1, so the niche count is ≥ 1. Result: each peak holds a number of individuals proportional to its height (Goldberg &amp; Richardson, 1987).</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q24</span> What is crowding? Give the steps of deterministic crowding. <span class="tag">5 marks</span></summary><div class="a">
+<p><b>Crowding (slides):</b> a new offspring replaces the <u>most similar</u> individual if it is better. A fitter Route-A-like offspring replaces a Route A solution, not one from another region, so different route types survive.</p>
+<p><b>Deterministic crowding (Mahfoud, 1992):</b></p>
+<ol class="steps">
+  <li>Pair the parents at random: p1, p2.</li>
+  <li>Recombine and mutate → c1, c2.</li>
+  <li>If d(p1,c1) + d(p2,c2) &lt; d(p1,c2) + d(p2,c1), compete p1↔c1 and p2↔c2; otherwise p1↔c2 and p2↔c1.</li>
+  <li>In each pair the fitter one goes to the next generation.</li>
+</ol>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q25</span> Define niching, clearing and elitist archive in one or two lines each. <span class="tag">3 marks</span></summary><div class="a">
+<ul>
+  <li><b>Niching:</b> divide the population into niches (promising regions) and keep representatives of all. Umbrella name for sharing, crowding, clearing, speciation. Slide example: low-cost routes through northern, western and central cities.</li>
+  <li><b>Clearing</b> (Pétrowski, 1996): only the best individual(s) in a crowded neighbourhood keep full fitness; the rest get zero or reduced fitness. A "winner-takes-all" sharing.</li>
+  <li><b>Elitist archive:</b> a separate store of high-quality, diverse solutions so they are not lost later (used by SPEA2, PAES).</li>
+</ul>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q26</span> Compare fitness sharing and crowding. <span class="tag">4 marks</span></summary><div class="a">
+<table>
+<tr><th>Point</th><th>Fitness sharing</th><th>Crowding</th></tr>
+<tr><td>Acts on</td><td>Selection (changes fitness first)</td><td>Replacement (who an offspring replaces)</td></tr>
+<tr><td>Result</td><td>Individuals spread in proportion to peak height</td><td>Individuals spread roughly evenly over peaks</td></tr>
+<tr><td>Parameter</td><td>Needs σ<sub>share</sub> (hard to set)</td><td>No radius (deterministic crowding)</td></tr>
+<tr><td>Cost</td><td>O(N²) distances per generation</td><td>Only parent–offspring distances</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q27</span> Compare implicit measures and explicit diversity maintenance. <span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Feature</th><th>Implicit</th><th>Explicit</th></tr>
+<tr><td>Diversity calculation</td><td>Not directly calculated</td><td>Directly calculated</td></tr>
+<tr><td>Mechanism</td><td>Mutation, crossover, random selection; islands, cellular grid, mating restrictions</td><td>Distance, density, sharing, crowding</td></tr>
+<tr><td>Complexity</td><td>Simpler</td><td>More computation</td></tr>
+<tr><td>Control</td><td>Limited</td><td>Strong</td></tr>
+<tr><td>Extra parameters</td><td>Few (mutation rate, migration rate)</td><td>Distance metric, σ<sub>share</sub></td></tr>
+<tr><td>Example</td><td>Mutation</td><td>Fitness sharing</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q28</span> Is fitness sharing an implicit or an explicit method? <span class="tag">1 mark</span></summary><div class="a">
+<p><b>Explicit</b>: it computes distances between individuals. The slide's implicit list mentions only the <i>reproductive effect</i> of sharing. In an exam, keep the slide list for "implicit measures" but describe sharing itself as explicit.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="moea">5. Multi-objective optimization &amp; MOEAs</h2>
+<p class="src">Notes: <a href="unit-4-multimodal-and-moea.html#moea">§8 MOEA</a> · <a href="unit-4-multimodal-and-moea.html#pareto">§9 Pareto</a> · <a href="unit-4-multimodal-and-moea.html#appr">§10 Approaches / EMO</a> · <a href="unit-4-multimodal-and-moea.html#work">§11 Working of an MOEA</a></p>
+
+<details class="qa"><summary><span class="qnum">Q29</span> Define a multi-objective evolutionary algorithm (MOEA). Write the general formulation. <span class="tag rep">Repeated</span> <span class="tag">3 marks</span></summary><div class="a">
+<p><b>MOEA:</b> an EA for problems with two or more <u>conflicting</u> objectives. There is usually no single best solution, so it returns a <b>set of trade-off (Pareto-optimal) solutions</b> in one run.</p>
+<p class="eq">minimize F(x) = (f₁(x), f₂(x), …, f<sub>k</sub>(x)), k ≥ 2, x ∈ S</p>
+<p>A maximized objective is converted by negation: max f ≡ min −f. Example (slides): car design — minimize cost and fuel consumption, maximize safety and comfort.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q30</span> Illustrate single-objective optimization. <span class="tag pyq">M.Tech End-term 2023-24 Q5(b)</span> <span class="tag">4 marks</span></summary><div class="a">
+<p><b>Single-objective optimization:</b> find x ∈ S that minimizes (or maximizes) <u>one</u> objective f(x), subject to constraints. Any two solutions can be compared directly, and the result is one optimum (the global best).</p>
+<p><b>Example:</b> minimize the manufacturing cost of a car, or maximize f(x) = x² over 5-bit strings with a simple GA.</p>
+<p><b>Advantages:</b> simple comparison, one clear answer, many solvers available. <b>Disadvantages:</b> real problems have several goals; folding them into one objective needs weights and hides the trade-offs.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q31</span> Perform a comparative analysis of single-objective and multi-objective optimization. <span class="tag pyq">M.Tech End-term 2023-24 Q5(b)</span> <span class="tag rep">Repeated</span> <span class="tag">6 marks</span></summary><div class="a">
+<table>
+<tr><th>Point</th><th>Single-objective</th><th>Multi-objective</th></tr>
+<tr><td>Objectives</td><td>One f(x)</td><td>Two or more, usually conflicting</td></tr>
+<tr><td>Solution</td><td>One optimum</td><td>Pareto-optimal set of trade-offs</td></tr>
+<tr><td>Comparing solutions</td><td>Larger / smaller f</td><td>Pareto dominance; some pairs incomparable</td></tr>
+<tr><td>Objective space</td><td>A line</td><td>k-dimensional</td></tr>
+<tr><td>Decision maker</td><td>Not needed after the run</td><td>Chooses one point from the front</td></tr>
+<tr><td>EA goal</td><td>Converge to the best point</td><td>Converge to the front <u>and</u> spread along it</td></tr>
+<tr><td>Example</td><td>Minimize car cost</td><td>Minimize cost and maximize safety</td></tr>
+</table>
+<p>Also asked in the 2024-25 back mid-term (Q9(b)). Draw a Pareto front sketch for full marks.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q32</span> Define Pareto dominance, non-dominated and incomparable solutions. What is the Pareto approach? <span class="tag">4 marks</span></summary><div class="a">
+<p><b>a dominates b</b> if a is <u>at least as good in every objective</u> and <u>strictly better in at least one</u>. A solution no other solution dominates is <b>non-dominated</b>. Two non-dominated solutions are <b>incomparable</b>: each is better in some objective.</p>
+<p><b>Pareto approach:</b> instead of combining objectives with weights, compare solutions by dominance and return all non-dominated trade-offs for the decision maker to choose from.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q33</span> Distinguish the Pareto-optimal set and the Pareto front. <span class="tag">2 marks</span></summary><div class="a">
+<p><b>Pareto-optimal set:</b> the best trade-off solutions themselves (in decision / search space), non-dominated over the whole search space. <b>Pareto front:</b> their objective values, i.e. the curve or surface they form in objective space.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q34</span> Cars: A (₹8 lakh, 20 km/l), B (₹10 lakh, 18 km/l), C (₹9 lakh, 20 km/l). Cost is minimized, mileage maximized. Which dominates which? <span class="tag">3 marks</span></summary><div class="a">
+<p>A dominates B (cheaper, better mileage) and C (cheaper, equal mileage). C dominates B (cheaper, better mileage). Non-dominated set = <b>{A}</b>.</p>
+<p>Careful: km/l is <u>mileage</u>, which must be maximized. The slide calls it "fuel consumption, minimized", which is wrong, and it also misses that A dominates both.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q35</span> Discuss the operation of multi-objective optimization (working of an MOEA). <span class="tag pyq">End-term 2024-25 Q1.4</span> <span class="tag rep">Repeated</span> <span class="tag">5 marks</span></summary><div class="a">
+<ol class="steps">
+  <li>Generate an initial population.</li>
+  <li>Evaluate every solution on all objectives.</li>
+  <li>Identify the non-dominated solutions.</li>
+  <li>Select parents.</li>
+  <li>Apply crossover and mutation.</li>
+  <li>Combine parents and offspring.</li>
+  <li>Rank solutions by dominance.</li>
+  <li>Preserve diversity among the non-dominated solutions.</li>
+  <li>Repeat until the termination condition.</li>
+  <li>Present the Pareto-optimal solutions to the decision maker.</li>
+</ol>
+<p><b>Example (slides):</b> a university timetable (minimize clashes, rooms, teacher idle time; maximize student convenience) returns timetables T1, T2, T3 that do not dominate each other, and the administration picks one.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q36</span> Illustrate the principle of evolutionary multi-objective optimization (EMO). <span class="tag pyq">M.Tech End-term 2023-24 Q2(b)</span> <span class="tag">5 marks</span></summary><div class="a">
+<p><b>Ideal MOEA (Deb), two steps:</b> (1) find many trade-off solutions with a wide spread using a multi-objective EA; (2) use higher-level information to choose one.</p>
+<p>An EMO algorithm has two goals:</p>
+<ul>
+  <li><b>Convergence:</b> get close to the true Pareto front, achieved by dominance-based selection and elitism.</li>
+  <li><b>Diversity:</b> spread solutions evenly along the front, achieved by niching, crowding distance or archives.</li>
+</ul>
+<p>Why not a weighted sum? It gives one point per run and cannot reach non-convex parts of the front (Q38). NSGA-II is the standard EMO algorithm.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q37</span> Compare the weighted-sum, ε-constraint and Pareto-based approaches. <span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Approach</th><th>Idea</th><th>Pros</th><th>Cons</th></tr>
+<tr><td>Weighted sum</td><td>F = Σ w<sub>i</sub>f<sub>i</sub>, Σ w<sub>i</sub> = 1</td><td>Simple; any single-objective EA</td><td>One solution per run; weights hard to choose; misses non-convex parts</td></tr>
+<tr><td>ε-constraint</td><td>Optimize one objective; others become f<sub>j</sub> ≤ ε<sub>j</sub></td><td>Works on non-convex fronts</td><td>One solution per run; ε must be chosen</td></tr>
+<tr><td>Pareto-based (EMO)</td><td>Rank by dominance + diversity</td><td>Whole front in one run, no weights</td><td>More computation; harder with &gt; 3 objectives</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q38</span> Why can the weighted-sum method not find every Pareto-optimal point? <span class="tag">2 marks</span></summary><div class="a">
+<p>Minimizing a weighted sum touches the front with a straight line. If the front bends inwards (is non-convex), the points in the dent are never the minimum for any weight, so no choice of weights finds them. Each run also gives only one point.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q39</span> Why are evolutionary algorithms well suited to multi-objective problems? <span class="tag">3 marks</span></summary><div class="a">
+<ul>
+  <li>They work with a <b>population</b>, so one run can approximate the whole Pareto front.</li>
+  <li>They need no gradients, convexity or continuity.</li>
+  <li>Niching ideas (sharing, crowding) naturally spread solutions along the front.</li>
+</ul>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q40</span> List the advantages of multi-objective optimization and give applications of MOEAs. <span class="tag rep">Repeated</span> <span class="tag">4 marks</span></summary><div class="a">
+<p><b>Advantages:</b> shows the real trade-offs; no weights needed in advance; gives several alternatives in one run; the decision maker chooses with full information; robust if priorities change later.</p>
+<p><b>Applications:</b> engineering design (cost vs strength vs weight), timetabling, traffic-signal timing (your project), portfolio optimization (return vs risk), network routing (cost vs delay vs reliability), ML (accuracy vs model size; feature selection).</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="nsga">6. NSGA-II, SPEA2, MOEA/D &amp; performance</h2>
+<p class="src">Notes: <a href="unit-4-multimodal-and-moea.html#nsga">§12 NSGA-II</a> · <a href="unit-4-multimodal-and-moea.html#others">§13 SPEA2, MOEA/D, PAES</a> · <a href="unit-4-multimodal-and-moea.html#perf">§14 Performance &amp; applications</a></p>
+
+<details class="qa"><summary><span class="qnum">Q41</span> What is NSGA-II? Name its three components. <span class="tag">4 marks</span></summary><div class="a">
+<p><b>NSGA-II</b> (Deb et al., 2002): an elitist MOEA that ranks the combined parent + offspring population by fast non-dominated sorting, breaks ties inside a front by crowding distance, and keeps the best N.</p>
+<ol>
+  <li><b>Non-dominated sorting:</b> fronts F1, F2, …; rank = front number.</li>
+  <li><b>Crowding distance:</b> how isolated a solution is within its front.</li>
+  <li><b>Elitist selection:</b> parents and offspring compete together.</li>
+</ol>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q42</span> How does fast non-dominated sorting work? What is its complexity? <span class="tag">3 marks</span></summary><div class="a">
+<p>For each solution p store n<sub>p</sub> (how many solutions dominate p) and S<sub>p</sub> (the solutions p dominates). Front 1 = all with n<sub>p</sub> = 0. Remove them: for each q in their S<sub>p</sub>, decrease n<sub>q</sub>; those reaching 0 form Front 2, and so on. Complexity <b>O(MN²)</b> for M objectives and N solutions.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q43</span> Write the crowding-distance formula. Why do boundary points get ∞? <span class="tag">3 marks</span></summary><div class="a">
+<p class="eq">CD(i) = Σ<sub>m</sub> [ f<sub>m</sub>(i+1) − f<sub>m</sub>(i−1) ] / ( f<sub>m</sub><sup>max</sup> − f<sub>m</sub><sup>min</sup> )</p>
+<p>Sort the front by each objective; i−1 and i+1 are the neighbours of i. CD is the normalised half-perimeter of the box around i: larger = more isolated = preferred. Boundary points get ∞ so the <u>extremes of the front are always kept</u>.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q44</span> What is the crowded-comparison operator ≺<sub>n</sub>? <span class="tag">2 marks</span></summary><div class="a">
+<p>i ≺<sub>n</sub> j (i preferred) if rank(i) &lt; rank(j), or if rank(i) = rank(j) and CD(i) &gt; CD(j). It is used in binary tournament selection and in survivor selection.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q45</span> Write the steps of one NSGA-II generation. <span class="tag">5 marks</span></summary><div class="a">
+<ol class="steps">
+  <li>Create offspring Q<sub>t</sub> (size N) from P<sub>t</sub> by binary tournament with ≺<sub>n</sub>, crossover (e.g. SBX) and mutation (e.g. polynomial).</li>
+  <li>Combine R<sub>t</sub> = P<sub>t</sub> ∪ Q<sub>t</sub> (size 2N).</li>
+  <li>Fast non-dominated sort of R<sub>t</sub> into F1, F2, F3, …</li>
+  <li>Fill P<sub>t+1</sub> front by front while the whole front fits.</li>
+  <li>For the first front that does not fit, sort by crowding distance (descending) and take only enough to reach N.</li>
+  <li>Discard the rest; repeat.</li>
+</ol>
+<p>Advantages: elitist, no sharing parameter, O(MN²). Your traffic-signal project (<code>traffic_signal_moga/nsga2.py</code>) implements exactly these steps.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q46</span> Give the key idea and diversity mechanism of SPEA2, MOEA/D and PAES. <span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Algorithm</th><th>Key idea</th><th>Diversity</th></tr>
+<tr><td>SPEA2 (Zitzler et al., 2001)</td><td>Strength S(i) = number it dominates; raw fitness R(i) = sum of strengths of its dominators (0 = non-dominated); fixed-size external archive</td><td>k-th nearest-neighbour density; archive truncation</td></tr>
+<tr><td>MOEA/D (Zhang &amp; Li, 2007)</td><td>Decomposes into many single-objective subproblems (weighted sum / Tchebycheff) solved together with neighbours</td><td>Spread of weight vectors</td></tr>
+<tr><td>PAES (Knowles &amp; Corne, 2000)</td><td>(1+1)-ES local search + archive of non-dominated solutions</td><td>Adaptive grid; prefer the less crowded cell</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q47</span> Why does an MOEA need both convergence and diversity? <span class="tag">2 marks</span></summary><div class="a">
+<p>Convergence alone may put all solutions in one small part of the front. If the true front runs from "very cheap, less safe" to "very expensive, very safe" and only the middle is kept, the decision maker loses the extreme alternatives. So solutions must be close to the front <u>and</u> well spread along it.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q48</span> How is the quality of an MOEA's result measured? <span class="tag">3 marks</span></summary><div class="a">
+<table>
+<tr><th>Measure</th><th>Checks</th></tr>
+<tr><td>Generational distance (GD)</td><td>Convergence: average distance from found points to the true front</td></tr>
+<tr><td>Spread / spacing</td><td>Diversity: how evenly the found points are spaced</td></tr>
+<tr><td>Hypervolume (HV)</td><td>Both: area of objective space dominated by the front, bounded by a reference point; larger is better</td></tr>
+</table>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="num">7. Numerical drills</h2>
+<p class="src">Fresh numbers (not from the notes). Every answer was recomputed by script. Method: <a href="unit-4-multimodal-and-moea.html#meas">§4</a>, <a href="unit-4-multimodal-and-moea.html#exp">§6</a>, <a href="unit-4-multimodal-and-moea.html#pareto">§9</a>, <a href="unit-4-multimodal-and-moea.html#nsga">§12</a>, <a href="unit-4-multimodal-and-moea.html#perf">§14</a>.</p>
+
+<details class="qa"><summary><span class="qnum">Q49</span> Population {11001, 10011, 01100, 11011}. Find the average pairwise Hamming distance and the entropy of each locus. <span class="tag">5 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th>Pair</th><th class="c">d</th><th>Pair</th><th class="c">d</th></tr>
+<tr><td>11001 – 10011</td><td class="c">2</td><td>10011 – 01100</td><td class="c">5</td></tr>
+<tr><td>11001 – 01100</td><td class="c">3</td><td>10011 – 11011</td><td class="c">1</td></tr>
+<tr><td>11001 – 11011</td><td class="c">1</td><td>01100 – 11011</td><td class="c">4</td></tr>
+</table>
+<p>Average = (2 + 3 + 1 + 5 + 1 + 4)/6 = 16/6 = <b>2.67</b> (maximum 5).</p>
+<table class="mono">
+<tr><th>Locus</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th></tr>
+<tr><td>p (fraction of 1s)</td><td class="c">0.75</td><td class="c">0.75</td><td class="c">0.25</td><td class="c">0.5</td><td class="c">0.75</td></tr>
+<tr><td>H</td><td class="c">0.811</td><td class="c">0.811</td><td class="c">0.811</td><td class="c">1.000</td><td class="c">0.811</td></tr>
+</table>
+<p>Locus 4 is the most diverse; no locus has converged (H = 0).</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q50</span> Fitness sharing, σ<sub>share</sub> = 2, α = 1. A (x = 0, f = 12), B (1, 10), C (1.5, 8), D (5, 9), E (6, 7). Find the shared fitness of each. <span class="tag">8 marks</span></summary><div class="a">
+<p>sh(d) = 1 − d/2 for d &lt; 2, else 0. Distances across the two groups (≥ 3.5) give sh = 0.</p>
+<table class="mono">
+<tr><th>i</th><th class="c">sh A</th><th class="c">sh B</th><th class="c">sh C</th><th class="c">sh D</th><th class="c">sh E</th><th class="c">m<sub>i</sub></th><th class="c">f′ = f/m</th></tr>
+<tr><td>A (12)</td><td class="c">1</td><td class="c">0.5</td><td class="c">0.25</td><td class="c">0</td><td class="c">0</td><td class="c">1.75</td><td class="c">6.857</td></tr>
+<tr><td>B (10)</td><td class="c">0.5</td><td class="c">1</td><td class="c">0.75</td><td class="c">0</td><td class="c">0</td><td class="c">2.25</td><td class="c">4.444</td></tr>
+<tr><td>C (8)</td><td class="c">0.25</td><td class="c">0.75</td><td class="c">1</td><td class="c">0</td><td class="c">0</td><td class="c">2.00</td><td class="c">4.000</td></tr>
+<tr><td>D (9)</td><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">1</td><td class="c">0.5</td><td class="c">1.50</td><td class="c">6.000</td></tr>
+<tr><td>E (7)</td><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">0.5</td><td class="c">1</td><td class="c">1.50</td><td class="c">4.667</td></tr>
+</table>
+<p>Before sharing D had 9/12 = 0.75 of A's fitness; after, 6.0/6.857 = 0.875. The less crowded peak (D, E) gains relative strength, so it survives selection.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q51</span> Deterministic crowding, fitness = number of 1s. p1 = 11010, p2 = 00111, one-point crossover after bit 3. Who survives? <span class="tag">5 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th>Step</th><th>Working</th></tr>
+<tr><td>Offspring</td><td>c1 = 110|11 = 11011 (f = 4), c2 = 001|10 = 00110 (f = 2); p1, p2 both f = 3</td></tr>
+<tr><td>Pairing 1</td><td>d(p1,c1) + d(p2,c2) = 1 + 1 = 2</td></tr>
+<tr><td>Pairing 2</td><td>d(p1,c2) + d(p2,c1) = 3 + 3 = 6</td></tr>
+<tr><td>Choose</td><td>2 &lt; 6 → compete p1↔c1, p2↔c2</td></tr>
+<tr><td>p1 vs c1</td><td>4 &gt; 3 → c1 = 11011 replaces p1</td></tr>
+<tr><td>p2 vs c2</td><td>2 &lt; 3 → p2 = 00111 survives</td></tr>
+</table>
+<p>Next generation: <b>{11011, 00111}</b>. Each newcomer only competed with its most similar parent.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q52</span> Minimize both objectives: S1 (3,9), S2 (4,4), S3 (6,5), S4 (2,12), S5 (8,2), S6 (7,6). Find the dominance relations and the non-dominated fronts. <span class="tag">8 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th>Pair</th><th>Check</th><th>Result</th></tr>
+<tr><td>S2 vs S3</td><td>4 &lt; 6, 4 &lt; 5</td><td>S2 dominates S3</td></tr>
+<tr><td>S2 vs S6</td><td>4 &lt; 7, 4 &lt; 6</td><td>S2 dominates S6</td></tr>
+<tr><td>S3 vs S6</td><td>6 &lt; 7, 5 &lt; 6</td><td>S3 dominates S6</td></tr>
+<tr><td>all other pairs</td><td>each better in one objective</td><td>incomparable</td></tr>
+</table>
+<p><b>Front 1 = {S1, S2, S4, S5}</b> (nobody dominates them). Remove them: <b>Front 2 = {S3}</b>. Then <b>Front 3 = {S6}</b>.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q53</span> Maximize profit, minimize risk: P (50, 8), Q (40, 5), R (45, 9), T (60, 10). Which solutions are non-dominated? <span class="tag">4 marks</span></summary><div class="a">
+<p>P vs R: profit 50 ≥ 45 and risk 8 ≤ 9, strictly better in both → <b>P dominates R</b>. All other pairs trade profit against risk (e.g. T has more profit but more risk than P) → incomparable.</p>
+<p>Non-dominated set = <b>{P, Q, T}</b>. State each objective's direction first: higher is better for profit, lower is better for risk.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q54</span> For S1…S6 of Q52, use the weighted sum F = w·f₁ + (1 − w)·f₂ (minimize) with w = 0.3 and w = 0.7. Which solution is chosen each time? <span class="tag">5 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th class="c">w</th><th class="c">S1</th><th class="c">S2</th><th class="c">S3</th><th class="c">S4</th><th class="c">S5</th><th class="c">S6</th><th>Chosen</th></tr>
+<tr><td class="c">0.3</td><td class="c">7.2</td><td class="c">4.0</td><td class="c">5.3</td><td class="c">9.0</td><td class="c">3.8</td><td class="c">6.3</td><td>S5</td></tr>
+<tr><td class="c">0.7</td><td class="c">4.8</td><td class="c">4.0</td><td class="c">5.7</td><td class="c">5.0</td><td class="c">6.2</td><td class="c">6.7</td><td>S2</td></tr>
+</table>
+<p>Each weight gives one point of the front, so many runs with different weights are needed. A Pareto-based MOEA returns all of Front 1 in one run.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q55</span> Front (minimize both): A (1,9), B (3,6), C (4,4), D (7,2), E (10,1). Compute the crowding distances. Which point goes if only 4 can survive? <span class="tag">8 marks</span></summary><div class="a">
+<p>Ranges: f₁ 1 → 10 (9), f₂ 1 → 9 (8). Sorted by f₁: A, B, C, D, E (same neighbours by f₂, reversed).</p>
+<table class="mono">
+<tr><th>Point</th><th>f₁ term</th><th>f₂ term</th><th class="c">CD</th></tr>
+<tr><td>A (1,9)</td><td>boundary</td><td>boundary</td><td class="c">∞</td></tr>
+<tr><td>B (3,6)</td><td>(4 − 1)/9 = 0.333</td><td>(9 − 4)/8 = 0.625</td><td class="c">0.958</td></tr>
+<tr><td>C (4,4)</td><td>(7 − 3)/9 = 0.444</td><td>(6 − 2)/8 = 0.500</td><td class="c">0.944</td></tr>
+<tr><td>D (7,2)</td><td>(10 − 4)/9 = 0.667</td><td>(4 − 1)/8 = 0.375</td><td class="c">1.042</td></tr>
+<tr><td>E (10,1)</td><td>boundary</td><td>boundary</td><td class="c">∞</td></tr>
+</table>
+<p><b>C</b> has the smallest CD (most crowded), so it is dropped. A and E (∞) are always kept.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q56</span> Front (minimize both): (1,5), (2,3), (4,2). Reference point (6,6). Find the hypervolume. <span class="tag">4 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th>Point (by f₁)</th><th>Rectangle to next point / reference</th><th class="c">Area</th></tr>
+<tr><td>(1,5)</td><td>(2 − 1) × (6 − 5)</td><td class="c">1</td></tr>
+<tr><td>(2,3)</td><td>(4 − 2) × (6 − 3)</td><td class="c">6</td></tr>
+<tr><td>(4,2)</td><td>(6 − 4) × (6 − 2)</td><td class="c">8</td></tr>
+</table>
+<p>Hypervolume = 1 + 6 + 8 = <b>15</b>. A larger value means a front that is both closer and better spread.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="mcq">8. Quick self-test (MCQs)</h2>
+<div class="scorebar">Score: <span id="score">0</span> / <span id="total">0</span></div>
+
+<div class="mcq" data-ans="b"><p>1. A function with several local maxima is called:</p><ol type="a"><li>unimodal</li><li>multimodal</li><li>convex</li><li>multi-objective</li></ol><div class="why">Several peaks (modes) = multimodal. Multi-objective means several objective functions, a different idea.</div></div>
+
+<div class="mcq" data-ans="c"><p>2. Loss of diversity caused only by random sampling in selection is:</p><ol type="a"><li>premature convergence</li><li>elitism</li><li>genetic drift</li><li>crowding</li></ol><div class="why">Genetic drift happens even when peaks have equal fitness.</div></div>
+
+<div class="mcq" data-ans="a"><p>3. Which is an implicit diversity method?</p><ol type="a"><li>Island model</li><li>Fitness sharing</li><li>Clearing</li><li>Deterministic crowding</li></ol><div class="why">The island model changes population structure without computing distances; the others measure similarity directly.</div></div>
+
+<div class="mcq" data-ans="d"><p>4. In fitness sharing, σ<sub>share</sub> is the:</p><ol type="a"><li>mutation rate</li><li>migration interval</li><li>crowding distance</li><li>niche radius</li></ol><div class="why">Individuals closer than σ<sub>share</sub> count as similar and share fitness.</div></div>
+
+<div class="mcq" data-ans="b"><p>5. Crowding acts on:</p><ol type="a"><li>parent selection</li><li>replacement (which individual an offspring replaces)</li><li>initialisation</li><li>mutation</li></ol><div class="why">An offspring replaces the most similar individual; sharing acts on selection.</div></div>
+
+<div class="mcq" data-ans="c"><p>6. a dominates b when a is:</p><ol type="a"><li>better in every objective</li><li>better in at least one objective</li><li>no worse in every objective and strictly better in at least one</li><li>better in the first objective</li></ol><div class="why">"At least as good everywhere, strictly better somewhere."</div></div>
+
+<div class="mcq" data-ans="a"><p>7. The weighted-sum method cannot find points on:</p><ol type="a"><li>non-convex parts of the Pareto front</li><li>convex parts of the front</li><li>the extreme points</li><li>dominated solutions</li></ol><div class="why">A straight line of equal F touches only the convex hull of the front.</div></div>
+
+<div class="mcq" data-ans="d"><p>8. In NSGA-II, boundary points of a front get a crowding distance of:</p><ol type="a"><li>0</li><li>1</li><li>the front's average</li><li>∞</li></ol><div class="why">∞ guarantees the extremes of the front are kept.</div></div>
+
+<div class="mcq" data-ans="b"><p>9. Which MOEA decomposes the problem into many single-objective subproblems?</p><ol type="a"><li>SPEA2</li><li>MOEA/D</li><li>PAES</li><li>NSGA-II</li></ol><div class="why">"D" stands for decomposition (weighted sum / Tchebycheff subproblems).</div></div>
+
+<div class="mcq" data-ans="c"><p>10. Hypervolume measures:</p><ol type="a"><li>only convergence</li><li>only spread</li><li>both convergence and diversity</li><li>run time</li></ol><div class="why">The area dominated by the front grows when points are closer to the front and better spread.</div></div>
+
+<!-- ============================================================ -->
+<h2 id="cov">9. Syllabus coverage</h2>
+<table>
+<tr><th>Syllabus topic (course description, Unit 4)</th><th>Questions</th><th>Asked in end-term</th></tr>
+<tr><td>Multimodal problems</td><td>Q1–Q8, MCQ 1–2</td><td>2024-25 Q1.4; M.Tech 2023-24 Q1(c)</td></tr>
+<tr><td>Need for diversity</td><td>Q9–Q13, Q49</td><td>—</td></tr>
+<tr><td>Implicit measures</td><td>Q14–Q20, Q27, MCQ 3</td><td>—</td></tr>
+<tr><td>Explicit diversity maintenance</td><td>Q21–Q28, Q50, Q51, MCQ 4–5</td><td>—</td></tr>
+<tr><td>Multi-objective evolutionary algorithms</td><td>Q29–Q48, Q52–Q56, MCQ 6–10</td><td>2024-25 Q1.4; M.Tech 2023-24 Q2(b), Q5(b)</td></tr>
+</table>
+<p class="src">Full exam-length answers for the end-term questions: <a href="pyq-end-term-questions.html">End-term PYQ sheet</a>. Full theory: <a href="unit-4-multimodal-and-moea.html">Unit 4 notes</a>.</p>
+
+<footer>
+Go deeper: Eiben &amp; Smith, <i>Introduction to Evolutionary Computing</i>, 2nd ed. — ch. 5 (preserving diversity) and ch. 12 (multiobjective EAs).<br>
+Stuck? Ask Claude: "give me a new crowding-distance numerical", or "mark my answer to Q36".
+</footer>
+</main>
+<script src="../assets/qa.js"></script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

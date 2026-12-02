@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PYQ &amp; Important Topics — Fuzzy Logic &amp; Neural Network</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Fuzzy Logic &amp; Neural Network · CSN441 · Previous-year mid-term questions</div>
+  <h1>Important Topics, FAQs &amp; Solved PYQs</h1>
+  <p class="src">Papers in <i>pyq/</i>: <b>A</b> = CSF342 B.Tech CSE mid 2024-25 · <b>B</b> = CSF649 M.Tech mid 2024-25 · <b>C</b> = EEF457 B.Tech EE mid 2023-24. Theory answers point to the notes; numericals are solved here (all recomputed). Notes: <a href="unit-1-soft-computing.html">Unit 1</a> · <a href="unit-2-fuzzy-logic.html">Unit 2</a> · <a href="unit-3-neural-networks.html">Unit 3</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#imp">Important topics (ranked)</a></li>
+  <li><a href="#faq">Most likely questions</a></li>
+  <li><a href="#num">Must-do numericals</a></li>
+  <li><a href="#formulas">One-glance formula sheet</a></li>
+  <li><a href="#pattern">Paper pattern &amp; frequency map</a></li>
+  <li><a href="#pa">Paper A solved</a></li>
+  <li><a href="#pb">Paper B solved</a></li>
+  <li><a href="#pc">Paper C solved</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="imp">Important topics, ranked by how often they are asked</h2>
+<p class="src">Counted over all 7 distinct papers in <i>pyq/</i> (3 mid-terms + 4 end-terms), Unit 1–3 topics only. End-terms count because their Unit 1–3 questions repeat in mids. ★★★ = in 4+ papers, ★★ = 2–3 papers, ★ = 1 paper.</p>
+<table>
+<tr><th>Rank</th><th>Topic</th><th>Papers</th><th>Typical form</th><th>Notes</th></tr>
+<tr><td>★★★</td><td><b>Biological neuron vs artificial neuron</b> (structure, analogy, differences)</td><td>5</td><td>5–10 marks theory + diagram</td><td><a href="unit-3-neural-networks.html#bnn">U3 §1–2</a></td></tr>
+<tr><td>★★★</td><td><b>Defuzzification</b> (methods; CoG and MoM numericals)</td><td>4</td><td>5 theory + 5 numerical</td><td><a href="unit-2-fuzzy-logic.html#defuzz">U2 §13</a></td></tr>
+<tr><td>★★★</td><td><b>Fuzzy system / FIS architecture</b> (fuzzifier, rule base, inference, defuzzifier)</td><td>4</td><td>8–10 marks with diagram</td><td><a href="unit-2-fuzzy-logic.html#defuzz">U2 §13</a></td></tr>
+<tr><td>★★</td><td><b>Activation functions</b> (graphs, equations, role; sigmoid / hardlims calculations)</td><td>3</td><td>2.5–15 marks</td><td><a href="unit-3-neural-networks.html#act">U3 §4</a></td></tr>
+<tr><td>★★</td><td><b>Soft computing</b>: definition, components, characteristics, goals, applications</td><td>3</td><td>5 marks</td><td><a href="unit-1-soft-computing.html#soft">U1 §3</a></td></tr>
+<tr><td>★★</td><td><b>Fuzzy set operations</b> (∪, ∩, complement, difference; program)</td><td>3</td><td>5–10 numerical</td><td><a href="unit-2-fuzzy-logic.html#ops">U2 §7</a></td></tr>
+<tr><td>★★</td><td><b>Fuzzy relations &amp; max-min composition</b>, sagittal diagram</td><td>3</td><td>10 numerical</td><td><a href="unit-2-fuzzy-logic.html#rel">U2 §10</a></td></tr>
+<tr><td>★★</td><td><b>Weight update, learning rate, learning methods</b> (asked twice in one EE end-term!)</td><td>3</td><td>5–10 marks</td><td><a href="unit-3-neural-networks.html#learn">U3 §5</a></td></tr>
+<tr><td>★★</td><td><b>Perceptron</b>: OR/XOR simulation, limitations, single-layer perceptron</td><td>3</td><td>5–10 numerical</td><td><a href="unit-3-neural-networks.html#perc">U3 §8</a></td></tr>
+<tr><td>★★</td><td><b>Crisp vs fuzzy set / logic, membership function</b></td><td>2 (6 questions)</td><td>5 marks</td><td><a href="unit-2-fuzzy-logic.html#sets">U2 §2</a>, <a href="unit-2-fuzzy-logic.html#mf">§3</a></td></tr>
+<tr><td>★★</td><td><b>Cartesian product</b> (crisp and fuzzy)</td><td>2</td><td>5 numerical</td><td><a href="unit-2-fuzzy-logic.html#ops">U2 §7</a></td></tr>
+<tr><td>★★</td><td><b>MF types</b>: triangular/trapezoidal/Gaussian graphs + equations; core, support, boundary</td><td>2</td><td>5–10 marks</td><td><a href="unit-2-fuzzy-logic.html#mfs">U2 §6</a>, <a href="unit-2-fuzzy-logic.html#terms">§4</a></td></tr>
+<tr><td>★★</td><td><b>Fuzzy connectives, implication, quantifiers</b> (∧ ∨ ¬ ⇒, ∀ = min, ∃ = max)</td><td>2</td><td>5–10 numerical</td><td><a href="unit-2-fuzzy-logic.html#prop">U2 §11</a></td></tr>
+<tr><td>★★</td><td><b>Hebb's rule</b> with example</td><td>2</td><td>5 marks</td><td><a href="unit-3-neural-networks.html#hebb">U3 §7</a></td></tr>
+<tr><td>★★</td><td>Advantages / disadvantages of fuzzy logic, benefits of fuzzy control</td><td>2</td><td>5 marks</td><td><a href="unit-1-soft-computing.html#fnn">U1 §10</a></td></tr>
+<tr><td>★</td><td>Hard vs soft computing; NN vs fuzzy logic</td><td>2</td><td>5 marks</td><td><a href="unit-1-soft-computing.html#cmp">U1 §5</a>, <a href="unit-1-soft-computing.html#fnn">§10</a></td></tr>
+<tr><td>★</td><td>Convergence theorem · gradient descent · ANN applications · supervised vs unsupervised · cardinality/power set</td><td>1 each</td><td>2.5–5 marks</td><td><a href="unit-3-neural-networks.html#perc">U3 §8</a>, <a href="unit-3-neural-networks.html#delta">§9</a>, <a href="unit-3-neural-networks.html#apps">§12</a></td></tr>
+</table>
+<div class="tip">Advantages/disadvantages of fuzzy logic in one breath — <b>Adv:</b> handles vague/linguistic data, no exact model needed, rules readable, cheap, robust, smooth control. <b>Disadv:</b> rules and MFs set by experts (subjective), no learning by itself, hard to validate/tune for large systems, accuracy can be lower than a precise model.</div>
+
+<h2 id="faq">Most likely questions — prepare a written answer for each</h2>
+<h3 class="sub">5-mark (Section A)</h3>
+<ol>
+  <li>Define soft computing. Explain its components with examples. <span class="pill">U1</span></li>
+  <li>Compare hard computing and soft computing with an example. <span class="pill">U1</span></li>
+  <li>Characteristics / goals / applications / advantages of soft computing. <span class="pill">U1</span></li>
+  <li>Compare crisp set and fuzzy set (or crisp logic and fuzzy logic) with examples. <span class="pill">U2</span></li>
+  <li>Define membership function; draw triangular, trapezoidal and Gaussian MFs with equations. <span class="pill">U2</span></li>
+  <li>Show core, support, boundary (and α-cut, normality, crossover) on a graph. <span class="pill">U2</span></li>
+  <li>Explain biological neuron; compare with artificial neuron (≥ 3 differences). <span class="pill">U3</span></li>
+  <li>Role of activation function; define step, sigmoid, tanh, ReLU (graph + equation). <span class="pill">U3</span></li>
+  <li>Hebb's rule with an example. <span class="pill">U3</span></li>
+  <li>Limitations of the perceptron / perceptron convergence theorem. <span class="pill">U3</span></li>
+</ol>
+<h3 class="sub">10-mark (Section B)</h3>
+<ol>
+  <li>Architecture of a fuzzy logic (inference) system with diagram; role of fuzzification and defuzzification. <span class="pill">U2</span></li>
+  <li>Defuzzification methods (λ-cut, maxima, CoG, CoS, weighted average) + a CoG/MoM numerical. <span class="pill">U2</span></li>
+  <li>What is composition? Max-min composition of two given relations; sagittal diagram. <span class="pill">U2</span></li>
+  <li>Fuzzy set operations on two given sets (∪, ∩, complement, difference, Cartesian product). <span class="pill">U2</span></li>
+  <li>Fuzzy implication: Zadeh max-min rule matrix for given A and B. <span class="pill">U2</span></li>
+  <li>Weight update in a single-layer network; significance of learning rate; perceptron for OR (and why XOR fails). <span class="pill">U3</span></li>
+  <li>Activation functions — graphs, equations, when to use each; compute output for given w, b, x. <span class="pill">U3</span></li>
+</ol>
+
+<h2 id="num">Must-do numericals (each takes 5–10 min — practise all)</h2>
+<table>
+<tr><th>#</th><th>Numerical</th><th>Worked in</th></tr>
+<tr><td>1</td><td>∪, ∩, complement, A − B, algebraic sum/product of two discrete fuzzy sets</td><td><a href="unit-2-fuzzy-logic.html#ops">U2 §7</a></td></tr>
+<tr><td>2</td><td>Fuzzy Cartesian product A × B (min table); crisp M × N; crisp relation from a rule (b = a + 3)</td><td><a href="unit-2-fuzzy-logic.html#ops">U2 §7</a>, <a href="#pa">A3</a></td></tr>
+<tr><td>3</td><td>Max-min composition R ∘ S (3×2 · 2×3, and 4×4 paddy example)</td><td><a href="unit-2-fuzzy-logic.html#rel">U2 §10</a></td></tr>
+<tr><td>4</td><td>Core, support, boundary, α-cut of a discrete set; MF value from triangle/trapezoid</td><td><a href="unit-2-fuzzy-logic.html#terms">U2 §4</a>, <a href="unit-2-fuzzy-logic.html#mfs">§6</a></td></tr>
+<tr><td>5</td><td>Fuzzy proposition truth values; ∀ (min), ∃ (max)</td><td><a href="unit-2-fuzzy-logic.html#prop">U2 §11</a>, <a href="#pb">B2.3–2.4</a></td></tr>
+<tr><td>6</td><td>Zadeh max-min implication matrix (A × B) ∪ (Ā × Y)</td><td><a href="unit-2-fuzzy-logic.html#impl">U2 §12</a></td></tr>
+<tr><td>7</td><td>Defuzzify: discrete CoG, MoM/FoM/LoM, CoS with trapezoids, weighted average</td><td><a href="unit-2-fuzzy-logic.html#defuzz">U2 §13</a>, <a href="#pb">B1.1, B2.2</a></td></tr>
+<tr><td>8</td><td>Neuron output for given w, b, x under step / hardlims / satlin / sigmoid</td><td><a href="unit-3-neural-networks.html#neuron">U3 §3</a>, <a href="#pc">C1a, C5c</a></td></tr>
+<tr><td>9</td><td>Hebb update table (3 patterns, bipolar sign)</td><td><a href="unit-3-neural-networks.html#hebb">U3 §7</a></td></tr>
+<tr><td>10</td><td>Perceptron: OR simulation; 3-pattern update table</td><td><a href="unit-3-neural-networks.html#perc">U3 §8</a></td></tr>
+<tr><td>11</td><td>Delta rule one step (linear and bipolar sigmoid)</td><td><a href="unit-3-neural-networks.html#delta">U3 §9</a></td></tr>
+</table>
+
+<h2 id="formulas">One-glance formula sheet</h2>
+<div class="two">
+<table>
+<tr><th colspan="2">Fuzzy (Unit 2)</th></tr>
+<tr><td>Union / intersection</td><td>max(µ<sub>A</sub>, µ<sub>B</sub>) / min(µ<sub>A</sub>, µ<sub>B</sub>)</td></tr>
+<tr><td>Complement</td><td>1 − µ<sub>A</sub></td></tr>
+<tr><td>Difference A − B</td><td>min(µ<sub>A</sub>, 1 − µ<sub>B</sub>)</td></tr>
+<tr><td>Algebraic sum / product</td><td>a + b − ab / ab</td></tr>
+<tr><td>Cartesian product</td><td>min(µ<sub>A</sub>(x), µ<sub>B</sub>(y))</td></tr>
+<tr><td>Composition</td><td>max<sub>y</sub> min(µ<sub>R</sub>(x,y), µ<sub>S</sub>(y,z))</td></tr>
+<tr><td>Support / core</td><td>µ &gt; 0 / µ = 1</td></tr>
+<tr><td>α-cut</td><td>{x | µ ≥ α}</td></tr>
+<tr><td>¬P, P∧Q, P∨Q</td><td>1 − T(P), min, max</td></tr>
+<tr><td>P ⇒ Q</td><td>max(1 − T(P), T(Q))</td></tr>
+<tr><td>Zadeh max-min</td><td>(1 − a) ∨ (a ∧ b)</td></tr>
+<tr><td>Triangle</td><td>max(min((x−a)/(b−a), (c−x)/(c−b)), 0)</td></tr>
+<tr><td>Gaussian / bell</td><td>e<sup>−½((x−c)/σ)²</sup> / 1/(1 + |(x−c)/a|<sup>2b</sup>)</td></tr>
+<tr><td>CoG</td><td>Σxµ / Σµ (or ∫xµ dx / ∫µ dx)</td></tr>
+<tr><td>MoM</td><td>mean of x where µ = max</td></tr>
+<tr><td>CoS / weighted avg</td><td>Σx<sub>i</sub>A<sub>i</sub>/ΣA<sub>i</sub> / Σµ<sub>i</sub>x<sub>i</sub>/Σµ<sub>i</sub></td></tr>
+</table>
+<table>
+<tr><th colspan="2">Neural networks (Unit 3)</th></tr>
+<tr><td>Net input</td><td>net = Σw<sub>i</sub>x<sub>i</sub> + b, b = −θ</td></tr>
+<tr><td>Step / hardlims</td><td>1 if net ≥ 0 else 0 / +1 else −1</td></tr>
+<tr><td>Sigmoid</td><td>1/(1 + e<sup>−x</sup>), f′ = f(1 − f)</td></tr>
+<tr><td>Bipolar sigmoid</td><td>2/(1 + e<sup>−x</sup>) − 1, f′ = ½(1 − f²)</td></tr>
+<tr><td>Tanh</td><td>(e<sup>x</sup> − e<sup>−x</sup>)/(e<sup>x</sup> + e<sup>−x</sup>), f′ = 1 − f²</td></tr>
+<tr><td>ReLU / leaky</td><td>max(0, x) / max(0.01x, x)</td></tr>
+<tr><td>Softmax</td><td>e<sup>z<sub>i</sub></sup>/Σe<sup>z<sub>j</sub></sup></td></tr>
+<tr><td>Hebb</td><td>Δw = η · f(net) · x</td></tr>
+<tr><td>Perceptron</td><td>Δw = η(d − O)x, Δb = η(d − O)</td></tr>
+<tr><td>Delta</td><td>Δw = η(d − O) f′(net) x</td></tr>
+<tr><td>Squared-error loss</td><td>E = ½(d − y)²</td></tr>
+<tr><td>MSE / MAE</td><td>(1/m)Σ(t − y)² / (1/m)Σ|t − y|</td></tr>
+<tr><td>Binary CE</td><td>−[t log y + (1 − t) log(1 − y)]</td></tr>
+<tr><td>L1 / L2</td><td>J + λΣ|w| / J + λΣw²</td></tr>
+</table>
+</div>
+
+<h2 id="pattern" style="margin-top:2.2em">Paper pattern</h2>
+<table>
+<tr><th>Paper</th><th>Time / marks</th><th>Structure</th></tr>
+<tr><td>A (CSE, same course family)</td><td>2 h / 50</td><td>Sec A: any 4 of 5 × 5 · Sec B: any 3 of 4 × 10</td></tr>
+<tr><td>B (M.Tech)</td><td>2 h / 50</td><td>Sec 1: any 4 of 5 × 5 · Sec 2: any 3 of 4 × 10</td></tr>
+<tr><td>C (EE)</td><td>2 h / 50</td><td>5 questions, all compulsory, with internal choice</td></tr>
+</table>
+<div class="tip">Paper A is the closest match to CSN441: its questions are Units 1–2 heavy (soft computing, crisp/fuzzy sets, relations, composition). Papers B and C add defuzzification, quantifiers and neuron/perceptron numericals — all in your Units 2–3.</div>
+
+<h2>Frequency map (mid-terms only)</h2>
+<table>
+<tr><th>Topic</th><th>Asked in</th><th>Notes</th></tr>
+<tr><td>Soft computing: definition, components, goals, characteristics, applications, advantages</td><td>A1, A5, A8a · end-terms</td><td><a href="unit-1-soft-computing.html#soft">U1 §3</a>, <a href="unit-1-soft-computing.html#app">§6</a></td></tr>
+<tr><td>Hard vs soft computing</td><td>A8b</td><td><a href="unit-1-soft-computing.html#cmp">U1 §5</a></td></tr>
+<tr><td>Crisp vs fuzzy set / logic, membership function</td><td>A2, A3, A4, A6, B1.2</td><td><a href="unit-2-fuzzy-logic.html#sets">U2 §2</a>, <a href="unit-2-fuzzy-logic.html#prop">§11</a></td></tr>
+<tr><td>Core, support, boundary, representations</td><td>B1.3, B1.4, B2.1</td><td><a href="unit-2-fuzzy-logic.html#terms">U2 §4</a></td></tr>
+<tr><td>MF values (trapezoid)</td><td>B1.5</td><td><a href="unit-2-fuzzy-logic.html#mfs">U2 §6</a></td></tr>
+<tr><td>Cartesian product, relations, composition, sagittal diagram</td><td>A3, A6, A7, A9b</td><td><a href="unit-2-fuzzy-logic.html#rel">U2 §10</a></td></tr>
+<tr><td>Union / intersection / complement (incl. program)</td><td>A9a · end-terms</td><td><a href="unit-2-fuzzy-logic.html#ops">U2 §7</a></td></tr>
+<tr><td>Fuzzy connectives, implication, quantifiers</td><td>B2.3, B2.4</td><td><a href="unit-2-fuzzy-logic.html#prop">U2 §11</a></td></tr>
+<tr><td>Defuzzification (CoG, MoM)</td><td>B1.1, B2.2 · end-terms</td><td><a href="unit-2-fuzzy-logic.html#defuzz">U2 §13</a></td></tr>
+<tr><td>Biological vs artificial neuron</td><td>C1b · end-terms</td><td><a href="unit-3-neural-networks.html#ann">U3 §2</a></td></tr>
+<tr><td>Neuron output, activation functions</td><td>C1a, C1d, C2c, C5b, C5c</td><td><a href="unit-3-neural-networks.html#neuron">U3 §3</a>, <a href="unit-3-neural-networks.html#act">§4</a></td></tr>
+<tr><td>Learning, weight update, η, perceptron (OR/XOR), limitations</td><td>C1c, C2b, C3a, C3b, C5a · end-terms</td><td><a href="unit-3-neural-networks.html#learn">U3 §5</a>, <a href="unit-3-neural-networks.html#perc">§8</a></td></tr>
+<tr><td>Hebb rule, convergence theorem</td><td>end-terms</td><td><a href="unit-3-neural-networks.html#hebb">U3 §7</a>, <a href="unit-3-neural-networks.html#perc">§8</a></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="pa">Paper A — CSF342 mid-term 2024-25</h2>
+<div class="tip">Length guide used below: a 5-mark answer ≈ 1 page (definition + 4–6 explained points or a worked calculation + a diagram/example); a 10-mark answer ≈ 2 pages (definition, explanation, diagram, worked example, conclusion). Underline the definition and the final answer in the exam.</div>
+
+<h3>A1. Define soft computing. Illustrate the working of its various components with examples. [5]</h3>
+<div class="ans">
+<p><b>Definition.</b> The term <i>soft computing</i> was proposed by Lotfi A. Zadeh, the inventor of fuzzy logic. <u>Soft computing is a collection of methodologies that aim to exploit the tolerance for imprecision and uncertainty to achieve tractability, robustness and low solution cost. Its principal constituents are fuzzy logic, neurocomputing and probabilistic reasoning. The role model for soft computing is the human mind.</u></p>
+<p>Unlike hard computing, it does not need an exact mathematical model and accepts approximate answers.</p>
+<p><b>Components and their working:</b></p>
+<ol>
+  <li><b>Fuzzy logic (FL)</b> — works with linguistic, vague information using degrees of membership in [0, 1] and IF-THEN rules. <i>Working:</i> crisp input → fuzzification → rule evaluation → defuzzification → crisp output. <i>Example:</i> AC control — "if temperature is slightly hot then low cooling; if very hot then maximum cooling"; washing machines, robot movement. It works like a <b>doctor</b>, who links symptoms to diseases with uncertainty and prescribes "fuzzily".</li>
+  <li><b>Artificial neural networks (ANN)</b> — networks of simple interconnected neurons inspired by the brain. <i>Working:</i> learn from examples by adjusting connection weights, then recognize new patterns. <i>Example:</i> handwritten character recognition, face recognition. It works like a <b>student</b> who learns from a teacher's questions and answers and then solves new problems.</li>
+  <li><b>Genetic algorithms / evolutionary computing (GA)</b> — search for near-optimal solutions using natural selection. <i>Working:</i> random population of solutions → reproduce (crossover, mutation) → rank by fitness → keep the best → repeat. <i>Example:</i> money-allocation problem (which banks give maximum return), scheduling. It mirrors <b>how nature selects the best</b>.</li>
+  <li><b>Probabilistic reasoning</b> — decisions under uncertainty using probability (Bayes' rule, belief networks). <i>Example:</i> medical risk estimation, spam filtering.</li>
+</ol>
+<figure class="flow" data-flow='["Uncertain / imprecise input","","FL · ANN · GA · Probabilistic reasoning","","Approximate, robust, low-cost solution"]'><figcaption>Soft computing: tolerate imprecision to get a usable solution cheaply.</figcaption></figure>
+<p><b>Conclusion.</b> The components complement each other (FL reasons, ANN learns, GA optimises) and are often combined in hybrid systems such as neuro-fuzzy controllers.</p>
+</div>
+
+<h3>A2. What is a classical set? If A = {10, 11, 12, 13, 17}, B = {12, 15, 18, 19}, calculate A ∩ B and A ∪ B. [5]</h3>
+<div class="ans">
+<p><b>Definition.</b> <u>A classical (crisp) set is a well-defined collection of distinct objects taken from a universe of discourse X, in which every element either belongs to the set or does not.</u> Membership is described by the <b>characteristic function</b></p>
+<div class="eq">χ<sub>A</sub>(x) = 1 if x ∈ A; &nbsp; χ<sub>A</sub>(x) = 0 if x ∉ A</div>
+<p>So the boundary of a crisp set is sharp — there is no partial membership. Ex: X = population of India, H = set of all Hindus = {h1, h2, …, hL}.</p>
+<p><b>Basic operations</b> (for crisp sets A, B in X):</p>
+<table>
+<tr><th>Operation</th><th>Definition</th></tr>
+<tr><td>Union A ∪ B</td><td>{x | x ∈ A or x ∈ B}</td></tr>
+<tr><td>Intersection A ∩ B</td><td>{x | x ∈ A and x ∈ B}</td></tr>
+<tr><td>Complement A<sup>c</sup></td><td>{x ∈ X | x ∉ A}</td></tr>
+<tr><td>Difference A − B</td><td>{x | x ∈ A and x ∉ B}</td></tr>
+</table>
+<p><b>Solution.</b></p>
+<ul>
+  <li>Common elements of A and B: only 12 → <b>A ∩ B = {12}</b></li>
+  <li>All elements of either set, written once → <b>A ∪ B = {10, 11, 12, 13, 15, 17, 18, 19}</b></li>
+  <li>(Extra) A − B = {10, 11, 13, 17}; B − A = {15, 18, 19}; |A ∪ B| = |A| + |B| − |A ∩ B| = 5 + 4 − 1 = 8 ✓</li>
+</ul>
+<figure><svg viewBox="0 0 420 170" width="420" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="14" role="img" aria-label="Venn diagram of A and B sharing 12">
+<rect x="4" y="4" width="412" height="162" fill="none" stroke="#5f6368"/><text x="12" y="22" fill="#5f6368" font-size="12">X</text>
+<circle cx="160" cy="88" r="70" fill="#f6e7dc" fill-opacity=".7" stroke="#8a3b12"/><circle cx="260" cy="88" r="70" fill="#e1f0f1" fill-opacity=".7" stroke="#0d5c63"/>
+<text x="110" y="30" fill="#8a3b12" font-weight="bold">A</text><text x="300" y="30" fill="#0d5c63" font-weight="bold">B</text>
+<text x="120" y="80" text-anchor="middle">10  11</text><text x="120" y="102" text-anchor="middle">13  17</text>
+<text x="210" y="93" text-anchor="middle" font-weight="bold">12</text>
+<text x="295" y="80" text-anchor="middle">15</text><text x="295" y="102" text-anchor="middle">18  19</text></svg>
+<figcaption>Venn diagram: the overlap is A ∩ B = {12}; everything shaded is A ∪ B.</figcaption></figure>
+</div>
+
+<h3>A3. Illustrate fuzzy set. Consider crisp sets A = {1, 2, 3, 4, 5}, B = {2, 5, 7, 9}. Construct R = {(a, b) | b = a + 3, (a, b) ∈ A × B}. [5]</h3>
+<div class="ans">
+<p><b>Fuzzy set.</b> <u>If X is a universe of discourse and x ∈ X, a fuzzy set A in X is a set of ordered pairs A = {(x, µ<sub>A</sub>(x)) | x ∈ X}, where µ<sub>A</sub> : X → [0, 1] is the membership function giving the degree to which x belongs to A.</u> Introduced by L. A. Zadeh (1965). Elements can belong partially; the boundary is gradual, not sharp.</p>
+<p><i>Example:</i> X = all students, S = "good students" = {(Rajat, 0.8), (Kabita, 0.7), (Salman, 0.1), (Ankit, 0.9)}. Ankit is good to degree 0.9, Salman hardly at all. A crisp set is the special case where every degree is 0 or 1.</p>
+<p><b>Relation.</b> A crisp relation R is a subset of A × B (20 possible pairs here). Test every a ∈ A:</p>
+<table class="mono" style="width:auto"><tr><th>a</th><th class="c">b = a + 3</th><th class="c">b ∈ B?</th></tr>
+<tr><td class="c">1</td><td class="c">4</td><td class="c">No</td></tr><tr><td class="c">2</td><td class="c">5</td><td class="c">Yes</td></tr><tr><td class="c">3</td><td class="c">6</td><td class="c">No</td></tr><tr><td class="c">4</td><td class="c">7</td><td class="c">Yes</td></tr><tr><td class="c">5</td><td class="c">8</td><td class="c">No</td></tr></table>
+<div class="eq"><b>R = {(2, 5), (4, 7)}</b></div>
+<p>Relation matrix (1 = pair in R):</p>
+<table class="mono" style="width:auto"><tr><th>R</th><th class="c">2</th><th class="c">5</th><th class="c">7</th><th class="c">9</th></tr>
+<tr><th>1</th><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><th>2</th><td class="c">0</td><td class="c">1</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><th>3</th><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><th>4</th><td class="c">0</td><td class="c">0</td><td class="c">1</td><td class="c">0</td></tr>
+<tr><th>5</th><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">0</td></tr></table>
+<p>In a <i>fuzzy</i> relation these entries could be any value in [0, 1] (strength of association), e.g. "b is close to a + 3".</p>
+</div>
+
+<h3>A4. Compare crisp logic and fuzzy logic with suitable examples. [5]</h3>
+<div class="ans">
+<p><b>Crisp (classical, Boolean) logic:</b> <u>every proposition is either completely TRUE (1) or completely FALSE (0)</u>; it is two-valued. <b>Fuzzy logic</b> (Zadeh, 1965): <u>a many-valued logic in which the truth value of a proposition is a degree in the interval [0, 1]</u>, so it can reason with vague, linguistic statements.</p>
+<table>
+<tr><th>Basis</th><th>Crisp logic</th><th>Fuzzy logic</th></tr>
+<tr><td>Truth values</td><td>{0, 1} only</td><td>Any value in [0, 1]</td></tr>
+<tr><td>Set basis</td><td>Crisp sets, sharp boundaries</td><td>Fuzzy sets, gradual boundaries</td></tr>
+<tr><td>Connectives</td><td>Boolean AND, OR, NOT</td><td>AND = min, OR = max, NOT = 1 − T</td></tr>
+<tr><td>Excluded middle</td><td>P ∨ ¬P = 1 always</td><td>Not always (0.6 ∨ 0.4 = 0.6)</td></tr>
+<tr><td>Reasoning</td><td>Exact, precise</td><td>Approximate, human-like</td></tr>
+<tr><td>Knowledge</td><td>Numeric thresholds</td><td>Linguistic variables (hot, tall, fast)</td></tr>
+<tr><td>Applications</td><td>Digital circuits, programs, databases</td><td>Washing machines, AC, cameras, braking</td></tr>
+</table>
+<p><b>Example 1 — temperature 35 °C:</b> crisp: "hot" = TRUE if T ≥ 30, so 29.9 °C is "not hot" — an unnatural jump. Fuzzy: hot = 0.8, warm = 0.5, very hot = 0.2.</p>
+<p><b>Example 2 — "Ram is honest":</b> crisp allows only true/false; fuzzy allows T = 0.8 (partially true), 0.4 (may be false), etc.</p>
+<p><b>Example 3 — AC control:</b> crisp rule "T ≥ 30 → ON else OFF" switches abruptly; fuzzy rules "slightly hot → low cooling, very hot → maximum cooling" give smooth control.</p>
+<p><b>Conclusion:</b> crisp logic is a special case of fuzzy logic (degrees restricted to 0 and 1).</p>
+</div>
+
+<h3>A5. Illustrate the application and advantages of soft computing with example. [5]</h3>
+<div class="ans">
+<p><b>Soft computing</b> exploits tolerance for imprecision and uncertainty (fuzzy logic, neural networks, genetic algorithms, probabilistic reasoning) to give robust, low-cost, approximate solutions to real problems that are hard to model exactly.</p>
+<p><b>Applications</b></p>
+<table>
+<tr><th>Area</th><th>Example</th><th>Technique</th></tr>
+<tr><td>Artificial intelligence</td><td>Virtual assistants, speech recognition</td><td>ANN</td></tr>
+<tr><td>Pattern recognition</td><td>Handwriting and face recognition</td><td>ANN</td></tr>
+<tr><td>Image processing / vision</td><td>Traffic monitoring, satellite images</td><td>ANN, FL</td></tr>
+<tr><td>Medical diagnosis</td><td>Disease diagnosis, cancer detection</td><td>FL, ANN, probabilistic</td></tr>
+<tr><td>Robotics</td><td>Path planning, human–robot interaction</td><td>FL, GA</td></tr>
+<tr><td>Control systems</td><td>Air conditioner, washing machine, auto-focus</td><td>FL</td></tr>
+<tr><td>Optimisation / finance</td><td>Money allocation, scheduling, stock prediction</td><td>GA, ANN</td></tr>
+</table>
+<p><b>Advantages</b></p>
+<ol>
+  <li><b>No exact mathematical model needed</b> — works where equations are unknown or too complex.</li>
+  <li><b>Tolerates imprecise, noisy and incomplete data.</b></li>
+  <li><b>Learning and adaptation</b> — ANN and GA improve with data and adjust to changing environments.</li>
+  <li><b>Low solution cost and tractability</b> — near-optimal answers quickly instead of exact answers slowly.</li>
+  <li><b>Robustness</b> — small input errors do not cause failure.</li>
+  <li><b>Human-like decisions</b> using linguistic rules; <b>parallel</b> computation.</li>
+</ol>
+<p><b>Example:</b> a fuzzy washing machine senses dirt and load ("very dirty", "half load") and chooses wash time and water level smoothly, without a precise model of cloth and dirt — saving water and energy compared with fixed crisp programmes.</p>
+</div>
+
+<h3>A6. Demonstrate the membership function in fuzzy and crisp logic. Evaluate the Cartesian product of M = {a, b, c, d} and N = {0, 1, 2}. [10]</h3>
+<div class="ans">
+<p><b>Membership function (MF).</b> <u>A membership function maps every element x of the universe X to a membership grade that shows how much x belongs to a set.</u></p>
+<ul>
+  <li><b>Crisp logic</b> — characteristic function χ<sub>A</sub> : X → {0, 1}; χ<sub>A</sub>(x) = 1 if x ∈ A, else 0. Sharp boundary.</li>
+  <li><b>Fuzzy logic</b> — µ<sub>A</sub> : X → [0, 1]; A = {(x, µ<sub>A</sub>(x)) | x ∈ X}. Gradual boundary; a fuzzy set is completely characterised by its MF.</li>
+</ul>
+<p><b>Demonstration — "tall person" (height in cm):</b></p>
+<div class="two">
+<figure class="plot" data-plot='{"x":[150,200],"y":[0,1],"w":340,"h":180,"xt":[150,160,170,180,190,200],"yt":[0,0.5,1],"xl":"height","s":[{"pts":[[150,0],[180,0],[180,1],[200,1]],"c":"a","l":"crisp: tall iff h ≥ 180"}]}'><figcaption>Crisp MF: 179 cm → 0, 180 cm → 1 (jump).</figcaption></figure>
+<figure class="plot" data-plot='{"x":[150,200],"y":[0,1],"w":340,"h":180,"xt":[150,160,170,180,190,200],"yt":[0,0.5,1],"xl":"height","s":[{"pts":[[150,0],[160,0],[190,1],[200,1]],"c":"b","l":"fuzzy: ramp 160 → 190"}]}'><figcaption>Fuzzy MF: µ(175) = 0.5, µ(184) = 0.8.</figcaption></figure>
+</div>
+<table>
+<tr><th>Height</th><th>Crisp χ<sub>tall</sub></th><th>Fuzzy µ<sub>tall</sub> = (h − 160)/30</th></tr>
+<tr><td>165</td><td>0</td><td>0.17</td></tr>
+<tr><td>175</td><td>0</td><td>0.5</td></tr>
+<tr><td>179</td><td>0</td><td>0.63</td></tr>
+<tr><td>181</td><td>1</td><td>0.70</td></tr>
+<tr><td>195</td><td>1</td><td>1</td></tr>
+</table>
+<p>Common fuzzy MF shapes: triangular {a, b, c}, trapezoidal {a, b, c, d}, Gaussian {c, σ}, generalised bell {a, b, c}, sigmoidal {a, c}. Course grading is the classic picture: crisp grades are rectangles; fuzzy grades are overlapping trapezoids, so 79.9 marks is partly "B" and partly "A".</p>
+<p><b>Cartesian product.</b> <u>M × N = {(m, n) | m ∈ M and n ∈ N}</u> — all ordered pairs; |M × N| = |M| · |N| = 4 × 3 = 12.</p>
+<div class="eq">M × N = {(a,0), (a,1), (a,2), (b,0), (b,1), (b,2), (c,0), (c,1), (c,2), (d,0), (d,1), (d,2)}</div>
+<table class="mono" style="width:auto"><tr><th>M × N</th><th class="c">0</th><th class="c">1</th><th class="c">2</th></tr>
+<tr><th>a</th><td class="c">(a,0)</td><td class="c">(a,1)</td><td class="c">(a,2)</td></tr>
+<tr><th>b</th><td class="c">(b,0)</td><td class="c">(b,1)</td><td class="c">(b,2)</td></tr>
+<tr><th>c</th><td class="c">(c,0)</td><td class="c">(c,1)</td><td class="c">(c,2)</td></tr>
+<tr><th>d</th><td class="c">(d,0)</td><td class="c">(d,1)</td><td class="c">(d,2)</td></tr></table>
+<p>Being crisp sets, every pair has membership 1. (For fuzzy sets, µ<sub>M×N</sub>(m, n) = min(µ<sub>M</sub>(m), µ<sub>N</sub>(n)).) Note M × N ≠ N × M (ordered pairs).</p>
+</div>
+
+<h3>A7. What is composition? Given fuzzy relations on X = {x1, x2, x3}, Y = {y1, y2, y3}, Z = {z1, z2, z3}, evaluate max-min composition on X × Z. [10]</h3>
+<p class="src">The relation matrices in the paper were images that did not survive in the file. The answer below uses the same shape with the slide data; the method is identical for any numbers.</p>
+<div class="ans">
+<p><b>Composition.</b> <u>Composition combines a relation R on X × Y with a relation S on Y × Z to give a new relation T = R ∘ S on X × Z, linking x to z through the intermediate elements y.</u> For fuzzy relations the standard form is <b>max-min composition</b>:</p>
+<div class="eq">µ<sub>R∘S</sub>(x, z) = max<sub>y∈Y</sub> [ min(µ<sub>R</sub>(x, y), µ<sub>S</sub>(y, z)) ]</div>
+<p>Other form — <b>max-product</b>: µ<sub>R∘S</sub>(x, z) = max<sub>y</sub> [µ<sub>R</sub>(x, y) · µ<sub>S</sub>(y, z)]. Procedure: like matrix multiplication, but "multiply" → min and "add" → max. Properties: associative, (R ∘ S) ∘ T = R ∘ (S ∘ T); not commutative.</p>
+<p><b>Data</b> (slide example): X = {x1, x2, x3}, Y = {y1, y2}, Z = {z1, z2, z3}.</p>
+<div class="two">
+<table class="mono" style="width:auto"><tr><th>R</th><th class="c">y1</th><th class="c">y2</th></tr><tr><th>x1</th><td class="c">0.5</td><td class="c">0.1</td></tr><tr><th>x2</th><td class="c">0.2</td><td class="c">0.9</td></tr><tr><th>x3</th><td class="c">0.8</td><td class="c">0.6</td></tr></table>
+<table class="mono" style="width:auto"><tr><th>S</th><th class="c">z1</th><th class="c">z2</th><th class="c">z3</th></tr><tr><th>y1</th><td class="c">0.6</td><td class="c">0.4</td><td class="c">0.7</td></tr><tr><th>y2</th><td class="c">0.5</td><td class="c">0.8</td><td class="c">0.9</td></tr></table>
+</div>
+<p><b>Working (all 9 entries):</b></p>
+<pre>(x1,z1) = max{min(0.5,0.6), min(0.1,0.5)} = max{0.5, 0.1} = 0.5
+(x1,z2) = max{min(0.5,0.4), min(0.1,0.8)} = max{0.4, 0.1} = 0.4
+(x1,z3) = max{min(0.5,0.7), min(0.1,0.9)} = max{0.5, 0.1} = 0.5
+(x2,z1) = max{min(0.2,0.6), min(0.9,0.5)} = max{0.2, 0.5} = 0.5
+(x2,z2) = max{min(0.2,0.4), min(0.9,0.8)} = max{0.2, 0.8} = 0.8
+(x2,z3) = max{min(0.2,0.7), min(0.9,0.9)} = max{0.2, 0.9} = 0.9
+(x3,z1) = max{min(0.8,0.6), min(0.6,0.5)} = max{0.6, 0.5} = 0.6
+(x3,z2) = max{min(0.8,0.4), min(0.6,0.8)} = max{0.4, 0.6} = 0.6
+(x3,z3) = max{min(0.8,0.7), min(0.6,0.9)} = max{0.7, 0.6} = 0.7</pre>
+<table class="mono" style="width:auto"><tr><th>T = R∘S</th><th class="c">z1</th><th class="c">z2</th><th class="c">z3</th></tr><tr><th>x1</th><td class="c">0.5</td><td class="c">0.4</td><td class="c">0.5</td></tr><tr><th>x2</th><td class="c">0.5</td><td class="c">0.8</td><td class="c">0.9</td></tr><tr><th>x3</th><td class="c">0.6</td><td class="c">0.6</td><td class="c">0.7</td></tr></table>
+<p><b>Interpretation:</b> e.g. if R = "patient ↔ symptom" and S = "symptom ↔ disease", T gives "patient ↔ disease"; x2 is most strongly linked to z3 (0.9). <b>Application:</b> fuzzy inference (compositional rule of inference B′ = A′ ∘ R), medical diagnosis, plant–disease–symptom analysis.</p>
+</div>
+
+<h3>A8. (a) Explain the goals and characteristics of soft computing. [5] (b) Compare hard computing and soft computing with example. [5]</h3>
+<div class="ans">
+<p><b>(a) Goals.</b> From Zadeh's definition, soft computing aims to exploit the tolerance for imprecision, uncertainty and partial truth in order to achieve:</p>
+<ol>
+  <li><b>Tractability</b> — solve problems that are computationally too hard or impossible to model exactly.</li>
+  <li><b>Robustness</b> — keep working with noisy, incomplete or changing data.</li>
+  <li><b>Low solution cost</b> — good-enough answers with less time, money and modelling effort.</li>
+  <li><b>Human-like decision making</b> — imitate the human mind, its role model, in reasoning and learning.</li>
+</ol>
+<p><b>Characteristics:</b></p>
+<ol>
+  <li>Does <b>not require a mathematical model</b> of the problem.</li>
+  <li>May <b>not give a precise</b> solution — approximate answers are acceptable.</li>
+  <li><b>Adaptive</b> algorithms — adjust to a dynamic environment; can <b>learn</b> from data.</li>
+  <li>Uses <b>biologically inspired</b> methods: genetics, evolution, ant colonies, particle swarms, the human nervous system.</li>
+  <li><b>Tolerant</b> of imprecision, uncertainty and noise; supports <b>parallel</b> computation; incorporates <b>stochasticity</b>.</li>
+</ol>
+<p><b>(b) Hard vs soft computing.</b> <i>Hard computing</i> (term by L. A. Zadeh): computing where a precise result is guaranteed, the control action is unambiguous and formally defined by a mathematical model or algorithm — based on Boolean logic and exact algorithms.</p>
+<table>
+<tr><th>Basis</th><th>Hard computing</th><th>Soft computing</th></tr>
+<tr><td>Model</td><td>Needs a precisely stated analytical model</td><td>No exact model; tolerant of imprecision</td></tr>
+<tr><td>Logic</td><td>Binary logic, crisp systems, numerical analysis</td><td>Fuzzy logic, neural nets, probabilistic reasoning</td></tr>
+<tr><td>Nature</td><td>Deterministic</td><td>Stochastic</td></tr>
+<tr><td>Input data</td><td>Exact, complete</td><td>Ambiguous, noisy accepted</td></tr>
+<tr><td>Output</td><td>Precise answer</td><td>Approximate answer</td></tr>
+<tr><td>Execution</td><td>Strictly sequential</td><td>Parallel</td></tr>
+<tr><td>Learning</td><td>None (fixed program)</td><td>Learns and adapts</td></tr>
+<tr><td>Characteristics</td><td>Precision, categoricity</td><td>Approximation, dispositionality</td></tr>
+<tr><td>Examples</td><td>Sorting, searching, roots of polynomials, shortest path</td><td>Face recognition, fuzzy AC, GA scheduling</td></tr>
+</table>
+<p><b>Example — air conditioner:</b> hard computing: "if T ≥ 30 °C then ON else OFF" (abrupt). Soft computing (fuzzy): "slightly hot → low cooling, hot → medium, very hot → maximum" — smoother and more comfortable.</p>
+</div>
+
+<h3>A9. (a) Develop a program implementing union, intersection and complement in fuzzy logic. [6] (b) Illustrate the operation of a sagittal diagram with example. [4]</h3>
+<div class="ans">
+<p><b>(a) Theory.</b> For fuzzy sets A and B on universe X (Zadeh's standard operators):</p>
+<div class="eq">µ<sub>A∪B</sub>(x) = max(µ<sub>A</sub>(x), µ<sub>B</sub>(x)) &nbsp;&nbsp; µ<sub>A∩B</sub>(x) = min(µ<sub>A</sub>(x), µ<sub>B</sub>(x)) &nbsp;&nbsp; µ<sub>A′</sub>(x) = 1 − µ<sub>A</sub>(x)</div>
+<p><b>Algorithm:</b> (1) store each fuzzy set as element → membership; (2) for every x in the universe, apply max / min / 1 − µ; (3) print the resulting sets.</p>
+<pre># Fuzzy union, intersection and complement (Python)
+def union(A, B):
+    return {x: max(A.get(x, 0), B.get(x, 0)) for x in A.keys() | B.keys()}
+
+def intersection(A, B):
+    return {x: min(A.get(x, 0), B.get(x, 0)) for x in A.keys() | B.keys()}
+
+def complement(A):
+    return {x: round(1 - mu, 2) for x, mu in A.items()}
+
+A = {'x1': 0.5, 'x2': 0.1, 'x3': 0.4}
+B = {'x1': 0.2, 'x2': 0.3, 'x3': 0.5}
+
+print("A U B =", dict(sorted(union(A, B).items())))
+print("A n B =", dict(sorted(intersection(A, B).items())))
+print("A'    =", complement(A))
+print("B'    =", complement(B))</pre>
+<p><b>Output:</b></p>
+<pre>A U B = {'x1': 0.5, 'x2': 0.3, 'x3': 0.5}
+A n B = {'x1': 0.2, 'x2': 0.1, 'x3': 0.4}
+A'    = {'x1': 0.5, 'x2': 0.9, 'x3': 0.6}
+B'    = {'x1': 0.8, 'x2': 0.7, 'x3': 0.5}</pre>
+<p>An element missing from a set is treated as membership 0 (<code>.get(x, 0)</code>).</p>
+<p><b>(b) Sagittal diagram.</b> <u>A sagittal diagram is a graphical representation of a relation R ⊆ X × Y: the elements of X and of Y are drawn in two separate ovals (columns), and an arrow is drawn from x to y for every pair (x, y) in the relation.</u> For a fuzzy relation, each arrow is labelled with its membership grade µ<sub>R</sub>(x, y); pairs with µ = 0 get no arrow. It makes relations and compositions easy to visualise — a composition R ∘ S is a three-column diagram, and µ<sub>R∘S</sub>(x, z) = max over all paths x → y → z of the min along the path.</p>
+<p><i>Example:</i> X = {x1, x2, x3}, Y = {y1, y2}, R = [x1: 0.5, 0.1; x2: 0.2, 0.9; x3: 0.8, 0.6]:</p>
+<figure><svg viewBox="0 0 380 210" width="380" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="14" role="img" aria-label="Sagittal diagram of a fuzzy relation from X to Y">
+<defs><marker id="sg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<ellipse cx="80" cy="110" rx="50" ry="90" fill="#f6e7dc" stroke="#8a3b12"/><ellipse cx="300" cy="110" rx="50" ry="75" fill="#e1f0f1" stroke="#0d5c63"/>
+<text x="80" y="14" text-anchor="middle" font-weight="bold" fill="#8a3b12">X</text><text x="300" y="28" text-anchor="middle" font-weight="bold" fill="#0d5c63">Y</text>
+<g text-anchor="middle"><text x="80" y="55">x1</text><text x="80" y="115">x2</text><text x="80" y="175">x3</text><text x="300" y="80">y1</text><text x="300" y="150">y2</text></g>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#sg)" stroke-width="1.2">
+<path d="M98,50 L278,74"/><path d="M98,56 L278,142"/><path d="M98,110 L278,80"/><path d="M98,114 L278,145"/><path d="M98,170 L278,86"/><path d="M98,172 L278,150"/></g>
+<g font-size="12" fill="#8a3b12" font-weight="bold" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke"><text x="152" y="61">0.5</text><text x="152" y="86">0.1</text><text x="152" y="105">0.2</text><text x="152" y="124">0.9</text><text x="152" y="150">0.8</text><text x="152" y="168">0.6</text></g></svg>
+<figcaption>Sagittal diagram of the fuzzy relation R from X to Y (arrow labels = µ<sub>R</sub>).</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="pb">Paper B — CSF649 mid-term 2024-25</h2>
+
+<h3>B1.1 A on X = {1, 2, 3, 4, 5}: µ<sub>A</sub>(1) = 0.2, µ<sub>A</sub>(2) = 0.4, µ<sub>A</sub>(3) = 0.7, µ<sub>A</sub>(4) = 1.0, µ<sub>A</sub>(5) = 0.6. Use the centroid of gravity (CoG) method to find the crisp value. [5]</h3>
+<div class="ans">
+<p><b>CoG (centroid) method:</b> <u>the crisp output x* is the point where a vertical line would divide the area under the membership function into two equal masses, i.e. the centre of gravity of the fuzzy set.</u> For a discrete universe:</p>
+<div class="eq">x* = Σ x<sub>i</sub> · µ<sub>A</sub>(x<sub>i</sub>) / Σ µ<sub>A</sub>(x<sub>i</sub>)</div>
+<table class="mono" style="width:auto"><tr><th class="c">x<sub>i</sub></th><th class="c">µ(x<sub>i</sub>)</th><th class="c">x<sub>i</sub>·µ(x<sub>i</sub>)</th></tr>
+<tr><td class="c">1</td><td class="c">0.2</td><td class="c">0.2</td></tr>
+<tr><td class="c">2</td><td class="c">0.4</td><td class="c">0.8</td></tr>
+<tr><td class="c">3</td><td class="c">0.7</td><td class="c">2.1</td></tr>
+<tr><td class="c">4</td><td class="c">1.0</td><td class="c">4.0</td></tr>
+<tr><td class="c">5</td><td class="c">0.6</td><td class="c">3.0</td></tr>
+<tr><th class="c">Σ</th><th class="c">2.9</th><th class="c">10.1</th></tr></table>
+<div class="eq">x* = 10.1 / 2.9 = <b>3.48</b></div>
+<p><b>Check:</b> the answer lies between 3 and 4, pulled toward 4 where the membership is highest (1.0), and slightly left of 4 because of the weight at 1–3. CoG uses every element, so it gives a smooth, accurate crisp value (but is the slowest method).</p>
+</div>
+
+<h3>B1.2 Explain the concept of membership function in fuzzy sets. Explain the fundamental differences between classical logic and fuzzy logic in terms of truth values. [5]</h3>
+<div class="ans">
+<p><b>Membership function.</b> <u>If X is a universe of discourse, a fuzzy set A in X is defined by a membership function µ<sub>A</sub> : X → [0, 1] that assigns every element x a membership grade µ<sub>A</sub>(x) — the degree to which x belongs to A. A = {(x, µ<sub>A</sub>(x)) | x ∈ X}.</u></p>
+<ul>
+  <li>µ = 1: full member; µ = 0: non-member; 0 &lt; µ &lt; 1: partial member.</li>
+  <li>A fuzzy set is <b>completely characterised</b> by its MF. The MF is chosen by an expert/designer (subjective) or from data.</li>
+  <li>Can be <b>discrete</b> (list of pairs, e.g. city of comfort = {(Bangalore, 0.9), (Delhi, 0.7), (Kolkata, 0.3)}) or <b>continuous</b> (formula, e.g. triangular, trapezoidal, Gaussian, bell).</li>
+  <li>Features read from an MF: core (µ = 1), support (µ &gt; 0), boundary, crossover (µ = 0.5), height.</li>
+</ul>
+<p><b>Truth values — classical vs fuzzy logic:</b></p>
+<table>
+<tr><th>Basis</th><th>Classical logic</th><th>Fuzzy logic</th></tr>
+<tr><td>Truth set</td><td>{0, 1}: false or true</td><td>[0, 1]: degree of truth</td></tr>
+<tr><td>Example "Ram is honest"</td><td>T = 1 or 0 only</td><td>T = 0.8 partially true, 0.4 may be false…</td></tr>
+<tr><td>NOT P</td><td>flips 0 ↔ 1</td><td>1 − T(P)</td></tr>
+<tr><td>P AND Q / P OR Q</td><td>Boolean truth tables</td><td>min / max of truth values</td></tr>
+<tr><td>Excluded middle, contradiction</td><td>P ∨ ¬P = 1, P ∧ ¬P = 0</td><td>Not guaranteed (T = 0.5 gives 0.5 for both)</td></tr>
+<tr><td>Membership</td><td>characteristic function χ ∈ {0, 1}</td><td>membership function µ ∈ [0, 1]</td></tr>
+</table>
+<p>So classical logic is two-valued and fuzzy logic is infinite-valued; classical logic is the special case of fuzzy logic restricted to 0 and 1.</p>
+</div>
+
+<h3>B1.3 Explain how a fuzzy set can be represented in discrete, continuous, convex and non-convex ways. [5]</h3>
+<div class="ans">
+<p>A fuzzy set is represented through its membership function. Four common representations:</p>
+<p><b>1. Discrete representation</b> — used when the universe is finite/countable. Written as ordered pairs or in Zadeh's notation:</p>
+<div class="eq">A = {(x<sub>1</sub>, µ<sub>1</sub>), (x<sub>2</sub>, µ<sub>2</sub>), …} &nbsp;=&nbsp; Σ µ<sub>A</sub>(x<sub>i</sub>) / x<sub>i</sub> &nbsp;&nbsp;e.g. A = 0.1/0 + 0.3/1 + 0.78/2 + … + 0.1/10</div>
+<p>("/" pairs a grade with an element; "+" means union, not addition.) Ex: "happy family" vs number of children. Drawn as a stem plot.</p>
+<p><b>2. Continuous representation</b> — universe is a real interval; µ is a formula/curve, written A = ∫<sub>X</sub> µ<sub>A</sub>(x)/x. Ex: "middle aged", µ(x) = 1/(1 + ((x − 50)/10)<sup>4</sup>); triangular, trapezoidal, Gaussian, bell MFs.</p>
+<div class="two">
+<figure><img src="../assets/img/u2/image14.png" alt="Discrete MF" class="slideimg"><figcaption>Discrete: happy family vs number of children.</figcaption></figure>
+<figure><img src="../assets/img/u2/image15.png" alt="Continuous MF" class="slideimg"><figcaption>Continuous: middle aged vs age.</figcaption></figure>
+</div>
+<p><b>3. Convex fuzzy set</b> — <u>A is convex iff µ<sub>A</sub>(λx<sub>1</sub> + (1 − λ)x<sub>2</sub>) ≥ min(µ<sub>A</sub>(x<sub>1</sub>), µ<sub>A</sub>(x<sub>2</sub>)) for all x<sub>1</sub>, x<sub>2</sub> ∈ X and λ ∈ [0, 1]</u>; equivalently every α-cut is a single interval. Shape rises then falls with no dip (unimodal): triangle, trapezoid, Gaussian. Ex: "around 25 °C".</p>
+<p><b>4. Non-convex fuzzy set</b> — violates the condition: the MF dips between two higher points, so some α-cuts are two separate intervals. Ex: "comfortable meal time" peaking at 1 pm and at 8 pm.</p>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,1],"xt":[0,2,4,6,8,10],"yt":[0,0.5,1],"s":[{"pts":[[1,0],[2.5,1],[4,1],[5.5,0]],"c":"b","l":"convex"},{"pts":[[5,0],[6.2,0.9],[7,0.35],[8,1],[9.5,0]],"c":"a","l":"non-convex (dip)","dash":1}]}'><figcaption>The α = 0.5 cut of the convex set is one interval; for the non-convex set it is two intervals.</figcaption></figure>
+</div>
+
+<h3>B1.4 Demonstrate core, support and boundary of the membership function in fuzzy logic with the help of a graph. [5]</h3>
+<div class="ans">
+<p>For a fuzzy set A with membership function µ<sub>A</sub> on universe X:</p>
+<ul>
+  <li><b>Core:</b> <u>core(A) = {x ∈ X | µ<sub>A</sub>(x) = 1}</u> — elements that fully belong. A set with a non-empty core is <b>normal</b>.</li>
+  <li><b>Support:</b> <u>supp(A) = {x ∈ X | µ<sub>A</sub>(x) &gt; 0}</u> — every element with any membership.</li>
+  <li><b>Boundary:</b> <u>bnd(A) = {x ∈ X | 0 &lt; µ<sub>A</sub>(x) &lt; 1}</u> — partial members; boundary = support − core. Its width shows how "fuzzy" the set is (a crisp set has empty boundary).</li>
+</ul>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,1.1],"w":460,"h":220,"xt":[0,2,4,6,8,10],"yt":[0,0.5,1],"xl":"x","yl":"µ","s":[{"pts":[[0,0],[2,0],[4,1],[6,1],[9,0],[10,0]],"c":"b","l":"trapezoid(x; 2, 4, 6, 9)","fill":1}],"mark":[[4,1,"core starts"],[6,1,"core ends"],[2,0,"support from 2"],[9,0,"to 9"]]}'><figcaption>Core = [4, 6] (flat top); support = (2, 9) (whole base); boundary = (2, 4) ∪ (6, 9) (the two slopes).</figcaption></figure>
+<p><b>Discrete example:</b> A = {(x1, 0.2), (x2, 0.6), (x3, 1.0), (x4, 1.0), (x5, 0.5), (x6, 0)}: core = {x3, x4}; support = {x1, …, x5}; boundary = {x1, x2, x5}.</p>
+<p>Related: crossover points (µ = 0.5), height = max µ; support = strong 0-cut A<sub>0</sub>′, core = 1-cut A<sub>1</sub>.</p>
+</div>
+
+<h3>B1.5 A has a trapezoidal membership function. Calculate µ at x = 1, 3, 4, 5, 6. [5]</h3>
+<p class="src">The paper's MF parameters were an image lost from the file. Worked with trapezoid(x; a = 2, b = 4, c = 6, d = 8) — substitute the paper's a, b, c, d into the same steps.</p>
+<div class="ans">
+<p><b>Trapezoidal MF</b> with parameters a ≤ b ≤ c ≤ d:</p>
+<div class="eq">µ(x) = 0 (x ≤ a); &nbsp;(x − a)/(b − a) (a ≤ x ≤ b); &nbsp;1 (b ≤ x ≤ c); &nbsp;(d − x)/(d − c) (c ≤ x ≤ d); &nbsp;0 (x ≥ d)</div>
+<p>Compact form: µ(x) = max(min((x − a)/(b − a), 1, (d − x)/(d − c)), 0). Core = [b, c], support = (a, d).</p>
+<table class="mono" style="width:auto"><tr><th class="c">x</th><th>Region</th><th>Calculation</th><th class="c">µ(x)</th></tr>
+<tr><td class="c">1</td><td>x ≤ a</td><td>—</td><td class="c">0</td></tr>
+<tr><td class="c">3</td><td>a ≤ x ≤ b (rising)</td><td>(3 − 2)/(4 − 2)</td><td class="c">0.5</td></tr>
+<tr><td class="c">4</td><td>b ≤ x ≤ c (top)</td><td>—</td><td class="c">1</td></tr>
+<tr><td class="c">5</td><td>b ≤ x ≤ c (top)</td><td>—</td><td class="c">1</td></tr>
+<tr><td class="c">6</td><td>x = c (top edge)</td><td>(8 − 6)/(8 − 6)</td><td class="c">1</td></tr></table>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,1],"w":420,"h":190,"xt":[0,1,2,3,4,5,6,8,10],"yt":[0,0.5,1],"s":[{"pts":[[0,0],[2,0],[4,1],[6,1],[8,0],[10,0]],"c":"b","l":"trapezoid(x; 2, 4, 6, 8)"}],"mark":[[1,0,"1→0"],[3,0.5,"3→0.5"],[4,1,""],[5,1,"4,5,6→1"],[6,1,""]]}'><figcaption>The requested points marked on the trapezoid.</figcaption></figure>
+</div>
+
+<h3>B2.1 µ<sub>A</sub>(x1) = 0.9, µ<sub>A</sub>(x2) = 0.7, µ<sub>A</sub>(x3) = 0.4, µ<sub>A</sub>(x4) = 0.1, µ<sub>A</sub>(x5) = 0.0. Determine the core, support and boundary of A. [10]</h3>
+<div class="ans">
+<p><b>Definitions</b> (fuzzy set A on universe X):</p>
+<ul>
+  <li><b>Core</b> = {x | µ<sub>A</sub>(x) = 1} — full members.</li>
+  <li><b>Support</b> = {x | µ<sub>A</sub>(x) &gt; 0} — all members with non-zero degree.</li>
+  <li><b>Boundary</b> = {x | 0 &lt; µ<sub>A</sub>(x) &lt; 1} — partial members (support minus core).</li>
+</ul>
+<p><b>Element-by-element check:</b></p>
+<table class="mono" style="width:auto"><tr><th>x</th><th class="c">µ</th><th class="c">= 1? (core)</th><th class="c">&gt; 0? (support)</th><th class="c">0 &lt; µ &lt; 1? (boundary)</th></tr>
+<tr><td>x1</td><td class="c">0.9</td><td class="c">No</td><td class="c">Yes</td><td class="c">Yes</td></tr>
+<tr><td>x2</td><td class="c">0.7</td><td class="c">No</td><td class="c">Yes</td><td class="c">Yes</td></tr>
+<tr><td>x3</td><td class="c">0.4</td><td class="c">No</td><td class="c">Yes</td><td class="c">Yes</td></tr>
+<tr><td>x4</td><td class="c">0.1</td><td class="c">No</td><td class="c">Yes</td><td class="c">Yes</td></tr>
+<tr><td>x5</td><td class="c">0.0</td><td class="c">No</td><td class="c">No</td><td class="c">No</td></tr></table>
+<div class="eq">Core(A) = ∅ &nbsp;&nbsp;&nbsp; Support(A) = {x1, x2, x3, x4} &nbsp;&nbsp;&nbsp; Boundary(A) = {x1, x2, x3, x4}</div>
+<figure class="plot" data-plot='{"x":[0.5,5.5],"y":[0,1],"w":420,"h":190,"xt":[1,2,3,4,5],"yt":[0,0.5,1],"xl":"x index","s":[{"pts":[[1,0],[1,0.9]],"c":"b"},{"pts":[[2,0],[2,0.7]],"c":"b"},{"pts":[[3,0],[3,0.4]],"c":"b"},{"pts":[[4,0],[4,0.1]],"c":"b"},{"pts":[[0.5,1],[5.5,1]],"c":"a","dash":1,"l":"µ = 1 line — nothing reaches it"}],"mark":[[1,0.9,"0.9"],[2,0.7,"0.7"],[3,0.4,"0.4"],[4,0.1,"0.1"],[5,0,"0"]]}'><figcaption>Stem plot of A: no stem reaches 1 (empty core); x5 has zero height (outside the support).</figcaption></figure>
+<p><b>Observations:</b></p>
+<ol>
+  <li>The core is empty, so A is <b>not a normal</b> fuzzy set; its <b>height</b> = 0.9 (subnormal). It can be normalised by dividing by 0.9: {1, 0.78, 0.44, 0.11, 0}.</li>
+  <li>Because the core is empty, boundary = support: every member is only a partial member.</li>
+  <li>x5 does not belong to A at all.</li>
+  <li>α-cuts for illustration: A<sub>0.4</sub> = {x1, x2, x3}; A<sub>0.7</sub> = {x1, x2}; A<sub>1</sub> = ∅ (= core).</li>
+</ol>
+</div>
+
+<h3>B2.2 Explain common methods used for defuzzification. [5] Use the mean of maximum (MoM) method for µ<sub>A</sub>(x1..x6) = 0.2, 0.4, 0.8, 1.0, 1.0, 0.6. [5]</h3>
+<div class="ans">
+<p><b>Defuzzification</b> <u>is the process of converting the fuzzy output of a fuzzy inference system into a single crisp value</u>, because real actuators (a motor, a valve) need crisp values. It is the last block of a fuzzy system: crisp input → fuzzifier → inference with rule base → <b>defuzzifier</b> → crisp output.</p>
+<table>
+<tr><th>Method</th><th>Crisp value x*</th><th>Remark</th></tr>
+<tr><td><b>Lambda (α)-cut</b></td><td>A<sub>λ</sub> = {x | µ(x) ≥ λ} — crisp set at a chosen level</td><td>Gives a crisp set, used for sets and relations</td></tr>
+<tr><td><b>Height / max-membership</b></td><td>x* where µ(x*) is maximum</td><td>Only when the peak is unique</td></tr>
+<tr><td><b>First of maxima (FoM)</b></td><td>smallest x with maximum µ</td><td>Fast</td></tr>
+<tr><td><b>Last of maxima (LoM)</b></td><td>largest x with maximum µ</td><td>Fast</td></tr>
+<tr><td><b>Mean of maxima (MoM)</b></td><td>average of all x with maximum µ</td><td>Fast; ignores the rest of the shape</td></tr>
+<tr><td><b>Centre of gravity (CoG)</b></td><td>∫xµ dx / ∫µ dx (or Σxµ/Σµ)</td><td>Most accurate and smooth; slowest; most used</td></tr>
+<tr><td><b>Centre of sum (CoS)</b></td><td>Σ x<sub>i</sub>A<sub>i</sub> / Σ A<sub>i</sub> over each output set</td><td>Overlap counted twice; faster than CoG</td></tr>
+<tr><td><b>Centre of largest area</b></td><td>CoG of the largest sub-region</td><td>For non-convex outputs</td></tr>
+<tr><td><b>Weighted average (Sugeno)</b></td><td>Σ µ<sub>i</sub>x<sub>i</sub> / Σ µ<sub>i</sub> (x<sub>i</sub> = centre of each set)</td><td>Symmetric output MFs only</td></tr>
+</table>
+<p><b>MoM numerical.</b> <u>MoM: x* = Σ<sub>x<sub>i</sub>∈M</sub> x<sub>i</sub> / |M|, where M = {x<sub>i</sub> | µ(x<sub>i</sub>) = height of A}.</u></p>
+<ol class="steps">
+  <li>Height (maximum membership) = max{0.2, 0.4, 0.8, 1.0, 1.0, 0.6} = <b>1.0</b>.</li>
+  <li>Elements at the maximum: M = {x4, x5}, |M| = 2.</li>
+  <li>x* = (x4 + x5)/2 = (4 + 5)/2 = <b>4.5</b> (taking x<sub>i</sub> = i).</li>
+</ol>
+<p>So the crisp value lies midway between x4 and x5. For comparison: FoM = x4, LoM = x5, and CoG = (0.2 + 0.8 + 2.4 + 4 + 5 + 3.6)/4.0 = 16/4 = 4.0.</p>
+</div>
+
+<h3>B2.3 Explain the concept of implication and biconditional in fuzzy logic. [4] For A = 0.6, B = 0.8 compute A ∧ B (min), A ∨ B (max), ¬A (complement). [6]</h3>
+<div class="ans">
+<p><b>Fuzzy implication (A ⇒ B, "IF A THEN B").</b> <u>A fuzzy implication is a rule "If x is A then y is B" whose truth value is a degree in [0, 1], computed from the truth values of the antecedent (A) and the consequent (B).</u> It is false only to the extent that A is true and B is false. Using the classical equivalence A ⇒ B ≡ ¬A ∨ B:</p>
+<div class="eq">T(A ⇒ B) = max(1 − T(A), T(B))</div>
+<p>Other forms: Zadeh's max-min (1 − a) ∨ (a ∧ b), Zadeh's arithmetic min(1, 1 − a + b) (Łukasiewicz), Mamdani min(a, b). On sets, the rule is a fuzzy relation R on X × Y.</p>
+<p><b>Fuzzy biconditional (A ⇔ B, "A if and only if B", equality).</b> <u>True to the degree that A and B have the same truth value</u>: (A ⇒ B) ∧ (B ⇒ A). The slides define it as:</p>
+<div class="eq">T(A ⇔ B) = 1 − |T(A) − T(B)|</div>
+<p><b>Calculations</b> with T(A) = 0.6, T(B) = 0.8:</p>
+<table>
+<tr><th>Operation</th><th>Rule</th><th>Working</th><th>Result</th></tr>
+<tr><td>Conjunction A ∧ B</td><td>min</td><td>min(0.6, 0.8)</td><td><b>0.6</b></td></tr>
+<tr><td>Disjunction A ∨ B</td><td>max</td><td>max(0.6, 0.8)</td><td><b>0.8</b></td></tr>
+<tr><td>Negation ¬A</td><td>1 − T(A)</td><td>1 − 0.6</td><td><b>0.4</b></td></tr>
+<tr><td>Implication A ⇒ B</td><td>max(1 − a, b)</td><td>max(0.4, 0.8)</td><td>0.8</td></tr>
+<tr><td>Biconditional A ⇔ B</td><td>1 − |a − b|</td><td>1 − 0.2</td><td>0.8</td></tr>
+</table>
+<p><b>Interpretation:</b> "A and B" is only as true as the weaker statement (0.6); "A or B" is as true as the stronger (0.8); "not A" is 0.4. (If you use min(A⇒B, B⇒A) for the biconditional, you get min(0.8, max(0.2, 0.6)) = 0.6 — state which definition you used.)</p>
+</div>
+
+<h3>B2.4 P(x) = "x is tall": µ<sub>P</sub>(1..5) = 0.2, 0.4, 0.8, 1.0, 0.6; Q(x) = "x is old": µ<sub>Q</sub>(1..5) = 0.1, 0.3, 0.6, 1.0, 0.9. Find ∀x P(x) (min) and ∃x Q(x) (max). [10]</h3>
+<div class="ans">
+<p><b>Fuzzy predicate logic.</b> <u>A fuzzy predicate P(x) is a statement about x whose truth value is the membership grade µ<sub>P</sub>(x) ∈ [0, 1]</u> (canonical form "x is F", T = µ<sub>F</sub>(x)). Quantifiers generalise to the whole universe X:</p>
+<ul>
+  <li><b>Universal quantifier</b> ∀x P(x) — "every x is tall". In classical logic it is the AND of P over all x; in fuzzy logic AND = min, so <span class="eq" style="display:inline;padding:.1em .4em">T(∀x P(x)) = min<sub>x∈X</sub> µ<sub>P</sub>(x)</span> — the statement is only as true as its weakest case.</li>
+  <li><b>Existential quantifier</b> ∃x Q(x) — "some x is old" — the OR over all x, so <span class="eq" style="display:inline;padding:.1em .4em">T(∃x Q(x)) = max<sub>x∈X</sub> µ<sub>Q</sub>(x)</span> — as true as its best case.</li>
+</ul>
+<p><b>Calculation:</b></p>
+<table class="mono" style="width:auto"><tr><th>x</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th><th>Result</th></tr>
+<tr><th>µ<sub>P</sub> (tall)</th><td class="c">0.2</td><td class="c">0.4</td><td class="c">0.8</td><td class="c">1.0</td><td class="c">0.6</td><td>∀x P(x) = min = <b>0.2</b></td></tr>
+<tr><th>µ<sub>Q</sub> (old)</th><td class="c">0.1</td><td class="c">0.3</td><td class="c">0.6</td><td class="c">1.0</td><td class="c">0.9</td><td>∃x Q(x) = max = <b>1.0</b></td></tr></table>
+<p><b>Interpretation:</b> "Everyone is tall" is true only to degree 0.2 because person 1 is hardly tall. "Someone is old" is completely true (1.0) because person 4 is fully old.</p>
+<p><b>Extra (often asked alongside):</b> ∃x P(x) = 1.0; ∀x Q(x) = 0.1; ∀x [P(x) ∧ Q(x)] = min over x of min(µ<sub>P</sub>, µ<sub>Q</sub>) = min(0.1, 0.3, 0.6, 1.0, 0.6) = 0.1; ∃x [P(x) ∧ Q(x)] = max(0.1, 0.3, 0.6, 1.0, 0.6) = 1.0 (x = 4 is both tall and old).</p>
+<p><b>Difference:</b> ∀ requires the property for <i>all</i> elements (min, conservative); ∃ requires it for <i>at least one</i> (max, optimistic). Classical example: ∀x (x is mortal) vs ∃x (x is a prime number).</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="pc">Paper C — EEF457 mid-term 2023-24</h2>
+<p class="src">This EE paper uses Hagan's <i>Neural Network Design</i> notation: input p, output a, net input n, transfer functions hardlim, hardlims, purelin, satlin, logsig. Questions marked <span class="pill">Unit 4+</span> are beyond the CSN441 mid-term syllabus; short answers are given anyway.</p>
+
+<h3>C1(a) Two-input neuron: b = 1.2, W = [3 2], p = [−5 6]<sup>T</sup>. Find the output for (i) symmetrical hard limit, (ii) saturating linear transfer functions. [2.5]</h3>
+<div class="ans">
+<p>Net input: <span class="eq">n = Wp + b = 3(−5) + 2(6) + 1.2 = −15 + 12 + 1.2 = −1.8</span></p>
+<p>(i) <b>Symmetrical hard limit</b> (hardlims): a = +1 if n ≥ 0, −1 if n &lt; 0. Since n = −1.8 &lt; 0, <b>a = −1</b>.</p>
+<p>(ii) <b>Saturating linear</b> (satlin): a = 0 if n &lt; 0; a = n if 0 ≤ n ≤ 1; a = 1 if n &gt; 1. Since n &lt; 0, <b>a = 0</b>.</p>
+</div>
+
+<h3>C1(b) Explain biological neuron and artificial neuron. [2.5]</h3>
+<div class="ans">
+<p><b>Biological neuron</b> — the basic cell of the nervous system (≈ 10<sup>11</sup> in the human brain). Parts: <b>dendrites</b> (thin fibres that receive signals), <b>soma</b>/cell body (sums the incoming signals), <b>axon</b> (long fibre carrying the output), <b>synapse</b> (junction to the next neuron, where a neurotransmitter passes the signal and can strengthen or weaken it). If the summed input exceeds a threshold, the neuron fires an electrical impulse of about 1 ms.</p>
+<p><b>Artificial neuron</b> — a mathematical model of it: inputs x<sub>i</sub> (dendrites) are multiplied by weights w<sub>i</sub> (synaptic strengths), summed with a bias, n = Σw<sub>i</sub>x<sub>i</sub> + b (soma), and passed through an activation function f to give the output a = f(n) (axon).</p>
+<figure><img src="../assets/img/u3/image6.png" alt="BNN and ANN analogy" class="slideimg"><figcaption>Biological neuron (top) and its artificial model (bottom).</figcaption></figure>
+</div>
+
+<h3>C1(c) Describe the limitations of the perceptron model. [2.5]</h3>
+<div class="ans">
+<p>A (single-layer) perceptron computes a = hardlim(Wp + b) and learns with Δw = η(t − a)p. Its limitations:</p>
+<ol>
+  <li><b>Only linearly separable problems</b> — it draws a single straight line/hyperplane, so it cannot learn XOR (Minsky &amp; Papert, 1969).</li>
+  <li><b>Binary output only</b> — hard-limit output 0/1 (or ±1); no graded or probability output.</li>
+  <li><b>No convergence on non-separable data</b> — weights oscillate for ever; the convergence theorem holds only for separable classes.</li>
+  <li><b>Step function is not differentiable</b> — gradient-based learning (backpropagation) cannot be used.</li>
+  <li><b>Single layer</b> — no hidden features; the boundary found depends on initial weights and order of inputs and is not necessarily the best one; sensitive to noise near the boundary.</li>
+</ol>
+</div>
+
+<h3>C1(d) What is the role of the activation function in an ANN model? [2.5]</h3>
+<div class="ans">
+<p><b>Activation (transfer) function</b> <u>is the function applied to the net input of a neuron, a = f(Σw<sub>i</sub>x<sub>i</sub> + b), to produce its output.</u> Its roles:</p>
+<ol>
+  <li><b>Decides whether a neuron fires</b> (is activated) and how strongly.</li>
+  <li><b>Introduces non-linearity</b> — without it, any number of layers collapses into one linear model and cannot learn complex patterns such as XOR.</li>
+  <li><b>Bounds the output</b> to a useful range: step {0, 1}, sigmoid (0, 1), tanh (−1, 1).</li>
+  <li><b>Enables learning</b> — a differentiable activation (sigmoid, tanh, ReLU) gives the gradients needed by the delta rule and backpropagation.</li>
+  <li><b>Matches the task at the output</b> — linear for regression, sigmoid for binary, softmax for multi-class.</li>
+</ol>
+</div>
+
+<h3>C2(a) Draw the integrator block and write the output expression. [2.5] <span class="pill">Unit 4+</span></h3>
+<div class="ans">
+<p>The <b>integrator</b> is a building block of continuous-time recurrent networks (Hagan). Its output is the integral of its input plus the initial condition:</p>
+<div class="eq">a(t) = ∫<sub>0</sub><sup>t</sup> u(τ) dτ + a(0)</div>
+<figure><svg viewBox="0 0 360 110" width="360" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="15" role="img" aria-label="Integrator block with input u, initial condition a0 and output a">
+<defs><marker id="ig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<rect x="140" y="30" width="80" height="50" rx="5" fill="#e1f0f1" stroke="#1d1d1f"/><text x="180" y="62" text-anchor="middle" font-size="22">∫</text>
+<g stroke="#1d1d1f" marker-end="url(#ig)"><path d="M40,55H138"/><path d="M222,55H320"/><path d="M180,100V82"/></g>
+<text x="60" y="48">u(t)</text><text x="280" y="48">a(t)</text><text x="190" y="104" font-size="13">a(0)</text></svg>
+<figcaption>Integrator block: input u(t), initial condition a(0), output a(t).</figcaption></figure>
+</div>
+
+<h3>C2(b) Define the terms supervised and unsupervised learning. [2.5]</h3>
+<div class="ans">
+<p><b>Supervised learning</b> — <u>learning in which the network is given a training set of input–target pairs {p, t}; the output a is compared with the target and the error (t − a) is used to adjust the weights.</u> A "teacher" supplies the correct answer. Ex: perceptron rule, delta (LMS) rule, backpropagation; tasks: classification, regression.</p>
+<p><b>Unsupervised learning</b> — <u>learning in which only inputs are given, with no targets; the network modifies its weights according to the inputs alone, discovering patterns, correlations or clusters.</u> Ex: Hebbian rule, competitive learning, Kohonen SOM; tasks: clustering, feature extraction.</p>
+<p>(Reinforcement learning sits between: only a reward/penalty grade is given, not the correct output.)</p>
+</div>
+
+<h3>C2(c) Write the definitions of (i) hard limit, (ii) log-sigmoid. [2.5]</h3>
+<div class="ans">
+<div class="two">
+<div>
+<p><b>(i) Hard limit</b> (hardlim, step):</p>
+<div class="eq">a = 1 if n ≥ 0; &nbsp; a = 0 if n &lt; 0</div>
+<p>Output 0 or 1; used in the perceptron for binary classification. (Symmetric version hardlims gives ±1.)</p>
+</div>
+<div>
+<p><b>(ii) Log-sigmoid</b> (logsig):</p>
+<div class="eq">a = 1 / (1 + e<sup>−n</sup>)</div>
+<p>Smooth S-curve, output in (0, 1), a(0) = 0.5; differentiable with da/dn = a(1 − a), so used in backpropagation networks.</p>
+</div>
+</div>
+<figure class="plot" data-plot='{"x":[-5,5],"y":[0,1],"w":420,"h":180,"xt":[-5,-2.5,0,2.5,5],"yt":[0,0.5,1],"xl":"n","yl":"a","s":[{"pts":[[-5,0],[0,0],[0,1],[5,1]],"c":"a","l":"hardlim"},{"f":"1/(1+Math.exp(-x))","c":"b","l":"logsig"}]}'><figcaption>Hard limit vs log-sigmoid.</figcaption></figure>
+</div>
+
+<h3>C2(d) Explain the role of the hidden layer in a multilayer neural network. [2.5] <span class="pill">Unit 4+</span></h3>
+<div class="ans">
+<p>A <b>hidden layer</b> lies between the input and output layers and is not directly seen from outside. Its roles:</p>
+<ol>
+  <li><b>Feature extraction</b> — each hidden neuron learns an intermediate feature (an edge, a combination of inputs) from the raw input.</li>
+  <li><b>Non-linear decision boundaries</b> — with non-linear activations, hidden layers let the network solve non-linearly separable problems; e.g. XOR needs one hidden layer of 2 neurons.</li>
+  <li><b>Universal approximation</b> — one hidden layer with enough sigmoid neurons can approximate any continuous function.</li>
+  <li><b>Capacity control</b> — the number of hidden neurons/layers sets model capacity: too few underfit, too many overfit.</li>
+</ol>
+</div>
+
+<h3>C3(a) How are the weights of a single-layer feed-forward network updated? What is the significance of the learning rate? Justify. [5]</h3>
+<div class="ans">
+<p>In a single-layer feed-forward network each output neuron j computes y<sub>j</sub> = f(Σ<sub>i</sub> w<sub>ji</sub>x<sub>i</sub> + b<sub>j</sub>). Weights are updated by <b>error-correction (supervised) learning</b>:</p>
+<ol class="steps">
+  <li>Initialise weights and biases (zero or small random values); choose learning rate η.</li>
+  <li>Present an input x and compute the output y.</li>
+  <li>Compute the error e = t − y (target − output).</li>
+  <li>Update: <b>w<sub>i</sub>(new) = w<sub>i</sub>(old) + η · e · x<sub>i</sub></b>, b(new) = b(old) + η · e (perceptron rule). With a differentiable activation use the delta rule Δw<sub>i</sub> = η · e · f′(net) · x<sub>i</sub> (gradient descent on E = ½e²).</li>
+  <li>Repeat for all patterns (one epoch) until the error is zero/small or the epoch limit is reached.</li>
+</ol>
+<p><b>Example:</b> x = (2, 3), w = (0.4, 0.5), b = 0.1, η = 0.2, t = 1, y = 0 → e = 1; Δw = (0.4, 0.6), Δb = 0.2 → w = (0.8, 1.1), b = 0.3.</p>
+<p><b>Significance of the learning rate η (0 &lt; η ≤ 1):</b> it controls the <b>step size</b> of each weight change.</p>
+<ul>
+  <li><b>Too small</b> → very small steps, slow convergence, many epochs; may get stuck.</li>
+  <li><b>Too large</b> → overshoots the minimum, error oscillates or diverges; unstable.</li>
+  <li><b>Appropriate</b> → fast and stable convergence; sometimes η is reduced over time (decay).</li>
+</ul>
+<p><b>Justification:</b> gradient descent moves w by −η ∂E/∂w. The gradient gives only the direction; η decides how far to move. Since the gradient is only locally valid, a large step can jump past the minimum, while a tiny step wastes iterations. η is therefore a hyperparameter chosen by experiment.</p>
+</div>
+
+<h3>C3(b) Design a perceptron model for the given problem. [5]</h3>
+<p class="src">The problem data was an image lost from the file. The standard design procedure is shown for the 2-input AND problem.</p>
+<div class="ans">
+<p><b>Problem:</b> classify p<sub>1</sub> = (0,0), p<sub>2</sub> = (0,1), p<sub>3</sub> = (1,0) → t = 0 and p<sub>4</sub> = (1,1) → t = 1 using a = hardlim(w<sub>1</sub>p<sub>1</sub> + w<sub>2</sub>p<sub>2</sub> + b).</p>
+<ol class="steps">
+  <li><b>Architecture:</b> 2 inputs (one per feature), 1 neuron (two classes), hardlim transfer function (0/1 targets).</li>
+  <li><b>Check separability:</b> plot the points — (1,1) can be separated from the rest by one line, so a single perceptron suffices.</li>
+  <li><b>Choose a decision boundary:</b> line through (1.5, 0) and (0, 1.5), i.e. p<sub>1</sub> + p<sub>2</sub> = 1.5.</li>
+  <li><b>Weight vector</b> perpendicular to the boundary, pointing toward the "1" class: W = [2 2].</li>
+  <li><b>Bias:</b> on the boundary Wp + b = 0 → 2(1.5) + 2(0) + b = 0 → <b>b = −3</b>.</li>
+  <li><b>Verify:</b> (0,0): −3 → 0 ✓; (0,1): −1 → 0 ✓; (1,0): −1 → 0 ✓; (1,1): 1 → 1 ✓.</li>
+</ol>
+<p>Alternatively train from W = 0, b = 0 with the perceptron rule until no errors occur (see C5(a)).</p>
+</div>
+
+<h3>C3(c) Draw the Hopfield neural network model and write the expression for its output. [5] <span class="pill">Unit 4+</span></h3>
+<div class="ans">
+<p>The <b>Hopfield network</b> is a single-layer, fully connected <b>recurrent</b> network used as an associative (content-addressable) memory. The output is fed back as input; the network starts at the input pattern and iterates until it settles at a stored pattern (a stable state / energy minimum).</p>
+<div class="eq">a(0) = p, &nbsp;&nbsp; a(t + 1) = satlins(W a(t) + b)</div>
+<p>(Discrete version: a<sub>i</sub>(t + 1) = sgn(Σ<sub>j</sub> w<sub>ij</sub>a<sub>j</sub>(t) + b<sub>i</sub>).) Weights are symmetric (w<sub>ij</sub> = w<sub>ji</sub>) with zero self-connections (w<sub>ii</sub> = 0); for stored bipolar patterns, W = Σ p<sub>q</sub>p<sub>q</sub><sup>T</sup> − QI.</p>
+<figure><svg viewBox="0 0 420 140" width="420" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="14" role="img" aria-label="Hopfield network block diagram with feedback delay">
+<defs><marker id="hp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<rect x="110" y="20" width="70" height="44" rx="5" fill="#f6e7dc" stroke="#1d1d1f"/><text x="145" y="47" text-anchor="middle">W</text>
+<circle cx="225" cy="42" r="16" fill="#fff" stroke="#1d1d1f"/><text x="225" y="47" text-anchor="middle">Σ</text>
+<rect x="265" y="20" width="70" height="44" rx="5" fill="#e1f0f1" stroke="#1d1d1f"/><text x="300" y="47" text-anchor="middle" font-size="12">satlins</text>
+<rect x="160" y="90" width="70" height="34" rx="5" fill="#fff" stroke="#1d1d1f"/><text x="195" y="112" text-anchor="middle" font-size="12">delay D</text>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#hp)"><path d="M182,42H207"/><path d="M243,42H263"/><path d="M337,42H405"/><path d="M370,42V107H232"/><path d="M160,107H80V42H108"/><path d="M30,107H78"/><path d="M225,8V24"/></g>
+<text x="18" y="102" font-size="12">p = a(0)</text><text x="380" y="34">a(t+1)</text><text x="80" y="34" font-size="12">a(t)</text><text x="232" y="14" font-size="12">b</text></svg>
+<figcaption>Hopfield network: output is delayed and fed back through W until it stops changing.</figcaption></figure>
+</div>
+
+<h3>C4(a) Short note: multilayer feed-forward network. [5] <span class="pill">Unit 4+</span></h3>
+<div class="ans">
+<p>A <b>multilayer feed-forward network (MLFFN / MLP)</b> has an input layer, one or more <b>hidden layers</b> and an output layer. Signals flow only forward (no feedback loops); every neuron in one layer connects to every neuron in the next. Each layer computes a<sup>m</sup> = f<sup>m</sup>(W<sup>m</sup>a<sup>m−1</sup> + b<sup>m</sup>), so for two layers a = f<sup>2</sup>(W<sup>2</sup> f<sup>1</sup>(W<sup>1</sup>p + b<sup>1</sup>) + b<sup>2</sup>).</p>
+<ul>
+  <li>Hidden layers use non-linear activations (sigmoid, tanh, ReLU), so the network can learn non-linearly separable mappings (e.g. XOR) and approximate any continuous function.</li>
+  <li>Trained by <b>backpropagation</b> (gradient descent, errors propagated from output back to hidden layers).</li>
+  <li>Uses: classification, regression, pattern and speech recognition. Limitations: needs much data, can overfit, slow training, black box.</li>
+</ul>
+</div>
+
+<h3>C4(b) Define recurrent network. Draw a single-layer recurrent network and write its output expression. [5] <span class="pill">Unit 4+</span></h3>
+<div class="ans">
+<p><b>Recurrent network</b> — <u>a network with feedback connections, in which some outputs are fed back (through delays) as inputs, so the output depends on the current input and on previous outputs</u>. It has memory and can process sequences.</p>
+<p><b>Single-layer recurrent network</b> (Hagan): the initial output is the input, then the layer is applied repeatedly:</p>
+<div class="eq">a(0) = p, &nbsp;&nbsp; a(t + 1) = satlins(W a(t) + b)</div>
+<p>Diagram: same as the Hopfield block diagram above (weight matrix W, bias b, transfer function, delay block D feeding a(t + 1) back as a(t)). Examples: Hopfield network, Hamming network's second layer, Elman/RNN, LSTM.</p>
+</div>
+
+<h3>C4(c) Draw the Hamming neural network model and write the expression for its output. [5] <span class="pill">Unit 4+</span></h3>
+<div class="ans">
+<p>The <b>Hamming network</b> is a binary pattern classifier with two layers. It chooses the stored prototype closest (in Hamming distance) to the input.</p>
+<ol>
+  <li><b>Layer 1 — feed-forward:</b> correlates the input with each of the S prototypes: <span class="eq" style="display:inline;padding:.1em .4em">a<sup>1</sup> = purelin(W<sup>1</sup>p + b<sup>1</sup>)</span>, where the rows of W<sup>1</sup> are the prototypes and each b<sup>1</sup><sub>i</sub> = R (number of inputs), so outputs are non-negative.</li>
+  <li><b>Layer 2 — recurrent (competitive, "winner-take-all"):</b> <span class="eq" style="display:inline;padding:.1em .4em">a<sup>2</sup>(0) = a<sup>1</sup>, &nbsp; a<sup>2</sup>(t + 1) = poslin(W<sup>2</sup>a<sup>2</sup>(t))</span>, with W<sup>2</sup> having 1 on the diagonal and −ε off the diagonal (0 &lt; ε &lt; 1/(S − 1)). Neurons inhibit each other until only one output stays positive — the winning class.</li>
+</ol>
+<figure class="flow" data-flow='["Input p","","Layer 1: purelin(W¹p + b¹)","a¹","Layer 2: poslin(W²a²(t)) with delay feedback","","Single winner = class"]'><figcaption>Hamming network: feed-forward correlation layer, then recurrent competition layer.</figcaption></figure>
+</div>
+
+<h3>C5(a) Simulate perceptron learning for the two-dimensional OR problem. Summarise your observations. [5]</h3>
+<div class="ans">
+<p><b>Setup:</b> inputs (x<sub>1</sub>, x<sub>2</sub>) ∈ {0, 1}<sup>2</sup>, targets OR: 0, 1, 1, 1. Output y = 1 if net = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b ≥ 0, else 0. Rule: w<sub>i</sub> ← w<sub>i</sub> + η(t − y)x<sub>i</sub>, b ← b + η(t − y), with w = (0, 0), b = 0, η = 1.</p>
+<table class="mono">
+<tr><th>Ep</th><th>x</th><th class="c">t</th><th class="c">net</th><th class="c">y</th><th class="c">t − y</th><th>w after</th><th class="c">b after</th></tr>
+<tr><td class="c">1</td><td>(0,0)</td><td class="c">0</td><td class="c">0</td><td class="c">1</td><td class="c">−1</td><td>(0, 0)</td><td class="c">−1</td></tr>
+<tr><td class="c">1</td><td>(0,1)</td><td class="c">1</td><td class="c">−1</td><td class="c">0</td><td class="c">1</td><td>(0, 1)</td><td class="c">0</td></tr>
+<tr><td class="c">1</td><td>(1,0)</td><td class="c">1</td><td class="c">0</td><td class="c">1</td><td class="c">0</td><td>(0, 1)</td><td class="c">0</td></tr>
+<tr><td class="c">1</td><td>(1,1)</td><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">0</td><td>(0, 1)</td><td class="c">0</td></tr>
+<tr><td class="c">2</td><td>(0,0)</td><td class="c">0</td><td class="c">0</td><td class="c">1</td><td class="c">−1</td><td>(0, 1)</td><td class="c">−1</td></tr>
+<tr><td class="c">2</td><td>(0,1)</td><td class="c">1</td><td class="c">0</td><td class="c">1</td><td class="c">0</td><td>(0, 1)</td><td class="c">−1</td></tr>
+<tr><td class="c">2</td><td>(1,0)</td><td class="c">1</td><td class="c">−1</td><td class="c">0</td><td class="c">1</td><td>(1, 1)</td><td class="c">0</td></tr>
+<tr><td class="c">2</td><td>(1,1)</td><td class="c">1</td><td class="c">2</td><td class="c">1</td><td class="c">0</td><td>(1, 1)</td><td class="c">0</td></tr>
+<tr><td class="c">3</td><td>(0,0)</td><td class="c">0</td><td class="c">0</td><td class="c">1</td><td class="c">−1</td><td>(1, 1)</td><td class="c">−1</td></tr>
+<tr><td class="c">3</td><td>(0,1)</td><td class="c">1</td><td class="c">0</td><td class="c">1</td><td class="c">0</td><td>(1, 1)</td><td class="c">−1</td></tr>
+<tr><td class="c">3</td><td>(1,0)</td><td class="c">1</td><td class="c">0</td><td class="c">1</td><td class="c">0</td><td>(1, 1)</td><td class="c">−1</td></tr>
+<tr><td class="c">3</td><td>(1,1)</td><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">0</td><td>(1, 1)</td><td class="c">−1</td></tr>
+<tr><td class="c">4</td><td colspan="7">(0,0): −1→0 ✓ · (0,1): 0→1 ✓ · (1,0): 0→1 ✓ · (1,1): 1→1 ✓ — no errors, training stops</td></tr>
+</table>
+<p><b>Final:</b> w = (1, 1), b = −1 → decision boundary x<sub>1</sub> + x<sub>2</sub> = 1.</p>
+<p><b>Observations:</b></p>
+<ol>
+  <li>The perceptron <b>converged in a finite number of epochs</b> (zero error in epoch 4), as the convergence theorem predicts, because OR is <b>linearly separable</b>.</li>
+  <li>Weights change only when the output is wrong; correct patterns leave them unchanged.</li>
+  <li>The bias is essential: without it the boundary must pass through the origin and (0,0) could not be separated from the rest.</li>
+  <li>The final boundary is one of many valid lines; a different η, initial weights or input order gives a different but equally correct line.</li>
+  <li>Repeating the same experiment for XOR never reaches zero error — a single perceptron cannot solve non-linearly separable problems.</li>
+</ol>
+</div>
+
+<h3>C5(b) For the neuron a = hardlims(wp + b), sketch a versus p for −2 &lt; p &lt; 2 for (i) w = 1, b = 1 and (ii) w = −1, b = 1. [5]</h3>
+<div class="ans">
+<p><b>hardlims:</b> a = +1 if n ≥ 0, a = −1 if n &lt; 0, where n = wp + b. The output switches where n = 0, i.e. at p = −b/w.</p>
+<p><b>(i) w = 1, b = 1:</b> n = p + 1 ≥ 0 ⇔ p ≥ −1. So a = −1 for −2 &lt; p &lt; −1 and a = +1 for −1 ≤ p &lt; 2. Switching point p = −1; the output rises from −1 to +1.</p>
+<p><b>(ii) w = −1, b = 1:</b> n = −p + 1 ≥ 0 ⇔ p ≤ 1. So a = +1 for −2 &lt; p ≤ 1 and a = −1 for 1 &lt; p &lt; 2. Switching point p = 1; the negative weight flips the direction of the step.</p>
+<div class="two">
+<figure class="plot" data-plot='{"x":[-2,2],"y":[-1.2,1.2],"w":320,"h":170,"xt":[-2,-1,0,1,2],"yt":[-1,0,1],"xl":"p","yl":"a","s":[{"pts":[[-2,-1],[-1,-1],[-1,1],[2,1]],"c":"b","l":"w = 1, b = 1"}]}'><figcaption>(i) a = hardlims(p + 1): step up at p = −1.</figcaption></figure>
+<figure class="plot" data-plot='{"x":[-2,2],"y":[-1.2,1.2],"w":320,"h":170,"xt":[-2,-1,0,1,2],"yt":[-1,0,1],"xl":"p","yl":"a","s":[{"pts":[[-2,1],[1,1],[1,-1],[2,-1]],"c":"a","l":"w = −1, b = 1"}]}'><figcaption>(ii) a = hardlims(−p + 1): step down at p = 1.</figcaption></figure>
+</div>
+<p><b>Observation:</b> the bias shifts the switching point (p = −b/w) and the sign of the weight sets the direction of the step.</p>
+</div>
+
+<h3>C5(c) What parameters select the neural network model for a classification problem? A single-input neuron has input 2.0, weight 2.3 and bias −3: (i) net input, (ii) neuron output. [5]</h3>
+<div class="ans">
+<p><b>Parameters for selecting the model:</b></p>
+<ol>
+  <li><b>Number of inputs</b> = number of features in the problem (sets R, the input size).</li>
+  <li><b>Number of output neurons</b> = number of classes/outputs (S): one neuron for two classes, more for multi-class.</li>
+  <li><b>Linear separability</b> of the classes → single-layer perceptron if separable, multilayer network if not.</li>
+  <li><b>Type of output / transfer function</b> — binary 0/1 (hardlim), bipolar ±1 (hardlims), continuous (purelin), probability (logsig/softmax).</li>
+  <li>Number of hidden layers and neurons, learning rule, and amount of training data.</li>
+</ol>
+<p><b>(i) Net input:</b> <span class="eq">n = wp + b = 2.3 × 2.0 + (−3) = 4.6 − 3 = 1.6</span></p>
+<p><b>(ii) Output</b> depends on the transfer function (not specified, so give the common ones):</p>
+<table class="mono" style="width:auto">
+<tr><th>Transfer function</th><th class="c">a = f(1.6)</th></tr>
+<tr><td>hardlim (step)</td><td class="c">1</td></tr>
+<tr><td>hardlims</td><td class="c">+1</td></tr>
+<tr><td>purelin (linear)</td><td class="c">1.6</td></tr>
+<tr><td>satlin</td><td class="c">1</td></tr>
+<tr><td>logsig 1/(1 + e<sup>−1.6</sup>)</td><td class="c">0.832</td></tr>
+<tr><td>tansig (tanh)</td><td class="c">0.922</td></tr>
+</table>
+</div>
+
+<footer>
+More practice: Prof. Samanta's <a href="https://cse.iitkgp.ac.in/~dsamanta/courses/archive/sca/Archives/Practice%20Sheet-I%20Fuzzy%20Logic.pdf">fuzzy logic practice sheet</a> (same style as Unit 2). Ask Claude for a fresh paper in the A/B pattern, then send your answers for marking.
+</footer>
+</main>
+<script src="../assets/plots.js"></script>
+<script src="../assets/diagrams.js"></script>
+</body>
+</html>

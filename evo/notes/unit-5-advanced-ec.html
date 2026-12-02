@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 5 Notes — Evolutionary Computing</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> <a href="unit-3-swarm-intelligence.html">Unit 3</a> <a href="unit-4-multimodal-and-moea.html">Unit 4</a> <a href="unit-5-advanced-ec.html" aria-current="page">Unit 5</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
+<header class="unit">
+  <div class="kicker">Evolutionary Computing · CSN442 · Unit 5 (End-term syllabus)</div>
+  <h1>Evolutionary Robotics, Evolutionary Neural Networks, Dynamic Landscapes, Parallel EC &amp; Multiobjective EC</h1>
+  <p class="src">Sources: professor's slides <i>notes_teacher/Unit_V Notes.pptx</i> (39 slides; definitions below follow the slide wording) + Eiben &amp; Smith, <i>Introduction to Evolutionary Computing</i>, 2nd ed. + DIT PYQs. The slides contain no diagrams (only the university logo), so every figure here is drawn for these notes. Prev: <a href="unit-4-multimodal-and-moea.html">Unit 4 — Multimodal problems &amp; MOEAs</a> · Practice: <a href="pyq-end-term-questions.html">PYQ sheet</a> · <a href="exam-programs.html">Exam programs</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#overview">The evolutionary process &amp; what Unit 5 adds</a></li>
+  <li><a href="#er">Evolutionary robotics (ER)</a></li>
+  <li><a href="#enn">Evolutionary neural networks (neuroevolution)</a></li>
+  <li><a href="#bp">Backpropagation (PYQ extra)</a></li>
+  <li><a href="#act">Activation functions &amp; delta rule (PYQ extra)</a></li>
+  <li><a href="#dyn">Dynamic landscapes (evolutionary dynamic optimization)</a></li>
+  <li><a href="#pec">Parallel evolutionary computing</a></li>
+  <li><a href="#mec">Multiobjective evolutionary computing &amp; NSGA-II</a></li>
+  <li><a href="#int">Integrated example, advantages &amp; limitations</a></li>
+  <li><a href="#rev">Concept review (self-test)</a></li>
+</ol></nav>
+
+<div class="tip">How Unit 5 is examined. End-term 2024-25 Q2.5 (15 marks): "Define the development of evolutionary robotics. Demonstrate the principle workflow of evolutionary robotics. How evolutionary dynamic optimization is performed?" M.Tech ET 2023-24 Q4(c): "Illustrate evolutionary robotics and its principles." Q5(a): "Discuss the architecture of evolutionary neural networks. Create a program to implement backpropagation." Q2(b)/Q5(b): evolutionary multiobjective optimization, single vs multi-objective. Mid 2025 Q2.3(b) and M.Tech mid Q4(c): sigmoid activation program. Lab experiments 1, 8, 9: linear activation, backpropagation, delta rule.</div>
+
+<!-- ============================================================ -->
+<h2 id="overview">1. The evolutionary process &amp; what Unit 5 adds</h2>
+<p>Evolutionary computing improves a <b>population of candidate solutions</b> through repeated <b>evaluation and variation</b>. Every Unit 5 topic reuses the same five steps (slide 2):</p>
+<table>
+<tr><th>Step</th><th>Meaning (slides)</th><th>Robot example</th></tr>
+<tr><td>Representation</td><td>A chromosome describes one candidate, such as a robot controller or a neural network</td><td>Genes = weights of the robot's controller</td></tr>
+<tr><td>Evaluation</td><td>A fitness function measures how well each candidate performs the task</td><td>Distance travelled without collision</td></tr>
+<tr><td>Selection</td><td>Better candidates usually get more chances to reproduce</td><td>Best navigators become parents</td></tr>
+<tr><td>Variation</td><td>Crossover combines parents; mutation adds changes that can create new behaviour</td><td>Mix two controllers, perturb some weights</td></tr>
+<tr><td>Replacement</td><td>Form the next population and repeat</td><td>New generation of controllers</td></tr>
+</table>
+<p><b>What this unit adds (slide 3).</b> Unit 4 explained <i>why</i> EAs need diverse solutions; Unit 5 applies that idea to new settings:</p>
+<table>
+<tr><th>Topic</th><th>What evolution searches for</th></tr>
+<tr><td>Evolutionary robotics</td><td>Useful robot behaviours, controllers or physical designs</td></tr>
+<tr><td>Evolutionary neural networks</td><td>Network parameters or structures for prediction and control</td></tr>
+<tr><td>Dynamic landscapes</td><td>Solutions that keep adapting when objectives, constraints or environment change</td></tr>
+<tr><td>Parallel EC</td><td>The same search, with evaluations or populations spread over many processors</td></tr>
+<tr><td>Multiobjective EC</td><td>A set of useful compromises between conflicting goals</td></tr>
+</table>
+<div class="def"><b>Common connection:</b> diversity provides alternatives when a single solution or search direction becomes inadequate (slide 3). Use this sentence to link any two Unit 5 topics in a long answer.</div>
+
+<!-- ============================================================ -->
+<h2 id="er">2. Evolutionary robotics (ER)</h2>
+<div class="def"><b>Evolutionary robotics:</b> the use of evolutionary algorithms to develop <b>robot controllers, physical designs (morphology), or both</b>. The designer defines the task and the fitness criteria; evolution searches for solutions that perform well under those criteria (slide 4).</div>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Controller</td><td>Converts sensor information into actions — move, turn, stop</td></tr>
+<tr><td>Morphology</td><td>The robot's physical structure: body, limbs, sensor arrangement</td></tr>
+<tr><td>Genotype</td><td>The encoded design that evolution modifies</td></tr>
+<tr><td>Phenotype</td><td>The resulting robot and its behaviour</td></tr>
+</table>
+<p><b>Need:</b> designing responses by hand to many interacting conditions (walls, corners, moving people, sensor noise) is difficult. ER lets the robot's behaviour be found by search instead of being programmed rule by rule. <b>Example:</b> evolution improves a cleaning robot's controller so it navigates rooms while avoiding furniture.</p>
+
+<h3>Development (history) of evolutionary robotics</h3>
+<p class="src">Asked as "Define the development of evolutionary robotics" (End-term 2024-25 Q2.5). Not on the slides — standard literature (Nolfi &amp; Floreano; Eiben &amp; Smith ch. 17).</p>
+<table>
+<tr><th>Year</th><th>Milestone</th></tr>
+<tr><td>1984</td><td>Braitenberg's <i>Vehicles</i>: simple sensor–motor wiring produces lifelike behaviour; inspired evolving such wiring</td></tr>
+<tr><td>1992–93</td><td>Cliff, Harvey &amp; Husbands (Sussex) coin and develop "evolutionary robotics": evolving neural controllers and visual sensors in simulation</td></tr>
+<tr><td>1994</td><td>Floreano &amp; Mondada evolve obstacle avoidance <b>directly on a real Khepera robot</b>; Karl Sims evolves <b>body and brain</b> of virtual creatures together</td></tr>
+<tr><td>1997</td><td>Jakobi's minimal simulations with added noise reduce the <b>reality gap</b></td></tr>
+<tr><td>2000</td><td>Nolfi &amp; Floreano publish <i>Evolutionary Robotics</i>; Lipson &amp; Pollack's GOLEM project evolves robots that are then 3-D printed</td></tr>
+<tr><td>2000s–now</td><td>Swarm robotics, on-line/embodied evolution, self-modelling and damage-recovering robots, evolution + learning hybrids</td></tr>
+</table>
+
+<h3>Representing a robot controller (slide 5)</h3>
+<p>A chromosome encodes the information needed to build a controller; evolution modifies this information to search for better behaviour.</p>
+<figure class="flow" data-flow='["Sensors","inputs","Controller (decoded from chromosome)","commands","Motors"]'><figcaption>Fig. 1 — Sensor inputs → controller → motor outputs.</figcaption></figure>
+<ul>
+  <li><b>Sensor inputs</b> — obstacle distance, target direction, light level.</li>
+  <li><b>Controller genes</b> — neural-network weights, decision rules, or the controller's structure.</li>
+  <li><b>Decoding</b> — the chromosome is converted into a working controller.</li>
+  <li><b>Motor outputs</b> — turning, stopping, changing speed.</li>
+</ul>
+<p><b>Example:</b> two chromosomes encode two obstacle-avoidance rules. One controller turns early when approaching a wall; the other turns close to the wall. Fitness decides which is better.</p>
+<p><b>Good representation:</b> crossover and mutation should produce <b>meaningful variations</b>, and invalid controllers should be prevented or repaired.</p>
+
+<h3>Working / principle workflow of ER (slide 6)</h3>
+<figure><svg viewBox="0 0 720 250" width="700" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="13.5" role="img" aria-label="Evolutionary robotics loop: population of genotypes, decode, run robot, measure fitness, select parents, variation, back to population"><defs><marker id="er" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#er)"><path d="M190,45H273"/><path d="M445,45H528"/><path d="M615,72V168"/><path d="M530,195H447"/><path d="M275,195H192"/><path d="M105,170V74"/></g>
+<g stroke="#1d1d1f"><rect x="20" y="20" width="170" height="52" rx="5" fill="#f6e7dc"/><rect x="275" y="20" width="170" height="52" rx="5" fill="#e1f0f1"/><rect x="530" y="20" width="170" height="52" rx="5" fill="#e1f0f1"/><rect x="530" y="170" width="170" height="52" rx="5" fill="#e1f0f1"/><rect x="275" y="170" width="170" height="52" rx="5" fill="#e1f0f1"/><rect x="20" y="170" width="170" height="52" rx="5" fill="#e1f0f1"/></g>
+<g text-anchor="middle" fill="#1d1d1f"><text x="105" y="42">1. Population of</text><text x="105" y="60">genotypes</text><text x="360" y="42">2. Decode into</text><text x="360" y="60">controller / body</text><text x="615" y="42">3. Run robot (simulation</text><text x="615" y="60">or physical) on the task</text><text x="615" y="192">4. Measure fitness</text><text x="615" y="210">(task success, collisions)</text><text x="360" y="192">5. Select parents</text><text x="360" y="210">by behaviour quality</text><text x="105" y="192">6. Crossover + mutation</text><text x="105" y="210">→ offspring, replace</text>
+<g font-size="11.5" fill="#5f6368"><text x="232" y="38">genotype</text><text x="487" y="38">phenotype</text><text x="660" y="125">behaviour</text><text x="488" y="188">scores</text><text x="232" y="188">parents</text><text x="62" y="125">next gen.</text></g>
+<text x="360" y="128" font-style="italic" fill="#8a3b12">repeat until stop condition → final test of the best</text><text x="360" y="146" font-style="italic" fill="#8a3b12">controller in unfamiliar conditions / on the real robot</text></g></svg>
+<figcaption>Fig. 2 — Principle workflow of evolutionary robotics (steps from slide 6).</figcaption></figure>
+<ol class="steps">
+  <li><b>Initialization</b> — create a population of different candidate controllers (random weights / rules).</li>
+  <li><b>Evaluation</b> — run each controller in simulation or on a physical robot and observe task performance.</li>
+  <li><b>Selection</b> — choose parents according to the quality of their behaviour.</li>
+  <li><b>Variation</b> — apply crossover and mutation to produce new candidate controllers.</li>
+  <li><b>Replacement</b> — form a new population; repeat evaluation until the stopping condition is met.</li>
+  <li><b>Final testing</b> — check promising controllers under unfamiliar conditions before physical use.</li>
+</ol>
+
+<h3>Fitness in robotics (slide 7)</h3>
+<p>The fitness function defines <b>which robot behaviours count as successful</b>.</p>
+<ul>
+  <li><b>Task success</b> — reward progress towards the goal (reaching a destination, exploring an area).</li>
+  <li><b>Behaviour quality</b> — penalise collisions, wasted movement, excessive energy use.</li>
+  <li><b>Poor evaluation</b> — rewarding movement alone may give a robot that moves continuously (e.g. spins on the spot) without completing the task.</li>
+  <li><b>Robust evaluation</b> — test several starting positions and obstacle arrangements, and average.</li>
+  <li><b>Limitation</b> — a controller can exploit weaknesses in the fitness function, so observed behaviour must also be reviewed.</li>
+</ul>
+<p><b>Classic fitness (Floreano &amp; Mondada 1994, obstacle avoidance on a Khepera robot):</b></p>
+<div class="eq">Φ = V · (1 − √Δv) · (1 − i)</div>
+<p>V = average wheel speed (move fast), Δv = absolute difference of the two wheel speeds (move straight, don't spin), i = highest proximity-sensor reading (stay away from walls); all normalised to [0, 1]. Each factor blocks one "cheating" behaviour.</p>
+
+<h3>The reality gap (slide 8)</h3>
+<div class="def"><b>Reality gap:</b> the difference between behaviour in simulation and behaviour on a physical robot.</div>
+<ul>
+  <li><b>Cause</b> — the simulator simplifies sensor noise, friction, motor response and contact with surfaces.</li>
+  <li><b>Example</b> — a robot that turns reliably on a simulated floor may slip on a real floor.</li>
+  <li><b>Consequence</b> — high simulated fitness may fail to predict successful physical behaviour.</li>
+  <li><b>Robustness</b> — vary simulated conditions (surfaces, sensor readings, noise) so controllers experience many cases.</li>
+  <li><b>Physical feedback</b> — use observations from the real robot to improve the model and the evaluation.</li>
+  <li><b>Limitation</b> — these reduce transfer problems, but physical testing remains necessary.</li>
+</ul>
+
+<h3>Principles and design choices of ER</h3>
+<table>
+<tr><th>Choice</th><th>Option A</th><th>Option B</th></tr>
+<tr><td>Where evaluated</td><td><b>Simulation</b>: fast, safe, parallel, cheap; suffers reality gap</td><td><b>Real robot</b>: true behaviour; slow, wears hardware, needs resets</td></tr>
+<tr><td>When evolution runs</td><td><b>Off-line</b>: evolve first, deploy the best fixed controller</td><td><b>On-line / embodied</b>: robots keep evolving while working (adapts to change)</td></tr>
+<tr><td>What evolves</td><td><b>Controller only</b> (fixed body)</td><td><b>Body + brain co-evolution</b> (morphology and controller together, e.g. Sims' creatures)</td></tr>
+<tr><td>Controller type</td><td>Neural network (most common, smooth to mutate)</td><td>Rule set, finite-state machine, GP program tree</td></tr>
+<tr><td>Fitness style</td><td>Behavioural (measures what robot does)</td><td>Functional (measures how it does it, e.g. wheel speeds)</td></tr>
+</table>
+<p><b>Principles to write in an answer:</b> (1) task-driven, not hand-programmed — the designer specifies <i>what</i>, evolution finds <i>how</i>; (2) embodiment and situatedness — behaviour emerges from body, controller and environment together; (3) genotype → phenotype decoding; (4) fitness must reward the real goal and be tested in varied conditions; (5) bridge the reality gap; (6) keep diversity so alternative behaviours remain.</p>
+<p><b>Applications:</b> obstacle avoidance and navigation, wall following, homing to a charger, gait evolution for legged robots, swarm robots (aggregation, foraging), robot arm grasping, damage recovery, automatic design of robot bodies, warehouse/delivery and cleaning robots.</p>
+<div class="tip">15-mark ER answer (End-term 2024-25 Q2.5): definition (.def) → development table (4–5 rows) → Fig. 2 workflow + six steps → fitness with Φ formula → reality gap → principles → applications. Close with "ER replaces hand-design of controllers by task-driven evolutionary search". Pair it with the dynamic-optimization part from §6.</div>
+
+<!-- ============================================================ -->
+<h2 id="enn">3. Evolutionary neural networks (neuroevolution)</h2>
+<div class="def"><b>Neuroevolution (evolutionary neural networks, ENN):</b> the use of evolutionary algorithms to improve a neural network's <b>parameters, structure, or both</b>. Each individual encodes a network that can be constructed and evaluated; selection and variation gradually search for networks with better task performance (slide 9).</div>
+<ul>
+  <li><b>Parameter evolution</b> — changes connection weights and biases (how the network processes inputs).</li>
+  <li><b>Structure evolution</b> — changes the arrangement of neurons and connections (add/remove connections or nodes).</li>
+  <li><b>Fitness evaluation</b> — prediction quality, or how well the network performs a task.</li>
+  <li><b>Need</b> — works from task-performance feedback when useful loss derivatives are unavailable (e.g. reward only at the end of a robot run).</li>
+  <li><b>Example</b> — networks that steer a robot around obstacles to its destination get better fitness and influence later generations.</li>
+</ul>
+
+<h3>What can evolve in a network? (slide 10)</h3>
+<table>
+<tr><th>Element</th><th>Role</th></tr>
+<tr><td>Weights</td><td>Strength and direction of influence between connected neurons</td></tr>
+<tr><td>Biases</td><td>How each neuron responds to its inputs (threshold shift)</td></tr>
+<tr><td>Topology</td><td>Which neurons and connections exist</td></tr>
+<tr><td>Learning rule / activation (extra)</td><td>Learning rate, activation type — "evolving the learner"</td></tr>
+</table>
+<p><b>Fixed topology:</b> all candidates share one structure; evolution changes only parameters. <b>Changing topology:</b> candidates differ in structure as well as parameters. <i>Example:</i> a navigation network gains an extra connection that helps it react to an obstacle.</p>
+
+<h3>Architecture of an evolutionary neural network</h3>
+<figure><svg viewBox="0 0 720 240" width="700" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="13" role="img" aria-label="ENN architecture: chromosome of weights decoded into a 2-2-1 network, evaluated on a task to give fitness, genetic operators produce the next chromosomes"><defs><marker id="en" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<text x="20" y="22" fill="#8a3b12" font-weight="bold">Chromosome (genotype)</text>
+<g stroke="#1d1d1f" fill="#f6e7dc"><rect x="20" y="32" width="26" height="26"/><rect x="46" y="32" width="26" height="26"/><rect x="72" y="32" width="26" height="26"/><rect x="98" y="32" width="26" height="26"/><rect x="124" y="32" width="26" height="26"/><rect x="150" y="32" width="26" height="26"/><rect x="176" y="32" width="26" height="26"/><rect x="202" y="32" width="26" height="26"/><rect x="228" y="32" width="26" height="26"/></g>
+<g text-anchor="middle" font-size="11" fill="#1d1d1f"><text x="33" y="50">w1</text><text x="59" y="50">w2</text><text x="85" y="50">b1</text><text x="111" y="50">w3</text><text x="137" y="50">w4</text><text x="163" y="50">b2</text><text x="189" y="50">v1</text><text x="215" y="50">v2</text><text x="241" y="50">b3</text></g>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#en)"><path d="M256,45H300"/><path d="M500,120H538"/><path d="M620,95V72"/></g>
+<text x="278" y="38" text-anchor="middle" font-size="11.5" fill="#5f6368">decode</text>
+<g stroke="#5f6368"><line x1="330" y1="70" x2="400" y2="70"/><line x1="330" y1="70" x2="400" y2="170"/><line x1="330" y1="170" x2="400" y2="70"/><line x1="330" y1="170" x2="400" y2="170"/><line x1="400" y1="70" x2="470" y2="120"/><line x1="400" y1="170" x2="470" y2="120"/></g>
+<g stroke="#1d1d1f" fill="#e1f0f1"><circle cx="330" cy="70" r="15"/><circle cx="330" cy="170" r="15"/><circle cx="400" cy="70" r="15"/><circle cx="400" cy="170" r="15"/><circle cx="470" cy="120" r="15"/></g>
+<g text-anchor="middle" font-size="12" fill="#1d1d1f"><text x="330" y="74">x1</text><text x="330" y="174">x2</text><text x="400" y="74">h1</text><text x="400" y="174">h2</text><text x="470" y="124">y</text><text x="400" y="210" fill="#8a3b12" font-weight="bold">Network (phenotype)</text></g>
+<g stroke="#1d1d1f"><rect x="540" y="20" width="160" height="50" rx="5" fill="#e1f0f1"/><rect x="540" y="97" width="160" height="46" rx="5" fill="#e1f0f1"/><rect x="540" y="172" width="160" height="50" rx="5" fill="#f6e7dc"/></g>
+<g text-anchor="middle" fill="#1d1d1f"><text x="620" y="41">Fitness value</text><text x="620" y="58" font-size="11.5">(−error or task score)</text><text x="620" y="117">Evaluate on data</text><text x="620" y="133" font-size="11.5">or task environment</text><text x="620" y="193">EA: select, crossover,</text><text x="620" y="210">mutate → new chromosomes</text></g>
+<path d="M540,197H140V60" stroke="#1d1d1f" fill="none" stroke-dasharray="5 3" marker-end="url(#en)"/>
+<path d="M700,45H712V197H702" stroke="#1d1d1f" fill="none" marker-end="url(#en)"/>
+</svg><figcaption>Fig. 3 — Architecture of an evolutionary neural network: genotype (weights and biases) → decoded network → evaluation → fitness → genetic operators → next generation.</figcaption></figure>
+<p><b>Explaining the architecture (M.Tech ET Q5(a)):</b> it has two levels — the <b>evolutionary level</b> (population of chromosomes, fitness, selection, crossover, mutation) and the <b>network level</b> (the decoded neural network that actually maps inputs to outputs). Decoding links them. Three layers of evolution are possible: <b>connection weights</b> (replaces gradient training), <b>architecture</b> (number of hidden nodes, connectivity) and <b>learning rules</b> (evolving parameters of the training algorithm).</p>
+<table>
+<tr><th>Encoding</th><th>Direct</th><th>Indirect (developmental)</th></tr>
+<tr><td>Idea</td><td>Every weight / connection is written explicitly in the genome</td><td>Genome holds rules or a pattern generator that grows the network</td></tr>
+<tr><td>Genome size</td><td>Grows with network size</td><td>Compact, can describe large regular networks</td></tr>
+<tr><td>Example</td><td>Weight vector (Fig. 3), connection matrix, NEAT genes</td><td>Grammar / cellular encoding, HyperNEAT (CPPN paints weights)</td></tr>
+</table>
+
+<h3>Evolving and evaluating networks (slide 11)</h3>
+<ol class="steps">
+  <li><b>Create</b> — decode each chromosome into a neural network.</li>
+  <li><b>Evaluate</b> — on development data (prediction tasks) or in trial environments (control tasks).</li>
+  <li><b>Select and vary</b> — prefer suitable networks; generate alternatives by changing parameters or structure.</li>
+  <li><b>Generalization check</b> — a network can do well during evolution yet fail on unfamiliar inputs (e.g. evolved in one obstacle layout, fails in another room).</li>
+  <li><b>Final assessment</b> — evaluate the selected network on independent test data or environments.</li>
+</ol>
+
+<h3>NEAT — NeuroEvolution of Augmenting Topologies (slide 12)</h3>
+<div class="def"><b>NEAT</b> (Stanley &amp; Miikkulainen, 2002) is a neuroevolution method that evolves <b>both connection weights and structure</b>. It combines gradual network growth with protection for structural innovations.</div>
+<table>
+<tr><th>Feature</th><th>What it does</th><th>Why</th></tr>
+<tr><td>Simple beginning (complexification)</td><td>Starts with minimal networks (inputs wired straight to outputs, no hidden nodes); complexity grows only when useful</td><td>Small search space first; avoids bloated networks</td></tr>
+<tr><td>Structural mutation</td><td><b>Add connection</b> between two unconnected nodes; <b>add node</b> by splitting a connection</td><td>Lets new ways of processing information appear</td></tr>
+<tr><td>Innovation numbers (historical markings)</td><td>Every new gene gets a global ID; crossover lines up genes with the same ID</td><td>Meaningful crossover between networks of different structure</td></tr>
+<tr><td>Speciation</td><td>Similar networks are grouped; individuals compete mainly within their species (explicit fitness sharing)</td><td>New structures survive long enough to tune their weights</td></tr>
+</table>
+<figure><svg viewBox="0 0 560 150" width="540" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="13" role="img" aria-label="NEAT add-node mutation: connection 1 to 3 is disabled and replaced by 1 to 4 and 4 to 3"><defs><marker id="nt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#nt)"><path d="M48,40L162,72"/><path d="M48,110L162,82"/><path d="M348,110L462,82"/><path d="M348,40L392,48"/><path d="M422,52L462,72"/></g>
+<path d="M348,40L462,72" stroke="#5f6368" fill="none" stroke-dasharray="4 3"/>
+<g stroke="#1d1d1f" fill="#e1f0f1"><circle cx="35" cy="38" r="13"/><circle cx="35" cy="112" r="13"/><circle cx="175" cy="77" r="13"/><circle cx="335" cy="38" r="13"/><circle cx="335" cy="112" r="13"/><circle cx="475" cy="77" r="13"/></g>
+<circle cx="407" cy="50" r="13" stroke="#8a3b12" fill="#f6e7dc"/>
+<g text-anchor="middle" fill="#1d1d1f"><text x="35" y="42">1</text><text x="35" y="116">2</text><text x="175" y="81">3</text><text x="335" y="42">1</text><text x="335" y="116">2</text><text x="475" y="81">3</text><text x="407" y="54">4</text>
+<text x="105" y="140" fill="#5f6368">before (genes 1, 2)</text><text x="405" y="140" fill="#5f6368">after add-node (genes 3, 4 new; 1 disabled)</text><text x="255" y="80" font-size="20">⟹</text></g></svg>
+<figcaption>Fig. 4 — NEAT add-node mutation. Connection 1→3 is disabled (dashed); new node 4 gets genes 1→4 (weight 1) and 4→3 (old weight), so behaviour barely changes at first.</figcaption></figure>
+<table class="mono">
+<tr><th>Innovation</th><th>In → Out</th><th>Weight</th><th>Enabled</th></tr>
+<tr><td class="c">1</td><td class="c">1 → 3</td><td class="c">0.7</td><td class="c">no (disabled by split)</td></tr>
+<tr><td class="c">2</td><td class="c">2 → 3</td><td class="c">−0.5</td><td class="c">yes</td></tr>
+<tr><td class="c">3</td><td class="c">1 → 4</td><td class="c">1.0</td><td class="c">yes</td></tr>
+<tr><td class="c">4</td><td class="c">4 → 3</td><td class="c">0.7</td><td class="c">yes</td></tr>
+</table>
+<p>Species membership uses the <b>compatibility distance</b> δ = c<sub>1</sub>E/N + c<sub>2</sub>D/N + c<sub>3</sub>·W̄ (E = excess genes, D = disjoint genes, W̄ = mean weight difference of matching genes, N = genes in the larger genome). If δ is below a threshold, two networks are in the same species.</p>
+<div class="tip">"Why does NEAT use speciation?" (slide 38): a new hidden node first <i>lowers</i> fitness because its weights are untuned; competing only inside its species protects it until it improves.</div>
+
+<h3>Evolution vs gradient training (slide 13)</h3>
+<table>
+<tr><th>Feature</th><th>Gradient training (backprop)</th><th>Evolutionary search (neuroevolution)</th></tr>
+<tr><td>Guidance</td><td>Loss derivatives</td><td>Candidate fitness</td></tr>
+<tr><td>Typical update</td><td>Adjust parameters of one network</td><td>Select and vary a population of networks</td></tr>
+<tr><td>Structure</td><td>Usually supplied beforehand</td><td>Can evolve if encoded</td></tr>
+<tr><td>Main cost</td><td>Repeated gradient updates</td><td>Evaluating many candidates</td></tr>
+<tr><td>Needs differentiable loss / activation?</td><td>Yes</td><td>No — any reward, even "reached goal / failed"</td></tr>
+<tr><td>Local minima</td><td>Can get stuck</td><td>Population explores several regions</td></tr>
+<tr><td>Parallelism</td><td>Within one network (GPU)</td><td>Across individuals (embarrassingly parallel, see §7)</td></tr>
+</table>
+<p><b>Hybrid approach:</b> evolve the architecture and train its weights with gradients. The best choice depends on the task and the evaluation cost.</p>
+
+<h3>Fitness landscapes (slide 14)</h3>
+<div class="def"><b>Fitness landscape:</b> relates candidate solutions, their neighbourhood relationships and their fitness values. <b>Position</b> = a candidate (route, controller); <b>height</b> = its quality; <b>neighbourhood</b> = candidates reachable by the variation operators.</div>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,10],"w":460,"h":210,"xl":"candidate solution","yl":"fitness","xt":[0,2,4,6,8,10],"yt":[0,5,10],"s":[{"f":"6*Math.exp(-Math.pow(x-2,2)/0.8)+9*Math.exp(-Math.pow(x-6,2)/1.2)+4*Math.exp(-Math.pow(x-8.8,2)/0.4)","c":"a","l":"fitness landscape","fill":1}],"mark":[[2,6,"local optimum"],[6,9,"global optimum"],[8.8,4,"local"]]}'><figcaption>Fig. 5 — A multimodal landscape: different regions hold different locally best solutions.</figcaption></figure>
+<p>Multiple optima = different robot strategies may work well in different parts of a room. <b>Link to Unit 4:</b> diversity helps the population explore several promising regions instead of converging too early.</p>
+
+<h3>Program — neuroevolution of a 2-2-1 network for XOR</h3>
+<pre>import math, random
+def sigmoid(z): return 1 / (1 + math.exp(-z))
+X = [[0, 0], [0, 1], [1, 0], [1, 1]];  T = [0, 1, 1, 0]
+def net(g, x):                                     # 9 genes = 6 hidden + 3 output params
+    h1 = sigmoid(g[0]*x[0] + g[1]*x[1] + g[2])
+    h2 = sigmoid(g[3]*x[0] + g[4]*x[1] + g[5])
+    return sigmoid(g[6]*h1 + g[7]*h2 + g[8])
+def fitness(g):                                    # higher is better
+    return -sum((t - net(g, x))**2 for x, t in zip(X, T))
+pop = [[random.uniform(-5, 5) for _ in range(9)] for _ in range(50)]
+for gen in range(300):
+    pop.sort(key=fitness, reverse=True)
+    parents = pop[:10]                             # truncation selection + elitism
+    children = []
+    while len(children) &lt; 40:
+        a, b = random.sample(parents, 2)
+        c = [random.choice(p) for p in zip(a, b)]  # uniform crossover
+        c = [gi + random.gauss(0, 0.5) if random.random() &lt; 0.2 else gi for gi in c]
+        children.append(c)                         # Gaussian mutation
+    pop = parents + children
+best = max(pop, key=fitness)
+for x in X: print(x, round(net(best, x), 3))</pre>
+<p class="src">Run check: with seed 3 the best network reached squared error ≈ 0.0000 and outputs 0, 1, 1, 0. No gradients are used — only fitness.</p>
+
+<!-- ============================================================ -->
+<h2 id="bp">4. Backpropagation (PYQ extra)</h2>
+<p class="src">Not on the Unit 5 slides, but asked with ENN (M.Tech ET Q5(a) "create a program to implement backpropagation") and Lab experiment 8. Your lab version: <a href="../lab3/backprop.py">lab3/backprop.py</a>.</p>
+<div class="def"><b>Backpropagation:</b> a supervised learning algorithm for multilayer feed-forward networks that minimises the error E = ½ Σ (t − y)² by <b>gradient descent</b>. The output error is propagated <b>backwards</b> layer by layer to compute each weight's share of the error (Rumelhart, Hinton &amp; Williams, 1986).</div>
+<h3>Algorithm (sigmoid units)</h3>
+<ol class="steps">
+  <li><b>Initialise</b> all weights and biases to small random values; choose learning rate η.</li>
+  <li><b>Forward pass</b> — hidden: h<sub>j</sub> = σ(Σ<sub>i</sub> w<sub>ij</sub>x<sub>i</sub> + b<sub>j</sub>); output: y = σ(Σ<sub>j</sub> v<sub>j</sub>h<sub>j</sub> + b).</li>
+  <li><b>Output error term</b> — δ<sub>o</sub> = (t − y) · y(1 − y).</li>
+  <li><b>Hidden error terms</b> — δ<sub>j</sub> = δ<sub>o</sub> · v<sub>j</sub> · h<sub>j</sub>(1 − h<sub>j</sub>) (use the <i>old</i> v<sub>j</sub>).</li>
+  <li><b>Update</b> — v<sub>j</sub> ← v<sub>j</sub> + η δ<sub>o</sub> h<sub>j</sub>; w<sub>ij</sub> ← w<sub>ij</sub> + η δ<sub>j</sub> x<sub>i</sub>; biases use input 1.</li>
+  <li><b>Repeat</b> for every pattern and epoch until error is small or the epoch limit is reached.</li>
+</ol>
+
+<h3 class="sub">Worked example — one update of a 2-2-1 network (η = 1, no biases)</h3>
+<figure><svg viewBox="0 0 520 220" width="500" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="13" role="img" aria-label="2-2-1 network with x1=0.35, x2=0.9, weights w11=0.1, w21=0.8, w12=0.4, w22=0.6, v1=0.3, v2=0.9, target 0.5">
+<g stroke="#5f6368"><line x1="78" y1="60" x2="222" y2="60"/><line x1="78" y1="68" x2="222" y2="152"/><line x1="78" y1="152" x2="222" y2="68"/><line x1="78" y1="160" x2="222" y2="160"/><line x1="258" y1="62" x2="402" y2="106"/><line x1="258" y1="158" x2="402" y2="114"/></g>
+<g stroke="#1d1d1f" fill="#e1f0f1"><circle cx="60" cy="60" r="18"/><circle cx="60" cy="160" r="18"/><circle cx="240" cy="60" r="18"/><circle cx="240" cy="160" r="18"/></g><circle cx="420" cy="110" r="18" stroke="#1d1d1f" fill="#f6e7dc"/>
+<g text-anchor="middle" fill="#1d1d1f"><text x="60" y="65">x1</text><text x="60" y="165">x2</text><text x="240" y="65">h1</text><text x="240" y="165">h2</text><text x="420" y="115">y</text></g>
+<g font-size="12" fill="#0d5c63"><text x="130" y="52">w11 = 0.1</text><text x="96" y="96">w12 = 0.4</text><text x="96" y="140">w21 = 0.8</text><text x="130" y="178">w22 = 0.6</text><text x="300" y="70">v1 = 0.3</text><text x="300" y="160">v2 = 0.9</text></g>
+<g font-size="12" fill="#8a3b12"><text x="10" y="30">0.35</text><text x="14" y="200">0.9</text><text x="448" y="114">target t = 0.5</text></g></svg>
+<figcaption>Fig. 6 — Network for the worked example (w<sub>ij</sub> = weight from input i to hidden j).</figcaption></figure>
+<table class="mono">
+<tr><th>Step</th><th>Calculation</th><th>Value</th></tr>
+<tr><td>net h1</td><td class="c">0.1·0.35 + 0.8·0.9</td><td class="c">0.7550</td></tr>
+<tr><td>h1</td><td class="c">σ(0.7550)</td><td class="c">0.6803</td></tr>
+<tr><td>net h2</td><td class="c">0.4·0.35 + 0.6·0.9</td><td class="c">0.6800</td></tr>
+<tr><td>h2</td><td class="c">σ(0.6800)</td><td class="c">0.6637</td></tr>
+<tr><td>net y</td><td class="c">0.3·0.6803 + 0.9·0.6637</td><td class="c">0.8014</td></tr>
+<tr><td>y</td><td class="c">σ(0.8014)</td><td class="c">0.6903</td></tr>
+<tr><td>error, E</td><td class="c">t − y = −0.1903; E = ½(−0.1903)²</td><td class="c">0.0181</td></tr>
+<tr><td>δ<sub>o</sub></td><td class="c">(−0.1903)(0.6903)(0.3097)</td><td class="c">−0.0407</td></tr>
+<tr><td>δ<sub>1</sub></td><td class="c">(−0.0407)(0.3)(0.6803)(0.3197)</td><td class="c">−0.00265</td></tr>
+<tr><td>δ<sub>2</sub></td><td class="c">(−0.0407)(0.9)(0.6637)(0.3363)</td><td class="c">−0.00817</td></tr>
+<tr><td>new v1, v2</td><td class="c">0.3 + (−0.0407)(0.6803); 0.9 + (−0.0407)(0.6637)</td><td class="c">0.2723, 0.8730</td></tr>
+<tr><td>new w11, w21</td><td class="c">0.1 + (−0.00265)(0.35); 0.8 + (−0.00265)(0.9)</td><td class="c">0.0991, 0.7976</td></tr>
+<tr><td>new w12, w22</td><td class="c">0.4 + (−0.00817)(0.35); 0.6 + (−0.00817)(0.9)</td><td class="c">0.3971, 0.5926</td></tr>
+<tr><td>check</td><td class="c">forward pass with new weights</td><td class="c">y = 0.6820, E = 0.0166 ↓</td></tr>
+</table>
+<p>The error fell from 0.0181 to 0.0166 after one update — the weights moved in the downhill direction.</p>
+
+<h3 class="sub">Program — backpropagation for XOR (plain Python)</h3>
+<pre>import math, random
+def sigmoid(z): return 1 / (1 + math.exp(-z))
+X = [[0, 0], [0, 1], [1, 0], [1, 1]];  T = [0, 1, 1, 0]
+H, lr = 3, 0.5
+w = [[random.uniform(-1, 1) for _ in range(3)] for _ in range(H)]  # x1, x2, bias
+v = [random.uniform(-1, 1) for _ in range(H + 1)]                    # h1..hH, bias
+for epoch in range(20000):
+    for x, t in zip(X, T):
+        h = [sigmoid(wj[0]*x[0] + wj[1]*x[1] + wj[2]) for wj in w]  # forward
+        y = sigmoid(sum(v[j]*h[j] for j in range(H)) + v[H])
+        d_o = (t - y) * y * (1 - y)                                 # output delta
+        d_h = [d_o * v[j] * h[j] * (1 - h[j]) for j in range(H)]    # hidden deltas
+        for j in range(H):                                          # update
+            v[j] += lr * d_o * h[j]
+            w[j][0] += lr * d_h[j] * x[0]
+            w[j][1] += lr * d_h[j] * x[1]
+            w[j][2] += lr * d_h[j]
+        v[H] += lr * d_o
+for x in X:
+    h = [sigmoid(wj[0]*x[0] + wj[1]*x[1] + wj[2]) for wj in w]
+    print(x, round(sigmoid(sum(v[j]*h[j] for j in range(H)) + v[H]), 3))</pre>
+<p class="src">Run check (seed 1): outputs 0.011, 0.989, 0.988, 0.011 for targets 0, 1, 1, 0.</p>
+
+<!-- ============================================================ -->
+<h2 id="act">5. Activation functions &amp; delta rule (PYQ extra)</h2>
+<div class="def"><b>Activation function:</b> the function f applied to a neuron's net input (net = Σ w<sub>i</sub>x<sub>i</sub> + b) to produce its output y = f(net). A non-linear f lets a multilayer network represent non-linear mappings; without it, any number of layers collapses to one linear layer.</div>
+<table>
+<tr><th>Function</th><th>Formula</th><th>Range</th><th>Derivative</th><th>Typical use</th></tr>
+<tr><td>Linear (identity)</td><td>f(x) = x</td><td>(−∞, ∞)</td><td>1</td><td>Regression output, delta rule (lab exp. 1)</td></tr>
+<tr><td>Binary step</td><td>1 if x ≥ θ else 0</td><td>{0, 1}</td><td>0 (undefined at θ)</td><td>Perceptron</td></tr>
+<tr><td>Sigmoid (logistic)</td><td>1 / (1 + e<sup>−x</sup>)</td><td>(0, 1)</td><td>f(x)(1 − f(x))</td><td>Probabilities, backprop</td></tr>
+<tr><td>tanh</td><td>(e<sup>x</sup> − e<sup>−x</sup>)/(e<sup>x</sup> + e<sup>−x</sup>)</td><td>(−1, 1)</td><td>1 − f(x)²</td><td>Hidden layers (zero-centred)</td></tr>
+<tr><td>ReLU</td><td>max(0, x)</td><td>[0, ∞)</td><td>1 if x &gt; 0 else 0</td><td>Deep networks</td></tr>
+</table>
+<div class="two">
+<figure class="plot" data-plot='{"x":[-6,6],"y":[0,1],"w":340,"h":190,"xt":[-6,-3,0,3,6],"yt":[0,0.25,0.5,0.75,1],"s":[{"f":"1/(1+Math.exp(-x))","c":"a","l":"sigmoid σ(x)"},{"f":"(1/(1+Math.exp(-x)))*(1-1/(1+Math.exp(-x)))","c":"b","l":"derivative σ(1−σ)","dash":1}],"mark":[[0,0.5,"0.5"]]}'><figcaption>Fig. 7(a) — Sigmoid and its derivative (max 0.25 at x = 0).</figcaption></figure>
+<figure class="plot" data-plot='{"x":[-3,3],"y":[-1,3],"w":340,"h":190,"xt":[-3,-1.5,0,1.5,3],"yt":[-1,0,1,2,3],"s":[{"f":"Math.tanh(x)","c":"b","l":"tanh"},{"f":"Math.max(0,x)","c":"a","l":"ReLU"},{"f":"x","c":"c","l":"linear","dash":1}]}'><figcaption>Fig. 7(b) — tanh, ReLU and linear.</figcaption></figure>
+</div>
+<table class="mono">
+<tr><th>x</th><th>−4</th><th>−2</th><th>−1</th><th>0</th><th>1</th><th>2</th><th>4</th></tr>
+<tr><td>σ(x)</td><td class="c">0.0180</td><td class="c">0.1192</td><td class="c">0.2689</td><td class="c">0.5000</td><td class="c">0.7311</td><td class="c">0.8808</td><td class="c">0.9820</td></tr>
+<tr><td>σ′(x)</td><td class="c">0.0177</td><td class="c">0.1050</td><td class="c">0.1966</td><td class="c">0.2500</td><td class="c">0.1966</td><td class="c">0.1050</td><td class="c">0.0177</td></tr>
+<tr><td>tanh(x)</td><td class="c">−0.9993</td><td class="c">−0.9640</td><td class="c">−0.7616</td><td class="c">0.0000</td><td class="c">0.7616</td><td class="c">0.9640</td><td class="c">0.9993</td></tr>
+</table>
+<div class="two">
+<div><h3>Sigmoid — advantages</h3>
+<ul>
+  <li>Smooth and differentiable everywhere → usable in backprop.</li>
+  <li>Output in (0, 1) → reads as a probability.</li>
+  <li>Simple derivative σ(1 − σ) from the output itself.</li>
+  <li>Non-linear, bounded output (no explosion).</li>
+</ul></div>
+<div><h3>Sigmoid — disadvantages</h3>
+<ul>
+  <li><b>Vanishing gradient</b>: σ′ ≤ 0.25 and ≈ 0 for |x| &gt; 4 (saturation).</li>
+  <li>Not zero-centred → zig-zag weight updates.</li>
+  <li>exp() is costlier than ReLU.</li>
+  <li>Slow convergence in deep networks.</li>
+</ul></div>
+</div>
+<h3 class="sub">Program — sigmoid activation (Mid 2025 Q2.3(b), M.Tech mid Q4(c))</h3>
+<pre>import math
+def sigmoid(x):
+    return 1 / (1 + math.exp(-x))
+def sigmoid_derivative(x):
+    s = sigmoid(x)
+    return s * (1 - s)
+for x in [-5, -2, 0, 2, 5]:
+    print(x, round(sigmoid(x), 4), round(sigmoid_derivative(x), 4))
+# output: -5 0.0067 0.0066 | -2 0.1192 0.105 | 0 0.5 0.25 | 2 0.8808 0.105 | 5 0.9933 0.0066</pre>
+
+<h3>Delta rule (Widrow–Hoff / LMS rule)</h3>
+<div class="def"><b>Delta rule:</b> a supervised learning rule for a single-layer neuron with a <b>linear (or differentiable) activation</b> that changes each weight in proportion to the error: <b>Δw<sub>i</sub> = η (t − y) x<sub>i</sub></b>. It is gradient descent on E = ½(t − y)², and backpropagation is its generalisation to hidden layers.</div>
+<p class="sub"><b>Worked example</b> — linear unit y = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b, start w = (0.2, −0.1), b = 0.1, η = 0.1:</p>
+<table class="mono">
+<tr><th>Pattern</th><th>y</th><th>t − y</th><th>new w<sub>1</sub></th><th>new w<sub>2</sub></th><th>new b</th></tr>
+<tr><td class="c">x = (1, 0.5), t = 1</td><td class="c">0.2 − 0.05 + 0.1 = 0.25</td><td class="c">0.75</td><td class="c">0.2 + 0.075 = 0.275</td><td class="c">−0.1 + 0.0375 = −0.0625</td><td class="c">0.1 + 0.075 = 0.175</td></tr>
+<tr><td class="c">x = (0.5, 1), t = 0</td><td class="c">0.1375 − 0.0625 + 0.175 = 0.25</td><td class="c">−0.25</td><td class="c">0.275 − 0.0125 = 0.2625</td><td class="c">−0.0625 − 0.025 = −0.0875</td><td class="c">0.175 − 0.025 = 0.15</td></tr>
+</table>
+<h3 class="sub">Program — delta rule on bipolar AND (lab experiment 9)</h3>
+<pre>X = [[0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 1]]   # last input = bias
+T = [-1, -1, -1, 1]
+w, eta = [0.0, 0.0, 0.0], 0.1
+for epoch in range(50):
+    for x, t in zip(X, T):
+        y = sum(wi * xi for wi, xi in zip(w, x))    # linear output
+        w = [wi + eta * (t - y) * xi for wi, xi in zip(w, x)]
+print([round(wi, 3) for wi in w])                   # [1.076, 1.018, -1.507]
+for x in X:
+    print(x[:2], 1 if sum(wi * xi for wi, xi in zip(w, x)) >= 0 else -1)</pre>
+<div class="tip">For "program + advantages" questions: 10–12 lines of code, the formula, a 3-row output table, then the advantage/disadvantage lists. Mention that the delta rule needs a differentiable activation, unlike the perceptron rule.</div>
+
+<!-- ============================================================ -->
+<h2 id="dyn">6. Dynamic landscapes (evolutionary dynamic optimization)</h2>
+<div class="def"><b>Dynamic fitness landscape:</b> a landscape that <b>changes during optimization</b>. As conditions change, a previously good solution may become less effective or infeasible. <b>Goal:</b> continuously adapt the search to maintain useful solutions under current conditions (slide 15). Optimizing such problems with an EA is called <b>evolutionary dynamic optimization</b> (EDO).</div>
+<table>
+<tr><th>What changes</th><th>Example (slides)</th></tr>
+<tr><td>Objectives</td><td>Goals or their importance change — delivery speed now matters more than fuel savings</td></tr>
+<tr><td>Constraints</td><td>A new restriction makes a solution invalid — a road closes</td></tr>
+<tr><td>Environment</td><td>Traffic, obstacles, customer demand or resources change over time</td></tr>
+</table>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,10],"w":460,"h":210,"xl":"solution","yl":"fitness","xt":[0,2,4,6,8,10],"yt":[0,5,10],"s":[{"f":"8*Math.exp(-Math.pow(x-3,2)/1.5)+5*Math.exp(-Math.pow(x-7.5,2)/1.5)","c":"a","l":"before the change"},{"f":"4*Math.exp(-Math.pow(x-3,2)/1.5)+9*Math.exp(-Math.pow(x-7,2)/1.5)","c":"b","l":"after the change","dash":1}],"mark":[[3,8,"old best"],[7,9,"new best"]]}'><figcaption>Fig. 8 — The optimum moves: the population sitting at the old best must find the new peak.</figcaption></figure>
+<p><b>Main difficulty:</b> stored fitness values become outdated, and the best solution may shift to another region. A converged (low-diversity) population cannot follow the move — this is why diversity from Unit 4 matters.</p>
+
+<h3>Types of environment change (slide 16)</h3>
+<table>
+<tr><th>Type</th><th>Meaning</th><th>Example</th></tr>
+<tr><td>Abrupt</td><td>Conditions change suddenly</td><td>Unexpected road closure</td></tr>
+<tr><td>Gradual</td><td>Conditions shift slowly</td><td>Traffic gets heavier through the evening</td></tr>
+<tr><td>Recurrent (cyclic)</td><td>Earlier conditions return</td><td>Similar congestion on every working day</td></tr>
+<tr><td>Irregular</td><td>No dependable repeating pattern</td><td>Random breakdowns</td></tr>
+</table>
+<p><b>Frequency</b> — frequent changes leave less time to adapt before the next change. <b>Severity</b> — a major change needs more exploration than a small adjustment.</p>
+
+<h3>How evolutionary dynamic optimization is performed (slides 17–18)</h3>
+<figure class="flow" data-flow='["Detect change","","Reevaluate","","Respond","","Track &amp; assess"]'><figcaption>Fig. 9 — Responding to a changing problem.</figcaption></figure>
+<ol class="steps">
+  <li><b>Detect</b> — monitor environment signals, or re-check the fitness of a few stored "sentinel" candidates; a fitness change signals a landscape change.</li>
+  <li><b>Reevaluate</b> — update the fitness of retained solutions so selection uses current information.</li>
+  <li><b>Respond</b> — introduce diversity, recall useful solutions, or restart part of the search (mechanisms below).</li>
+  <li><b>Track</b> — keep evaluating as the environment changes again.</li>
+  <li><b>Assess</b> — check recovery speed and solution quality <i>over time</i>; one good final solution is insufficient evidence.</li>
+</ol>
+<table>
+<tr><th>Adaptation mechanism</th><th>How it works</th><th>Best for</th></tr>
+<tr><td><b>Random immigrants</b></td><td>Replace some individuals each generation with newly generated random ones (Grefenstette)</td><td>Keeping diversity all the time</td></tr>
+<tr><td><b>Adaptive mutation / hypermutation</b></td><td>Raise mutation rate or strength after a change to widen exploration, then lower it</td><td>Abrupt changes</td></tr>
+<tr><td><b>Memory</b></td><td>Store good earlier solutions; reconsider them when similar conditions return (re-evaluate before reuse)</td><td>Recurrent changes</td></tr>
+<tr><td><b>Partial restart</b></td><td>Re-initialise part of the population, keep promising individuals and useful search information</td><td>Severe changes</td></tr>
+<tr><td><b>Subpopulations</b></td><td>Separate groups explore different regions (e.g. self-organising scouts watch old peaks)</td><td>Optimum jumping between peaks</td></tr>
+<tr><td>Prediction (extra)</td><td>Learn the pattern of movement and seed individuals where the optimum is expected next</td><td>Predictable gradual changes</td></tr>
+</table>
+<p><b>Example (slide 17):</b> after a road closes, a route optimizer keeps routes that still work, re-evaluates stored alternatives and generates new routes that avoid the closure. <b>Key idea:</b> combine useful past information with fresh exploration.</p>
+
+<h3>Performance measures and benchmark</h3>
+<p><b>Offline error</b> = average over all generations of (optimum value − best value found so far since the last change). Lower is better; it rewards fast recovery, not only the final answer.</p>
+<table class="mono">
+<tr><th>Generation</th><td class="c">1</td><td class="c">2</td><td class="c">3</td><td class="c">4</td><td class="c">5</td><td class="c">6*</td><td class="c">7</td><td class="c">8</td><td class="c">9</td><td class="c">10</td></tr>
+<tr><th>Error of best</th><td class="c">8</td><td class="c">5</td><td class="c">3</td><td class="c">1</td><td class="c">0</td><td class="c">6</td><td class="c">3</td><td class="c">1</td><td class="c">0</td><td class="c">0</td></tr>
+</table>
+<p>* landscape changes before generation 6. Offline error = (8+5+3+1+0+6+3+1+0+0)/10 = 27/10 = <b>2.7</b>. Recovery time after the change = 3 generations (error back to 0 at generation 9).</p>
+<p><b>Moving Peaks Benchmark</b> (Branke): a landscape of several cones whose heights, widths and positions change every fixed number of evaluations; the standard test for dynamic EAs. Other measures: accuracy (best − worst ratio at a time), stability (drop after a change), reactivity.</p>
+<div class="tip">"How is evolutionary dynamic optimization performed?" (End-term 2024-25 Q2.5, ~5 marks of 15): definition + Fig. 8 + types of change + detect/reevaluate/respond/track + the mechanism table. Use the road-closure example throughout.</div>
+
+<!-- ============================================================ -->
+<h2 id="pec">7. Parallel evolutionary computing (PEC)</h2>
+<div class="def"><b>Parallel evolutionary computing:</b> the use of <b>multiple processors or computers</b> to perform parts of an evolutionary algorithm simultaneously. An EA keeps a population that must be evaluated; parallel computing distributes this work across the available resources (slide 19).</div>
+<p><b>Why needed?</b> (1) fitness evaluation can be expensive (a simulation, experiment or model-training run per candidate); (2) larger populations need more evaluations per generation; (3) complex problems need many generations; (4) parallel execution reduces the total time. <i>Example:</i> several computers test different robot controllers at once instead of one after another. EAs suit parallelism because individuals are evaluated <b>independently</b>.</p>
+
+<h3>Types of parallelism (slides 20–21)</h3>
+<table>
+<tr><th></th><th>1. Evaluation parallelism</th><th>2. Population parallelism</th></tr>
+<tr><td>Idea</td><td>Distribute the fitness evaluation of individuals from one shared population among workers</td><td>Organise the search into separate populations or interacting neighbourhoods</td></tr>
+<tr><td>How</td><td>Coordinator keeps the population; workers evaluate candidates simultaneously and return fitness; coordinator does selection and replacement</td><td>Different groups run evolutionary operations and exchange individuals or interact by defined rules</td></tr>
+<tr><td>Main benefit</td><td>Speeds up expensive evaluations, keeps population management central</td><td>Distributes search activity and helps maintain diversity</td></tr>
+<tr><td>Model</td><td>Global (master–worker)</td><td>Island, cellular</td></tr>
+</table>
+
+<h3>Global (master–worker / master–slave) model (slide 22)</h3>
+<figure><svg viewBox="0 0 640 200" width="600" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="13" role="img" aria-label="Global model: one coordinator sends candidates to four workers and receives fitness values"><defs><marker id="gm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<rect x="190" y="12" width="260" height="52" rx="5" fill="#f6e7dc" stroke="#1d1d1f"/>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#gm)"><path d="M290,64L86,138"/><path d="M305,64L236,138"/><path d="M335,64L394,138"/><path d="M350,64L546,138"/></g>
+<g stroke="#5f6368" fill="none" stroke-dasharray="4 3" marker-end="url(#gm)"><path d="M100,140L300,66"/><path d="M250,140L318,66"/><path d="M380,140L322,66"/><path d="M532,140L340,66"/></g>
+<g stroke="#1d1d1f" fill="#e1f0f1"><rect x="20" y="140" width="130" height="40" rx="5"/><rect x="175" y="140" width="130" height="40" rx="5"/><rect x="335" y="140" width="130" height="40" rx="5"/><rect x="490" y="140" width="130" height="40" rx="5"/></g>
+<g text-anchor="middle" fill="#1d1d1f"><text x="320" y="34">Coordinator (master): one population,</text><text x="320" y="52">selection, variation, replacement</text><text x="85" y="165">Worker 1: evaluate</text><text x="240" y="165">Worker 2: evaluate</text><text x="400" y="165">Worker 3: evaluate</text><text x="555" y="165">Worker 4: evaluate</text></g>
+<g font-size="11.5" fill="#5f6368"><text x="120" y="96">candidates →</text><text x="470" y="96">← fitness (dashed)</text></g></svg>
+<figcaption>Fig. 10 — Global model: only the evaluation is parallel; the search behaves exactly like the serial EA.</figcaption></figure>
+<ol class="steps">
+  <li>Coordinator creates or maintains the population.</li>
+  <li>It sends different candidates to available workers.</li>
+  <li>Workers evaluate their candidates simultaneously.</li>
+  <li>Workers return the fitness results.</li>
+  <li>Coordinator performs selection, variation and replacement.</li>
+  <li>Repeat until the stopping condition.</li>
+</ol>
+<p><b>Example:</b> workers evaluate timetable arrangements; the coordinator selects good timetables and generates new ones. <b>Advantage:</b> suitable when evaluation takes much longer than population management. <b>Limitation:</b> the coordinator can become a bottleneck; in a <b>synchronous</b> version, slow workers delay the next generation (an <b>asynchronous</b> version starts a new evaluation as soon as any worker is free).</p>
+
+<h3 class="sub">Worked example — speedup of the global model</h3>
+<p>100 evaluations per generation, 2 s each; coordinator work 1 s per generation; 10 workers; communication ignored.</p>
+<table class="mono">
+<tr><th>Quantity</th><th>Calculation</th><th>Value</th></tr>
+<tr><td>Serial time / generation</td><td class="c">100 × 2 + 1</td><td class="c">201 s</td></tr>
+<tr><td>Parallel time / generation</td><td class="c">(100 / 10) × 2 + 1</td><td class="c">21 s</td></tr>
+<tr><td>Speedup S = T<sub>serial</sub> / T<sub>parallel</sub></td><td class="c">201 / 21</td><td class="c">9.57</td></tr>
+<tr><td>Efficiency = S / P</td><td class="c">9.57 / 10</td><td class="c">0.957 (95.7 %)</td></tr>
+</table>
+<p>The serial coordinator part limits the speedup (Amdahl's law S = 1 / ((1 − f) + f/P); with 99 % parallel work f = 0.99 and P = 10, S ≤ 9.17). This is the slide's point that "faster execution depends on evaluation cost, workload distribution and coordination overhead".</p>
+
+<h3>Island model (coarse-grained, distributed) (slide 23)</h3>
+<div class="two">
+<figure><svg viewBox="0 0 400 260" width="360" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="13" role="img" aria-label="Island model: four islands in a ring exchange migrants"><defs><marker id="im" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#im)"><path d="M147,70H253"/><path d="M300,117V143"/><path d="M253,190H147"/><path d="M100,143V117"/></g>
+<g stroke="#1d1d1f" fill="#e1f0f1"><circle cx="100" cy="70" r="45"/><circle cx="300" cy="70" r="45"/><circle cx="300" cy="190" r="45"/><circle cx="100" cy="190" r="45"/></g>
+<g text-anchor="middle" fill="#1d1d1f"><text x="100" y="66">Island 1</text><text x="100" y="84" font-size="11.5">own EA</text><text x="300" y="66">Island 2</text><text x="300" y="84" font-size="11.5">own EA</text><text x="300" y="186">Island 3</text><text x="300" y="204" font-size="11.5">own EA</text><text x="100" y="186">Island 4</text><text x="100" y="204" font-size="11.5">own EA</text></g>
+<g font-size="11.5" fill="#8a3b12" text-anchor="middle"><text x="200" y="62">migrants</text><text x="200" y="182">migrants</text><text x="345" y="134">migrants</text><text x="55" y="134">migrants</text></g></svg>
+<figcaption>Fig. 11 — Island model with ring migration topology.</figcaption></figure>
+<div>
+<p>The search is divided into <b>separate populations (islands)</b>; each runs its own EA and occasionally <b>exchanges individuals (migration)</b>.</p>
+<ol class="steps">
+  <li>Create a different population on each island.</li>
+  <li>Perform selection, crossover, mutation, replacement locally.</li>
+  <li>Let islands evolve for a set period (epoch).</li>
+  <li>Exchange selected individuals through migration.</li>
+  <li>Continue local evolution with the received information.</li>
+</ol>
+</div>
+</div>
+<table>
+<tr><th>Migration parameter</th><th>Meaning / typical value</th></tr>
+<tr><td>Migration interval (epoch)</td><td>Generations between exchanges (e.g. every 25–150)</td></tr>
+<tr><td>Migration size (rate)</td><td>Individuals sent each time (e.g. 2–5)</td></tr>
+<tr><td>Emigrant selection</td><td>Best, or random, individuals leave</td></tr>
+<tr><td>Immigrant replacement</td><td>Replace worst, or random, individuals</td></tr>
+<tr><td>Topology</td><td>Ring, 2-D torus, fully connected, random</td></tr>
+</table>
+<p><b>Advantages:</b> islands explore different regions; migration shares useful discoveries; separate populations preserve diversity; maps naturally onto a cluster of computers. <b>Limitation:</b> too much migration makes islands identical; too little blocks useful exchange. <i>Example:</i> a good delivery route found on one island migrates to another.</p>
+
+<h3>Cellular model (fine-grained, diffusion) (slide 24)</h3>
+<div class="two">
+<figure><svg viewBox="0 0 230 230" width="210" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="12" role="img" aria-label="Cellular model: 5 by 5 grid, centre individual and its four von Neumann neighbours highlighted">
+<g stroke="#9a9aa0" fill="#fdfcf9">
+<rect x="15" y="15" width="40" height="40"/><rect x="55" y="15" width="40" height="40"/><rect x="95" y="15" width="40" height="40"/><rect x="135" y="15" width="40" height="40"/><rect x="175" y="15" width="40" height="40"/>
+<rect x="15" y="55" width="40" height="40"/><rect x="55" y="55" width="40" height="40"/><rect x="135" y="55" width="40" height="40"/><rect x="175" y="55" width="40" height="40"/>
+<rect x="15" y="95" width="40" height="40"/><rect x="175" y="95" width="40" height="40"/>
+<rect x="15" y="135" width="40" height="40"/><rect x="55" y="135" width="40" height="40"/><rect x="135" y="135" width="40" height="40"/><rect x="175" y="135" width="40" height="40"/>
+<rect x="15" y="175" width="40" height="40"/><rect x="55" y="175" width="40" height="40"/><rect x="95" y="175" width="40" height="40"/><rect x="135" y="175" width="40" height="40"/><rect x="175" y="175" width="40" height="40"/></g>
+<g stroke="#1d1d1f" fill="#e1f0f1"><rect x="95" y="55" width="40" height="40"/><rect x="55" y="95" width="40" height="40"/><rect x="135" y="95" width="40" height="40"/><rect x="95" y="135" width="40" height="40"/></g>
+<rect x="95" y="95" width="40" height="40" stroke="#1d1d1f" fill="#f6e7dc"/>
+<g text-anchor="middle" fill="#1d1d1f"><text x="115" y="119" font-weight="bold">i</text><text x="115" y="79">N</text><text x="75" y="119">W</text><text x="155" y="119">E</text><text x="115" y="159">S</text></g></svg>
+<figcaption>Fig. 12 — Cellular EA: individual i mates only within its neighbourhood (von Neumann N, S, E, W).</figcaption></figure>
+<div>
+<p>Individuals sit on a <b>grid (neighbourhood structure)</b>; each interacts mainly with nearby individuals.</p>
+<ol class="steps">
+  <li>Place individuals in the neighbourhood structure.</li>
+  <li>Select parents from a local neighbourhood.</li>
+  <li>Generate offspring through variation.</li>
+  <li>Evaluate offspring and apply local replacement (e.g. replace i if the child is better).</li>
+  <li>Repeat across the whole grid.</li>
+</ol>
+</div>
+</div>
+<p><b>Advantages:</b> local interaction slows the spread of one dominant solution; different regions keep different solutions; maintains diversity; suits massively parallel hardware (one processor/GPU thread per cell). <b>Limitation:</b> useful information spreads slowly across the population. <i>Example:</i> a good controller behaviour spreads gradually through neighbours while other regions keep exploring.</p>
+<p><b>Hybrid / hierarchical model (extra):</b> combine models — e.g. islands whose evaluations are done master–worker style, or islands that are cellular grids.</p>
+
+<h3>Comparing parallel models (slide 25)</h3>
+<table>
+<tr><th>Feature</th><th>Global model</th><th>Island model</th><th>Cellular model</th></tr>
+<tr><td>Population structure</td><td>One shared population</td><td>Separate populations</td><td>Individuals in neighbourhoods</td></tr>
+<tr><td>Main interaction</td><td>Coordinator and workers</td><td>Migration between islands</td><td>Local interaction</td></tr>
+<tr><td>Evolutionary operations</td><td>Usually centrally managed</td><td>Performed within each island</td><td>Follow neighbourhood rules</td></tr>
+<tr><td>Diversity</td><td>Mainly depends on the underlying algorithm</td><td>Separate islands preserve alternatives</td><td>Local interaction preserves alternatives</td></tr>
+<tr><td>Granularity</td><td>Parallel evaluation only</td><td>Coarse-grained</td><td>Fine-grained</td></tr>
+<tr><td>Main limitation</td><td>Coordination bottleneck</td><td>Migration needs careful control</td><td>Information spreads gradually</td></tr>
+</table>
+<div class="def"><b>Key conclusion (slide 25):</b> parallel EC can accelerate evolutionary search, but the improvement depends on evaluation cost, workload distribution and coordination overhead. <b>Faster execution does not automatically guarantee better solutions.</b></div>
+<div class="tip">8-mark parallel-EC answer: definition + why needed + the three models each with a small diagram (Fig. 10–12) + the comparison table + key conclusion. Your traffic project used 8 worker processes to run experiments in parallel — a real example of evaluation-level parallelism.</div>
+
+<!-- ============================================================ -->
+<h2 id="mec">8. Multiobjective evolutionary computing (MEC) &amp; NSGA-II</h2>
+<p class="src">Unit 4 covers MOEAs in more depth (weighted sum, SPEA2, worked dominance tables): <a href="unit-4-multimodal-and-moea.html">Unit 4 notes</a>. This section follows the Unit 5 slides 26–35.</p>
+<div class="def"><b>Multiobjective evolutionary computing:</b> the use of evolutionary algorithms to solve problems with <b>two or more objectives that may conflict</b>. Improving one objective may worsen another, so a single solution may not be best for every objective (slide 26).</div>
+<p><b>Example — robot design:</b> maximise navigation reliability, minimise energy consumption, minimise hardware cost. Better sensors raise reliability but also cost and energy; a cheap design saves money but navigates less reliably.</p>
+<h3>Role of the population, decision-making, constraints (slide 27)</h3>
+<ul>
+  <li><b>Population</b> — an EA holds many candidates at once, so different individuals can represent different compromises (low-cost basic robot; energy-efficient moderate robot; highly reliable expensive robot). This is why EAs suit multiobjective problems: <b>one run gives a whole set of trade-offs</b>.</li>
+  <li><b>Output</b> — a set of trade-off solutions; the <b>decision-maker</b> picks one by practical priorities (budget, battery life, reliability).</li>
+  <li><b>Constraints</b> — define acceptable solutions (avoid forbidden areas, fixed hardware budget); violators are infeasible.</li>
+  <li><b>Diversity</b> — preserves different compromises; without it the population bunches up and offers fewer real alternatives.</li>
+</ul>
+
+<h3>Dominance and Pareto optimality (slides 28–29)</h3>
+<div class="def"><b>Dominance:</b> solution A <b>dominates</b> B (A ≺ B) when A is <b>at least as good as B in every objective</b> and <b>strictly better in at least one</b> — respecting whether each objective is minimised or maximised.</div>
+<ul>
+  <li><b>Nondominated solution</b> — no other solution in the comparison set dominates it (it may still be beaten by a solution elsewhere in the search space).</li>
+  <li><b>Pareto-optimal solution</b> — a feasible solution that no other feasible solution in the <i>entire problem</i> dominates; improving any objective requires worsening another.</li>
+  <li><b>Pareto-optimal set</b> — all Pareto-optimal solutions, in <b>solution (decision) space</b>.</li>
+  <li><b>Pareto front</b> — their objective values, in <b>objective space</b>.</li>
+</ul>
+
+<h3>Nondominated sorting (slide 30) — worked example</h3>
+<p>Seven solutions, both objectives minimised: A(1,9), B(2,6), C(4,4), D(3,7), E(6,2), F(5,5), G(7,6).</p>
+<table class="mono">
+<tr><th>Solution</th><th>Dominated by</th><th>Front</th></tr>
+<tr><td class="c">A (1, 9)</td><td class="c">— (best f1)</td><td class="c">F1</td></tr>
+<tr><td class="c">B (2, 6)</td><td class="c">—</td><td class="c">F1</td></tr>
+<tr><td class="c">C (4, 4)</td><td class="c">—</td><td class="c">F1</td></tr>
+<tr><td class="c">E (6, 2)</td><td class="c">— (best f2)</td><td class="c">F1</td></tr>
+<tr><td class="c">D (3, 7)</td><td class="c">B (2 &lt; 3, 6 &lt; 7)</td><td class="c">F2</td></tr>
+<tr><td class="c">F (5, 5)</td><td class="c">C (4 &lt; 5, 4 &lt; 5)</td><td class="c">F2</td></tr>
+<tr><td class="c">G (7, 6)</td><td class="c">C, E, F</td><td class="c">F3</td></tr>
+</table>
+<figure class="plot" data-plot='{"x":[0,8],"y":[0,10],"w":420,"h":230,"xl":"f1 (min)","yl":"f2 (min)","xt":[0,2,4,6,8],"yt":[0,2,4,6,8,10],"s":[{"pts":[[1,9],[2,6],[4,4],[6,2]],"c":"a","l":"front F1"},{"pts":[[3,7],[5,5]],"c":"b","l":"front F2","dash":1}],"mark":[[1,9,"A"],[2,6,"B"],[4,4,"C"],[6,2,"E"],[3,7,"D"],[5,5,"F"],[7,6,"G"]]}'><figcaption>Fig. 13 — Fronts in objective space (lower-left is better).</figcaption></figure>
+<p>Procedure: find solutions no one dominates → F1; temporarily remove F1, repeat → F2; and so on. Earlier fronts get priority in survival selection. Being in F1 does <b>not</b> guarantee global Pareto optimality.</p>
+
+<h3>Crowding distance (slide 31)</h3>
+<div class="def"><b>Crowding distance:</b> estimates how <b>isolated</b> a solution is within its front in objective space. Larger = less crowded region. Among equal ranks NSGA-II prefers the larger distance, which maintains diversity. It measures local spread, <b>not</b> distance to the true Pareto front.</div>
+<div class="eq">CD<sub>i</sub> = Σ<sub>m</sub> (f<sub>m</sub>(i+1) − f<sub>m</sub>(i−1)) / (f<sub>m</sub><sup>max</sup> − f<sub>m</sub><sup>min</sup>) ; boundary solutions get CD = ∞</div>
+<table class="mono">
+<tr><th>F1 sorted</th><th>f1 term (range 6−1 = 5)</th><th>f2 term (range 9−2 = 7)</th><th>CD</th></tr>
+<tr><td class="c">A (1, 9)</td><td class="c">boundary</td><td class="c">boundary</td><td class="c">∞</td></tr>
+<tr><td class="c">B (2, 6)</td><td class="c">(4 − 1)/5 = 0.600</td><td class="c">(9 − 4)/7 = 0.714</td><td class="c">1.314</td></tr>
+<tr><td class="c">C (4, 4)</td><td class="c">(6 − 2)/5 = 0.800</td><td class="c">(6 − 2)/7 = 0.571</td><td class="c">1.371</td></tr>
+<tr><td class="c">E (6, 2)</td><td class="c">boundary</td><td class="c">boundary</td><td class="c">∞</td></tr>
+</table>
+<p>If only 3 of these 4 may survive, NSGA-II keeps A, E (∞) and C (1.371) and drops B.</p>
+
+<h3>Working of NSGA-II (slides 32–34)</h3>
+<figure class="flow" data-flow='["Parents Pt (N)","variation","Offspring Qt (N)","combine","Rt = Pt ∪ Qt (2N)","sort + crowding","Pt+1 (N)"]'><figcaption>Fig. 14 — One NSGA-II generation (Deb et al., 2002).</figcaption></figure>
+<ol class="steps">
+  <li><b>Initialise and evaluate</b> — random population P<sub>0</sub> of size N; evaluate every objective (e.g. energy and reliability of each controller).</li>
+  <li><b>Select parents, produce offspring</b> — binary tournament: better rank wins; equal rank → larger crowding distance wins. Crossover + mutation give offspring Q<sub>t</sub>; evaluate them.</li>
+  <li><b>Combine</b> — R<sub>t</sub> = P<sub>t</sub> ∪ Q<sub>t</sub> (size 2N), so strong parents compete with offspring (<b>elitism</b>).</li>
+  <li><b>Nondominated sorting</b> of R<sub>t</sub> into F1, F2, …</li>
+  <li><b>Form next population</b> — copy whole fronts from F1 onwards; if a front does not fit, take its members in decreasing crowding distance until N are chosen.</li>
+  <li><b>Repeat and return</b> — at the end, the nondominated solutions approximate the Pareto-optimal set; the decision-maker chooses a compromise.</li>
+</ol>
+<p><b>Real example — your project:</b> <a href="../traffic_signal_moga/nsga2.py">traffic_signal_moga/nsga2.py</a> implements exactly these parts — <code>pareto_rank</code> (nondominated sorting), <code>crowding_distance</code>, <code>tournament</code> (rank then crowding), <code>crossover</code>, <code>mutate</code> — to optimise signal timings of a 9-junction grid for several conflicting traffic objectives.</p>
+
+<h3>Other multiobjective methods (slide 35)</h3>
+<table>
+<tr><th>Method</th><th>Key idea</th></tr>
+<tr><td>SPEA2</td><td>Dominance-strength fitness, density estimation (k-th nearest neighbour), external archive</td></tr>
+<tr><td>MOEA/D</td><td>Decomposes the problem into related scalar subproblems (weight vectors) that exchange information with neighbours</td></tr>
+<tr><td>PAES</td><td>Evolutionary local search ((1+1)-ES) with an archive of nondominated solutions (grid-based crowding)</td></tr>
+<tr><td>NSGA-III</td><td>Reference directions to spread solutions, especially with many (4+) objectives</td></tr>
+</table>
+<p><b>Common aim:</b> preserve useful alternatives while improving objective performance. Compare methods by <b>convergence</b> (closeness to the true front), <b>diversity</b> (spread), evaluation cost and the application's needs.</p>
+<p><b>Applications:</b> robot design (reliability vs energy vs cost), traffic signal timing, engineering design (weight vs strength), portfolio selection (return vs risk), network routing (delay vs cost), scheduling (makespan vs tardiness).</p>
+<div class="tip">"Illustrate the principle of evolutionary multiobjective optimization" (M.Tech ET Q2(b)): definition + robot example + dominance definition + Pareto front plot (Fig. 13) + NSGA-II steps. For "single vs multi-objective" add the table from Unit 1/Unit 4: one optimum vs a set of trade-offs, scalar vs vector fitness, total vs partial order.</div>
+
+<!-- ============================================================ -->
+<h2 id="int">9. Integrated example, advantages &amp; limitations</h2>
+<h3>Campus delivery robot — all five topics in one system (slide 36)</h3>
+<table>
+<tr><th>Topic</th><th>Contribution</th></tr>
+<tr><td>Evolutionary robotics</td><td>Search for behaviour that moves the robot safely between campus buildings</td></tr>
+<tr><td>Neuroevolution</td><td>Encode and evolve the neural controller that converts sensor inputs into actions</td></tr>
+<tr><td>Dynamic landscapes</td><td>Adapt when pathways become crowded or an access route closes</td></tr>
+<tr><td>Parallel EC</td><td>Evaluate different controllers or scenarios concurrently</td></tr>
+<tr><td>Multiobjective EC</td><td>Keep compromises between completion time, energy use and delivery reliability</td></tr>
+<tr><td>Diversity</td><td>Preserve different behaviours so alternatives exist when conditions or priorities change</td></tr>
+</table>
+<div class="two">
+<div><h3>Advantages of EC (slide 37)</h3>
+<ul>
+  <li><b>Flexible search</b> — optimises parameters, structures and behaviours from task-performance feedback alone.</li>
+  <li><b>Multiple alternatives</b> — a population keeps different strategies and useful compromises.</li>
+  <li>No gradients or exact model needed; naturally parallel.</li>
+</ul></div>
+<div><h3>Limitations (slide 37)</h3>
+<ul>
+  <li><b>Computational cost</b> — repeated simulations or network evaluations need much time and resources.</li>
+  <li><b>Design dependence</b> — results depend strongly on representation, fitness criteria and variation operators.</li>
+  <li>No guarantee of the global optimum; stochastic results.</li>
+</ul></div>
+</div>
+<p><b>Evaluation requirements:</b> repeat independent runs and test unfamiliar conditions (reliability, generalization); report solution quality and execution time separately, including failures and limits of transfer to real environments.</p>
+
+<!-- ============================================================ -->
+<h2 id="rev">10. Concept review (slide 38) — self-test</h2>
+<p>Try each aloud, then open the answer.</p>
+<p><b>Q1.</b> What can evolve in a robot? How does the fitness function guide its behaviour?</p>
+<details class="ans"><summary>Answer</summary><p>Its controller (weights, rules, structure), its morphology (body, limbs, sensor layout) or both. Fitness defines which behaviours count as success — reward task progress, penalise collisions and energy, and test several start positions, otherwise the robot exploits loopholes (e.g. spinning forever).</p></details>
+<p><b>Q2.</b> How does evolving weights differ from evolving network structure? Why does NEAT use speciation?</p>
+<details class="ans"><summary>Answer</summary><p>Weight evolution keeps a fixed topology and searches only parameters; structure evolution also adds or removes nodes and connections, so candidates can differ in architecture. NEAT speciates so new structures, whose weights are not yet tuned, compete only with similar networks and survive long enough to improve.</p></details>
+<p><b>Q3.</b> Why can fitness values become outdated? How do memory and random immigrants support adaptation?</p>
+<details class="ans"><summary>Answer</summary><p>The landscape changes (objectives, constraints, environment), so a stored value describes the old problem. Memory recalls solutions that were good under similar earlier conditions (re-evaluated first); random immigrants inject fresh random individuals to restore diversity so the population can find the moved optimum.</p></details>
+<p><b>Q4.</b> How do global, island and cellular models organise populations and information exchange?</p>
+<details class="ans"><summary>Answer</summary><p>Global: one population, coordinator distributes evaluations to workers. Island: several populations evolve separately and exchange migrants periodically. Cellular: individuals on a grid mate only with neighbours, so information diffuses gradually.</p></details>
+<p><b>Q5.</b> How do dominance, nondominated sorting and crowding distance guide selection in NSGA-II?</p>
+<details class="ans"><summary>Answer</summary><p>Dominance compares solutions over all objectives; nondominated sorting ranks the combined parent+offspring population into fronts and earlier fronts survive first; within the last front that does not fit, larger crowding distance wins, keeping a spread of trade-offs.</p></details>
+<p><b>Q6.</b> Explain how a delivery robot could combine evolutionary design, neuroevolution, adaptation, parallel evaluation and multiple objectives.</p>
+<details class="ans"><summary>Answer</summary><p>Use the §9 table: evolve its neural controller (ER + neuroevolution), re-adapt with memory/immigrants when a route closes (dynamic), evaluate many controllers on many scenarios at once (parallel), and keep a Pareto set over time, energy and reliability (multiobjective), with diversity giving alternatives throughout.</p></details>
+
+<footer>
+Go deeper: Eiben &amp; Smith, <i>Introduction to Evolutionary Computing</i> 2nd ed. — ch. 5 (population management: island and cellular models under preserving diversity), ch. 11 (nonstationary and noisy function optimisation = dynamic landscapes), ch. 12 (multiobjective EAs), ch. 17 (evolutionary robotics). Neuroevolution: Stanley &amp; Miikkulainen (2002), "Evolving Neural Networks through Augmenting Topologies", <i>Evolutionary Computation</i> 10(2). NSGA-II: Deb et al. (2002), <i>IEEE Trans. Evolutionary Computation</i> 6(2). The slide deck's own reading list is in the speaker notes of slide 39.<br>
+Stuck? Ask Claude: "mark my 15-mark answer on evolutionary robotics", "give me a fresh NSGA-II crowding-distance numerical", or "quiz me on the three parallel EC models".
+</footer>
+</main>
+<script src="../assets/diagrams.js"></script>
+<script src="../assets/plots.js"></script>
+</body>
+</html>

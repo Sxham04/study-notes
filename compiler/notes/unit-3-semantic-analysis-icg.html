@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 3 Notes — Compiler Design</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<nav class="course" aria-label="Course pages"><b>Mid-term:</b> <a href="unit-1-introduction-lexical-grammars.html">Unit 1</a> <a href="unit-2-parsing-techniques.html">Unit 2</a> <a href="pyq-mid-questions.html">Mid-term PYQs</a> <b>Quiz 2:</b> <a href="unit-3-semantic-analysis-icg.html" aria-current="page">Unit 3</a> <a href="unit-4-symbol-table-runtime.html">Unit 4</a> <a href="quiz-2-practice.html">Quiz 2 practice</a></nav>
+<header class="unit">
+  <div class="kicker">Compiler Design · CSN401 · Unit 3 (Quiz 2 syllabus)</div>
+  <h1>Semantic Analysis, Syntax-Directed Translation &amp; Intermediate Code</h1>
+  <p class="src">Sources: course description (Unit 3 topic list) + Dragon Book ch. 5 (SDT), ch. 6 (type checking, intermediate code), and the end-term papers in <code>pyq/</code> for question style. No Unit 3 slides were provided, so check any notation your teacher uses differently. Next: <a href="unit-4-symbol-table-runtime.html">Unit 4</a> · Practice: <a href="quiz-2-practice.html">Quiz practice sheet</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#sem">Semantic analysis</a></li>
+  <li><a href="#tc">Type checking: static vs dynamic</a></li>
+  <li><a href="#te">Type expressions</a></li>
+  <li><a href="#teq">Type equivalence</a></li>
+  <li><a href="#conv">Type conversion</a></li>
+  <li><a href="#sdd">SDD, SDT, attributes</a></li>
+  <li><a href="#sl">S-attributed vs L-attributed</a></li>
+  <li><a href="#ex">SDT examples</a></li>
+  <li><a href="#icg">Intermediate code: why &amp; forms</a></li>
+  <li><a href="#dag">Syntax tree vs DAG</a></li>
+  <li><a href="#tac">Three-address code</a></li>
+  <li><a href="#qt">Quadruples, triples, indirect triples</a></li>
+  <li><a href="#ctrl">ICG for if, while, for, switch</a></li>
+  <li><a href="#arr">ICG for 1-D &amp; 2-D arrays</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="sem">1. Semantic analysis</h2>
+<div class="def"><b>Semantic analysis:</b> the third phase. It checks that a syntactically correct program also has a valid <i>meaning</i>, using the parse tree and the symbol table, and produces an annotated tree.</div>
+<p>Checks done here (things a CFG cannot express):</p>
+<ul>
+  <li><b>Type checking</b>: operands of an operator are compatible (<code>int + float</code> OK with conversion, <code>int + array</code> error).</li>
+  <li><b>Declaration checks</b>: variable declared before use, not declared twice in the same scope.</li>
+  <li><b>Scope resolution</b>: which declaration a name refers to.</li>
+  <li><b>Function calls</b>: number and types of arguments match the definition; return type matches.</li>
+  <li><b>Flow-of-control checks</b>: <code>break</code> only inside a loop or switch; array index is an integer.</li>
+</ul>
+<p>Error examples: <code>int a; a = "hi";</code> (type mismatch), using <code>x</code> without declaring it, <code>break;</code> outside a loop.</p>
+
+<!-- ============================================================ -->
+<h2 id="tc">2. Type checking</h2>
+<div class="def"><b>Type checking:</b> verifying that the type of every construct matches what its context expects, and reporting a type error otherwise. A <b>type system</b> is the set of rules that assign type expressions to parts of a program; the <b>type checker</b> implements it.</div>
+<table>
+<tr><th>Point</th><th>Static type checking</th><th>Dynamic type checking</th></tr>
+<tr><td>When</td><td>At compile time</td><td>At run time</td></tr>
+<tr><td>Cost</td><td>No run-time overhead</td><td>Slows execution (type tags checked while running)</td></tr>
+<tr><td>Errors found</td><td>Early, before running</td><td>Only when that line executes</td></tr>
+<tr><td>Examples</td><td>C, C++, Java</td><td>Python, JavaScript, Lisp</td></tr>
+<tr><td>Typical checks</td><td>Operator–operand compatibility, declarations, function arguments</td><td>Array bounds, null pointer, downcasts</td></tr>
+</table>
+<p><b>Strongly typed</b> language: the compiler guarantees the program will run without type errors (Java, Ada). <b>Weakly typed</b>: allows implicit, possibly unsafe conversions (C allows <code>int*</code> ↔ <code>int</code> with a cast).</p>
+<p><b>Type synthesis</b> builds the type of an expression from its parts (if f : s → t and x : s, then f(x) : t). <b>Type inference</b> works out a type from how a construct is used (ML, Haskell, <code>auto</code> in C++).</p>
+
+<!-- ============================================================ -->
+<h2 id="te">3. Type expressions</h2>
+<div class="def"><b>Type expression:</b> a formal description of a type. It is either a basic type or is built by applying a type constructor to other type expressions.</div>
+<table>
+<tr><th>Kind</th><th>Type expression</th><th>C example</th></tr>
+<tr><td>Basic type</td><td>boolean, char, integer, float, void, type_error</td><td><code>int</code></td></tr>
+<tr><td>Type name</td><td>a name standing for a type expression</td><td><code>typedef int Age;</code></td></tr>
+<tr><td>Array</td><td>array(I, T): index set I, element type T</td><td><code>int a[10]</code> → array(0..9, integer)</td></tr>
+<tr><td>Product</td><td>T1 × T2 (used for function arguments)</td><td>(int, float) → integer × float</td></tr>
+<tr><td>Record / struct</td><td>record((name × type) × …)</td><td><code>struct {int x; char c;}</code> → record((x × integer) × (c × char))</td></tr>
+<tr><td>Pointer</td><td>pointer(T)</td><td><code>int *p</code> → pointer(integer)</td></tr>
+<tr><td>Function</td><td>D → R (domain → range)</td><td><code>int f(char, int)</code> → char × integer → integer</td></tr>
+</table>
+<p>More examples: <code>int a[2][3]</code> → array(0..1, array(0..2, integer)). <code>char *argv[]</code> → array(pointer(char)). A type expression can be drawn as a tree (constructor at the node, components as children).</p>
+<figure class="ptree" data-tree='array[ 0..1 array[ 0..2 integer ] ]'><figcaption>Type expression tree for <code>int a[2][3]</code>.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="teq">4. Type equivalence</h2>
+<p>When are two type expressions "the same type"? Two definitions:</p>
+<table>
+<tr><th>Structural equivalence</th><th>Name equivalence</th></tr>
+<tr><td>Two types are equivalent if they have the <b>same structure</b>: same basic type, or same constructor applied to structurally equivalent types.</td><td>Two types are equivalent only if they have the <b>same name</b> (each type name is a distinct type).</td></tr>
+<tr><td>More flexible; harder to check (compare trees; recursive types need care).</td><td>Simple and fast to check; stricter.</td></tr>
+<tr><td>C uses it for most types (not structs).</td><td>Pascal, Ada; C uses it for <code>struct</code> types.</td></tr>
+</table>
+<pre>typedef int  A[10];
+typedef int  B[10];
+A x;  B y;  int z[10];</pre>
+<p>Structural: x, y, z all equivalent (all array(0..9, integer)). Name: x and y are <b>not</b> equivalent (A ≠ B); z has no name, so it matches neither.</p>
+
+<!-- ============================================================ -->
+<h2 id="conv">5. Type conversion</h2>
+<div class="def"><b>Type conversion:</b> changing a value from one type to another. <b>Implicit</b> conversion done automatically by the compiler is called <b>coercion</b>. <b>Explicit</b> conversion written by the programmer is a <b>cast</b>.</div>
+<ul>
+  <li><b>Widening</b> (safe, no information lost): char → int → long → float → double. C inserts these automatically: in <code>2 * 3.14</code> the 2 becomes 2.0.</li>
+  <li><b>Narrowing</b> (may lose information): double → int truncates. Usually needs an explicit cast: <code>(int) 3.9</code> = 3.</li>
+  <li>The semantic analyzer inserts the conversion into the tree / code, e.g. <code>t1 = inttofloat(2)</code>.</li>
+</ul>
+<p>SDT rule for <code>E → E1 + E2</code> with coercion:</p>
+<pre>if E1.type = integer and E2.type = integer  then E.type = integer
+else if E1.type = float and E2.type = integer then E.type = float   (convert E2)
+else if E1.type = integer and E2.type = float then E.type = float   (convert E1)
+else if both float then E.type = float
+else E.type = type_error</pre>
+
+<!-- ============================================================ -->
+<h2 id="sdd">6. Syntax-directed definitions and translation</h2>
+<div class="def"><b>SDD (syntax-directed definition):</b> a CFG together with <b>attributes</b> attached to grammar symbols and <b>semantic rules</b> attached to productions, e.g. <code>E → E1 + T &nbsp;{ E.val = E1.val + T.val }</code>.</div>
+<div class="def"><b>SDT (syntax-directed translation scheme):</b> a CFG with <b>program fragments (semantic actions)</b> embedded inside production bodies, in braces, at the position where they must run: <code>E → E1 + T { print('+') }</code>.</div>
+<p>SDD says <i>what</i> to compute (no order). SDT also fixes <i>when</i> each action runs (the order is given by the action's position).</p>
+<table>
+<tr><th>Synthesized attribute</th><th>Inherited attribute</th></tr>
+<tr><td>Computed from attributes of the node's <b>children</b> (and itself)</td><td>Computed from attributes of the node's <b>parent</b> and/or <b>siblings</b></td></tr>
+<tr><td>Information flows <b>up</b> the tree</td><td>Information flows <b>down / sideways</b></td></tr>
+<tr><td>Rule written at the production where the symbol is the <b>head</b> (LHS)</td><td>Rule written at a production where the symbol is in the <b>body</b> (RHS)</td></tr>
+<tr><td>E.val in <code>E → E1 + T</code></td><td>L.in (type passed to identifiers) in <code>D → T L { L.in = T.type }</code></td></tr>
+</table>
+<p>Terminals have only synthesized attributes (values supplied by the lexer, e.g. <code>digit.lexval</code>).</p>
+<ul>
+  <li><b>Annotated (decorated) parse tree</b>: a parse tree showing the value of each attribute at each node.</li>
+  <li><b>Dependency graph</b>: a directed graph with an edge from attribute a to attribute b when b's rule uses a. Attributes must be evaluated in a <b>topological order</b> of this graph. If the graph has a <b>cycle</b>, no evaluation order exists.</li>
+</ul>
+<p>Desk-calculator SDD and annotated tree for <code>3 * 5 + 4</code>:</p>
+<pre>L → E n        { print(E.val) }
+E → E1 + T     { E.val = E1.val + T.val }
+E → T          { E.val = T.val }
+T → T1 * F     { T.val = T1.val × F.val }
+T → F          { T.val = F.val }
+F → ( E )      { F.val = E.val }
+F → digit      { F.val = digit.lexval }</pre>
+<figure class="ptree" data-tree='"E.val=19"[ "E.val=15"[ "T.val=15"[ "T.val=3"[ "F.val=3"[ "digit 3" ] ] * "F.val=5"[ "digit 5" ] ] ] + "T.val=4"[ "F.val=4"[ "digit 4" ] ] ]'><figcaption>Annotated parse tree for 3 * 5 + 4. Every attribute is synthesized, so values flow upward.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="sl">7. S-attributed vs L-attributed definitions</h2>
+<table>
+<tr><th>Point</th><th>S-attributed</th><th>L-attributed</th></tr>
+<tr><td>Attributes allowed</td><td><b>Only synthesized</b></td><td>Synthesized, plus inherited attributes that depend only on (a) the <b>parent's inherited</b> attributes and (b) attributes of <b>siblings to the left</b></td></tr>
+<tr><td>Evaluation order</td><td>Bottom-up (post-order traversal)</td><td>Depth-first, left to right, in one pass</td></tr>
+<tr><td>Fits parser</td><td>LR (bottom-up): evaluate on each reduction</td><td>LL / recursive descent (top-down)</td></tr>
+<tr><td>Action position in SDT</td><td>At the <b>end</b> of the production body (postfix SDT)</td><td>Anywhere in the body</td></tr>
+</table>
+<p>Every S-attributed SDD is also L-attributed. The reverse is not true.</p>
+<div class="tip">Check a rule set for production A → X<sub>1</sub>X<sub>2</sub>…X<sub>n</sub>: if any X<sub>i</sub>.inh uses an attribute of X<sub>j</sub> with j &gt; i (a sibling on the <b>right</b>), or uses A's synthesized attribute, it is <b>not L-attributed</b>. Inherited attributes at all → <b>not S-attributed</b>. A cycle in the dependencies → <b>no evaluation order</b>.</div>
+<p><b>End-term question</b> (A → LM | QR, each symbol has synthesized s and inherited i):</p>
+<table>
+<tr><th>Rules</th><th>S-attributed?</th><th>L-attributed?</th><th>Some evaluation order?</th></tr>
+<tr><td>(a) L.i = A.i ; M.i = L.s ; A.s = M.s</td><td>No (uses inherited)</td><td><b>Yes</b>: L.i from parent, M.i from left sibling L</td><td>Yes</td></tr>
+<tr><td>(b) R.i = A.i ; Q.i = R.i ; A.s = Q.s</td><td>No</td><td><b>No</b>: Q.i uses R, a sibling to its right</td><td>Yes (A.i → R.i → Q.i → Q.s → A.s, no cycle)</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="ex">8. SDT examples (exam favourites)</h2>
+<h3 class="sub">(a) Infix → postfix</h3>
+<pre>E → E1 + T   { print('+') }
+E → E1 - T   { print('-') }
+E → T
+T → T1 * F   { print('*') }
+T → F
+F → num      { print(num.val) }      a+b*c  ⟹  a b c * +</pre>
+<p>Action at the <b>end</b> of the body → operator printed after its operands.</p>
+<h3 class="sub">(b) Infix → prefix</h3>
+<pre>E → { print('+') } E1 + T        (action at the start)
+T → { print('*') } T1 * F
+F → num { print(num.val) }       a+b*c  ⟹  + a * b c</pre>
+<p>For left-recursive grammars, prefix needs the action before E1; this is not a postfix SDT, so it is usually done on the tree or after removing left recursion.</p>
+<h3 class="sub">(c) Binary → decimal (asked in end-term)</h3>
+<pre>N → L        { N.val = L.val }
+L → L1 B     { L.val = 2 × L1.val + B.val }
+L → B        { L.val = B.val }
+B → 0        { B.val = 0 }
+B → 1        { B.val = 1 }</pre>
+<figure class="ptree" data-tree='"N.val=13"[ "L.val=13"[ "L.val=6"[ "L.val=3"[ "L.val=1"[ "B.val=1"[1] ] "B.val=1"[1] ] "B.val=0"[0] ] "B.val=1"[1] ] ]'><figcaption>Annotated parse tree for 1101: 1 → 3 → 6 → 13.</figcaption></figure>
+<h3 class="sub">(d) Binary with a fraction: <code>101.101 = 5.625</code></h3>
+<pre>S → L1 . L2  { S.val = L1.val + L2.val / 2^(L2.len) }
+S → L        { S.val = L.val }
+L → L1 B     { L.val = 2 × L1.val + B.val ;  L.len = L1.len + 1 }
+L → B        { L.val = B.val ;  L.len = 1 }
+B → 0 | 1    { B.val = 0 | 1 }</pre>
+<p>101 → val 5 (len 3); fraction part 101 → val 5, len 3 → 5 / 2³ = 0.625. S.val = 5 + 0.625 = <b>5.625</b>. All attributes synthesized → S-attributed.</p>
+<h3 class="sub">(e) Count the number of reductions</h3>
+<pre>S' → S       { print(S.count) }
+S → S1 a     { S.count = S1.count + 1 }    (each production adds 1 for its own reduction:
+S → a        { S.count = 1 }                 total = number of times a production was applied)</pre>
+<p>General idea: keep a global counter and put <code>{ count = count + 1 }</code> at the end of every production; the final value = number of reductions.</p>
+<h3 class="sub">(f) Type declaration (inherited attribute)</h3>
+<pre>D → T L      { L.in = T.type }
+T → int      { T.type = integer }
+T → float    { T.type = float }
+L → L1 , id  { L1.in = L.in ; addtype(id.entry, L.in) }
+L → id       { addtype(id.entry, L.in) }</pre>
+<p><code>float x, y, z</code>: T.type = float is passed down through L.in and stored in the symbol table for each id. This SDD is L-attributed.</p>
+
+<!-- ============================================================ -->
+<h2 id="icg">9. Intermediate code generation</h2>
+<p><b>Why intermediate code?</b> Machine-independent; makes <b>retargeting</b> easy (new back end, same front end); <b>machine-independent optimization</b> can be applied to it; simpler than translating directly to machine code.</p>
+<table>
+<tr><th>Form</th><th>Example for <code>a = b * -c + b * -c</code></th></tr>
+<tr><td><b>Postfix notation</b> (reverse Polish)</td><td><code>a b c uminus * b c uminus * + =</code></td></tr>
+<tr><td><b>Syntax tree</b></td><td>tree with operators at interior nodes; the subtree b * -c appears twice</td></tr>
+<tr><td><b>DAG</b></td><td>like the syntax tree but the common subexpression b * -c is one shared node</td></tr>
+<tr><td><b>Three-address code</b></td><td><code>t1 = uminus c ; t2 = b * t1 ; t3 = t2 + t2 ; a = t3</code> (from the DAG)</td></tr>
+</table>
+<p><b>Parse tree vs syntax tree</b>: a parse tree shows every grammar symbol (including chain productions like E → T → F). A syntax (abstract syntax) tree keeps only operators and operands: operators become interior nodes, chain rules and punctuation are dropped. It is more compact.</p>
+
+<!-- ============================================================ -->
+<h2 id="dag">10. Syntax tree vs DAG</h2>
+<div class="def"><b>DAG (directed acyclic graph)</b> for an expression: like a syntax tree, but a node for a common subexpression is created only once and shared. Leaves = identifiers / constants; interior nodes = operators.</div>
+<p><b>Applications of DAG</b>: find common subexpressions; find which names are used inside a block but computed outside; find which statements' values could be used outside the block; eliminate dead code; produce optimized three-address code; decide the order of evaluation.</p>
+<p>End-term example: <code>(a*b) + (c-d)*(a*b) + b</code> = ((a*b) + ((c−d)*(a*b))) + b.</p>
+<div class="two">
+<figure class="ptree" data-tree='+[ +[ *[ a b ] *[ -[ c d ] *[ a b ] ] ] b ]'><figcaption>Syntax tree: a*b appears twice, b three times.</figcaption></figure>
+<figure>
+<svg viewBox="0 0 330 260" width="300" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="15" role="img" aria-label="DAG with shared a*b node and shared leaf b">
+<g stroke="#8a8f98" stroke-width="1.3" fill="none">
+<path d="M200,30L135,72"/><path d="M208,32Q190,140 182,214"/>
+<path d="M125,90L95,153"/><path d="M135,88L215,128"/>
+<path d="M210,148L110,160"/><path d="M228,148L262,190"/>
+<path d="M90,175L62,213"/><path d="M100,175L172,214"/><path d="M256,207L240,234"/><path d="M270,207L292,234"/>
+</g>
+<g fill="#fdfcf9" stroke="#1d1d1f"><circle cx="205" cy="20" r="14"/><circle cx="128" cy="80" r="14"/><circle cx="222" cy="138" r="14"/><circle cx="95" cy="165" r="14"/><circle cx="262" cy="198" r="14"/></g>
+<g text-anchor="middle"><g fill="#8a3b12" font-weight="bold"><text x="205" y="25">+</text><text x="128" y="85">+</text><text x="222" y="143">*</text><text x="95" y="170">*</text><text x="262" y="203">−</text></g>
+<g fill="#0d5c63" font-family="Consolas,monospace" font-size="14"><text x="58" y="230">a</text><text x="180" y="230">b</text><text x="236" y="250">c</text><text x="296" y="250">d</text></g></g>
+</svg>
+<figcaption>DAG: one shared a*b node, and the single leaf b is used twice.</figcaption></figure>
+</div>
+<pre>TAC from the DAG:   t1 = a * b
+                    t2 = c - d
+                    t3 = t2 * t1
+                    t4 = t1 + t3
+                    t5 = t4 + b</pre>
+<p><b>Building a DAG</b> (value-number method): before creating node (op, left, right), search for an existing node with the same op and children; if found, reuse it. For a basic block of statements, also attach the variable names to nodes (a = b + c labels node + with a).</p>
+
+<!-- ============================================================ -->
+<h2 id="tac">11. Three-address code (TAC)</h2>
+<div class="def"><b>Three-address code:</b> a sequence of instructions, each with at most <b>one operator on the right side</b> and at most <b>three addresses</b> (two operands, one result): <code>x = y op z</code>. Addresses are names, constants or compiler temporaries (t1, t2 …).</div>
+<table>
+<tr><th>Type</th><th>Form</th></tr>
+<tr><td>Binary assignment</td><td><code>x = y op z</code></td></tr>
+<tr><td>Unary assignment</td><td><code>x = op y</code> (uminus, not, inttofloat)</td></tr>
+<tr><td>Copy</td><td><code>x = y</code></td></tr>
+<tr><td>Unconditional jump</td><td><code>goto L</code></td></tr>
+<tr><td>Conditional jump</td><td><code>if x relop y goto L</code> · <code>if x goto L</code> · <code>ifFalse x goto L</code></td></tr>
+<tr><td>Procedure call</td><td><code>param x1 … param xn ; call p, n ; return y</code></td></tr>
+<tr><td>Indexed copy</td><td><code>x = y[i]</code> · <code>x[i] = y</code></td></tr>
+<tr><td>Address &amp; pointer</td><td><code>x = &amp;y</code> · <code>x = *y</code> · <code>*x = y</code></td></tr>
+</table>
+<p>Example <code>a = b * -c + b * -c</code> (from syntax tree, no sharing): <code>t1 = minus c ; t2 = b * t1 ; t3 = minus c ; t4 = b * t3 ; t5 = t2 + t4 ; a = t5</code>.</p>
+
+<!-- ============================================================ -->
+<h2 id="qt">12. Quadruples, triples, indirect triples</h2>
+<p>Three ways to store TAC in memory (data structures):</p>
+<p>End-term example: <code>a + (b*c) ^ d - e / (f+g)</code> (^ highest and right-associative, then * /, then + -):</p>
+<pre>t1 = b * c      t2 = t1 ^ d      t3 = a + t2      t4 = f + g      t5 = e / t4      t6 = t3 - t5</pre>
+<div class="two">
+<div><h3 class="sub">Quadruples (op, arg1, arg2, result)</h3>
+<table class="mono"><tr><th>#</th><th>op</th><th>arg1</th><th>arg2</th><th>result</th></tr>
+<tr><td>(0)</td><td>*</td><td>b</td><td>c</td><td>t1</td></tr><tr><td>(1)</td><td>^</td><td>t1</td><td>d</td><td>t2</td></tr>
+<tr><td>(2)</td><td>+</td><td>a</td><td>t2</td><td>t3</td></tr><tr><td>(3)</td><td>+</td><td>f</td><td>g</td><td>t4</td></tr>
+<tr><td>(4)</td><td>/</td><td>e</td><td>t4</td><td>t5</td></tr><tr><td>(5)</td><td>-</td><td>t3</td><td>t5</td><td>t6</td></tr></table></div>
+<div><h3 class="sub">Triples (op, arg1, arg2)</h3>
+<table class="mono"><tr><th>#</th><th>op</th><th>arg1</th><th>arg2</th></tr>
+<tr><td>(0)</td><td>*</td><td>b</td><td>c</td></tr><tr><td>(1)</td><td>^</td><td>(0)</td><td>d</td></tr>
+<tr><td>(2)</td><td>+</td><td>a</td><td>(1)</td></tr><tr><td>(3)</td><td>+</td><td>f</td><td>g</td></tr>
+<tr><td>(4)</td><td>/</td><td>e</td><td>(3)</td></tr><tr><td>(5)</td><td>-</td><td>(2)</td><td>(4)</td></tr></table></div>
+</div>
+<p><b>Indirect triples</b>: the triples above plus a separate list of pointers giving execution order, e.g. statement list 35→(0), 36→(1), … 40→(5). To reorder code, the optimizer reorders only this list.</p>
+<table>
+<tr><th>Point</th><th>Quadruples</th><th>Triples</th><th>Indirect triples</th></tr>
+<tr><td>Fields</td><td>4 (op, arg1, arg2, result)</td><td>3 (result is the position)</td><td>3 + pointer list</td></tr>
+<tr><td>Temporaries</td><td>Named explicitly (stored in symbol table)</td><td>None: refer to (i)</td><td>None</td></tr>
+<tr><td>Moving code (optimization)</td><td><b>Easy</b>: results are named</td><td><b>Hard</b>: moving a triple changes all references to it</td><td><b>Easy</b>: reorder the pointer list only</td></tr>
+<tr><td>Space</td><td>Most</td><td>Least</td><td>In between</td></tr>
+</table>
+<p>Assignment and arrays in triples: <code>x[i] = y</code> needs two triples: (0) []= x i ; (1) = (0) y. <code>a = b + c</code>: (0) + b c ; (1) = a (0).</p>
+
+<!-- ============================================================ -->
+<h2 id="ctrl">13. ICG for control statements</h2>
+<p>Numbered-statement style (as used in DIT papers). Each relational test becomes <code>if … goto</code> plus a <code>goto</code> for the false case.</p>
+<h3 class="sub">if–else: <code>if (a &lt; b) x = 1; else x = 2;</code></h3>
+<pre>(1) if a &lt; b goto (3)
+(2) goto (5)
+(3) x = 1
+(4) goto (6)
+(5) x = 2
+(6) …next…</pre>
+<h3 class="sub">while: <code>while (i &lt; 10) { sum = sum + i; i = i + 1; }</code></h3>
+<pre>(1) if i &lt; 10 goto (3)
+(2) goto (8)
+(3) t1 = sum + i
+(4) sum = t1
+(5) t2 = i + 1
+(6) i = t2
+(7) goto (1)
+(8) …next…</pre>
+<h3 class="sub">do–while: <code>do { i = i + 1; } while (i &lt; 10);</code></h3>
+<pre>(1) t1 = i + 1
+(2) i = t1
+(3) if i &lt; 10 goto (1)
+(4) …next…</pre>
+<h3 class="sub">for: <code>for (i = 0; i &lt; n; i++) sum = sum + a[i];</code> (int = 4 bytes)</h3>
+<pre>(1) i = 0
+(2) if i &lt; n goto (4)
+(3) goto (11)
+(4) t1 = i * 4
+(5) t2 = a[t1]
+(6) t3 = sum + t2
+(7) sum = t3
+(8) t4 = i + 1
+(9) i = t4
+(10) goto (2)
+(11) …next…</pre>
+<h3 class="sub">switch: <code>switch (x) { case 1: a = b; break; case 2: a = c; break; default: a = 0; }</code></h3>
+<pre>(1) if x = 1 goto (4)
+(2) if x = 2 goto (6)
+(3) goto (8)
+(4) a = b
+(5) goto (9)
+(6) a = c
+(7) goto (9)
+(8) a = 0
+(9) …next…</pre>
+<p>(The Dragon Book puts the tests at the end: <code>goto test</code> first, then case bodies, then the list of <code>if x = v goto Li</code>. Either is accepted.)</p>
+<h3 class="sub">Boolean expressions with and / or (short-circuit)</h3>
+<p><code>if (a &lt; b or c &lt; d and e &lt; f) x = 1;</code> (and binds tighter than or):</p>
+<pre>(1) if a &lt; b goto (7)        true → body
+(2) goto (3)
+(3) if c &lt; d goto (5)
+(4) goto (8)                 false → skip
+(5) if e &lt; f goto (7)
+(6) goto (8)
+(7) x = 1
+(8) …next…</pre>
+<p><b>Backpatching</b>: in one pass, jump targets are not yet known. Leave them blank, keep lists of such jumps (truelist, falselist, nextlist), and fill in (<i>backpatch</i>) the address once it is known.</p>
+
+<!-- ============================================================ -->
+<h2 id="arr">14. ICG for arrays</h2>
+<p>Let base = address of the first element, w = width of one element (int 4, char 1, float 4, double 8).</p>
+<div class="eq">1-D: &nbsp; addr(A[i]) = base + (i − low) × w</div>
+<div class="eq">2-D row-major (n1 rows × n2 columns): &nbsp; addr(A[i][j]) = base + ((i − low1) × n2 + (j − low2)) × w</div>
+<div class="eq">2-D column-major: &nbsp; addr(A[i][j]) = base + ((j − low2) × n1 + (i − low1)) × w</div>
+<p>In C, low = 0 and arrays are row-major, so A[i][j] = base + (i × n2 + j) × w.</p>
+<p><b>Numerical</b>: <code>int A[10][20]</code>, base 1000, w = 4. A[3][5] row-major = 1000 + (3×20 + 5)×4 = <b>1260</b>. Column-major = 1000 + (5×10 + 3)×4 = <b>1212</b>.</p>
+<p><b>Numerical with bounds</b>: A[1..10, 1..20], base 1000, w 4, A[3][5] row-major = 1000 + ((3−1)×20 + (5−1))×4 = 1000 + 44×4 = <b>1176</b>.</p>
+<h3 class="sub">TAC</h3>
+<pre>x = a[i]              (int a[10])          t1 = i * 4
+                                           t2 = a[t1]
+                                           x = t2
+
+x = A[i][j]           (int A[10][20])      t1 = i * 20
+                                           t2 = t1 + j
+                                           t3 = t2 * 4
+                                           t4 = A[t3]
+                                           x = t4
+
+A[i][j] = b + c                            t1 = b + c
+                                           t2 = i * 20
+                                           t3 = t2 + j
+                                           t4 = t3 * 4
+                                           A[t4] = t1</pre>
+
+<footer>
+Go deeper: Dragon Book ch. 5 (SDD, S/L-attributed, SDT), §6.1–6.2 (DAG, TAC, quadruples/triples), §6.3–6.5 (types, equivalence, conversion), §6.4.3 (arrays), §6.6–6.7 (control flow, backpatching). Video: THE GATEHUB <i>Compiler Design</i> playlist, videos 30–36 (SDD/SDT) and 39–48 (ICG, quadruples, backpatching, DAG).<br>
+Stuck? Ask Claude: "give me a new expression and check my quadruples", or "is this rule set L-attributed?".
+</footer>
+</main>
+<script src="../assets/diagrams.js"></script>
+</body>
+</html>

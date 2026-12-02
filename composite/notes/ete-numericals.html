@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>End-term Numericals Sheet</title>
+<link rel="stylesheet" href="../assets/notes.css">
+<style>.q{background:var(--card);border-radius:8px;padding:.8em 1em;margin:1.2em 0}.q h3{margin-top:0}.tag{font:600 12px system-ui,sans-serif;color:var(--muted)}.ans{font-weight:700;color:var(--key)}</style>
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Composite Materials · End-term numericals</div>
+  <h1>End-term Numericals &amp; Derivations</h1>
+  <p class="src">Every numerical and derivation from the 3 end-term papers, solved. Paper codes: <b>ET-22</b> = End-term Even Sem 2022-23 (Sem VI), <b>ET-23</b> = End-term Odd Sem 2023-24 (CSE/IT OE), <b>ET-25</b> = End-term Odd Sem 2025-26 (latest). See also: <a href="ete-important-topics.html">End-term topics</a> · <a href="ete-theory.html">End-term theory</a> · <a href="pyq-numericals.html">Mid-term numericals</a> (formula card) · <a href="unit-3-manufacturing-mechanics.html#fractions">Unit 3</a> · <a href="unit-5-testing-failure-thermal.html#burnoff">Unit 5</a></p>
+</header>
+
+<h2>Formula card</h2>
+<table>
+<tr><th>Quantity</th><th>Formula</th></tr>
+<tr><td>Density</td><td>ρ<sub>c</sub> = ρ<sub>f</sub>V<sub>f</sub> + ρ<sub>m</sub>V<sub>m</sub>; &nbsp; 1/ρ<sub>c</sub> = W<sub>f</sub>/ρ<sub>f</sub> + W<sub>m</sub>/ρ<sub>m</sub></td></tr>
+<tr><td>Weight → volume fraction</td><td>V<sub>f</sub> = (W<sub>f</sub>/ρ<sub>f</sub>) / (W<sub>f</sub>/ρ<sub>f</sub> + W<sub>m</sub>/ρ<sub>m</sub>)</td></tr>
+<tr><td>Volume → weight fraction</td><td>W<sub>f</sub> = ρ<sub>f</sub>V<sub>f</sub>/ρ<sub>c</sub>, &nbsp; W<sub>m</sub> = ρ<sub>m</sub>V<sub>m</sub>/ρ<sub>c</sub></td></tr>
+<tr><td>Longitudinal</td><td>σ<sub>c</sub> = σ<sub>f</sub>V<sub>f</sub> + σ<sub>m</sub>V<sub>m</sub>; &nbsp; E<sub>L</sub> = E<sub>f</sub>V<sub>f</sub> + E<sub>m</sub>V<sub>m</sub></td></tr>
+<tr><td>Transverse</td><td>1/E<sub>T</sub> = V<sub>f</sub>/E<sub>f</sub> + V<sub>m</sub>/E<sub>m</sub></td></tr>
+<tr><td>Strain</td><td>ε = σ/E = P/(AE); &nbsp; lateral strain ε<sub>lat</sub> = −ν·ε<sub>long</sub></td></tr>
+<tr><td>Burn-off test</td><td>w<sub>c</sub> = m<sub>2</sub> − m<sub>1</sub>, &nbsp; w<sub>f</sub> = m<sub>3</sub> − m<sub>1</sub>, &nbsp; w<sub>m</sub> = w<sub>c</sub> − w<sub>f</sub></td></tr>
+</table>
+
+<!-- ===================================== -->
+<h2>Part 1 — Numericals</h2>
+
+<div class="q" id="e1">
+<h3>EN1. Burn-out test: fiber volume fraction and density</h3>
+<p class="tag">ET-22 · Q4(c) · 10 marks</p>
+<p>Burn-out test on glass/epoxy. Empty crucible = 50 g; crucible + composite = 70.3 g; crucible + glass fiber = 62.6 g. ρ<sub>f</sub> = 2.5 g/cm³, ρ<sub>m</sub> = 1.2 g/cm³. Find V<sub>f</sub> and the actual density of the composite.</p>
+<p><b>Step 1, masses</b>:</p>
+<ul>
+  <li>w<sub>c</sub> = 70.3 − 50 = 20.3 g</li>
+  <li>w<sub>f</sub> = 62.6 − 50 = 12.6 g (the resin burnt off)</li>
+  <li>w<sub>m</sub> = 20.3 − 12.6 = 7.7 g</li>
+  <li>W<sub>f</sub> = 12.6/20.3 = 0.621, W<sub>m</sub> = 0.379</li>
+</ul>
+<p><b>Step 2, volumes</b>:</p>
+<ul>
+  <li>v<sub>f</sub> = 12.6/2.5 = 5.040 cm³</li>
+  <li>v<sub>m</sub> = 7.7/1.2 = 6.417 cm³</li>
+  <li>v<sub>c</sub> = 11.457 cm³</li>
+</ul>
+<p><b>Step 3</b>: V<sub>f</sub> = 5.040/11.457 = 0.440; V<sub>m</sub> = 0.560</p>
+<p><b>Step 4</b>: ρ<sub>c</sub> = w<sub>c</sub>/v<sub>c</sub> = 20.3/11.457 = 1.772 g/cm³. Check with the weight-fraction formula: 1/ρ<sub>c</sub> = 0.621/2.5 + 0.379/1.2 = 0.2484 + 0.3159 = 0.5643, so ρ<sub>c</sub> = 1.772 ✓</p>
+<p class="ans">V<sub>f</sub> = 44 %, V<sub>m</sub> = 56 %, ρ<sub>c</sub> = 1.77 g/cm³</p>
+<p class="src">This assumes no voids. If a measured density were given, the void fraction would be V<sub>v</sub> = (1.772 − ρ<sub>measured</sub>)/1.772.</p>
+</div>
+
+<div class="q" id="e2">
+<h3>EN2. Volume fractions from weight fraction</h3>
+<p class="tag">ET-23 · Q4(c) · 10 marks</p>
+<p>ρ<sub>f</sub> = 1.2 g/cm³, ρ<sub>m</sub> = 0.60 g/cm³, W<sub>f</sub> = 55%. Find V<sub>f</sub> and V<sub>m</sub>.</p>
+<p>W<sub>m</sub> = 0.45. Take 1 g of composite:</p>
+<ul>
+  <li>v<sub>f</sub> = 0.55/1.2 = 0.4583 cm³</li>
+  <li>v<sub>m</sub> = 0.45/0.6 = 0.7500 cm³</li>
+  <li>v<sub>c</sub> = 1.2083 cm³</li>
+</ul>
+<p>V<sub>f</sub> = 0.4583/1.2083 = 0.3793; V<sub>m</sub> = 0.75/1.2083 = 0.6207</p>
+<p>Check: ρ<sub>c</sub> = 1/1.2083 = 0.8276 g/cm³, and 1.2(0.3793) + 0.6(0.6207) = 0.455 + 0.372 = 0.828 ✓</p>
+<p class="ans">V<sub>f</sub> = 37.9 %, V<sub>m</sub> = 62.1 % (ρ<sub>c</sub> = 0.828 g/cm³)</p>
+</div>
+
+<div class="q" id="e3">
+<h3>EN3. Lateral strain in a composite sheet</h3>
+<p class="tag">ET-23 · Q5(b) · 10 marks</p>
+<p>A rectangular composite sheet with a 15 cm × 5 cm cross-section carries a tensile load of 20 kN along its length. E<sub>c</sub> = 160 GPa. Find the lateral strain.</p>
+<p>A = 15 × 5 = 75 cm² = 7.5 × 10⁻³ m²</p>
+<p>σ = P/A = 20 × 10³ / 7.5 × 10⁻³ = 2.667 × 10⁶ Pa = 2.667 MPa</p>
+<p>Longitudinal strain: ε<sub>L</sub> = σ/E = 2.667 × 10⁶ / 160 × 10⁹ = 1.667 × 10⁻⁵</p>
+<p>Lateral strain: ε<sub>lat</sub> = −ν<sub>12</sub>ε<sub>L</sub>. The paper gives no Poisson's ratio, so take a typical ν<sub>12</sub> = 0.3:</p>
+<p class="ans">ε<sub>L</sub> = 1.67 × 10⁻⁵; &nbsp; ε<sub>lat</sub> = −0.3 × 1.67 × 10⁻⁵ = −5.0 × 10⁻⁶ (contraction)</p>
+<p class="src">In the exam, state the assumed ν clearly. If the examiner meant the strain along the length, the answer is 1.67 × 10⁻⁵.</p>
+</div>
+
+<div class="q" id="e4">
+<h3>EN4. Ratio E<sub>c</sub>/E<sub>m</sub> for glass/epoxy and carbon/epoxy</h3>
+<p class="tag">ET-23 · Q5(c) · 10 marks (Agarwal Example 3-1)</p>
+<p>E<sub>glass</sub> = 70 GPa, E<sub>carbon</sub> = 350 GPa, E<sub>epoxy</sub> = 3.5 GPa; V<sub>f</sub> = 10% and 50%.</p>
+<p>E<sub>c</sub> = E<sub>f</sub>V<sub>f</sub> + E<sub>m</sub>(1 − V<sub>f</sub>), so E<sub>c</sub>/E<sub>m</sub> = (E<sub>f</sub>/E<sub>m</sub> − 1)V<sub>f</sub> + 1.</p>
+<p>E<sub>f</sub>/E<sub>m</sub> = 20 for glass and 100 for carbon.</p>
+<table>
+<tr><th>System</th><th>V<sub>f</sub> = 10%</th><th>V<sub>f</sub> = 50%</th></tr>
+<tr><td>Glass/epoxy</td><td>19(0.1) + 1 = <b>2.9</b> (E<sub>c</sub> = 10.15 GPa)</td><td>19(0.5) + 1 = <b>10.5</b> (E<sub>c</sub> = 36.75 GPa)</td></tr>
+<tr><td>Carbon/epoxy</td><td>99(0.1) + 1 = <b>10.9</b> (E<sub>c</sub> = 38.15 GPa)</td><td>99(0.5) + 1 = <b>50.5</b> (E<sub>c</sub> = 176.75 GPa)</td></tr>
+</table>
+<p><b>Inference</b>: the stiffer the fiber relative to the matrix, the more E<sub>c</sub> rises with V<sub>f</sub>. The fibers then carry 69–99% of the load.</p>
+</div>
+
+<div class="q" id="e5">
+<h3>EN5. Transverse modulus of a glass UD composite</h3>
+<p class="tag">ET-25 · Q10 · 15 marks</p>
+<p>V<sub>f</sub> = 60%, E<sub>f</sub> = 70 GPa, E<sub>m</sub> = 3.5 GPa. Estimate E<sub>T</sub>.</p>
+<p>Iso-stress (series) model:</p>
+<ul>
+  <li>1/E<sub>T</sub> = V<sub>f</sub>/E<sub>f</sub> + V<sub>m</sub>/E<sub>m</sub> = 0.6/70 + 0.4/3.5 = 0.008571 + 0.114286 = 0.122857 GPa⁻¹</li>
+  <li>Equivalently E<sub>T</sub> = E<sub>f</sub>E<sub>m</sub>/(E<sub>f</sub>V<sub>m</sub> + E<sub>m</sub>V<sub>f</sub>) = 245/(28 + 2.1) = 245/30.1</li>
+</ul>
+<p class="ans">E<sub>T</sub> = 8.14 GPa</p>
+<p><b>For 15 marks, add</b>:</p>
+<ul>
+  <li>For comparison, E<sub>L</sub> = 70(0.6) + 3.5(0.4) = 43.4 GPa, so E<sub>L</sub>/E<sub>T</sub> ≈ 5.3. This shows the strong anisotropy.</li>
+  <li>The series model is a lower bound. Halpin–Tsai (ξ = 2) gives η = 19/22 = 0.864 and E<sub>T</sub> = 3.5(1 + 2 × 0.864 × 0.6)/(1 − 0.864 × 0.6) ≈ <b>14.8 GPa</b>, closer to test values.</li>
+  <li>Sketch the series model and state the assumptions (equal stress; thickness proportional to V; see <a href="pyq-numericals.html#d3">derivation D3</a>).</li>
+</ul>
+</div>
+
+<div class="q" id="e6">
+<h3>EN6. Weight fraction of matrix</h3>
+<p class="tag">ET-25 · Q11 · 15 marks</p>
+<p>ρ<sub>f</sub> = 3.5 g/cm³, ρ<sub>m</sub> = 0.80 g/cm³, V<sub>f</sub> = 60%. Find W<sub>m</sub>.</p>
+<p>ρ<sub>c</sub> = 3.5(0.6) + 0.8(0.4) = 2.10 + 0.32 = 2.42 g/cm³</p>
+<p>W<sub>m</sub> = ρ<sub>m</sub>V<sub>m</sub>/ρ<sub>c</sub> = 0.32/2.42 = 0.1322; W<sub>f</sub> = 2.10/2.42 = 0.8678</p>
+<p class="ans">W<sub>m</sub> = 13.2 % (W<sub>f</sub> = 86.8 %, ρ<sub>c</sub> = 2.42 g/cm³)</p>
+<p><b>For 15 marks</b>: derive both density relations first (<a href="unit-3-manufacturing-mechanics.html#fractions">see Unit 3, section 13</a>), then substitute. Note that a dense fiber gives W<sub>f</sub> much larger than V<sub>f</sub>.</p>
+</div>
+
+<!-- ===================================== -->
+<h2>Part 2 — Derivations</h2>
+
+<div class="q" id="e7">
+<h3>ED1. Longitudinal modulus of a unidirectional composite</h3>
+<p class="tag">ET-23 · Q3(c) · 10 marks · also asked in mid-terms</p>
+<figure><img src="img/u3/mech_s13_1.png" alt="Iso-strain model" style="max-width:400px"><figcaption>Parallel (iso-strain) model.</figcaption></figure>
+<p><b>Assumptions</b>: perfect bond; continuous parallel fibers; linear-elastic phases; load along the fibers.</p>
+<ol>
+  <li>Iso-strain: ε<sub>c</sub> = ε<sub>f</sub> = ε<sub>m</sub></li>
+  <li>P<sub>c</sub> = P<sub>f</sub> + P<sub>m</sub>, so σ<sub>c</sub>A<sub>c</sub> = σ<sub>f</sub>A<sub>f</sub> + σ<sub>m</sub>A<sub>m</sub></li>
+  <li>Divide by A<sub>c</sub> (area fraction = volume fraction): σ<sub>c</sub> = σ<sub>f</sub>V<sub>f</sub> + σ<sub>m</sub>V<sub>m</sub></li>
+  <li>Differentiate with respect to ε (or use σ = Eε):</li>
+</ol>
+<span class="eq">E<sub>L</sub> = E<sub>f</sub>V<sub>f</sub> + E<sub>m</sub>V<sub>m</sub></span>
+<p>Load share: P<sub>f</sub>/P<sub>c</sub> = E<sub>f</sub>V<sub>f</sub>/E<sub>L</sub>. This is the rule of mixtures (Voigt upper bound).</p>
+</div>
+
+<div class="q" id="e8">
+<h3>ED2. Stress in a UD composite loaded longitudinally</h3>
+<p class="tag">ET-25 · Q14 · 15 marks</p>
+<p>Use the same model and assumptions as ED1. For 15 marks, write out each step:</p>
+<ol>
+  <li>Define P<sub>c</sub>, P<sub>f</sub>, P<sub>m</sub> and A<sub>c</sub>, A<sub>f</sub>, A<sub>m</sub>. State perfect bonding, so ε<sub>f</sub> = ε<sub>m</sub> = ε<sub>c</sub> (eq. 1).</li>
+  <li>Equilibrium: P<sub>c</sub> = P<sub>f</sub> + P<sub>m</sub> (eq. 2).</li>
+  <li>P = σA, so σ<sub>c</sub>A<sub>c</sub> = σ<sub>f</sub>A<sub>f</sub> + σ<sub>m</sub>A<sub>m</sub> (eq. 3).</li>
+  <li>For parallel fibers of uniform section, A<sub>f</sub>/A<sub>c</sub> = v<sub>f</sub>/v<sub>c</sub> = V<sub>f</sub> and A<sub>m</sub>/A<sub>c</sub> = V<sub>m</sub> (eq. 4).</li>
+  <li>Therefore:
+    <span class="eq">σ<sub>c</sub> = σ<sub>f</sub>V<sub>f</sub> + σ<sub>m</sub>V<sub>m</sub> = σ<sub>f</sub>V<sub>f</sub> + σ<sub>m</sub>(1 − V<sub>f</sub>)</span></li>
+  <li>Elastic range: with σ<sub>f</sub> = E<sub>f</sub>ε and σ<sub>m</sub> = E<sub>m</sub>ε, σ<sub>c</sub> = (E<sub>f</sub>V<sub>f</sub> + E<sub>m</sub>V<sub>m</sub>)ε. So the stresses in each phase are σ<sub>f</sub> = E<sub>f</sub>σ<sub>c</sub>/E<sub>L</sub> and σ<sub>m</sub> = E<sub>m</sub>σ<sub>c</sub>/E<sub>L</sub>.</li>
+  <li>At failure (fiber fracture strain): σ<sub>cu</sub> = σ<sub>fu</sub>V<sub>f</sub> + σ′<sub>m</sub>(1 − V<sub>f</sub>), with σ′<sub>m</sub> = matrix stress at ε<sub>fu</sub>.</li>
+</ol>
+<p>Add the stress–strain sketch (<a href="unit-3-manufacturing-mechanics.html#strength">Unit 3</a>) and a one-line example. With V<sub>f</sub> = 0.6, σ<sub>f</sub> = 1500 MPa and σ<sub>m</sub> = 60 MPa: σ<sub>c</sub> = 900 + 24 = 924 MPa.</p>
+</div>
+
+<h2>Practice: likely next-time numericals</h2>
+<ul>
+  <li><b>E<sub>L</sub> and load share</b>: V<sub>f</sub> = 0.5, E<sub>f</sub> = 230, E<sub>m</sub> = 3.5 GPa. E<sub>L</sub> = 116.75 GPa; P<sub>f</sub>/P<sub>c</sub> = 115/116.75 = 0.985.</li>
+  <li><b>Void content</b>: theoretical ρ = 1.772 g/cm³, measured 1.74 g/cm³, so V<sub>v</sub> = 1.8%.</li>
+  <li><b>ILSS</b> (short beam, Unit 5): P<sub>max</sub> = 2.4 kN, b = 6 mm, h = 3 mm. ILSS = 0.75 × 2400/18 = <b>100 MPa</b>.</li>
+  <li><b>Flexural strength</b>: P = 500 N, L = 64 mm, b = 13, h = 4 mm. σ = 3PL/(2bh²) = 96 000/416 = <b>230.8 MPa</b>.</li>
+  <li><b>Lamina reduced stiffness and stress transformation</b>: see the worked examples in <a href="unit-4-laminates-tooling-prepreg.html#hooke">Unit 4</a>.</li>
+</ul>
+
+<footer>Have a doubt? Ask your teacher-agent (Claude) any follow-up question. · <a href="ete-theory.html">End-term theory →</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>End-term Theory Sheet</title>
+<link rel="stylesheet" href="../assets/notes.css">
+<style>
+.q{border-top:1px solid var(--line);padding-top:.6em;margin-top:1.4em}
+.q h3{margin:.2em 0 .4em;color:var(--ink);font-size:1.05rem}
+.tag{font:600 12px system-ui,sans-serif;color:var(--accent)}
+figure img{max-width:460px}
+</style>
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Composite Materials · End-term theory questions</div>
+  <h1>End-term Theory Q&amp;A Sheet</h1>
+  <p class="src">All 41 theory questions from the 3 end-term papers, merged into 31 answers. Answers are brief and to the point. End-term parts carry 5, 10 or 15 marks, so add the linked diagram and expand the bullets to fit the marks. Paper codes: <b>ET-22</b> = Even Sem 2022-23, <b>ET-23</b> = Odd Sem 2023-24 (OE), <b>ET-25</b> = Odd Sem 2025-26 (latest). Other sheets: <a href="ete-important-topics.html">End-term topics</a> · <a href="ete-numericals.html">End-term numericals</a> · <a href="pyq-theory.html">Mid-term theory</a></p>
+</header>
+
+<nav class="toc"><b>Sections</b>
+<ol>
+  <li><a href="#s1">Unit 1</a></li>
+  <li><a href="#s2">Unit 2</a></li>
+  <li><a href="#s3">Unit 3</a></li>
+  <li><a href="#s4">Unit 4</a></li>
+  <li><a href="#s5">Unit 5</a></li>
+</ol></nav>
+
+<!-- ======================= UNIT 1 ======================= -->
+<h2 id="s1">Unit 1 — Basics, classification, fibers</h2>
+
+<div class="q" id="t1">
+<span class="tag">ET-22 Q2(b) · ET-23 Q1(a) · ET-25 Q1</span>
+<h3>T1. Define composites. Give their important properties, advantages and disadvantages.</h3>
+<p><b>Composite</b>: a macroscopic combination of two or more distinct, mutually insoluble materials (a <b>matrix</b> plus a <b>reinforcement</b>) with a recognizable interface. Its properties are better than those of the constituents alone. Examples: GFRP, CFRP, concrete, wood.</p>
+<p><b>Important properties</b>:</p>
+<ul>
+  <li>High specific strength and stiffness; low density (1.4–2 for PMC)</li>
+  <li>Anisotropic and heterogeneous</li>
+  <li>Excellent fatigue, corrosion and chemical resistance</li>
+  <li>Low CTE; good damping</li>
+  <li>Tailorable by fiber type, orientation and V<sub>f</sub></li>
+  <li>Electrical insulation (GFRP) or conduction (CFRP)</li>
+</ul>
+<div class="two">
+<div><b>Advantages</b><ul><li>20–50% weight saving over metals</li><li>Tailor-made, direction-specific properties</li><li>No corrosion</li><li>Parts integration; complex shapes</li><li>Good fatigue life and damping</li></ul></div>
+<div><b>Disadvantages</b><ul><li>High cost; slow, skilled fabrication</li><li>Low transverse and interlaminar strength (delamination)</li><li>Poor impact resistance; hidden damage</li><li>Moisture and temperature sensitive</li><li>Difficult to repair, inspect and recycle</li></ul></div>
+</div>
+</div>
+
+<div class="q" id="t2">
+<span class="tag">ET-22 Q1(a)</span>
+<h3>T2. Illustrate the classification of composites. What are the main raw materials used to fabricate them?</h3>
+<figure><img src="img/u1/types_s01_0.png" alt="Classification tree"><figcaption>Classification by reinforcement.</figcaption></figure>
+<ul>
+  <li><b>By matrix</b>: PMC, MMC, CMC, carbon–carbon.</li>
+  <li><b>By reinforcement</b>: particulate (random or preferred); fibrous (continuous UD or bidirectional; discontinuous random or aligned); laminated; hybrid; flake.</li>
+  <li><b>By origin</b>: natural (wood, bone) and synthetic.</li>
+</ul>
+<p><b>Main raw materials</b>:</p>
+<ul>
+  <li><b>Matrices</b>:
+    <ul>
+      <li>Thermoset resins: epoxy, polyester, vinylester, phenolic</li>
+      <li>Thermoplastics: PP, nylon, PEEK</li>
+      <li>Metals: Al, Ti, Mg</li>
+      <li>Ceramics: SiC, Al₂O₃</li>
+    </ul></li>
+  <li><b>Reinforcements</b>:
+    <ul>
+      <li>Fibers: glass, carbon, aramid, boron, natural (jute, sisal)</li>
+      <li>Whiskers (SiC); particles (SiC, Al₂O₃)</li>
+    </ul></li>
+  <li><b>Additives</b>: curing agents and hardeners, catalysts and accelerators, fillers (CaCO₃, talc), coupling agents (silane), release agents, pigments, core materials.</li>
+</ul>
+</div>
+
+<div class="q" id="t3">
+<span class="tag">ET-22 Q1(c)</span>
+<h3>T3. Types of composites based on reinforcement</h3>
+<ol>
+  <li><b>Particle-reinforced</b>: large particle (concrete, cermets) or dispersion-strengthened (ThO₂–Ni).</li>
+  <li><b>Fiber-reinforced</b>: continuous aligned (CFRP tape), discontinuous aligned, or discontinuous random (SMC, chopped glass).</li>
+  <li><b>Structural</b>: laminates (plywood, CFRP [0/90]<sub>s</sub>) and sandwich panels (honeycomb core).</li>
+  <li><b>Whisker-reinforced</b> (Al₂O₃–SiC<sub>w</sub>), <b>flake</b> (mica) and <b>hybrid</b> (carbon + glass).</li>
+</ol>
+<p>Fibers give the highest strength. Particles give isotropy at low cost.</p>
+</div>
+
+<div class="q" id="t4">
+<span class="tag">ET-22 Q2(a)</span>
+<h3>T4. Discuss the types of random fibers with neat sketches.</h3>
+<figure><img src="img/u1/types_s02_0.png" alt="Discontinuous fiber composites"><figcaption>Discontinuous random and preferred-orientation fibers.</figcaption></figure>
+<ul>
+  <li><b>Chopped strand mat (CSM)</b>: 25–50 mm chopped strands laid randomly in a plane and held by a binder. Random in 2-D, so isotropic in-plane. Used in hand lay-up.</li>
+  <li><b>Continuous strand (swirl) mat</b>: continuous strands laid in random swirls.</li>
+  <li><b>Sprayed chopped roving</b>: fibers deposited randomly by a chopper gun (spray-up).</li>
+  <li><b>Short fibers in moulding compounds</b>: SMC and BMC (random), and injection-moulding pellets (random in 3-D, partly flow-aligned).</li>
+  <li><b>Random whiskers</b> and <b>milled fibers</b> (very short, under 1 mm).</li>
+</ul>
+<p>Random fibers give near-isotropic properties and are cheap and easy to mould. Their strength is lower than aligned fibers: efficiency is about 3/8 (2-D random) or 1/5 (3-D random).</p>
+</div>
+
+<div class="q" id="t5">
+<span class="tag">ET-23 Q1(b)</span>
+<h3>T5. Explain the continuous phase and discontinuous phase in a composite.</h3>
+<ul>
+  <li><b>Continuous phase = matrix</b>: the phase that surrounds everything and is connected throughout (polymer, metal, ceramic). It binds, shapes and protects the reinforcement, transfers load by shear, and controls transverse, shear and temperature properties.</li>
+  <li><b>Discontinuous (dispersed) phase = reinforcement</b>: separate fibers, particles or whiskers embedded in the matrix. It carries most of the load and gives strength and stiffness.</li>
+  <li><b>Interface</b>: the boundary between them, through which load is transferred.</li>
+</ul>
+<p>Example: in GFRP, epoxy is the continuous phase and glass fibers the dispersed phase. Composite properties depend on the properties of each phase, their volume fractions, and the reinforcement's geometry (size, shape, aspect ratio) and orientation.</p>
+<figure><img src="img/u1/intro_s06_0.png" alt="Matrix, reinforcement, interface" style="max-width:360px"><figcaption>Matrix, reinforcement and interface.</figcaption></figure>
+</div>
+
+<div class="q" id="t6">
+<span class="tag">ET-23 Q2(a)</span>
+<h3>T6. Explain the properties of glass and carbon fibers.</h3>
+<table>
+<tr><th>Property</th><th>Glass (E / S)</th><th>Carbon (PAN)</th></tr>
+<tr><td>Density (g/cm³)</td><td>2.54 / 2.49</td><td>1.75–1.95</td></tr>
+<tr><td>Tensile strength (GPa)</td><td>3.45 / 4.59</td><td>2–6</td></tr>
+<tr><td>Modulus (GPa)</td><td>72 / 86</td><td>230–600 (pitch up to about 900)</td></tr>
+<tr><td>Elongation (%)</td><td>4.8–5.7</td><td>0.4–1.8</td></tr>
+<tr><td>CTE (10⁻⁶/°C)</td><td>5 / 2.9</td><td>−0.5 to −1 (axial)</td></tr>
+<tr><td>Structure</td><td>Amorphous SiO₂ network; isotropic</td><td>Aligned graphitic layers; anisotropic</td></tr>
+<tr><td>Electrical</td><td>Insulator</td><td>Conductor</td></tr>
+<tr><td>Cost</td><td>Low</td><td>High</td></tr>
+<tr><td>Other</td><td>Chemically resistant, non-combustible; poor abrasion; moisture weakens the bond</td><td>Highest specific stiffness, excellent fatigue; brittle; oxidises above 400 °C; galvanic with Al</td></tr>
+</table>
+<p>Uses: glass for boats, pipes, car panels and PCBs. Carbon for aircraft, sports goods and satellites. Details: <a href="unit-1-introduction-fibers-matrices.html#glass">Unit 1</a>.</p>
+</div>
+
+<div class="q" id="t7">
+<span class="tag">ET-25 Q3</span>
+<h3>T7. Short notes on natural fiber and synthetic fiber composites</h3>
+<p><b>Natural fiber composites (NFC)</b>:</p>
+<ul>
+  <li>Plant fibers (jute, sisal, coir, hemp, flax, banana, kenaf) in a polymer matrix.</li>
+  <li>With a non-biodegradable matrix (PP, polyester) they are <i>partially green</i>. With a biodegradable matrix (PLA, starch) they are <i>fully green</i>.</li>
+  <li><b>Pros</b>: cheap, light (density about 1.3–1.5), renewable, biodegradable, low energy, non-abrasive to tools, good acoustic insulation.</li>
+  <li><b>Cons</b>: hydrophilic (absorb moisture, poor bond with hydrophobic resin, so they need alkali or silane treatment); variable quality; low strength; degrade above about 200 °C.</li>
+  <li><b>Uses</b>: car door panels and parcel shelves, furniture, packaging, building boards.</li>
+</ul>
+<p><b>Synthetic fiber composites</b>:</p>
+<ul>
+  <li>Man-made fibers (glass, carbon, aramid, boron, UHMWPE) in epoxy, polyester or PEEK: GFRP, CFRP, KFRP.</li>
+  <li><b>Pros</b>: high and consistent strength and stiffness, durability, moisture resistance.</li>
+  <li><b>Cons</b>: costly, energy-intensive, non-biodegradable, hard to recycle; glass and carbon are abrasive.</li>
+  <li><b>Uses</b>: aircraft, wind blades, sports goods, armour, boats.</li>
+</ul>
+</div>
+
+<!-- ======================= UNIT 2 ======================= -->
+<h2 id="s2">Unit 2 — Matrices, treatment, composite types</h2>
+
+<div class="q" id="t8">
+<span class="tag">ET-22 Q1(d) · ET-23 Q2(d) · ET-25 Q2</span>
+<h3>T8. What is a matrix? Properties of thermosets vs thermoplastics, with examples.</h3>
+<p><b>Matrix</b>: the continuous phase that binds the fibers, transfers load to them, protects them and gives shape. See <a href="pyq-theory.html#t-matrix">matrix functions</a>.</p>
+<table>
+<tr><th>Property</th><th>Thermoset</th><th>Thermoplastic</th></tr>
+<tr><td>Structure</td><td>3-D cross-linked network (covalent)</td><td>Linear or branched chains (weak secondary bonds)</td></tr>
+<tr><td>On heating</td><td>Does not melt; chars (irreversible cure)</td><td>Softens and melts; re-mouldable</td></tr>
+<tr><td>Processing</td><td>Low-viscosity liquid, easy wetting, long cure</td><td>High-viscosity melt, high temperature and pressure, fast</td></tr>
+<tr><td>Mechanical</td><td>Rigid, brittle, creep resistant</td><td>Tough, ductile, impact resistant</td></tr>
+<tr><td>Chemical and heat resistance</td><td>Higher</td><td>Lower (except PEEK, PPS)</td></tr>
+<tr><td>Recycling and welding</td><td>No</td><td>Yes</td></tr>
+<tr><td>Shelf life</td><td>Limited</td><td>Unlimited</td></tr>
+<tr><td>Examples</td><td>Epoxy, polyester, vinylester, phenolic, polyimide</td><td>PP, PE, nylon, PC, PEEK, PPS, ABS</td></tr>
+</table>
+</div>
+
+<div class="q" id="t9">
+<span class="tag">ET-22 Q1(b)</span>
+<h3>T9. Difference between metal matrix and ceramic matrix composites</h3>
+<table>
+<tr><th>Basis</th><th>MMC</th><th>CMC</th></tr>
+<tr><td>Matrix</td><td>Al, Mg, Ti, Cu alloys</td><td>SiC, Al₂O₃, Si₃N₄, glass-ceramic</td></tr>
+<tr><td>Purpose of reinforcement</td><td>Raise stiffness, strength, wear resistance, temperature capability</td><td>Raise <b>fracture toughness</b> (prevent brittle failure)</td></tr>
+<tr><td>Matrix behaviour</td><td>Ductile</td><td>Brittle; matrix cracks first</td></tr>
+<tr><td>Service temperature</td><td>260–750 °C</td><td>1000–1400 °C</td></tr>
+<tr><td>Interface</td><td>Strong bond wanted; reactions are a problem</td><td>Deliberately weak interface (BN or C coating) for crack deflection and pull-out</td></tr>
+<tr><td>Processing</td><td>Stir or squeeze casting, powder metallurgy</td><td>CVI, PIP, hot pressing, melt infiltration</td></tr>
+<tr><td>Examples</td><td>Al–SiC<sub>p</sub> brake rotors, Ti–SiC fiber</td><td>SiC/SiC turbine shrouds, C/SiC brakes</td></tr>
+</table>
+</div>
+
+<div class="q" id="t10">
+<span class="tag">ET-23 Q1(d) · ET-25 Q7</span>
+<h3>T10. Short notes on polymer matrix and metal matrix composites (with examples)</h3>
+<p><b>PMC</b>: a polymer matrix (epoxy, polyester, PEEK) with glass, carbon, aramid or natural fibers. Examples: GFRP, CFRP, KFRP.</p>
+<ul>
+  <li>Lowest density and highest specific properties.</li>
+  <li>Easy, low-temperature processing (lay-up, moulding, filament winding).</li>
+  <li>Corrosion resistant.</li>
+  <li>Limited to below about 260 °C; absorbs moisture.</li>
+  <li><b>Uses</b>: aircraft (B787 is about 50% composite), cars, boats, sports goods.</li>
+</ul>
+<p><b>MMC</b>: a metal or alloy matrix with ceramic fibers, whiskers or particles. Examples: <b>Al–SiC<sub>p</sub></b> (pistons, brake discs, bicycle frames), Al–graphite (bearings), Ti–SiC (jet-engine parts), Cu–W (contacts).</p>
+<ul>
+  <li>Higher temperature capability, transverse strength and wear resistance than PMC.</li>
+  <li>Conductive, non-flammable, no moisture absorption.</li>
+  <li>Heavier, costlier, harder to process.</li>
+  <li><b>Made by</b>: stir casting, squeeze casting, powder metallurgy, diffusion bonding.</li>
+</ul>
+</div>
+
+<div class="q" id="t11">
+<span class="tag">ET-23 Q2(b)</span>
+<h3>T11. Characteristics of ceramic matrix composites, with examples</h3>
+<ul>
+  <li>A ceramic matrix (SiC, Al₂O₃, Si₃N₄, LAS glass-ceramic) reinforced with SiC, carbon or oxide fibers or whiskers.</li>
+  <li><b>Characteristics</b>:
+    <ul>
+      <li>Very high temperature capability (1000–1400 °C)</li>
+      <li>Low density (2.5–3.2, about a third of superalloys)</li>
+      <li>High hardness and wear resistance; oxidation and corrosion resistant</li>
+      <li>Much higher <b>toughness</b> than monolithic ceramics</li>
+      <li>Non-catastrophic, graceful failure</li>
+      <li>Low thermal expansion</li>
+    </ul></li>
+  <li><b>Toughening</b>: crack deflection, fiber bridging, debonding and pull-out at a weak interface.</li>
+  <li><b>Drawbacks</b>: very expensive, complex processing (CVI, PIP), porosity, matrix microcracking at low strain.</li>
+  <li><b>Examples</b>: SiC/SiC (turbine shrouds, combustor liners), C/SiC (brake discs, nozzle flaps), Al₂O₃–SiC<sub>w</sub> (cutting tools).</li>
+</ul>
+</div>
+
+<div class="q" id="t12">
+<span class="tag">ET-22 Q2(c)</span>
+<h3>T12. Core materials used in sandwich construction; advantages of sandwich composites</h3>
+<p><b>Core materials</b>:</p>
+<ul>
+  <li><b>Honeycomb</b>: aluminium, Nomex (aramid paper), thermoplastic (PP, PC), glass-phenolic.</li>
+  <li><b>Foams</b>: PVC, polyurethane, PMI (Rohacell), PET, PEI, syntactic foam.</li>
+  <li><b>Balsa wood</b> (end-grain).</li>
+  <li><b>Corrugated or truss cores</b>, and 3-D spacer fabrics.</li>
+</ul>
+<p>Faces are CFRP, GFRP, aluminium or plywood, bonded with film adhesive.</p>
+<p><b>Advantages</b>:</p>
+<ul>
+  <li>Very high bending stiffness and strength per unit weight. The faces act like I-beam flanges and the core like the web.</li>
+  <li>High buckling resistance.</li>
+  <li>Good thermal and acoustic insulation.</li>
+  <li>Smooth surfaces; fewer stiffeners and fasteners.</li>
+  <li>Good fatigue and damping; buoyancy for marine use.</li>
+</ul>
+<p>Limitations: core crushing, face–core debonding, moisture ingress into honeycomb. See the <a href="unit-2-behaviour-treatment-matrix-composites.html#hybrid">Unit 2 sketch</a>.</p>
+</div>
+
+<div class="q" id="t13">
+<span class="tag">ET-22 Q4(a)</span>
+<h3>T13. Why are fibers treated before fabrication? Explain any two physical treatment methods.</h3>
+<p><b>Why</b>:</p>
+<ul>
+  <li>To improve fiber–matrix adhesion and wetting, so load transfers efficiently and interlaminar shear strength rises.</li>
+  <li>To remove contaminants, sizing and wax.</li>
+  <li>To roughen the surface for interlocking and add reactive groups.</li>
+  <li>To cut moisture absorption (natural fibers) and protect fibers from handling damage.</li>
+</ul>
+<p><b>1. Plasma treatment</b>:</p>
+<ul>
+  <li>The fiber passes through a low-pressure gas (O₂, Ar, N₂) ionised by a high-voltage DC or RF discharge between electrodes.</li>
+  <li>Ions, electrons and radicals etch and clean the surface and graft polar groups (–OH, –COOH).</li>
+  <li>The gas stays at room temperature (cold plasma), so bulk properties are unaffected. It is a dry process.</li>
+</ul>
+<p><b>2. Ultrasound treatment</b>:</p>
+<ul>
+  <li>Fibers are immersed in a liquid exposed to ultrasonic waves (above 20 kHz).</li>
+  <li><b>Cavitation</b> bubbles collapse at the surface, which cleans it, roughens and fibrillates it, and opens pores. This improves resin penetration and interlocking.</li>
+</ul>
+<p><b>Other physical methods</b>: corona discharge, UV or electron-beam irradiation, heat treatment. Detail: <a href="pyq-theory.html#t-treat">mid-term sheet Q14–Q18</a>.</p>
+</div>
+
+<div class="q" id="t14">
+<span class="tag">ET-22 Q4(b)</span>
+<h3>T14. Impact damage in composites and its influence on performance</h3>
+<ul>
+  <li>Low-velocity impact (tool drop, hail, runway debris) causes <b>barely visible impact damage (BVID)</b>. There is a small dent on the surface, but inside there is matrix cracking, <b>delamination</b> (a cone or "pine-tree" pattern) and fiber breakage on the back face.</li>
+  <li>High-velocity impact causes penetration.</li>
+  <li>Composites cannot yield plastically like metals, so the impact energy goes into creating damage.</li>
+</ul>
+<p><b>Influence</b>:</p>
+<ul>
+  <li>Compression-after-impact (CAI) strength falls by up to 50–60%, because delaminated sub-laminates buckle.</li>
+  <li>Stiffness and tensile strength fall; fatigue life drops as damage grows under cyclic load.</li>
+  <li>Moisture enters through cracks.</li>
+  <li>The damage is hidden, so it needs NDT (ultrasonic C-scan).</li>
+</ul>
+<p><b>Mitigation</b>: toughened epoxy or thermoplastic matrices, Kevlar or glass hybrid outer plies, stitching or z-pins, 3-D woven preforms, thicker skins, impact-resistant core design.</p>
+</div>
+
+<div class="q" id="t15">
+<span class="tag">ET-25 Q9</span>
+<h3>T15. Important parameters that affect the strength of a composite</h3>
+<ol>
+  <li>Fiber and matrix properties (fiber strength, matrix toughness)</li>
+  <li><b>Fiber volume fraction</b> V<sub>f</sub> (optimum about 55–70%; above that, wetting is poor)</li>
+  <li><b>Fiber orientation</b> to the load (strength falls sharply off-axis)</li>
+  <li><b>Fiber length and aspect ratio</b> relative to l<sub>c</sub> = σ<sub>fu</sub>d/2τ</li>
+  <li><b>Fiber–matrix interface</b> strength (surface treatment, coupling agents)</li>
+  <li>Fiber distribution and alignment; <b>voids</b> (about 1% voids cuts ILSS by about 7%)</li>
+  <li>Manufacturing method and degree of cure; <b>residual stresses</b></li>
+  <li>Lay-up and stacking sequence (laminates)</li>
+  <li>Environment: temperature, moisture, UV; loading type and rate</li>
+</ol>
+</div>
+
+<!-- ======================= UNIT 3 ======================= -->
+<h2 id="s3">Unit 3 — Manufacturing and mechanics</h2>
+
+<div class="q" id="t16">
+<span class="tag">ET-22 Q3(a)</span>
+<h3>T16. Vacuum bag moulding, with a neat sketch</h3>
+<figure><img src="img/u3/vacbagging.png" alt="Vacuum bagging"><figcaption>Vacuum-bag lay-up.</figcaption></figure>
+<ol>
+  <li>Clean the mould and apply release agent (and gel coat). Lay up the plies by hand lay-up or with prepreg.</li>
+  <li>Place, in order:
+    <ul>
+      <li>peel ply</li>
+      <li>perforated release film</li>
+      <li>bleeder (absorbs excess resin)</li>
+      <li>breather (spreads the vacuum)</li>
+    </ul></li>
+  <li>Cover with a nylon vacuum-bag film, sealed to the mould with sealant tape. Fit a vacuum port.</li>
+  <li>Draw a vacuum of about 1 atm. Atmospheric pressure consolidates the laminate and removes trapped air, volatiles and excess resin.</li>
+  <li>Cure at room temperature or in an oven (an autoclave adds extra pressure), then de-bag and demould.</li>
+</ol>
+<p><b>Advantages</b>: higher V<sub>f</sub>, fewer voids, better bonding than hand lay-up; low emissions; cheap tooling. <b>Disadvantages</b>: consumables are thrown away; pressure limited to 1 atm; labour and skill; leaks ruin the part. <b>Uses</b>: aircraft panels, boat decks, wind blades.</p>
+</div>
+
+<div class="q" id="t17">
+<span class="tag">ET-22 Q3(b) · ET-23 Q3(a) · ET-25 Q15 — every end-term and every mid-term</span>
+<h3>T17. Compression moulding of composites, with a neat diagram</h3>
+<figure><img src="img/u3/compression.png" alt="Compression moulding"><figcaption>Compression moulding press.</figcaption></figure>
+<p><b>Principle</b>: a weighed charge (SMC, BMC, prepreg, or mat plus resin) is placed in a heated, matched two-part steel mould. A hydraulic press closes the mould; heat and pressure make the charge flow, fill the cavity and cure.</p>
+<ol>
+  <li><b>Preparation</b>: mount the mould in the press, heat it to 130–160 °C and apply release agent.</li>
+  <li><b>Charging</b>: preform the charge to near shape and place it in the lower half.</li>
+  <li><b>Compression and cure</b>: close at a controlled rate under about 5–14 MPa (800–2000 psi). The charge flows and cures in 1–5 min.</li>
+  <li><b>Ejection and finishing</b>: open the mould, eject the part, trim the flash.</li>
+</ol>
+<p><b>Parameters</b>: temperature, pressure, time; heating and cooling rate; closing rate; charge placement; mould material.</p>
+<p><b>Advantages</b>: fast; high volume; good finish on both faces; little waste; inserts possible; low residual stress. <b>Disadvantages</b>: costly press and dies; flash; limited depth; uneconomic for small batches. <b>Uses</b>: car hoods, bumpers, battery trays, electrical housings, dinnerware.</p>
+</div>
+
+<div class="q" id="t18">
+<span class="tag">ET-22 Q3(c)</span>
+<h3>T18. Labelled diagram of filament winding</h3>
+<figure><img src="img/u3/filament.png" alt="Filament winding"><figcaption>Labels: fiber creel / spools, tensioner, resin bath, nip roll / doctor blade, carriage with pay-out eye, guide rail, rotating mandrel, wound part.</figcaption></figure>
+<ol>
+  <li>Rovings from the creel are tensioned and wetted in a resin bath; excess resin is removed.</li>
+  <li>The traversing carriage lays the fibers onto a rotating mandrel. The ratio of carriage speed to rotation speed sets the winding angle: hoop (about 90°), helical (±θ) or polar.</li>
+  <li>Cure (oven or room temperature), then extract the mandrel.</li>
+</ol>
+<p><b>Advantages</b>: high V<sub>f</sub>; continuous fibers along the load path; automated. <b>Limitations</b>: only bodies of revolution; mandrel removal; rough outer surface. <b>Uses</b>: pressure vessels, pipes, tanks, rocket casings.</p>
+</div>
+
+<div class="q" id="t19">
+<span class="tag">ET-23 Q4(b)</span>
+<h3>T19. Injection moulding, with a neat diagram</h3>
+<figure><img src="img/u3/injection.png" alt="Injection moulding"><figcaption>Hopper, heated barrel, reciprocating screw, nozzle, clamped two-part mould.</figcaption></figure>
+<ol>
+  <li>Thermoplastic pellets and short chopped fibers (natural fibers through a second hopper near the nozzle) are fed into the hopper.</li>
+  <li>The screw conveys them through the heated barrel, where they melt and mix.</li>
+  <li>The screw rams the melt through the nozzle into the closed, cooled mould at high pressure (50–150 MPa).</li>
+  <li>Hold pressure and cool, then open the mould and eject.</li>
+</ol>
+<p><b>Advantages</b>: very fast; automated; complex precise parts; little scrap. <b>Limitations</b>: short fibers only (under 3 mm, broken in the screw), so low strength; costly moulds; weld lines. <b>Uses</b>: housings, gears, automotive interior parts.</p>
+</div>
+
+<div class="q" id="t20">
+<span class="tag">ET-25 Q12</span>
+<h3>T20. Extrusion process for composites, with a neat diagram</h3>
+<figure><img src="img/u3/extrusion.png" alt="Extrusion"><figcaption>Extrusion set-up (slides).</figcaption></figure>
+<ol>
+  <li>Pellets or granules, mixed with short fibers and additives (colourants, UV inhibitors), are gravity-fed from the hopper into the barrel.</li>
+  <li>Barrel heaters and screw shear melt the material. The rotating screw conveys, compresses and mixes it, and back pressure gives uniform melting.</li>
+  <li>The melt passes through the breaker plate and screen into the <b>die</b>, which gives the constant cross-section.</li>
+  <li>The extrudate is cooled by being pulled through cooling rolls or a water bath, then cut to length.</li>
+</ol>
+<p><b>Parameters</b>: melt temperature, screw speed (rpm, matched to viscosity), extrusion pressure (depends on rpm), die type, cooling medium (air or water).</p>
+<p>Uneven flow leaves <b>residual stresses</b>, which cause <b>warping</b>.</p>
+<p><b>Advantages</b>: continuous, high volume, cheap, many profiles. <b>Limitations</b>: constant section only; short fibers only; warping. <b>Products</b>: pipes, rods, sheets, window profiles, WPC decking.</p>
+</div>
+
+<div class="q" id="t21">
+<span class="tag">ET-22 Q5(a)</span>
+<h3>T21. Why are unidirectional composites preferred over bidirectional ones? Advantages and disadvantages</h3>
+<p><b>UD</b> means all fibers are parallel (0°). <b>Bidirectional</b> means woven fabric or 0/90 fibers, with half the fibers in each direction.</p>
+<p><b>Why UD is preferred (when the load is mainly in one direction)</b>:</p>
+<ul>
+  <li>All fibers point along the load, giving maximum strength and stiffness in that direction. E<sub>L</sub> is about twice that of a 0/90 fabric at the same V<sub>f</sub>.</li>
+  <li>No fiber crimp (waviness), so higher compressive strength and fatigue life.</li>
+  <li>Higher achievable V<sub>f</sub> (60–65% vs 45–55% for woven).</li>
+  <li>Plies can be stacked at any angle to tailor a laminate, which is the most efficient use of fiber.</li>
+  <li>Simple to analyse (rule of mixtures).</li>
+</ul>
+<p><b>Disadvantages</b>:</p>
+<ul>
+  <li>Very weak transverse and shear properties: E<sub>T</sub> ≈ E<sub>m</sub>, Y<sub>T</sub> about 40 MPa.</li>
+  <li>Splits easily along the fibers.</li>
+  <li>Unsuitable alone for multi-axial loads; cross-plying is needed.</li>
+  <li>Poor drape on curved surfaces; harder handling (UD tape separates).</li>
+  <li>Lower impact damage tolerance than woven fabric.</li>
+</ul>
+<p><b>Uses</b>: beams, leaf springs, pultruded rods, wing spar caps, fishing rods.</p>
+</div>
+
+<div class="q" id="t22">
+<span class="tag">ET-25 Q4</span>
+<h3>T22. Short fiber vs long fiber composites in terms of mechanical properties</h3>
+<p>Load reaches a fiber by interfacial shear. Fiber stress builds up from zero at the ends over l<sub>c</sub>/2, with <b>l<sub>c</sub> = σ<sub>fu</sub>d/2τ</b>.</p>
+<table>
+<tr><th>Property</th><th>Short fiber (l ≲ l<sub>c</sub>, a few mm)</th><th>Long / continuous fiber (l ≫ l<sub>c</sub>)</th></tr>
+<tr><td>Load transfer</td><td>Inefficient; fiber ends under-stressed</td><td>Efficient; fibers reach full strength</td></tr>
+<tr><td>Strength</td><td>σ<sub>c</sub> = σ<sub>fu</sub>V<sub>f</sub>(1 − l<sub>c</sub>/2l) + σ′<sub>m</sub>V<sub>m</sub> (or lτ/d for l &lt; l<sub>c</sub>): moderate</td><td>σ<sub>c</sub> = σ<sub>fu</sub>V<sub>f</sub> + σ′<sub>m</sub>V<sub>m</sub>: high</td></tr>
+<tr><td>Stiffness</td><td>Moderate</td><td>High (rule of mixtures)</td></tr>
+<tr><td>Isotropy</td><td>Near-isotropic (random)</td><td>Highly anisotropic</td></tr>
+<tr><td>Failure</td><td>Fiber pull-out, matrix cracking</td><td>Fiber fracture, delamination</td></tr>
+<tr><td>Impact / fatigue / creep</td><td>Good impact; poorer fatigue and creep</td><td>Superior fatigue and creep</td></tr>
+<tr><td>Processing</td><td>Injection, compression, spray-up; cheap</td><td>Filament winding, pultrusion, prepreg; costly</td></tr>
+</table>
+<p>See the stress-profile figure in <a href="unit-3-manufacturing-mechanics.html#short">Unit 3, section 17</a>.</p>
+</div>
+
+<div class="q" id="t23">
+<span class="tag">ET-25 Q8</span>
+<h3>T23. Stress–strain graph of fiber, matrix and composite in a single diagram</h3>
+<figure><img src="img/u3/mech_s20_0.png" alt="Stress strain curves"><figcaption>Fiber, matrix and composite (V<sub>f</sub> = 25%, 50%); x marks fracture.</figcaption></figure>
+<ul>
+  <li><b>Fiber</b>: steep, linear, brittle; fails at low strain ε<sub>fu</sub>.</li>
+  <li><b>Matrix</b>: low modulus; yields and reaches large strain ε<sub>mu</sub> ≫ ε<sub>fu</sub>.</li>
+  <li><b>Composite</b>: lies between them. At any strain, σ<sub>f</sub> &gt; σ<sub>c</sub> &gt; σ<sub>m</sub> (iso-strain), and higher V<sub>f</sub> moves the curve towards the fiber. The slope is E<sub>L</sub> = E<sub>f</sub>V<sub>f</sub> + E<sub>m</sub>V<sub>m</sub>.</li>
+  <li><b>Stages</b>: (1) both elastic; (2) fiber elastic, matrix plastic, so the slope drops slightly; (3) fibers break at ε<sub>fu</sub>, giving composite fracture at σ<sub>cu</sub> = σ<sub>fu</sub>V<sub>f</sub> + σ′<sub>m</sub>V<sub>m</sub>. Below V<sub>min</sub> the matrix alone carries load afterwards.</li>
+</ul>
+</div>
+
+<!-- ======================= UNIT 4 ======================= -->
+<h2 id="s4">Unit 4 — Laminates, joining, machining</h2>
+
+<div class="q" id="t24">
+<span class="tag">ET-23 Q1(c) · ET-25 Q6</span>
+<h3>T24. Angle-ply vs cross-ply laminates: properties and fiber orientation</h3>
+<figure><img src="img/u1/types_s03_0.png" alt="Angle and cross ply"><figcaption>(a) Angle-ply (±45°) and (b) cross-ply (0°/90°).</figcaption></figure>
+<table>
+<tr><th>Basis</th><th>Angle-ply</th><th>Cross-ply</th></tr>
+<tr><td>Fiber orientation</td><td>Equal numbers of +θ and −θ plies of equal thickness (e.g. [±45]<sub>s</sub>, [±30])</td><td>Only 0° and 90° plies (e.g. [0/90]<sub>s</sub>)</td></tr>
+<tr><td>In-plane stiffness</td><td>Reduced along x and y, but high <b>shear</b> stiffness and strength</td><td>High E<sub>x</sub> and E<sub>y</sub>; low in-plane shear stiffness</td></tr>
+<tr><td>Coupling</td><td>Balanced, so A<sub>16</sub> = A<sub>26</sub> = 0. Symmetric angle-ply still has bend–twist coupling (D<sub>16</sub>, D<sub>26</sub> ≠ 0); antisymmetric has B<sub>16</sub>, B<sub>26</sub> ≠ 0 (stretch–twist)</td><td>No shear coupling at all (A<sub>16</sub>, A<sub>26</sub>, D<sub>16</sub>, D<sub>26</sub> = 0). Orthotropic. Unsymmetric [0/90] has B<sub>11</sub> = −B<sub>22</sub>, so it warps</td></tr>
+<tr><td>Failure</td><td>Matrix shear and scissoring; large non-linear strain</td><td>90° plies crack first (first-ply failure), then 0° fibers break</td></tr>
+<tr><td>Uses</td><td>Drive shafts and torsion tubes (±45°), pressure vessels (±55°), shear webs</td><td>Plates and panels under biaxial load, floors</td></tr>
+</table>
+</div>
+
+<div class="q" id="t25">
+<span class="tag">ET-23 Q2(c) · ET-25 Q5</span>
+<h3>T25. Laminated (and hybrid) composites and their characteristics</h3>
+<p><b>Laminated composite</b>: plies (laminae) of fiber-reinforced material stacked in a chosen sequence and bonded, e.g. [0/±45/90]<sub>s</sub>.</p>
+<ul>
+  <li>Directional properties are tailored by the stacking sequence.</li>
+  <li>Properties depend on fiber type, orientation, ply thickness and sequence.</li>
+  <li>Can be symmetric (no warping), balanced, quasi-isotropic, cross-ply or angle-ply.</li>
+  <li>Analysed by classical lamination theory (A, B, D matrices).</li>
+  <li><b>Weaknesses</b>: low interlaminar strength, so <b>delamination</b>; free-edge stresses; matrix cracking.</li>
+  <li><b>Examples</b>: plywood, CFRP wing skins, GFRP laminates.</li>
+</ul>
+<p><b>Hybrid composite</b>: two or more fiber types in one matrix (interply, intraply or intimately mixed), e.g. carbon–glass/epoxy or Kevlar–carbon.</p>
+<ul>
+  <li>Balances cost and performance.</li>
+  <li>Better impact and fatigue resistance; reduced cost by replacing part of the carbon.</li>
+  <li><b>Hybrid effect</b>: the low-elongation fiber's failure strain can increase.</li>
+  <li>Design is complex and load sharing uneven.</li>
+</ul>
+<p><b>Laminated vs hybrid</b>: a laminate varies <i>orientation</i> by layers; a hybrid varies <i>fiber material</i>. A hybrid laminate does both. See <a href="pyq-theory.html#t-hyb">mid-term Q24</a> for the comparison table.</p>
+</div>
+
+<div class="q" id="t26">
+<span class="tag">ET-22 Q5(b)</span>
+<h3>T26. What are symmetric laminates? Explain the conditions they satisfy.</h3>
+<p><b>Symmetric laminate</b>: the plies above the mid-plane are a mirror image of those below it, e.g. [0/90]<sub>s</sub> = [0/90/90/0] or [0/±45/90]<sub>s</sub>.</p>
+<p><b>Conditions</b>: for every ply at +z there is a ply at −z with the</p>
+<ol>
+  <li>same <b>material</b> (E<sub>1</sub>, E<sub>2</sub>, ν<sub>12</sub>, G<sub>12</sub>);</li>
+  <li>same <b>thickness</b>;</li>
+  <li>same <b>fiber orientation θ</b>;</li>
+  <li>same <b>distance from the mid-plane</b>.</li>
+</ol>
+<p><b>Result</b>: Q̄<sub>ij</sub>(z) = Q̄<sub>ij</sub>(−z), so the <b>coupling matrix [B] = 0</b>, because B<sub>ij</sub> = ½Σ Q̄<sub>ij</sub>(z<sub>k</sub>² − z<sub>k−1</sub>²) cancels in pairs.</p>
+<ul>
+  <li>No extension–bending coupling: in-plane loads cause no curvature or twist.</li>
+  <li><b>No warping</b> on cooling after cure (thermal moments M<sup>T</sup> = 0).</li>
+  <li>The equations separate: {N} = [A]{ε⁰} and {M} = [D]{κ}, which makes analysis simpler.</li>
+  <li>If also <b>balanced</b> (±θ pairs), A<sub>16</sub> = A<sub>26</sub> = 0, so there is no shear–extension coupling either.</li>
+</ul>
+<p>See the stack figure in <a href="unit-4-laminates-tooling-prepreg.html#symmetric">Unit 4</a>.</p>
+</div>
+
+<div class="q" id="t27">
+<span class="tag">ET-23 Q3(b) · ET-25 Q13</span>
+<h3>T27. Joining techniques for polymer composites (with sketch); challenges; factors influencing joint strength</h3>
+<figure><img src="img/u4/join_types.png" alt="Joining types"><figcaption>Adhesive, mechanical and fusion joining (slides).</figcaption></figure>
+<ol>
+  <li><b>Adhesive bonding</b>: an adhesive (epoxy film or paste) between the adherends, cured by heat. Permanent. Bond by mechanical interlocking plus chemical adhesion. Joint types: single lap, double lap, single and double cover (strap), scarf (see <a href="unit-4-laminates-tooling-prepreg.html#joining">Unit 4 sketch</a>).</li>
+  <li><b>Mechanical fastening</b>: bolts, rivets, screws, through drilled holes. Can be dismantled. Failure modes: net-tension, shear-out, bearing, cleavage, pull-through.</li>
+  <li><b>Fusion bonding / welding</b> (thermoplastics only): resistance, induction, ultrasonic or microwave heating at the interface, with pressure. Chains inter-diffuse and entangle.</li>
+</ol>
+<p><b>Challenges</b>:</p>
+<ul>
+  <li>Drilling causes delamination and fiber pull-out; holes concentrate stress.</li>
+  <li>Low bearing and peel strength; anisotropy.</li>
+  <li>Galvanic corrosion (carbon with Al); CTE mismatch with metals.</li>
+  <li>Thermosets cannot be welded.</li>
+  <li>Surface preparation and inspection of bonds is difficult; moisture and temperature degrade adhesives.</li>
+  <li>Fastener weight; repair.</li>
+</ul>
+<p><b>Factors influencing joint strength</b>:</p>
+<ul>
+  <li><b>Adhesive joints</b>: surface preparation and wettability, overlap length, adhesive thickness (0.1–0.3 mm), adherend stiffness and taper, joint configuration, loading type (shear good, peel bad), cure, environment.</li>
+  <li><b>Mechanical joints</b>: edge distance e/d and width w/d, hole quality (drilling damage), clamping torque, fastener material, lay-up (quasi-isotropic best), loading type, stress concentration.</li>
+  <li><b>Fusion joints</b>: temperature, heating time, pressure, holding time, material.</li>
+</ul>
+</div>
+
+<div class="q" id="t28">
+<span class="tag">ET-23 Q4(a)</span>
+<h3>T28. Failure mechanisms of adhesive joints, with advantages and limitations</h3>
+<figure><img src="img/u4/adhesive_failure.png" alt="Adhesive failure" style="max-width:480px"><figcaption>Adhesive, cohesive and mixed failure (slides).</figcaption></figure>
+<ul>
+  <li><b>Adhesive (interfacial) failure</b>: separation exactly at the adhesive–adherend interface, leaving bare adherend. Causes: poor surface preparation, contamination, poor wetting.</li>
+  <li><b>Cohesive failure</b>: fracture <i>within</i> the adhesive (adhesive left on both surfaces), or within the composite adherend (interlaminar or ply failure). This means the interface was sound. It is the preferred mode.</li>
+  <li><b>Mixed failure</b>: partly interfacial, partly cohesive, with debonding.</li>
+</ul>
+<p>Failure starts at the overlap ends, where shear and peel stresses peak.</p>
+<div class="two">
+<div><b>Advantages</b><ul><li>No holes, so no fiber damage</li><li>Uniform stress spread; light</li><li>Joins dissimilar materials and large parts</li><li>Sealed, smooth, fatigue resistant</li><li>Fast and cheap</li></ul></div>
+<div><b>Limitations</b><ul><li>Extensive surface preparation</li><li>Pressure and long cure</li><li>Permanent</li><li>Hard to inspect</li><li>Weak in peel</li><li>Temperature and moisture sensitive; health hazards</li></ul></div>
+</div>
+</div>
+
+<div class="q" id="t29">
+<span class="tag">ET-23 Q5(a)</span>
+<h3>T29. Factors affecting the drilling process in polymer composites</h3>
+<p><b>Defects</b>:</p>
+<ul>
+  <li><b>Delamination</b>: peel-up at entry and push-out at exit</li>
+  <li>Fiber pull-out and fuzzing</li>
+  <li>Matrix burning</li>
+  <li>Spalling</li>
+  <li>Oversize or oval holes</li>
+  <li>Rapid tool wear</li>
+</ul>
+<p>Delamination factor F<sub>d</sub> = D<sub>max</sub>/D.</p>
+<ol>
+  <li><b>Feed rate</b>: the dominant factor. It raises the <b>thrust force</b>, and delamination starts above a critical thrust. Use low feed, especially at exit.</li>
+  <li><b>Spindle speed</b>: higher speed means more heat and matrix softening or burning; too low means fuzzing.</li>
+  <li><b>Drill geometry</b>: point angle, helix and rake. Special drills (brad-point, dagger, step, core, candle-stick) lower thrust.</li>
+  <li><b>Tool material and wear</b>: HSS wears fast. Use carbide, diamond-coated or PCD. A worn tool raises thrust.</li>
+  <li><b>Workpiece</b>: fiber type (aramid fuzzes, carbon and glass are abrasive), orientation, lay-up, thickness, V<sub>f</sub>, matrix.</li>
+  <li><b>Support</b>: a backup plate under the exit; rigid clamping; a pilot hole.</li>
+  <li><b>Cooling and dust extraction</b>: low thermal conductivity holds heat at the cut. Carbon dust is conductive and hazardous.</li>
+</ol>
+<p>See the <a href="unit-4-laminates-tooling-prepreg.html#machining">Unit 4 sketch</a>.</p>
+</div>
+
+<!-- ======================= UNIT 5 ======================= -->
+<h2 id="s5">Unit 5 — Failure</h2>
+
+<div class="q" id="t30">
+<span class="tag">ET-22 Q2(d) · also mid-terms</span>
+<h3>T30. Name the various failure modes of composites.</h3>
+<ol>
+  <li><b>Fiber breakage</b> (tensile)</li>
+  <li><b>Matrix cracking</b> (transverse or longitudinal)</li>
+  <li><b>Fiber–matrix debonding</b></li>
+  <li><b>Fiber pull-out</b></li>
+  <li><b>Delamination</b> (interlaminar)</li>
+  <li><b>Fiber micro-buckling / kink band</b> (compression)</li>
+  <li><b>Transverse tensile</b> and <b>in-plane shear</b> failure</li>
+  <li>In laminates: first-ply (transverse) cracking, free-edge delamination; in sandwich panels: core crushing and face wrinkling</li>
+</ol>
+<p>See the figure in <a href="unit-2-behaviour-treatment-matrix-composites.html#failure">Unit 2</a> and the UD-layer failure in <a href="unit-5-testing-failure-thermal.html#failure">Unit 5</a>.</p>
+</div>
+
+<div class="q" id="t31">
+<span class="tag">ET-22 Q5(c)</span>
+<h3>T31. Two major categories that lead to sudden failure of a composite component (with a neat sketch)</h3>
+<p>Composites show little plastic deformation or warning. Damage builds up internally, then the part fails suddenly.</p>
+<ol>
+  <li><b>Intralaminar failure</b> (within a ply):
+    <ul>
+      <li><i>Fiber-dominated</i>: statistical fiber breaks accumulate (some below half the UTS). Load redistributes to neighbours, breaks cluster, and the ply fractures catastrophically in tension or by kink-banding in compression.</li>
+      <li><i>Matrix-dominated</i>: transverse cracks and debonding parallel to the fibers.</li>
+    </ul></li>
+  <li><b>Interlaminar failure (delamination)</b>: adjacent plies separate under interlaminar peel and shear stresses, at free edges, holes, ply drops, joints or impact sites. Under compression the delaminated sub-laminates <b>buckle</b>, giving a sudden loss of stiffness and strength.</li>
+</ol>
+<p><b>Sketch</b>: draw (a) a crack running through the fibers of a ply, and (b) a gap opening between two plies. See <a href="unit-5-testing-failure-thermal.html#sudden">Unit 5, section 10</a>.</p>
+<p>Some texts give the pair as <b>material (strength) failure</b> and <b>structural instability (buckling)</b>. Mention both in a line.</p>
+</div>
+
+<footer>Have a doubt? Ask your teacher-agent (Claude) any follow-up question. · <a href="ete-numericals.html">End-term numericals</a> · <a href="ete-important-topics.html">End-term topics</a></footer>
+</main>
+</body>
+</html>

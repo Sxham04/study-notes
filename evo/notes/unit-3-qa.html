@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 3 Q&amp;A — Evolutionary Computing</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> <a href="unit-3-swarm-intelligence.html">Unit 3</a> <a href="unit-4-multimodal-and-moea.html">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html" aria-current="page">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
+<header class="unit">
+  <div class="kicker">Evolutionary Computing · CSN442 · Unit 3 question bank</div>
+  <h1>Unit 3 — Questions &amp; Answers: Swarm Intelligence</h1>
+  <p class="src">Every syllabus topic of Unit 3, as short questions with answers. Cover the answer, say it aloud or write it, then open it. Full explanations: <a href="unit-3-swarm-intelligence.html">Unit 3 notes</a>.</p>
+</header>
+
+<div class="qa-tools"><button data-qa="open">Show all answers</button><button data-qa="close">Hide all</button><span id="qa-count"></span></div>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#t-intro">Introduction, characteristics, benefits (Q1–Q8)</a></li>
+  <li><a href="#t-keyp">Key principles: self-organization &amp; stigmergy (Q9–Q16)</a></li>
+  <li><a href="#t-ex">Natural &amp; artificial examples (Q17–Q20)</a></li>
+  <li><a href="#t-rt">Computational vs real-time SI (Q21–Q23)</a></li>
+  <li><a href="#t-as">Ant System (Q24–Q33)</a></li>
+  <li><a href="#t-tsp">Travelling Salesman Problem (Q34–Q37)</a></li>
+  <li><a href="#t-aco">Ant Colony Optimization (Q38–Q46)</a></li>
+  <li><a href="#t-route">ABC &amp; AntNet routing (Q47–Q53)</a></li>
+  <li><a href="#t-pso">PSO (Q54–Q60)</a></li>
+  <li><a href="#t-cmp">Comparison (Q61)</a></li>
+  <li><a href="#mcq">Quick self-test</a></li>
+  <li><a href="#cov">Coverage</a></li>
+</ol></nav>
+<p class="src">Tags: the marks an answer is sized for · <span class="tag pyq">End-term PYQ</span> = reproduces a question from an end-term paper (A = End-term 2024-25, B = M.Tech end-term 2023-24). Unit 3 never appeared in a mid-term paper, so no Unit 3 topic reaches the "Repeated" (3+ papers) mark.</p>
+
+<!-- ============================================================ -->
+<h2 id="t-intro">1. Introduction, characteristics, benefits</h2>
+<p class="src">Notes: <a href="unit-3-swarm-intelligence.html#intro">§1</a>, <a href="unit-3-swarm-intelligence.html#char">§2</a>, <a href="unit-3-swarm-intelligence.html#ben">§8</a>, <a href="unit-3-swarm-intelligence.html#gp">§4</a></p>
+
+<details class="qa"><summary><span class="qnum">Q1</span>Define swarm intelligence. Who introduced the term, and when? <span class="tag">2 marks</span> <span class="tag pyq">End-term PYQ</span></summary><div class="a">
+<p><b>Swarm intelligence (SI)</b> is the collective intelligence that emerges from the interaction of many simple agents. The agents follow local rules and interact with each other and with their environment, <u>without centralized control</u>. No leader or global plan exists, yet useful global behaviour emerges.</p>
+<p>The term was introduced by <b>Gerardo Beni and Jing Wang in 1989</b>, in work on cellular robotic systems.</p>
+<p class="src">Asked: B Q2(d) (5) · A Q2.2 (15, with benefits and PSO)</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q2</span>Why is a swarm's solution usually better than one individual's? <span class="tag">2 marks</span></summary><div class="a">
+<p>One individual's solution may not be the best, or may not suit others. When the whole group works on the problem and their responses are combined, the group's knowledge gives a better, optimized solution. Each member is independent and contributes only its own part, and the group's intelligence is greater than any single member's.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q3</span>List six characteristics of swarm intelligence. <span class="tag">5 marks</span></summary><div class="a">
+<ol>
+  <li><b>Simple agents</b> with limited sensing, no global map and no memory of the whole problem.</li>
+  <li><b>Local interaction</b>, direct (antennae contact, waggle dance) or indirect (pheromone).</li>
+  <li><b>Decentralized</b>: no leader and no single point of failure.</li>
+  <li><b>Self-organized</b>, so global behaviour <b>emerges</b> from simple rules.</li>
+  <li><b>Stochastic</b>: randomness keeps exploring alternatives, so better solutions can be found.</li>
+  <li><b>Robust, flexible and scalable</b>: the swarm tolerates agent loss, adapts to change, and works for 10 or 10,000 agents. A large number of agents is a must.</li>
+</ol>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q4</span>Explain the working (operation) of swarm intelligence. <span class="tag">8 marks</span> <span class="tag pyq">End-term PYQ</span></summary><div class="a">
+<p>SI is collective learning and decision-making in a decentralized, self-organized system. A swarm algorithm works in a loop:</p>
+<ol class="steps">
+  <li><b>Initialise</b> many simple agents at random positions or with random partial solutions.</li>
+  <li><b>Sense locally</b>: each agent reads only nearby information, such as pheromone on nearby edges or its neighbours' best positions.</li>
+  <li><b>Act by simple probabilistic rules</b> that mix exploitation (follow good signals) with exploration (randomness).</li>
+  <li><b>Evaluate</b> the solution each agent built.</li>
+  <li><b>Communicate</b> directly (share pbest/gbest) or indirectly by <b>stigmergy</b> (deposit pheromone in proportion to quality). This is positive feedback.</li>
+  <li><b>Forget</b>: evaporation or inertia (negative feedback) stops lock-in on old solutions.</li>
+  <li><b>Repeat</b> until the stop condition; the best solution <u>emerges</u> from the group.</li>
+</ol>
+<p><b>Example:</b> ants find the shortest nest–food path. Ants on the short path return sooner, so pheromone builds there faster and more ants follow it.</p>
+<p class="src">Asked: B Q2(d) "Briefly discuss the working of swarm intelligence" (5) · A Q2.2 "Elaborate the operation of swarm intelligence and its benefits…" (15)</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q5</span>What are the benefits of swarm intelligence? <span class="tag">5 marks</span> <span class="tag pyq">End-term PYQ</span></summary><div class="a">
+<p>The slide list (slide 29):</p>
+<ul>
+  <li><b>Collaborative</b>: devices share information directly.</li>
+  <li><b>Adaptable</b>: recognises stimuli and categorises new events.</li>
+  <li><b>Flexible</b>: responds quickly to varied conditions.</li>
+  <li><b>Decentralized</b>: acts alone or together with no central control.</li>
+  <li><b>Responsive</b>: reacts immediately to local stimuli.</li>
+  <li><b>Self-organized</b>: takes on roles as conditions change.</li>
+  <li><b>Self-correcting</b>: reorganises and still finishes the task when agents fail.</li>
+  <li><b>Secure</b>: shares insights without exposing private data.</li>
+</ul>
+<p>In practice: robust, scalable, parallel, simple agents, good global search on NP-hard problems.</p>
+<p class="src">Asked: A Q2.2 (15, with SI operation and PSO)</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q6</span>Give four disadvantages of swarm intelligence. <span class="tag">4 marks</span></summary><div class="a">
+<ul>
+  <li><b>Behaviour</b>: group behaviour is hard to predict from the individual rules.</li>
+  <li><b>Knowledge</b>: knowing how one agent works does not explain how the colony works.</li>
+  <li><b>Sensitivity</b>: a small change in the simple rules gives a different group behaviour.</li>
+  <li><b>Action</b>: individual behaviour looks like noise, because choices are stochastic.</li>
+</ul>
+<p>The textbook adds: many parameters to tune (α, β, ρ; w, c<sub>1</sub>, c<sub>2</sub>), a risk of stagnation, and few convergence-time guarantees.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q7</span>State the five principles of a swarm-intelligence system (awareness …). <span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Principle</th><th>Meaning</th></tr>
+<tr><td>Awareness</td><td>each member is aware of its surroundings and abilities</td></tr>
+<tr><td>Autonomy</td><td>each member self-coordinates as an autonomous master, not a slave</td></tr>
+<tr><td>Solidarity</td><td>when a task is done, members look for a new task by themselves</td></tr>
+<tr><td>Expandability</td><td>new members can join seamlessly (dynamic expansion)</td></tr>
+<tr><td>Resiliency</td><td>when members are removed, the system self-heals</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q8</span>State Millonas' five general swarm principles. Which two conflict? <span class="tag">5 marks</span></summary><div class="a">
+<ol>
+  <li><b>Proximity</b>: respond to environmental variation (basic behaviours such as resource search).</li>
+  <li><b>Quality</b>: respond to quality factors, e.g. the safety of a location.</li>
+  <li><b>Diverse response</b>: do not concentrate resources in a narrow region.</li>
+  <li><b>Stability</b>: do not change behaviour every time the environment changes.</li>
+  <li><b>Adaptability</b>: change behaviour when a change is worth reacting to.</li>
+</ol>
+<p><b>Stability and adaptability</b> pull in opposite directions. A good swarm balances them, which is the same tension as exploitation vs exploration.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="t-keyp">2. Key principles: self-organization &amp; stigmergy</h2>
+<p class="src">Notes: <a href="unit-3-swarm-intelligence.html#keyp">§3</a>, <a href="unit-3-swarm-intelligence.html#gp">§4</a></p>
+
+<details class="qa"><summary><span class="qnum">Q9</span>What is self-organization? Explain with the ant-path example. <span class="tag">5 marks</span></summary><div class="a">
+<p><b>Self-organization:</b> an organized pattern develops <u>without a central leader or external controller</u>; global order arises from local interactions only.</p>
+<p><b>Ant path:</b> no ant has a map, yet:</p>
+<ol class="steps">
+  <li>Ants move randomly and deposit pheromone as they travel.</li>
+  <li>Other ants detect the pheromone, and stronger trails attract more ants.</li>
+  <li>Shorter paths are completed sooner, so they receive pheromone more often.</li>
+  <li>Eventually most ants use the shortest path. The path is created automatically.</li>
+</ol>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q10</span>What are the four ingredients of self-organization? <span class="tag">4 marks</span></summary><div class="a">
+<p>Bonabeau, Dorigo and Theraulaz (1999) list four:</p>
+<ol>
+  <li><b>Positive feedback</b>: good choices are reinforced (more pheromone, more ants).</li>
+  <li><b>Negative feedback</b>: balances and stabilizes (evaporation, food exhaustion).</li>
+  <li><b>Amplification of fluctuations</b>: randomness lets new solutions be discovered.</li>
+  <li><b>Multiple interactions</b>: agents use each other's results.</li>
+</ol>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q11</span>Define stigmergy. Where does the word come from, and who coined it? <span class="tag">3 marks</span></summary><div class="a">
+<p><b>Stigmergy:</b> indirect communication through changes made in the environment. An agent changes the environment, and the changed environment influences what other agents do. The environment acts as the swarm's shared external memory.</p>
+<p>The word joins Greek <i>stigma</i> (mark) and <i>ergon</i> (work), meaning "stimulation by work". <b>Grassé (1959)</b> coined it while studying termites.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q12</span>Give one natural and one computational example of stigmergy, and name its two kinds. <span class="tag">3 marks</span></summary><div class="a">
+<ul>
+  <li><b>Natural:</b> ants follow pheromone trails; termites follow mud and chemical deposits; people form footpaths by repeated use.</li>
+  <li><b>Computational (ACO):</b> pheromone values are stored on graph edges. Artificial ants read them and update them after building solutions, so the pheromone table is the swarm's shared memory.</li>
+  <li><b>Two kinds:</b> <i>sematectonic</i> stigmergy, where the work itself is the signal (a termite pillar), and <i>sign-based</i> stigmergy, where a special marker is left (pheromone).</li>
+</ul>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q13</span>Differentiate positive and negative feedback in SI. <span class="tag">4 marks</span></summary><div class="a">
+<table>
+<tr><th>Point</th><th>Positive feedback</th><th>Negative feedback</th></tr>
+<tr><td>Role</td><td>reinforces successful solutions</td><td>prevents unlimited concentration on one solution</td></tr>
+<tr><td>In ACO</td><td>short path → more pheromone → more ants</td><td>evaporation τ ← (1 − ρ)τ</td></tr>
+<tr><td>Benefit</td><td>finds good solutions quickly</td><td>keeps exploring, forgets poor early choices</td></tr>
+<tr><td>Risk if alone</td><td>premature convergence on a poor path</td><td>slow convergence</td></tr>
+</table>
+<p>Example: with ρ = 0.2, 20 % of the pheromone evaporates each iteration (τ = 5 becomes 4).</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q14</span>Why do SI algorithms need randomness, local information and emergence? <span class="tag">3 marks</span></summary><div class="a">
+<ul>
+  <li><b>Randomness</b> lets agents explore new possibilities. Without it all ants may follow the same path and get trapped in a poor solution.</li>
+  <li><b>Local information</b> (pheromone nearby, distance to nearby cities) means no agent needs global knowledge, which keeps agents simple and the system scalable.</li>
+  <li><b>Emergence</b>: complex group behaviour forms from simple individual actions. One ant cannot solve a road network; thousands interacting through pheromone can.</li>
+</ul>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q15</span>What are first-level and second-level swarm intelligence? <span class="tag">2 marks</span></summary><div class="a">
+<p><b>First level:</b> a positive pheromone marks short routes as an "entry" signal for colleagues. <b>Second level:</b> a negative pheromone marks unrewarding paths as a "no-entry" signal (slide 33).</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q16</span>What is "swarm machinery"? Describe its mechanisms. <span class="tag">5 marks</span></summary><div class="a">
+<p>Swarm machinery = <b>agents + interactions + environment</b>.</p>
+<ul>
+  <li><b>Environmental mechanism:</b> agents interact indirectly by modifying the environment, which serves as external memory (stigmergy).</li>
+  <li><b>Interaction mechanism:</b> no direct communication; interaction happens through the environment.</li>
+  <li><b>Activities of agents:</b> actions are stochastic choices balancing a perception–reaction model and a random model; agents perceive local properties and change them; agents move in the environment.</li>
+</ul>
+<p>It is designed <b>bottom-up</b>: give agents simple self-organizing rules and tune their local interactions until the emergent group behaviour matches the desired behaviour.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="t-ex">3. Natural &amp; artificial examples</h2>
+<p class="src">Notes: <a href="unit-3-swarm-intelligence.html#nat">§5</a>, <a href="unit-3-swarm-intelligence.html#art">§6</a></p>
+
+<details class="qa"><summary><span class="qnum">Q17</span>Give five natural examples of swarm intelligence and the algorithm each inspired. <span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Swarm</th><th>Behaviour</th><th>Lesson / algorithm</th></tr>
+<tr><td>Ants</td><td>find the shortest nest–food path with pheromone</td><td>positive feedback, stigmergy → ACO</td></tr>
+<tr><td>Honey bees</td><td>waggle dance encodes direction and distance of food</td><td>collective choice → Artificial Bee Colony</td></tr>
+<tr><td>Termites</td><td>build ventilated mounds with no architect</td><td>stigmergy</td></tr>
+<tr><td>Fish schools</td><td>move together to avoid predators and save energy</td><td>local rules → global coordination</td></tr>
+<tr><td>Bird flocks</td><td>separation, alignment, cohesion; no leader</td><td>Boids → PSO</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q18</span>How does the honeybee waggle dance work as swarm intelligence? <span class="tag">3 marks</span></summary><div class="a">
+<p>A forager's dance encodes the <b>direction</b> of food (angle to the sun) and its <b>distance</b> (duration of the waggle run). For a new nest, scouts search sites, return and dance with a strength in proportion to site quality. Others inspect the advertised sites, and the colony converges on one choice. This is distributed decision-making with no leader, and the model for the Artificial Bee Colony algorithm.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q19</span>What is artificial swarm intelligence? What can one agent represent? <span class="tag">3 marks</span></summary><div class="a">
+<p><b>Artificial SI</b> uses computational agents inspired by natural swarms. An agent may represent a possible solution, a vehicle, a packet in a network, a robot, a machine or a data-processing unit. Agents communicate through pheromone values, shared solution information, local neighbourhood information, fitness values or environmental states.</p>
+<p><b>Examples:</b> ACO (routing, scheduling, TSP), PSO (numerical optimization), ABC (continuous optimization), AntNet (telecom routing), swarm robotics (search and rescue).</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q20</span>Map natural swarm elements to ACO and PSO. <span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Natural swarm</th><th>In ACO</th><th>In PSO</th></tr>
+<tr><td>Individual</td><td>artificial ant building a tour</td><td>particle = point in search space</td></tr>
+<tr><td>Food source / goal</td><td>short tour length</td><td>low (or high) f(x)</td></tr>
+<tr><td>Communication</td><td>pheromone on edges (stigmergy)</td><td>pbest and gbest positions</td></tr>
+<tr><td>Signals fade</td><td>evaporation ρ</td><td>inertia weight w</td></tr>
+<tr><td>Local rules</td><td>probabilistic edge choice</td><td>velocity and position update</td></tr>
+<tr><td>Emergent behaviour</td><td>shortest tour emerges</td><td>swarm converges on the optimum</td></tr>
+</table>
+<p><b>Boids</b> (Reynolds) animated flocks with three rules: separation, alignment and cohesion. The idea later inspired PSO.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="t-rt">4. Computational vs real-time SI</h2>
+<p class="src">Notes: <a href="unit-3-swarm-intelligence.html#rt">§7</a></p>
+
+<details class="qa"><summary><span class="qnum">Q21</span>Define computational SI and real-time SI. <span class="tag">2 marks</span></summary><div class="a">
+<p><b>Computational SI:</b> swarm algorithms that run inside a computer as an optimization method. The problem is fixed during the run, which stops when a good solution is found (ACO on TSP, PSO on a function).</p>
+<p><b>Real-time SI:</b> swarm behaviour in a live system whose conditions keep changing. Agents (robots, network packets, vehicles) act in the real environment, so the swarm never stops adapting (AntNet routing, swarm robots).</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q22</span>Differentiate computational and real-time SI. <span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Point</th><th>Computational SI</th><th>Real-time SI</th></tr>
+<tr><td>Where it runs</td><td>inside a computer, simulating agents</td><td>live environment (robots, packets)</td></tr>
+<tr><td>Problem</td><td>mostly static (TSP, scheduling)</td><td>dynamic (traffic, failures)</td></tr>
+<tr><td>Goal</td><td>find a good solution, then stop</td><td>adapt continuously; no final answer</td></tr>
+<tr><td>Pheromone</td><td>a data structure</td><td>real or logical signals in the system</td></tr>
+<tr><td>Example</td><td>ACO on TSP, PSO on function minimization</td><td>AntNet, swarm robots, adaptive traffic control</td></tr>
+</table>
+<p>Real-time SI also demands fast local decisions, self-healing when agents fail, tracking instead of converging, and agents simple enough for limited memory and battery.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q23</span>Give a real-time SI example from networking and explain why it never "finishes". <span class="tag">3 marks</span></summary><div class="a">
+<p><b>Internet routing:</b> a link becomes congested. Ant-based routing agents detect the extra delay and modify the routing tables, so new packets are sent over less-congested paths. Because traffic keeps changing, the ants keep travelling and the tables keep updating, so there is no final answer. The same pheromone idea on a fixed 10-city TSP (run 100 iterations, report the best, stop) is computational SI.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="t-as">5. Ant System — the first ant-trail combinatorial algorithm</h2>
+<p class="src">Notes: <a href="unit-3-swarm-intelligence.html#as">§10</a>, <a href="unit-3-swarm-intelligence.html#num">§12</a></p>
+
+<details class="qa"><summary><span class="qnum">Q24</span>What is the Ant System? Who proposed it, and what was it first applied to? <span class="tag">2 marks</span></summary><div class="a">
+<p>The <b>Ant System (AS)</b> is one of the earliest ant-based optimization algorithms, proposed by <b>Marco Dorigo (1991–92)</b> and first applied to the <b>Travelling Salesman Problem</b>. Artificial ants build solutions, deposit pheromone on useful components, and use the pheromone to guide later ants.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q25</span>Describe the double-bridge experiment. What does it show? <span class="tag">5 marks</span></summary><div class="a">
+<p>Deneubourg, Goss et al. (1989–90) connected an Argentine-ant nest to food by two bridges.</p>
+<ul>
+  <li><b>Equal bridges:</b> the colony converges on one bridge chosen at random. A random fluctuation is amplified by positive feedback (symmetry breaking).</li>
+  <li><b>Unequal bridges:</b> most ants end up on the shorter bridge. Ants on it return sooner, so pheromone builds up faster there (positive feedback plus a time advantage).</li>
+</ul>
+<p><b>Lesson:</b> shorter paths are reinforced more often per unit time. Artificial ants copy this by depositing pheromone in proportion to solution quality.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q26</span>Numerical: in the double-bridge model, 20 ants have used branch A and 5 have used branch B. With k = 20 and h = 2, find P(A). <span class="tag">3 marks</span></summary><div class="a">
+<p class="eq">P(A) = (k + A)<sup>h</sup> / [(k + A)<sup>h</sup> + (k + B)<sup>h</sup>]</p>
+<p>(20 + 20)² = 1600; (20 + 5)² = 625. P(A) = 1600 / (1600 + 625) = 1600 / 2225 = <b>0.7191</b>.</p>
+<p>The more-used branch is chosen about 72 % of the time, and the gap keeps growing.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q27</span>Differentiate real ants and artificial ants. <span class="tag">4 marks</span></summary><div class="a">
+<table>
+<tr><th>Real ants</th><th>Artificial ants (AS)</th></tr>
+<tr><td>no memory of visited places</td><td>memory: a tabu list of visited cities</td></tr>
+<tr><td>deposit pheromone while walking</td><td>deposit after completing a tour, amount ∝ tour quality</td></tr>
+<tr><td>blind (follow pheromone only)</td><td>also use heuristic information η = 1/d</td></tr>
+<tr><td>continuous time</td><td>discrete time (iterations)</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q28</span>Write the Ant System state-transition rule and explain every symbol. What happens when α = 0 or β = 0? <span class="tag">5 marks</span></summary><div class="a">
+<p class="eq">p<sub>ij</sub><sup>k</sup> = [τ<sub>ij</sub>]<sup>α</sup>[η<sub>ij</sub>]<sup>β</sup> / Σ<sub>l ∈ N<sub>i</sub><sup>k</sup></sub> [τ<sub>il</sub>]<sup>α</sup>[η<sub>il</sub>]<sup>β</sup> for j ∈ N<sub>i</sub><sup>k</sup>, else 0</p>
+<ul>
+  <li>τ<sub>ij</sub>: pheromone on edge (i, j). η<sub>ij</sub> = 1/d<sub>ij</sub>: heuristic "visibility", higher for shorter edges.</li>
+  <li>α: importance of pheromone. β: importance of distance.</li>
+  <li>N<sub>i</sub><sup>k</sup>: cities ant k has not yet visited (from its tabu list).</li>
+</ul>
+<p><b>α = 0</b>: pheromone is ignored, so the rule becomes a greedy nearest-city search. <b>β = 0</b>: distance is ignored, so ants follow pheromone only and stagnate quickly.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q29</span>Numerical: an ant at city P can move to Q (τ = 3, d = 6), R (τ = 1, d = 3) or S (τ = 2, d = 12). With α = 1, β = 2, find the transition probabilities. Which city is chosen for r = 0.55? <span class="tag">5 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th>Edge</th><th class="c">τ</th><th class="c">d</th><th class="c">η = 1/d</th><th class="c">τ·η²</th><th class="c">p</th><th class="c">cumulative</th></tr>
+<tr><td>P–Q</td><td class="c">3</td><td class="c">6</td><td class="c">0.1667</td><td class="c">0.08333</td><td class="c">0.4000</td><td class="c">0.4000</td></tr>
+<tr><td>P–R</td><td class="c">1</td><td class="c">3</td><td class="c">0.3333</td><td class="c">0.11111</td><td class="c">0.5333</td><td class="c">0.9333</td></tr>
+<tr><td>P–S</td><td class="c">2</td><td class="c">12</td><td class="c">0.0833</td><td class="c">0.01389</td><td class="c">0.0667</td><td class="c">1.0000</td></tr>
+<tr><td>Σ</td><td></td><td></td><td></td><td class="c">0.20833</td><td class="c">1.0000</td><td></td></tr>
+</table>
+<p>r = 0.55 is first covered by R's cumulative value (0.9333), so the ant moves to <b>R</b>. R has the least pheromone but is the shortest edge, and β = 2 weights distance strongly.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q30</span>Numerical: repeat Q29 with α = 2, β = 1. What changes, and why? <span class="tag">3 marks</span></summary><div class="a">
+<p>τ²·η: Q = 9 × 1/6 = 1.5; R = 1 × 1/3 = 0.3333; S = 4 × 1/12 = 0.3333; sum = 2.1667.</p>
+<p>p(Q) = <b>0.6923</b>, p(R) = <b>0.1538</b>, p(S) = <b>0.1538</b>.</p>
+<p>Q, the edge with the most pheromone, now dominates. A larger α trusts past experience more (exploitation); a larger β trusts edge length more (greedy).</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q31</span>Write the pheromone evaporation and deposit rules. Why is evaporation needed? <span class="tag">5 marks</span></summary><div class="a">
+<p class="eq">τ<sub>ij</sub> ← (1 − ρ)τ<sub>ij</sub> + Σ<sub>k=1..m</sub> Δτ<sub>ij</sub><sup>k</sup>, &nbsp; Δτ<sub>ij</sub><sup>k</sup> = Q / L<sub>k</sub> if ant k used edge (i, j), else 0</p>
+<p>ρ (0 &lt; ρ ≤ 1) is the evaporation rate, Q is a constant, and L<sub>k</sub> is ant k's tour length, so shorter tours deposit more.</p>
+<p><b>Evaporation</b> prevents unlimited accumulation, reduces the influence of old solutions, lets the algorithm forget poor early decisions, and helps avoid premature convergence.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q32</span>Numerical: an edge has τ = 4, with ρ = 0.3 and Q = 100. Two ants with tours of length 50 and 40 used it; a third ant (L = 60) did not. Find the new τ. What happens to an unused edge with τ = 2? <span class="tag">3 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th>Part</th><th>Working</th><th class="c">Value</th></tr>
+<tr><td>Evaporation</td><td>(1 − 0.3) × 4</td><td class="c">2.8</td></tr>
+<tr><td>Ant 1 deposit</td><td>100 / 50</td><td class="c">2.0</td></tr>
+<tr><td>Ant 2 deposit</td><td>100 / 40</td><td class="c">2.5</td></tr>
+<tr><td>Ant 3</td><td>did not use the edge</td><td class="c">0</td></tr>
+<tr><td><b>New τ</b></td><td>2.8 + 2.0 + 2.5</td><td class="c"><b>7.3</b></td></tr>
+</table>
+<p>The unused edge only evaporates: 0.7 × 2 = <b>1.4</b>. Over iterations the gap between good and unused edges widens.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q33</span>Name the three original Ant System variants. Why is AS called "the first combinatorial optimization algorithm based on ant trail-following"? <span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Variant</th><th>Deposit on (i, j)</th><th>When</th></tr>
+<tr><td><b>Ant-cycle</b> (used today)</td><td>Q / L<sub>k</sub></td><td>after the whole tour</td></tr>
+<tr><td>Ant-density</td><td>Q (constant)</td><td>each step</td></tr>
+<tr><td>Ant-quantity</td><td>Q / d<sub>ij</sub></td><td>each step</td></tr>
+</table>
+<p>Ant-cycle performed best because it uses the quality of the full solution.</p>
+<p>AS was the first to turn trail-following into a combinatorial optimizer:</p>
+<ul>
+  <li>the ant follows pheromone → the solution follows pheromone probability;</li>
+  <li>shorter paths are used more → better solutions get more pheromone;</li>
+  <li>pheromone disappears → evaporation;</li>
+  <li>the colony converges → the algorithm converges.</li>
+</ul>
+<p>Its key innovation is <b>pheromone as distributed memory</b> about many promising solution components, instead of one current solution (as in SA or hill climbing).</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="t-tsp">6. Travelling Salesman Problem</h2>
+<p class="src">Notes: <a href="unit-3-swarm-intelligence.html#tsp">§11</a></p>
+
+<details class="qa"><summary><span class="qnum">Q34</span>Define TSP. What is the difference between symmetric and asymmetric TSP, and why is TSP hard? <span class="tag">3 marks</span></summary><div class="a">
+<p><b>TSP:</b> given cities and the distances between them, find the shortest tour that visits every city exactly once and returns to the start.</p>
+<p><b>Symmetric:</b> d<sub>ij</sub> = d<sub>ji</sub>. <b>Asymmetric:</b> d<sub>ij</sub> ≠ d<sub>ji</sub> (one-way roads).</p>
+<p>TSP is <b>NP-hard</b>: the number of tours grows factorially, so exhaustive search is impractical and heuristics such as ACO are used.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q35</span>Numerical: how many distinct tours are there for a symmetric TSP with 5, 6 and 8 cities? How many for an asymmetric 5-city TSP? <span class="tag">2 marks</span></summary><div class="a">
+<p class="eq">symmetric: (n − 1)! / 2 &nbsp;&nbsp; asymmetric: (n − 1)!</p>
+<table class="mono">
+<tr><th class="c">n</th><th class="c">(n − 1)!</th><th class="c">symmetric tours</th></tr>
+<tr><td class="c">5</td><td class="c">24</td><td class="c">12</td></tr>
+<tr><td class="c">6</td><td class="c">120</td><td class="c">60</td></tr>
+<tr><td class="c">8</td><td class="c">5040</td><td class="c">2520</td></tr>
+</table>
+<p>The asymmetric 5-city TSP has (5 − 1)! = <b>24</b> tours, because a tour and its reverse now differ.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q36</span>List the steps for applying the Ant System to TSP. <span class="tag">5 marks</span></summary><div class="a">
+<ol class="steps">
+  <li><b>Graph:</b> cities = nodes, roads = edges, distances = costs; pheromone sits on the edges.</li>
+  <li><b>Initialise</b> τ<sub>ij</sub> = τ<sub>0</sub> on every edge; set α, β, ρ, Q and m ants.</li>
+  <li><b>Place ants</b> on start cities.</li>
+  <li><b>Construct tours:</b> at each city choose an unvisited city with p<sub>ij</sub><sup>k</sup>.</li>
+  <li><b>Compute</b> each tour length L<sub>k</sub>.</li>
+  <li><b>Evaporate:</b> τ ← (1 − ρ)τ.</li>
+  <li><b>Deposit</b> Q/L<sub>k</sub> on each ant's edges.</li>
+  <li><b>Repeat</b> until max iterations, no improvement, or a good enough tour.</li>
+</ol>
+<figure class="flow" data-flow='["Init τ0, α, β, ρ, Q","","Place m ants","","Build tours with p_ij","","Compute L_k","","Evaporate + deposit","repeat","Best tour"]'><figcaption>Ant System for TSP.</figcaption></figure>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q37</span>Numerical: distances are AB = 12, AC = 10, AD = 19, BC = 3, BD = 7, CD = 2. List the distinct tours from A and find the optimum. <span class="tag">3 marks</span></summary><div class="a">
+<p>(4 − 1)!/2 = 3 distinct tours (each also has a reverse):</p>
+<table class="mono">
+<tr><th>Tour</th><th>Length</th></tr>
+<tr><td>A–B–C–D–A</td><td>12 + 3 + 2 + 19 = 36</td></tr>
+<tr><td>A–B–D–C–A</td><td>12 + 7 + 2 + 10 = <b>31</b></td></tr>
+<tr><td>A–C–B–D–A</td><td>10 + 3 + 7 + 19 = 39</td></tr>
+</table>
+<p>The optimum is <b>A–B–D–C–A = 31</b> (or its reverse A–C–D–B–A). ACO should end with the most pheromone on edges AB, BD, DC and CA.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="t-aco">7. Ant Colony Optimization (ACO)</h2>
+<p class="src">Notes: <a href="unit-3-swarm-intelligence.html#aco">§13</a> · Program: <a href="exam-programs.html#aco">Exam programs §13</a></p>
+
+<details class="qa"><summary><span class="qnum">Q38</span>Define ACO. What is a metaheuristic? <span class="tag">2 marks</span></summary><div class="a">
+<p><b>Ant Colony Optimization</b> is a general metaheuristic framework built on the Ant System idea (Marco Dorigo, 1990s; formalised by Dorigo &amp; Di Caro, 1999). A colony of artificial ants builds solutions step by step, guided by pheromone (shared memory) and heuristic information. Pheromone is then updated so that good solution components become more likely later.</p>
+<p>A <b>metaheuristic</b> ("meta" = one level above, "heuristic" = to find) is a high-level, problem-independent strategy for finding good solutions to hard problems. ACO and PSO are swarm metaheuristics.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q39</span>Explain the principle of ant colony optimization. <span class="tag">8 marks</span> <span class="tag pyq">End-term PYQ</span></summary><div class="a">
+<p><b>Principle (slides):</b> ants going for food secrete pheromone, and other ants follow it. More ants use the shortest route, so its pheromone concentration rises, while pheromone on the other paths evaporates without being renewed. <b>Reinforcement and evaporation</b> together pick out the shortest path between food and colony.</p>
+<p><b>In the algorithm:</b></p>
+<ol class="steps">
+  <li>Represent the problem as a graph with pheromone τ on each edge (initially τ<sub>0</sub>).</li>
+  <li>Each ant builds a solution using p<sub>ij</sub> ∝ τ<sup>α</sup>η<sup>β</sup> (Q28).</li>
+  <li>Evaluate the solutions (tour lengths L<sub>k</sub>).</li>
+  <li>Evaporate (τ ← (1 − ρ)τ), then deposit Q/L<sub>k</sub> on the edges each ant used.</li>
+  <li>Repeat; good components gather pheromone and the best tour emerges.</li>
+</ol>
+<p><b>Why it works:</b> positive feedback (deposit) exploits good edges, negative feedback (evaporation) keeps exploring, and randomness avoids lock-in. For 8 marks, add the program (Q46).</p>
+<p class="src">Asked: A Q1.3 "Discuss the principle of ant colony optimization. Create a program to implement this algorithm." (8) · B Q1(d) (5, program)</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q40</span>What are the three procedures of the ACO metaheuristic? What are daemon actions? <span class="tag">4 marks</span></summary><div class="a">
+<ol>
+  <li><b>ConstructAntSolutions:</b> ants build solutions with the probabilistic rule using τ and η.</li>
+  <li><b>DaemonActions</b> (optional): centralized actions no single ant can do, such as local search (2-opt) on the tours or extra pheromone for the best tour.</li>
+  <li><b>UpdatePheromones:</b> evaporation plus deposit.</li>
+</ol>
+<p>The loop repeats until the termination condition.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q41</span>Explain four ACO variants in one line each. <span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Variant</th><th>Key idea</th></tr>
+<tr><td>Elitist AS (Dorigo)</td><td>the best-so-far tour gets extra pheromone e·Q/L<sub>bs</sub> every iteration</td></tr>
+<tr><td>Rank-based AS (Bullnheimer et al. 1999)</td><td>only the best-ranked ants deposit, weighted by rank</td></tr>
+<tr><td>MAX–MIN AS (Stützle &amp; Hoos 2000)</td><td>only the best ant deposits; τ is kept in [τ<sub>min</sub>, τ<sub>max</sub>] and starts at τ<sub>max</sub></td></tr>
+<tr><td>Ant Colony System (Dorigo &amp; Gambardella 1997)</td><td>pseudo-random proportional rule, local update while moving, global update for the best tour only</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q42</span>Differentiate Ant System and Ant Colony System. <span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Point</th><th>Ant System</th><th>Ant Colony System</th></tr>
+<tr><td>Next-city rule</td><td>random proportional p<sub>ij</sub></td><td>with probability q<sub>0</sub> take argmax τη<sup>β</sup>; otherwise use p<sub>ij</sub></td></tr>
+<tr><td>Local update</td><td>none</td><td>τ<sub>ij</sub> ← (1 − ξ)τ<sub>ij</sub> + ξτ<sub>0</sub> after crossing an edge</td></tr>
+<tr><td>Global update</td><td>all ants deposit; all edges evaporate</td><td>only the best-so-far tour's edges</td></tr>
+<tr><td>Performance</td><td>good on small TSPs, stagnates on large ones</td><td>much better on large instances</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q43</span>Numerical (ACS): an ant at A can go to B (τ = 2, d = 4), C (τ = 3, d = 6) or D (τ = 1, d = 2). With β = 2 and q<sub>0</sub> = 0.9, which city is chosen if q = 0.42? If q = 0.95? Also find the local update of τ = 1 with ξ = 0.1, τ<sub>0</sub> = 0.5. <span class="tag">5 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th>Edge</th><th class="c">τ·η²</th><th class="c">p (exploration)</th></tr>
+<tr><td>A–B</td><td class="c">2 × 1/16 = 0.1250</td><td class="c">0.2727</td></tr>
+<tr><td>A–C</td><td class="c">3 × 1/36 = 0.0833</td><td class="c">0.1818</td></tr>
+<tr><td>A–D</td><td class="c">1 × 1/4 = 0.2500</td><td class="c">0.5455</td></tr>
+<tr><td>Σ</td><td class="c">0.4583</td><td class="c">1.0000</td></tr>
+</table>
+<ul>
+  <li><b>q = 0.42 ≤ q<sub>0</sub></b>: exploit, so take the maximum τη² → <b>D</b>.</li>
+  <li><b>q = 0.95 &gt; q<sub>0</sub></b>: biased exploration, so use the probabilities above (D 0.5455, B 0.2727, C 0.1818) and spin the roulette wheel.</li>
+  <li><b>Local update:</b> τ = 0.9 × 1 + 0.1 × 0.5 = <b>0.95</b>. The crossed edge becomes slightly less attractive, so later ants try other edges.</li>
+</ul>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q44</span>Numerical: an edge's pheromone is 10 and nobody uses it. With ρ = 0.1, what is it after 3 iterations? In Elitist AS with e = 2, Q = 100 and best tour L<sub>bs</sub> = 80, how much extra does each best-tour edge get per iteration? <span class="tag">2 marks</span></summary><div class="a">
+<p>Evaporation only: 10 × 0.9³ = <b>7.29</b>.</p>
+<p>Elitist bonus: e·Q/L<sub>bs</sub> = 2 × 100/80 = <b>2.5</b> on each edge of the best-so-far tour, on top of the normal deposits.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q45</span>Give six applications of ACO. <span class="tag">3 marks</span></summary><div class="a">
+<p>TSP; vehicle routing; job-shop and flow-shop scheduling; telecommunication network routing (AntNet); quadratic assignment and timetabling; robot path planning; image edge detection; data mining (Ant-Miner). ACO suits <b>discrete, path-like problems</b>.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q46</span>Discuss the principle of ant colony optimization. Create a program to implement this algorithm. <span class="tag">8 marks</span> <span class="tag pyq">End-term PYQ</span></summary><div class="a">
+<p><b>Yes, write code</b>: the question says "create a program". But code alone is about half the marks. Write the answer in four parts:</p>
+<ol>
+  <li><b>Principle (≈ 2 marks)</b>: ants lay pheromone on the paths they use; shorter paths are finished sooner and get more pheromone; later ants prefer high-pheromone, short edges (positive feedback); evaporation forgets bad paths (negative feedback). The colony finds the shortest path by <b>stigmergy</b>. Full principle: Q39.</li>
+  <li><b>Algorithm steps (≈ 1 mark)</b>: initialise τ = τ<sub>0</sub> → each ant builds a tour with the transition rule → compute tour lengths L<sub>k</sub> → evaporate → deposit Q/L<sub>k</sub> → repeat; return the best tour.</li>
+  <li><b>Program (≈ 4 marks)</b>, 4-city TSP:</li>
+</ol>
+<pre>import random
+random.seed(1)
+d = [[0,10,15,20],[10,0,35,25],[15,35,0,30],[20,25,30,0]]
+n, ants, iters = 4, 5, 30
+alpha, beta, rho, Q = 1, 2, 0.5, 100
+tau = [[1]*n for _ in range(n)]
+best, best_len = None, float('inf')
+for it in range(iters):
+    tours = []
+    for k in range(ants):
+        tour = [random.randrange(n)]
+        while len(tour) &lt; n:
+            i = tour[-1]
+            cand = [j for j in range(n) if j not in tour]
+            w = [tau[i][j]**alpha * (1/d[i][j])**beta for j in cand]
+            tour.append(random.choices(cand, weights=w)[0])
+        L = sum(d[tour[x]][tour[(x+1) % n]] for x in range(n))
+        tours.append((tour, L))
+        if L &lt; best_len: best, best_len = tour, L
+    for i in range(n):
+        for j in range(n): tau[i][j] *= (1 - rho)
+    for tour, L in tours:
+        for x in range(n):
+            a, b = tour[x], tour[(x+1) % n]
+            tau[a][b] += Q/L; tau[b][a] += Q/L
+print("best tour", best, "length", best_len)</pre>
+<p><b>Output:</b> <code>best tour [0, 1, 3, 2] length 80</code>. That is the optimum; checking all tours by brute force also gives 80.</p>
+<ol start="4">
+  <li><b>Explain the key lines (≈ 1 mark)</b>:
+    <ul>
+      <li><code>w = τ^α · (1/d)^β</code>: the transition rule p<sub>ij</sub> = τ<sub>ij</sub><sup>α</sup>η<sub>ij</sub><sup>β</sup> / Σ τ<sup>α</sup>η<sup>β</sup>, with η = 1/d. <code>random.choices</code> is the roulette wheel.</li>
+      <li><code>tau *= (1 − rho)</code>: evaporation, so old and bad trails fade.</li>
+      <li><code>tau += Q/L</code>: deposit; shorter tours (small L) add more pheromone.</li>
+    </ul></li>
+</ol>
+<p>No language is named in the paper; Python is the shortest to write. If you forget syntax, clear pseudocode with these three lines still earns part marks. The tested long version is in <a href="exam-programs.html#aco">Exam programs §13</a>.</p>
+<p class="src">Asked: A Q1.3 (8) as above · B Q1(d) "Write a program to implement ant colony optimization." (5): write parts 2–4 only.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="t-route">8. Ant-based routing: ABC and AntNet</h2>
+<p class="src">Notes: <a href="unit-3-swarm-intelligence.html#route">§14</a>, <a href="unit-3-swarm-intelligence.html#bee">§15</a></p>
+
+<details class="qa"><summary><span class="qnum">Q47</span>Why is network routing a natural fit for swarm intelligence? What plays the role of pheromone? <span class="tag">3 marks</span></summary><div class="a">
+<p>Routing means choosing the next hop at every node. Load and failures change all the time, so routing is a <b>dynamic, distributed</b> problem, which suits real-time SI.</p>
+<p>Each node keeps a <b>probabilistic routing table</b>: P<sub>nd</sub> = probability of forwarding traffic for destination d to neighbour n, with Σ<sub>n</sub>P<sub>nd</sub> = 1. These probabilities act as pheromone. Small control packets (ants) measure delays and update the tables, and data packets follow them.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q48</span>Explain ABC (Ant-Based Control). <span class="tag">5 marks</span></summary><div class="a">
+<p><b>ABC</b> (Schoonderwoerd et al., 1996) was the first ant-based routing algorithm, built for <b>circuit-switched telephone networks</b> (tested on a British Telecom model).</p>
+<ol class="steps">
+  <li>Every node launches ants at regular intervals towards random destinations.</li>
+  <li>An ant picks its next hop from the node's probability table, with a small random exploration probability.</li>
+  <li>At each node it reinforces the entry pointing back to its <b>source</b>: P ← (P + δ)/(1 + δ), and every other entry P ← P/(1 + δ).</li>
+  <li><b>Ageing:</b> δ shrinks with the ant's age (delay so far), so ants delayed by congested nodes reinforce less.</li>
+  <li>The ant dies at its destination. Calls follow the highest-probability entries.</li>
+</ol>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q49</span>Numerical (ABC): a node's table for one source has entries 0.4 (towards the neighbour the ant came from), 0.35 and 0.25. With δ = 0.25, find the new table. <span class="tag">3 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th>Entry</th><th>Working</th><th class="c">New P</th></tr>
+<tr><td>reinforced</td><td>(0.4 + 0.25)/1.25</td><td class="c">0.52</td></tr>
+<tr><td>other 1</td><td>0.35/1.25</td><td class="c">0.28</td></tr>
+<tr><td>other 2</td><td>0.25/1.25</td><td class="c">0.20</td></tr>
+<tr><td>Σ</td><td></td><td class="c">1.00</td></tr>
+</table>
+<p>Dividing by (1 + δ) keeps the table summing to 1.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q50</span>Explain AntNet with its forward and backward ants. <span class="tag">8 marks</span></summary><div class="a">
+<p><b>AntNet</b> (Di Caro &amp; Dorigo, 1998) is an adaptive, distributed routing algorithm for <b>packet-switched</b> (Internet-like) networks.</p>
+<ol class="steps">
+  <li><b>Launch:</b> each node s regularly sends a <b>forward ant</b> F<sub>s→d</sub> to a destination d chosen in proportion to traffic.</li>
+  <li><b>Forward trip:</b> at each node the ant picks the next hop from P<sub>nd</sub> combined with local queue lengths, avoiding loops. It travels in the same queues as data, so it meets real delays, and pushes (node, elapsed time) onto its <b>stack</b>.</li>
+  <li><b>At d</b> it becomes a <b>backward ant</b> B<sub>d→s</sub> carrying the stack.</li>
+  <li><b>Backward trip:</b> it returns along the same path in high-priority queues.</li>
+  <li><b>Update at each node:</b> refresh the local traffic model (mean and variance of trip time to d) and compute a reinforcement r ∈ (0, 1], larger for a good trip time. Then P<sub>fd</sub> ← P<sub>fd</sub> + r(1 − P<sub>fd</sub>) for the neighbour f it came through, and P<sub>nd</sub> ← P<sub>nd</sub> − rP<sub>nd</sub> for the others.</li>
+  <li><b>Data packets</b> are routed probabilistically by the tables.</li>
+</ol>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q51</span>Numerical (AntNet): at node k, for destination d, P = [0.4, 0.35, 0.25] for neighbours f, n2, n3. A backward ant arrives via f with r = 0.5. Update the table. <span class="tag">3 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th>Neighbour</th><th>Working</th><th class="c">New P</th></tr>
+<tr><td>f</td><td>0.4 + 0.5(1 − 0.4)</td><td class="c">0.700</td></tr>
+<tr><td>n2</td><td>0.35 − 0.5 × 0.35</td><td class="c">0.175</td></tr>
+<tr><td>n3</td><td>0.25 − 0.5 × 0.25</td><td class="c">0.125</td></tr>
+<tr><td>Σ</td><td></td><td class="c">1.000</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q52</span>Differentiate ABC and AntNet. Give the advantages and cost of ant-based routing. <span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Point</th><th>ABC</th><th>AntNet</th></tr>
+<tr><td>Year</td><td>Schoonderwoerd et al., 1996</td><td>Di Caro &amp; Dorigo, 1998</td></tr>
+<tr><td>Network</td><td>circuit-switched (telephone)</td><td>packet-switched (Internet)</td></tr>
+<tr><td>Ant types</td><td>one type, forward only</td><td>forward + backward ants</td></tr>
+<tr><td>What is updated</td><td>entry towards the ant's source, while moving forward</td><td>entries towards the destination, by backward ants</td></tr>
+<tr><td>Quality measure</td><td>ant age / delay</td><td>trip time vs a local statistical model</td></tr>
+<tr><td>Memory</td><td>none</td><td>stack of nodes and times</td></tr>
+<tr><td>Link costs</td><td>needs symmetric costs</td><td>works with asymmetric costs</td></tr>
+</table>
+<p><b>Advantages:</b> adapts to load and failures automatically, fully distributed, no single point of failure, load balancing over several paths. <b>Cost:</b> extra control traffic from the ants.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q53</span>"ABC" can also mean Artificial Bee Colony. Explain it briefly and solve: food sources with fitness 10, 30, 60 — onlooker probabilities? An employed bee at x = 5 compares with neighbour x<sub>k</sub> = 3 using φ = 0.4 — new candidate? <span class="tag">5 marks</span></summary><div class="a">
+<p>In this syllabus, "ABC" next to AntNet means Ant-Based Control (Q48). If a question mentions bees or continuous optimization, answer with the <b>Artificial Bee Colony</b> (Karaboga, 2005): a food source is a candidate solution and its nectar amount is its fitness.</p>
+<ul>
+  <li><b>Employed bees:</b> one per source; try v = x + φ(x − x<sub>k</sub>) with φ ∈ [−1, 1] and keep the better (greedy).</li>
+  <li><b>Onlooker bees:</b> choose sources with p<sub>i</sub> = fit<sub>i</sub>/Σfit (roulette), then search near them.</li>
+  <li><b>Scout bees:</b> a source not improved for "limit" trials is abandoned and replaced at random.</li>
+</ul>
+<p><b>Numerical:</b> Σfit = 100, so p = <b>0.1, 0.3, 0.6</b>. v = 5 + 0.4 × (5 − 3) = <b>5.8</b>.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="t-pso">9. Particle Swarm Optimization (asked in end-terms; not in the CDD wording)</h2>
+<p class="src">Notes: <a href="unit-3-swarm-intelligence.html#pso">§9</a> · Program: <a href="exam-programs.html#pso">Exam programs §12</a></p>
+
+<details class="qa"><summary><span class="qnum">Q54</span>Define PSO. Who proposed it, and what inspired it? <span class="tag">2 marks</span> <span class="tag pyq">End-term PYQ</span></summary><div class="a">
+<p><b>Particle Swarm Optimization</b> (Kennedy &amp; Eberhart, 1995) is a population-based swarm optimization technique modelled on <b>bird flocking and fish schooling</b>. Each <b>particle</b> is a candidate solution with a position x and a velocity v. It moves through the search space guided by its own best position (<i>pbest</i>) and the swarm's best position (<i>gbest</i>).</p>
+<p class="src">Asked: B Q5(c) "Define Particle Swarm Optimization. Write a program to implement particle swarm optimization." (10) · A Q2.2 (15)</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q55</span>State the flocking rules behind PSO. <span class="tag">2 marks</span></summary><div class="a">
+<p><b>Separation</b>: do not run into flockmates. <b>Alignment</b>: match the average heading of neighbours. <b>Cohesion</b>: move towards the average position of neighbours. <b>Desire for roosting</b>: the urge to swarm grows when a roosting area (the optimum) is reachable.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q56</span>Write the PSO update equations and explain the three parts of the velocity. <span class="tag">5 marks</span> <span class="tag pyq">End-term PYQ</span></summary><div class="a">
+<p class="eq">v<sub>i</sub> ← w·v<sub>i</sub> + c<sub>1</sub>r<sub>1</sub>(pbest<sub>i</sub> − x<sub>i</sub>) + c<sub>2</sub>r<sub>2</sub>(gbest − x<sub>i</sub>) &nbsp;&nbsp; x<sub>i</sub> ← x<sub>i</sub> + v<sub>i</sub></p>
+<ul>
+  <li><b>Inertia</b> w·v: keep moving in the old direction (w ≈ 0.4–0.9; large w → exploration).</li>
+  <li><b>Cognitive</b> c<sub>1</sub>r<sub>1</sub>(pbest − x): return towards my own best.</li>
+  <li><b>Social</b> c<sub>2</sub>r<sub>2</sub>(gbest − x): move towards the swarm's best.</li>
+</ul>
+<p>c<sub>1</sub>, c<sub>2</sub> ≈ 1.5–2 are acceleration coefficients; r<sub>1</sub>, r<sub>2</sub> ∈ U(0, 1) are fresh at every update. The original 1995 PSO had no w; Shi &amp; Eberhart added it in 1998.</p>
+<p class="src">Asked: A Q2.2 (15, "principle and operation of PSO")</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q57</span>Write the PSO algorithm step by step. <span class="tag">8 marks</span> <span class="tag pyq">End-term PYQ</span></summary><div class="a">
+<ol class="steps">
+  <li><b>Initialization:</b> define the domain; place N particles at random positions with random velocities; set pbest = x.</li>
+  <li><b>Evaluation:</b> compute the fitness of each particle.</li>
+  <li><b>Update pbest</b> if the new position is better.</li>
+  <li><b>Update gbest</b> = best of all pbest.</li>
+  <li><b>Update velocity and position</b> with the equations; clamp x (and v<sub>max</sub>) to the search range.</li>
+  <li><b>Termination:</b> repeat 2–5 until max iterations or the target fitness; return gbest.</li>
+</ol>
+<figure class="flow" data-flow='["Init x, v randomly","","Evaluate f(x)","","Update pbest, gbest","","Update v, then x","","Stop?","no → repeat","Return gbest"]'><figcaption>PSO flowchart.</figcaption></figure>
+<p class="src">Asked: A Q2.2 "Demonstrate the principle and operation of Particle Swarm Optimization and its algorithm." (15)</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q58</span>Numerical: minimize f(x) = x². Particle 1 has x = 3, v = 1, pbest = 2. Particle 2 has x = −2, v = 0, pbest = −2. gbest = 0 (another particle sits at 0). With w = 0.6 and c<sub>1</sub> = c<sub>2</sub> = 2, using r<sub>1</sub> = 0.5, r<sub>2</sub> = 0.25 for P1 and r<sub>1</sub> = 0.3, r<sub>2</sub> = 0.6 for P2, do one update. <span class="tag">5 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th></th><th>Inertia</th><th>Cognitive</th><th>Social</th><th class="c">new v</th><th class="c">new x</th><th class="c">f</th></tr>
+<tr><td>P1</td><td>0.6 × 1 = 0.6</td><td>2 × 0.5 × (2 − 3) = −1</td><td>2 × 0.25 × (0 − 3) = −1.5</td><td class="c">−1.9</td><td class="c">1.1</td><td class="c">1.21</td></tr>
+<tr><td>P2</td><td>0</td><td>2 × 0.3 × 0 = 0</td><td>2 × 0.6 × (0 + 2) = 2.4</td><td class="c">2.4</td><td class="c">0.4</td><td class="c">0.16</td></tr>
+</table>
+<p><b>New pbest:</b> P1 → 1.1 (1.21 &lt; f(2) = 4); P2 → 0.4 (0.16 &lt; 4). gbest stays 0 (f = 0). Both particles moved towards the minimum.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q59</span>Differentiate gbest and lbest PSO. What does the inertia weight control? <span class="tag">3 marks</span></summary><div class="a">
+<p><b>gbest (star):</b> every particle sees the best of the whole swarm, giving fast convergence but a risk of premature convergence. <b>lbest (ring):</b> each particle sees only the best of its k neighbours, which is slower but keeps more diversity on multimodal problems.</p>
+<p><b>Inertia w</b> balances exploration (large w) and exploitation (small w). It is often decreased from about 0.9 to 0.4 during the run.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q60</span>Define particle swarm optimization. Write a program to implement particle swarm optimization. <span class="tag">10 marks</span> <span class="tag pyq">End-term PYQ</span></summary><div class="a">
+<p>Code is required, but plan the 10 marks across four parts:</p>
+<ol>
+  <li><b>Definition (≈ 2 marks)</b>: PSO (Kennedy &amp; Eberhart, 1995) is a population-based optimizer inspired by bird flocking. Each particle is a candidate solution with a position x and velocity v. It is pulled toward its own best position (pbest) and the swarm's best (gbest).</li>
+  <li><b>Update equations + steps (≈ 2 marks)</b>:
+    <div class="eq">v ← w·v + c<sub>1</sub>r<sub>1</sub>(pbest − x) + c<sub>2</sub>r<sub>2</sub>(gbest − x) &nbsp;&nbsp; x ← x + v</div>
+    initialise x, v → evaluate → update pbest, gbest → update v, x → repeat until the iteration limit.</li>
+  <li><b>Program (≈ 5 marks)</b>, minimize f(x) = x²:</li>
+</ol>
+<pre>import random
+random.seed(1)
+f = lambda x: x * x
+N, iters, w, c1, c2 = 10, 50, 0.7, 1.5, 1.5
+x = [random.uniform(-10, 10) for _ in range(N)]
+v = [0.0] * N
+pbest = x[:]
+gbest = min(x, key=f)
+for t in range(iters):
+    for i in range(N):
+        r1, r2 = random.random(), random.random()
+        v[i] = w*v[i] + c1*r1*(pbest[i]-x[i]) + c2*r2*(gbest-x[i])
+        x[i] = max(-10, min(10, x[i] + v[i]))      # clamp to range
+        if f(x[i]) &lt; f(pbest[i]): pbest[i] = x[i]
+        if f(x[i]) &lt; f(gbest): gbest = x[i]
+print("best x =", round(gbest, 4), "f =", round(f(gbest), 6))</pre>
+<p><b>Output:</b> <code>best x = 0.0001 f = 0.0</code>. The swarm reaches the minimum at x = 0.</p>
+<ol start="4">
+  <li><b>Explain + apply (≈ 1 mark)</b>: w is the inertia (exploration); c<sub>1</sub> is the cognitive pull and c<sub>2</sub> the social pull; the position is clamped to [−10, 10]. Applications: neural-network training, feature selection, PID tuning, robot path planning.</li>
+</ol>
+<p class="src">Tested version with output: <a href="exam-programs.html#pso">Exam programs §12</a> · Asked: B Q5(c) (10)</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="t-cmp">10. Comparison</h2>
+<p class="src">Notes: <a href="unit-3-swarm-intelligence.html#cmp">§16</a></p>
+
+<details class="qa"><summary><span class="qnum">Q61</span>Compare ACO, PSO and GA. <span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Point</th><th>ACO</th><th>PSO</th><th>GA</th></tr>
+<tr><td>Inspiration</td><td>ant foraging</td><td>bird flocking</td><td>Darwinian evolution</td></tr>
+<tr><td>Individual</td><td>ant builds a solution step by step</td><td>particle = point with velocity</td><td>chromosome</td></tr>
+<tr><td>Sharing</td><td>pheromone (indirect, stigmergy)</td><td>pbest, gbest (direct)</td><td>genes via crossover</td></tr>
+<tr><td>Operators</td><td>construction, evaporation, deposit</td><td>velocity and position update</td><td>selection, crossover, mutation</td></tr>
+<tr><td>Best for</td><td>discrete paths (TSP, routing)</td><td>continuous functions</td><td>both</td></tr>
+<tr><td>Parameters</td><td>α, β, ρ, Q, m</td><td>w, c<sub>1</sub>, c<sub>2</sub>, N</td><td>p<sub>c</sub>, p<sub>m</sub>, population size</td></tr>
+<tr><td>Year</td><td>Dorigo 1992</td><td>Kennedy &amp; Eberhart 1995</td><td>Holland 1975</td></tr>
+</table>
+<p>One-line conclusion: ACO suits discrete path problems, PSO suits continuous functions, and GA is the most general.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="mcq">11. Quick self-test</h2>
+<div class="scorebar">Score: <span id="score">0</span> / <span id="total">0</span></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M1</span>The term "swarm intelligence" was introduced by:</p>
+<ol type="a"><li>Kennedy and Eberhart, 1995</li><li>Beni and Wang, 1989</li><li>Dorigo, 1992</li><li>Holland, 1975</li></ol>
+<div class="why">Beni and Wang (1989), in cellular robotic systems. Kennedy &amp; Eberhart gave PSO; Dorigo gave the Ant System.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M2</span>Stigmergy means:</p>
+<ol type="a"><li>direct communication by sound</li><li>a central controller assigning tasks</li><li>indirect communication by modifying the environment</li><li>random movement of agents</li></ol>
+<div class="why">An agent changes the environment (pheromone), and the change guides others. Grassé coined the term for termites.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M3</span>In ACO, pheromone evaporation provides:</p>
+<ol type="a"><li>negative feedback</li><li>positive feedback</li><li>heuristic information</li><li>the tabu list</li></ol>
+<div class="why">Evaporation stops unlimited accumulation; deposit is the positive feedback.</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M4</span>Setting α = 0 in the Ant System transition rule gives:</p>
+<ol type="a"><li>pheromone-only search</li><li>random search</li><li>no change</li><li>greedy nearest-city search</li></ol>
+<div class="why">With α = 0, pheromone has no weight and only η = 1/d matters.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M5</span>The number of distinct tours in a symmetric 6-city TSP is:</p>
+<ol type="a"><li>120</li><li>60</li><li>720</li><li>30</li></ol>
+<div class="why">(n − 1)!/2 = 5!/2 = 60.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M6</span>Which Ant System variant is used today?</p>
+<ol type="a"><li>ant-density</li><li>ant-quantity</li><li>ant-cycle</li><li>ant-net</li></ol>
+<div class="why">Ant-cycle deposits Q/L<sub>k</sub> after the full tour, so it uses the quality of the whole solution.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M7</span>In Ant Colony System, the local pheromone update makes a just-crossed edge:</p>
+<ol type="a"><li>less attractive, to increase diversity</li><li>more attractive, to speed convergence</li><li>unchanged</li><li>removed from the graph</li></ol>
+<div class="why">τ ← (1 − ξ)τ + ξτ<sub>0</sub> pulls τ towards τ<sub>0</sub>, so later ants try other edges.</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M8</span>AntNet differs from ABC because AntNet:</p>
+<ol type="a"><li>is for circuit-switched networks</li><li>uses only forward ants</li><li>needs symmetric link costs</li><li>uses backward ants that update tables on the return trip</li></ol>
+<div class="why">AntNet (packet-switched) has forward and backward ants with a stack; ABC (telephone) has one ant type and needs symmetric costs.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M9</span>In PSO, the term c<sub>1</sub>r<sub>1</sub>(pbest − x) is the:</p>
+<ol type="a"><li>social component</li><li>cognitive component</li><li>inertia component</li><li>mutation component</li></ol>
+<div class="why">pbest is the particle's own memory, hence cognitive. gbest gives the social term.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M10</span>Computational SI differs from real-time SI because computational SI:</p>
+<ol type="a"><li>runs on physical robots</li><li>never stops adapting</li><li>solves a fixed problem and then stops</li><li>cannot use pheromone</li></ol>
+<div class="why">Computational SI optimizes a fixed problem inside a computer; real-time SI keeps adapting in a live system (AntNet, swarm robots).</div></div>
+
+<!-- ============================================================ -->
+<h2 id="cov">12. Coverage</h2>
+<table>
+<tr><th>CDD Unit 3 topic</th><th>Questions</th><th>End-term papers</th></tr>
+<tr><td>Swarm intelligence: introduction</td><td>Q1–Q8</td><td>A Q2.2, B Q2(d)</td></tr>
+<tr><td>Key principles: self-organization, stigmergy</td><td>Q9–Q16</td><td>(part of A Q2.2)</td></tr>
+<tr><td>Natural and artificial examples</td><td>Q17–Q20</td><td>—</td></tr>
+<tr><td>Computational and real-time SI</td><td>Q21–Q23</td><td>—</td></tr>
+<tr><td>Ant System — first ant-trail combinatorial algorithm</td><td>Q24–Q33</td><td>—</td></tr>
+<tr><td>Travelling Salesman Problem</td><td>Q34–Q37</td><td>—</td></tr>
+<tr><td>Ant Colony Optimization</td><td>Q38–Q46</td><td>A Q1.3, B Q1(d)</td></tr>
+<tr><td>Ant-based algorithms (ABC, AntNet) for telecom routing</td><td>Q47–Q53</td><td>—</td></tr>
+<tr><td>PSO (not in CDD wording, asked in end-terms)</td><td>Q54–Q60</td><td>A Q2.2, B Q5(c)</td></tr>
+<tr><td>Comparison ACO / PSO / GA</td><td>Q61</td><td>—</td></tr>
+</table>
+
+<footer>
+Full explanations and figures: <a href="unit-3-swarm-intelligence.html">Unit 3 notes</a>. Full-length end-term answers: <a href="pyq-end-term-questions.html">End-term PYQs</a>. Tested programs: <a href="exam-programs.html">Exam programs</a>.<br>
+Stuck? Ask Claude: "give me 5 fresh ACO probability numericals", or "quiz me on AntNet vs ABC".
+</footer>
+</main>
+<script src="../assets/qa.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/diagrams.js"></script>
+</body>
+</html>

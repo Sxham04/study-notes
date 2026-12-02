@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 1 Notes — Fuzzy Logic &amp; Neural Network</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Fuzzy Logic &amp; Neural Network · CSN441 · Unit 1 (Mid-term syllabus)</div>
+  <h1>Introduction to Soft Computing</h1>
+  <p class="src">Source: course slides <i>Unit 1 Introduction.pptx</i> (figures are from the slides). Next: <a href="unit-2-fuzzy-logic.html">Unit 2 — Fuzzy Logic</a> · <a href="unit-3-neural-networks.html">Unit 3 — Neural Networks</a> · <a href="pyq-mid-questions.html">PYQ sheet</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#comp">Concept of computing</a></li>
+  <li><a href="#hard">Hard computing</a></li>
+  <li><a href="#soft">Soft computing</a></li>
+  <li><a href="#how">How soft computing works (3 analogies)</a></li>
+  <li><a href="#cmp">Hard vs soft computing</a></li>
+  <li><a href="#app">Applications</a></li>
+  <li><a href="#hyb">Hybrid computing</a></li>
+  <li><a href="#fz">Fuzzy computing</a></li>
+  <li><a href="#nc">Neural computing</a></li>
+  <li><a href="#fnn">Fuzzy logic vs neural networks</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="comp">1. Concept of computing</h2>
+<div class="def"><b>Computing system:</b> an organized combination of hardware, software, data, procedures and users that work together to process data into meaningful information. It takes input, processes it with predefined instructions (algorithms), stores data when needed, and produces output to solve problems or support decisions.</div>
+<figure><img src="../assets/img/u1/image4.png" alt="Concept of computing: input, processing, output" class="slideimg"><figcaption>Fig. 1 — Concept of computing (slides).</figcaption></figure>
+<p>Formally, computing is a mapping:</p>
+<div class="eq">y = f(x)</div>
+<ul>
+  <li><b>x</b> = input = <b>antecedent</b>; <b>y</b> = output = <b>consequent</b> (the control action).</li>
+  <li><b>f</b> = mapping function, also called a <b>formal method</b> or <b>algorithm</b> to solve the problem.</li>
+</ul>
+<figure class="flow" data-flow='["Antecedent x","input","Computing  y = f(x)","output","Consequent y (control action)"]'><figcaption>Fig. 2 — Basic of computing.</figcaption></figure>
+<h3>Important characteristics of (conventional) computing</h3>
+<ol>
+  <li>Should provide a <b>precise</b> solution.</li>
+  <li>Control action should be <b>unambiguous and accurate</b>.</li>
+  <li>Suitable for problems that are <b>easy to model mathematically</b>.</li>
+</ol>
+<p>Computing techniques are broadly classified into <b>hard computing</b> (exact inputs, precise outputs) and <b>soft computing</b> (approximate but intelligent solutions for problems with uncertainty, incomplete information and imprecision).</p>
+
+<!-- ============================================================ -->
+<h2 id="hard">2. Hard computing</h2>
+<div class="def"><b>Hard computing:</b> a computational methodology that uses exact algorithms, crisp logic and deterministic models to solve problems with high precision and accuracy. It is based on Boolean logic (0 or 1) — every statement is either true or false — follows strict rules, and cannot tolerate uncertainty or ambiguity.</div>
+<p><b>L. A. Zadeh</b> (1996) introduced the term. According to Zadeh, computing is <i>hard computing</i> if:</p>
+<ol>
+  <li>a <b>precise result</b> is guaranteed;</li>
+  <li>the <b>control action is unambiguous</b>;</li>
+  <li>the control action is <b>formally defined</b> (by a mathematical model or algorithm).</li>
+</ol>
+<h3>Characteristics of hard computing</h3>
+<table>
+<tr><th>Characteristic</th><th>Meaning</th></tr>
+<tr><td>Precise input required</td><td>Needs complete and accurate data</td></tr>
+<tr><td>Deterministic</td><td>Same input always gives the same output</td></tr>
+<tr><td>Binary logic</td><td>Boolean values only, no intermediate value</td></tr>
+<tr><td>Exact solution</td><td>Always gives the optimal/exact answer</td></tr>
+<tr><td>Needs mathematical model</td><td>Problem must be written as equations</td></tr>
+<tr><td>No learning ability</td><td>Does not improve automatically</td></tr>
+<tr><td>Error intolerance</td><td>Cannot handle missing, noisy or uncertain data</td></tr>
+</table>
+<p><b>Examples:</b> numerical problems (roots of polynomials, integration), searching and sorting, computational geometry (shortest tour in a graph, closest pair of points).</p>
+
+<!-- ============================================================ -->
+<h2 id="soft">3. Soft computing</h2>
+<p>The term <b>soft computing</b> was proposed by <b>Lotfi A. Zadeh</b>, the inventor of fuzzy logic.</p>
+<div class="def"><b>Soft computing (Zadeh):</b> a collection of methodologies that aim to exploit the <b>tolerance for imprecision and uncertainty</b> to achieve <b>tractability, robustness and low solution cost</b>. Its principal constituents are <b>fuzzy logic, neurocomputing and probabilistic reasoning</b>. The role model for soft computing is the <b>human mind</b>.</div>
+<div class="tip">Learn this definition word-for-word. "Goals of soft computing" = the three things it achieves: tractability, robustness, low solution cost (plus human-like decisions under uncertainty).</div>
+<h3>Components (techniques) of soft computing</h3>
+<table>
+<tr><th>Component</th><th>What it does</th><th>Inspired by</th><th>Example</th></tr>
+<tr><td>Fuzzy logic (FL)</td><td>Handles vague, linguistic information ("hot", "warm", "cold")</td><td>Human reasoning</td><td>Robot movement, AC control</td></tr>
+<tr><td>Artificial neural networks (ANN)</td><td>Learns from examples, recognizes patterns</td><td>Human brain / nervous system</td><td>Handwritten character recognition</td></tr>
+<tr><td>Genetic algorithms (GA) / evolutionary computing</td><td>Finds near-optimal solutions</td><td>Natural evolution</td><td>Money allocation problem</td></tr>
+<tr><td>Probabilistic reasoning</td><td>Decisions under uncertainty using probability</td><td>Chance / statistics</td><td>Medical risk, spam filtering</td></tr>
+</table>
+<h3>Characteristics of soft computing</h3>
+<ol>
+  <li>Does <b>not require a mathematical model</b> of the problem.</li>
+  <li>May <b>not yield a precise solution</b> (approximate answers).</li>
+  <li>Algorithms are <b>adaptive</b> — they adjust to a changing (dynamic) environment.</li>
+  <li>Uses <b>biologically inspired</b> methods: genetics, evolution, ants' behaviour, particle swarming, human nervous system.</li>
+  <li>Tolerant of imprecision, uncertainty, partial truth and noisy data; allows parallel computation.</li>
+</ol>
+<h3>Example — air-conditioner control</h3>
+<div class="two">
+<div><b>Hard computing</b><pre>if temperature ≥ 30 °C → AC ON
+else                   → AC OFF</pre></div>
+<div><b>Soft computing (fuzzy)</b><pre>slightly hot → low cooling
+hot          → medium cooling
+very hot     → maximum cooling</pre></div>
+</div>
+<p>The fuzzy version gives smoother, more human-like control.</p>
+<h3>Examples of soft computing (slides)</h3>
+<div class="two">
+<figure><img src="../assets/img/u1/image5.png" alt="Handwritten character recognition" class="slideimg"><figcaption>Fig. 3(a) — Handwritten character recognition (ANN).</figcaption></figure>
+<figure><img src="../assets/img/u1/image6.png" alt="Money allocation problem" class="slideimg"><figcaption>Fig. 3(b) — Money allocation problem (evolutionary computing).</figcaption></figure>
+</div>
+<figure><img src="../assets/img/u1/image7.png" alt="Robot movement" class="slideimg"><figcaption>Fig. 3(c) — Robot movement (fuzzy logic).</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="how">4. How soft computing works — three analogies</h2>
+<table>
+<tr><th>Natural process</th><th>Steps</th><th>Technique</th></tr>
+<tr><td>How a <b>student learns</b> from a teacher</td><td>Teacher asks questions and gives answers → then hints and asks the student to judge answers → student stores the topic in memory → solves new problems from that knowledge</td><td><b>ANN</b> (how the brain learns)</td></tr>
+<tr><td>How the <b>world selects the best</b></td><td>Start with a random population → reproduce the next generation → rank and select superior individuals. Population ≡ solutions; selecting superior ones ≡ exploring the optimal solution</td><td><b>Genetic algorithm</b></td></tr>
+<tr><td>How a <b>doctor treats</b> a patient</td><td>Asks about suffering → finds symptoms → prescribes tests/medicines. Symptoms are correlated with diseases <i>with uncertainty</i>; prescription is fuzzy</td><td><b>Fuzzy logic</b></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="cmp">5. Hard computing vs soft computing</h2>
+<table>
+<tr><th>#</th><th>Hard computing</th><th>Soft computing</th></tr>
+<tr><td>1</td><td>Needs a precisely stated analytical model and often a lot of computation time</td><td>Tolerant of imprecision, uncertainty, partial truth and approximation</td></tr>
+<tr><td>2</td><td>Based on binary logic, crisp systems, numerical analysis, crisp software</td><td>Based on fuzzy logic, neural nets, probabilistic reasoning</td></tr>
+<tr><td>3</td><td>Precision and categoricity</td><td>Approximation and dispositionality</td></tr>
+<tr><td>4</td><td>Deterministic</td><td>Incorporates stochasticity</td></tr>
+<tr><td>5</td><td>Requires exact input data</td><td>Handles ambiguous and noisy data</td></tr>
+<tr><td>6</td><td>Strictly sequential</td><td>Allows parallel computation</td></tr>
+<tr><td>7</td><td>Produces precise answers</td><td>Yields approximate answers</td></tr>
+<tr><td>8</td><td>No learning; fixed program</td><td>Adaptive; can learn (ANN, GA)</td></tr>
+<tr><td>Ex.</td><td>Sorting, searching, roots of polynomial</td><td>Face recognition, washing-machine control</td></tr>
+</table>
+<div class="tip">For a 5-mark "compare" question write 5–6 rows of this table plus the AC example. Row 8 is a standard textbook point not on the slide table, but follows from slides 13 and 16.</div>
+
+<!-- ============================================================ -->
+<h2 id="app">6. Applications of soft computing</h2>
+<table>
+<tr><th>Area</th><th>Examples</th></tr>
+<tr><td>Artificial intelligence</td><td>Intelligent virtual assistants, speech recognition</td></tr>
+<tr><td>Pattern recognition</td><td>Handwriting recognition, face recognition</td></tr>
+<tr><td>Image processing &amp; computer vision</td><td>Traffic monitoring, satellite image processing</td></tr>
+<tr><td>Medical diagnosis &amp; healthcare</td><td>Disease diagnosis, cancer detection</td></tr>
+<tr><td>Robotics</td><td>Path planning, human–robot interaction</td></tr>
+<tr><td>Control systems</td><td>Air conditioners, washing machines</td></tr>
+</table>
+<p><b>Advantages</b> (asked with applications): works without an exact model, handles noisy/incomplete data, learns and adapts, low cost, robust, human-like decisions, parallel.</p>
+
+<!-- ============================================================ -->
+<h2 id="hyb">7. Hybrid computing</h2>
+<div class="def"><b>Hybrid computing:</b> a combination of conventional <b>hard computing</b> and emerging <b>soft computing</b>. The part of the problem that can be modelled exactly is solved by hard computing; the uncertain part by soft computing.</div>
+<div class="two">
+<figure><img src="../assets/img/u1/image8.png" alt="Concept of hybrid computing" class="slideimg"><figcaption>Fig. 4 — Concept of hybrid computing.</figcaption></figure>
+<figure><img src="../assets/img/u1/image9.png" alt="Process of hybrid computing" class="slideimg"><figcaption>Fig. 5 — Process of hybrid computing.</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="fz">8. Fuzzy computing</h2>
+<div class="def"><b>Fuzzy computing:</b> a computing technique that processes imprecise or uncertain information using fuzzy sets and fuzzy logic, so computers can make decisions similar to humans. Based on fuzzy logic, introduced by <b>Lotfi A. Zadeh in 1965</b>. Instead of only 0 (false) and 1 (true), it allows values <b>between 0 and 1</b> to represent <b>partial truth</b>.</div>
+<table>
+<tr><th>Temperature = 35 °C</th><th>Result</th></tr>
+<tr><td>Traditional logic</td><td>Hot = True (1)</td></tr>
+<tr><td>Fuzzy logic</td><td>Hot = 0.8, Warm = 0.5, Very hot = 0.2</td></tr>
+</table>
+<p>The same temperature belongs to several categories with different degrees.</p>
+<figure><img src="../assets/img/u1/image10.png" alt="Fuzzy computing" class="slideimg"><figcaption>Fig. 6 — Fuzzy computing. (The degrees printed on this slide figure do not match its own curves; use the text example above for numbers.)</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="nc">9. Neural computing</h2>
+<div class="def"><b>Neural computing:</b> a computing approach that uses <b>artificial neural networks (ANNs)</b>, inspired by the structure and function of biological neural networks (the human brain). Its objective is to imitate the brain's natural information processing and learning ability.</div>
+<blockquote>"A neural network is a computing system made up of a number of simple, highly interconnected processing elements, which process information by their dynamic state response to external inputs." — Dr. Robert Hecht-Nielsen, inventor of one of the first neurocomputers</blockquote>
+<p>Instead of following predefined rules, it <b>learns from examples</b> and stores knowledge as patterns (weights). After training it recognizes similar patterns and predicts outputs for new inputs.</p>
+<figure><img src="../assets/img/u1/image11.png" alt="Neural computing" class="slideimg"><figcaption>Fig. 7 — Neural computing.</figcaption></figure>
+<div class="two">
+<div><h3>Characteristics</h3>
+<ul>
+  <li>Inspired by the human brain; uses ANNs</li>
+  <li>Learns from examples, not explicit programming</li>
+  <li>Parallel processing by interconnected neurons</li>
+  <li>Knowledge stored as <b>connection weights</b></li>
+  <li>Recognizes incomplete or noisy data</li>
+  <li>Suits complex real-world problems</li>
+</ul></div>
+<div><h3>Working (5 steps)</h3>
+<ol class="steps">
+  <li><b>Input pattern</b> — data given to the network</li>
+  <li><b>Training</b> — weights between neurons adjusted</li>
+  <li><b>Pattern storage</b> — knowledge kept as learned patterns</li>
+  <li><b>Recognition</b> — new input compared with stored patterns</li>
+  <li><b>Prediction</b> — most suitable output produced</li>
+</ol></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="fnn">10. Fuzzy logic vs neural networks</h2>
+<p class="src">Asked in end-term papers ("distinguish neural networks and fuzzy logic with examples"). Built from the slide characteristics of each.</p>
+<table>
+<tr><th>Point</th><th>Fuzzy logic</th><th>Neural network</th></tr>
+<tr><td>Inspired by</td><td>Human reasoning (approximate, linguistic)</td><td>Human brain (neurons)</td></tr>
+<tr><td>Knowledge</td><td>Given by experts as IF–THEN rules</td><td>Learned from data, stored in weights</td></tr>
+<tr><td>Learning</td><td>No learning by itself</td><td>Learns from examples</td></tr>
+<tr><td>Transparency</td><td>Rules are readable (white box)</td><td>Hard to interpret (black box)</td></tr>
+<tr><td>Data needed</td><td>Little data, needs expert knowledge</td><td>Large training data</td></tr>
+<tr><td>Example</td><td>Washing machine, AC, robot movement</td><td>Handwriting, face recognition</td></tr>
+</table>
+
+<footer>
+Go deeper: NPTEL <i>Introduction to Soft Computing</i>, Prof. Debasis Samanta, IIT Kharagpur — week 1 lectures (<a href="https://onlinecourses.nptel.ac.in/noc25_cs48/preview">course page</a>). This unit's slides follow his introduction closely.<br>
+Stuck? Ask Claude: "quiz me on hard vs soft computing", or "mark my 5-mark answer on components of soft computing".
+</footer>
+</main>
+<script src="../assets/diagrams.js"></script>
+</body>
+</html>

@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 2 Notes — Evolutionary Computing</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html" aria-current="page">Unit 2</a> <a href="unit-3-swarm-intelligence.html">Unit 3</a> <a href="unit-4-multimodal-and-moea.html">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
+<header class="unit">
+  <div class="kicker">Evolutionary Computing · CSN442 · Unit 2 (End-term syllabus)</div>
+  <h1>Genetic Algorithms, Evolution Strategies &amp; Genetic Programming</h1>
+  <p class="src">Sources: course slides <i>notes_teacher/Unit II- GA cylce.pptx</i> and <i>Practice numericals (1).pptx</i> (figures marked "slides" are from them) + Eiben &amp; Smith, <i>Introduction to Evolutionary Computing</i>, 2nd ed. (the slides do not cover SGA/MGA, steady-state GA, evolution strategies or genetic programming — those sections follow the textbook) + DIT PYQs. Prev: <a href="unit-1-optimization-and-ea-basics.html">Unit 1 — Optimization &amp; EA basics</a> · Next: <a href="unit-3-swarm-intelligence.html">Unit 3 — Swarm intelligence</a> · Practice: <a href="pyq-end-term-questions.html">PYQ sheet</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#intro">Genetic algorithm — introduction</a></li>
+  <li><a href="#terms">GA terminology, genotype &amp; phenotype</a></li>
+  <li><a href="#cycle">The GA cycle (life cycle) &amp; population</a></li>
+  <li><a href="#rep">Representation of individuals</a></li>
+  <li><a href="#fit">Fitness evaluation</a></li>
+  <li><a href="#psel">Parent selection (RWS, rank, tournament, SUS, …)</a></li>
+  <li><a href="#xover">Recombination (crossover)</a></li>
+  <li><a href="#mut">Mutation; crossover vs mutation</a></li>
+  <li><a href="#popm">Population models</a></li>
+  <li><a href="#ssel">Survivor selection: age-based &amp; fitness-based</a></li>
+  <li><a href="#stop">Termination condition</a></li>
+  <li><a href="#variants">GA variants: SGA, steady-state GA, messy GA</a></li>
+  <li><a href="#practice">Professor's practice numericals (solved)</a></li>
+  <li><a href="#es">Evolution strategies</a></li>
+  <li><a href="#apps">Example applications</a></li>
+  <li><a href="#code">Program: simple GA</a></li>
+  <li><a href="#gp">Genetic programming — introduction &amp; representation</a></li>
+  <li><a href="#gpops">GP: mutation, recombination, selection</a></li>
+  <li><a href="#gpinit">GP: initialisation</a></li>
+  <li><a href="#bloat">Bloat in GP</a></li>
+  <li><a href="#phys">Problems involving "physical" environments</a></li>
+  <li><a href="#gpapps">GP applications &amp; working of tree-based GP</a></li>
+  <li><a href="#gavsgp">GA vs GP</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="intro">1. Genetic algorithm — introduction</h2>
+<div class="def"><b>Genetic algorithm (slides):</b> a <b>population-based probabilistic search and optimization technique</b>, which works based on the mechanisms of <b>natural genetics and natural evolution</b>. It is an adaptive heuristic search algorithm inspired by <b>Darwin's theory of evolution</b> — "survival of the fittest" — and belongs to the family of evolutionary algorithms.</div>
+<p>Instead of solving a problem directly, a GA keeps a <b>population of candidate solutions</b> (individuals / chromosomes) and evolves it over generations with biologically inspired operators — <b>selection, recombination (crossover) and mutation</b> — so the population converges toward better solutions. It finds optimal or near-optimal solutions to problems that would otherwise "take a lifetime to solve".</p>
+<ul>
+  <li><b>History:</b> introduced by <b>Prof. John Holland</b> (University of Michigan, USA) in the 1960s; his book <i>Adaptation in Natural and Artificial Systems</i> (1975) is the first full account. Popularised by D. E. Goldberg (1989).</li>
+  <li><b>Two biological foundations:</b> <b>Genetics</b> — Gregor Johann Mendel (1865) and <b>Evolution</b> — Charles Darwin.</li>
+</ul>
+<div class="warn">The slide gives "Charles Darwin (1875)". Darwin's <i>On the Origin of Species</i> was published in <b>1859</b> — write 1859 in the exam.</div>
+<h3>Four premises of natural selection (slides)</h3>
+<table>
+<tr><th>#</th><th>Premise</th><th>Meaning</th><th>GA counterpart</th></tr>
+<tr><td>1</td><td>Information propagation</td><td>An offspring has many characteristics of its parents</td><td><b>Heredity</b> → crossover</td></tr>
+<tr><td>2</td><td>Population diversity</td><td>Characteristics vary in the next generation</td><td><b>Diversity</b> → mutation</td></tr>
+<tr><td>3</td><td>Survival for existence</td><td>Only a small percentage of offspring survive to adulthood</td><td><b>Selection</b></td></tr>
+<tr><td>4</td><td>Survival of the best</td><td>Which offspring survive depends on inherited characteristics</td><td><b>Ranking</b> by fitness</td></tr>
+</table>
+<h3>Why GA? (motivation, slides)</h3>
+<ol>
+  <li>Works where the search space is <b>huge, non-linear, or has no known gradient</b> (unlike calculus-based optimization).</li>
+  <li>Does not get stuck as easily in <b>local optima</b> (unlike hill climbing) because it searches <b>many points in parallel</b>.</li>
+  <li>Needs only a <b>fitness function</b> — no derivatives, no exact mathematical model.</li>
+</ol>
+<p>A GA needs four components (slides): (1) a way of <b>coding solutions as chromosomes</b>; (2) an <b>evaluation (fitness) function</b> that rates each chromosome; (3) <b>operators</b> applied to parents when they reproduce — mutation and crossover; (4) a <b>selection</b> mechanism (plus parameter settings: population size, p<sub>c</sub>, p<sub>m</sub>, stopping rule).</p>
+<p>The slides' list of nature-inspired algorithms: genetics &amp; evolution → GA; ant colony → ACO; human nervous system → ANN; annealing → simulated annealing; swarming particles → PSO; human reasoning → fuzzy logic.</p>
+
+<!-- ============================================================ -->
+<h2 id="terms">2. GA terminology, genotype &amp; phenotype</h2>
+<figure><img src="../assets/img/u2/image10.png" alt="Population as a grid of chromosomes; one chromosome, one gene, one allele" class="slideimg"><figcaption>Fig. 1 — Population, chromosome, gene and allele (slides).</figcaption></figure>
+<table>
+<tr><th>Term</th><th>Definition (slides)</th><th>Example (5-bit string)</th></tr>
+<tr><td><b>Population</b></td><td>A subset of all possible (encoded) solutions to the problem — a set of candidate solutions</td><td>{01101, 11000, 01000, 10011}</td></tr>
+<tr><td><b>Chromosome</b></td><td>One such solution to the problem (one individual)</td><td>01101</td></tr>
+<tr><td><b>Gene</b></td><td>One element position of a chromosome</td><td>the 3rd position</td></tr>
+<tr><td><b>Allele</b></td><td>The value a gene takes for a particular chromosome</td><td>1</td></tr>
+<tr><td><b>Genotype</b></td><td>The population in the <b>computation space</b> — solutions represented so a computer can easily manipulate them</td><td>bit string 01101</td></tr>
+<tr><td><b>Phenotype</b></td><td>The population in the <b>actual real-world solution space</b></td><td>x = 13</td></tr>
+<tr><td><b>Encoding / decoding</b></td><td>Encoding: phenotype → genotype. Decoding: genotype → phenotype. Decoding must be <b>fast</b> because it runs at every fitness calculation</td><td>13 ↔ 01101</td></tr>
+<tr><td><b>Fitness function</b></td><td>Determines an individual's fitness — its ability to compete with others. Evaluated every generation; may equal the objective function or differ from it</td><td>f(x) = x²</td></tr>
+<tr><td><b>Genetic operators</b></td><td>Change the genetic composition of the next generation: selection, crossover, mutation</td><td>—</td></tr>
+</table>
+<figure><img src="../assets/img/u2/image11.png" alt="Phenotype space mapped to genotype space by encoding and back by decoding" class="slideimg"><figcaption>Fig. 2 — Genotype and phenotype spaces linked by encoding and decoding (slides).</figcaption></figure>
+<h3 class="sub">Example — 0/1 knapsack (slides)</h3>
+<p>Phenotype = the list of item numbers to pick, e.g. {1, 3, 4}. Genotype = a binary string of length n: <code>10110</code> means items 1, 3 and 4 are picked. Here the two spaces are different, so a decoder is needed.</p>
+<div class="warn">Slide 17 says "a 0 at position x represents that the x-th item is picked while a 1 represents the reverse". That is backwards — slide 24 (and every textbook) uses <b>1 = item selected, 0 = not selected</b>.</div>
+<div class="tip">"Explain the principle &amp; working of genotype and phenotype" (End-term 2024-25 Q2.3(a), 6 marks; Mid 2025 Q2.2 "analyse the operation of genotype"): define both, draw Fig. 2, give the knapsack and x = 13 ↔ 01101 examples, and end with "selection acts on the phenotype (fitness), variation operators act on the genotype".</div>
+
+<!-- ============================================================ -->
+<h2 id="cycle">3. The GA cycle (life cycle) &amp; population</h2>
+<div class="two">
+<div>
+<h3>The GA cycle (slides)</h3>
+<ol class="steps">
+  <li><b>Initialize population</b> — random candidate solutions</li>
+  <li><b>Evaluate fitness</b> of each individual</li>
+  <li><b>Repeat until stopping condition:</b>
+    <ol type="a">
+      <li>Select parents (fitter → more likely chosen)</li>
+      <li>Recombine (crossover) parents → offspring</li>
+      <li>Mutate offspring (small random changes)</li>
+      <li>Evaluate fitness of offspring</li>
+      <li>Form new generation (replace / merge)</li>
+    </ol></li>
+  <li><b>Return the best</b> individual found</li>
+</ol>
+</div>
+<figure><img src="../assets/img/u2/image12.jpg" alt="GA flowchart: initialization, fitness, crossover, mutation, survivor selection, loop until termination" class="slideimg"><figcaption>Fig. 3 — Basic structure of a GA (slides).</figcaption></figure>
+</div>
+<h3 class="sub">Pseudocode (write this in a 15-mark answer)</h3>
+<pre>BEGIN
+  INITIALISE population P(0) with μ random chromosomes;  t ← 0
+  EVALUATE each chromosome in P(0)
+  REPEAT UNTIL (termination condition is satisfied) DO
+    1 SELECT parents from P(t)               (roulette / tournament / rank)
+    2 RECOMBINE pairs of parents with prob. pc → offspring
+    3 MUTATE offspring with prob. pm per gene
+    4 EVALUATE offspring
+    5 SELECT survivors → P(t+1);  t ← t + 1  (replacement, elitism)
+  OD
+  RETURN best chromosome found
+END</pre>
+<figure class="flow" data-flow='["Population","fitness","Selection","mating pool","Crossover","","Mutation","","Replacement","stop?","Best"]'><figcaption>Fig. 4 — One generation (slides: Fitness → Selection → Crossover → Mutation → Replacement → Stop?).</figcaption></figure>
+<figure><img src="../assets/img/u2/image9.png" alt="Biological process: population, mating pool, mate selection, mating, offspring, new population" class="slideimg"><figcaption>Fig. 5 — The biological process GA imitates (slides).</figcaption></figure>
+<h3>Population in GA</h3>
+<div class="def"><b>Population:</b> the set of chromosomes (candidate solutions) the GA works on in one generation. Its size μ is usually kept constant across generations.</div>
+<ul>
+  <li><b>Initialisation:</b> <i>random</i> (most common — gives diversity) or <i>heuristic</i> (seed some known good solutions; seed only a few, otherwise diversity is lost).</li>
+  <li><b>Size:</b> too small → low diversity, premature convergence; too large → slow (more fitness evaluations per generation). Typical μ = 20–100 for simple problems.</li>
+  <li><b>Diversity</b> of the population is the GA's "raw material": once all chromosomes are copies of each other, crossover produces nothing new — only mutation can.</li>
+  <li><b>Models:</b> generational (whole population replaced each generation) or steady-state (one or two replaced at a time) — see <a href="#popm">§9</a>.</li>
+</ul>
+<div class="tip">"Define evolutionary computing. Demonstrate the operation of the population in GA" (End-term 2024-25 Q1.1, 8 marks); "Illustrate population in genetic algorithm" (M.Tech mid 2023-24 Q1(b)). Draw Fig. 1, explain initialisation, size, diversity and the generational/steady-state models, then show one generation of the x² example in <a href="#fit">§5</a>.</div>
+
+<!-- ============================================================ -->
+<h2 id="rep">4. Representation of individuals</h2>
+<div class="def"><b>Representation (encoding):</b> how a candidate solution is stored as a chromosome. Choosing it is often the <b>most important design decision</b> in a GA, because crossover and mutation are defined on top of it. <i>Rule of thumb (slides):</i> pick the representation that maps most naturally onto the problem, then design operators that always produce valid individuals.</div>
+<table>
+<tr><th>Representation</th><th>Gene stores</th><th>Example chromosome</th><th>Use case</th><th>Operators</th></tr>
+<tr><td><b>Binary</b> (Holland)</td><td>a bit 0/1</td><td><code>10110</code> → knapsack items 1, 3, 4</td><td>knapsack, feature selection, any number encoded in bits</td><td>bit-flip; 1-point, n-point, uniform crossover</td></tr>
+<tr><td><b>Integer</b></td><td>an integer from a set</td><td><code>[2, 4, 1, 3]</code> → course i in time slot g<sub>i</sub></td><td>timetabling, assignment</td><td>random resetting, creep</td></tr>
+<tr><td><b>Real-valued</b> (floating point)</td><td>a real number</td><td><code>[2.31, −5.67, 0.98, 3.14]</code>; PID: [K<sub>p</sub>, K<sub>i</sub>, K<sub>d</sub>]</td><td>continuous optimization, NN weights, engineering design</td><td>uniform / Gaussian mutation, arithmetic crossover</td></tr>
+<tr><td><b>Permutation</b></td><td>a position in an ordering (no repeats)</td><td><code>[3, 1, 4, 2, 5]</code></td><td>TSP, job-shop scheduling, vehicle routing</td><td>swap / insert / scramble / inversion; OX, PMX, CX</td></tr>
+<tr><td><b>Tree</b></td><td>a node of an expression/program</td><td><code>x + (y × 2)</code></td><td>genetic programming</td><td>subtree mutation and crossover</td></tr>
+</table>
+<h3 class="sub">Binary representation — encoding a real number</h3>
+<p>A real x ∈ [a, b] coded with L bits: decode the bits to an integer k, then <span class="eq" style="display:inline;padding:.1em .4em">x = a + k·(b − a)/(2<sup>L</sup> − 1)</span>. Precision = (b − a)/(2<sup>L</sup> − 1), so longer strings → finer precision. <b>Gray coding</b> is often preferred: neighbouring integers differ in one bit (binary 0111 → 1000 changes 4 bits; Gray changes 1), so a small mutation gives a small change in x.</p>
+<h3 class="sub">Binary vs real-valued genotype (M.Tech mid 2023-24 Q1(d))</h3>
+<table>
+<tr><th>Point</th><th>Binary</th><th>Real-valued</th></tr>
+<tr><td>Gene</td><td>0 / 1</td><td>a floating-point number</td></tr>
+<tr><td>Precision</td><td>limited by string length</td><td>machine precision</td></tr>
+<tr><td>Decoding</td><td>needed (bits → number)</td><td>none (genotype = phenotype)</td></tr>
+<tr><td>Example (x = 5.75 in [0, 10])</td><td>8 bits: k = 147 → x ≈ 5.765</td><td>[5.75]</td></tr>
+</table>
+<h3 class="sub">Why permutations need special operators (slides)</h3>
+<p>For a 6-city TSP, <code>[3, 1, 4, 6, 2, 5]</code> means visit 3 → 1 → 4 → 6 → 2 → 5 → back to 3; every city must appear exactly once. A naive one-point crossover of [1 2 3 4 5] and [5 4 3 2 1] after position 2 gives <code>[1, 2, 3, 2, 1]</code> — cities 4 and 5 missing, 1 and 2 duplicated → <b>invalid tour</b>. Hence OX, PMX, CX (<a href="#perm">§7.6</a>) and swap/insert/scramble/inversion mutation.</p>
+
+<!-- ============================================================ -->
+<h2 id="fit">5. Fitness evaluation</h2>
+<div class="def"><b>Fitness:</b> tells the GA how good each candidate is. There is no single fitness formula; it is designed from the problem's objective and constraints. <b>Objective value</b> = actual cost, profit, distance or error; <b>fitness value</b> = the value the GA uses to compare and select individuals.</div>
+<p>Fitness is evaluated after initialisation and again for every new offspring, using exactly the same function.</p>
+<table>
+<tr><th>#</th><th>Technique (slides)</th><th>Formula</th><th>Slide example</th></tr>
+<tr><td>1</td><td><b>Direct</b> (maximise, all values ≥ 0, no constraints)</td><td>F(x) = f(x)</td><td>OneMax: 10110 → 3, <b>11101 → 4 (best)</b>, 01001 → 2, 00011 → 2</td></tr>
+<tr><td>2a</td><td><b>Reciprocal</b> (minimisation)</td><td>F(x) = 1 / (1 + f(x)) — the 1 prevents division by zero</td><td>TSP routes 20, 25, 40 km → F = 0.0476, 0.0385, 0.0244: shortest route A fittest</td></tr>
+<tr><td>2b</td><td><b>Subtract from a constant</b></td><td>F = C<sub>max</sub> − objective</td><td>C<sub>max</sub> = 500, route 120 → F = 380</td></tr>
+<tr><td>3</td><td><b>Penalty function</b> (constraints)</td><td>F = objective − λ × violation</td><td>knapsack C = 7: A (w 9, profit 155) → 155 − 50·2 = 55; B (w 7, profit 115) → 115. <b>B preferred</b> — A violates capacity</td></tr>
+<tr><td>4</td><td><b>Weighted sum</b> (several goals)</td><td>F = w<sub>1</sub>f<sub>1</sub> + w<sub>2</sub>f<sub>2</sub> + …</td><td>timetable P = 100T + 80R + 50S + 5U; T=1, R=0, S=2, U=3 → P = 215, F = 1/(1+215) = 0.00463</td></tr>
+<tr><td>5</td><td><b>Normalised</b></td><td>F′<sub>i</sub> = (F<sub>i</sub> − F<sub>min</sub>) / (F<sub>max</sub> − F<sub>min</sub>) ∈ [0, 1]</td><td>—</td></tr>
+<tr><td>6</td><td><b>Rank-based</b></td><td>fitness by rank, not magnitude</td><td>576, 484, 81, 9 → assigned 10, 7, 4, 1</td></tr>
+</table>
+<p>Hard constraints (teacher or room clash) get larger penalty weights than soft preferences. The weights in a weighted sum are a modelling choice, not something the GA decides. Rank-based fitness stops one extremely strong individual from dominating parent selection.</p>
+<h3 class="sub">Numerical (slides): binary encoding and fitness — maximise f(x) = x², x ∈ [0, 31], 5 bits</h3>
+<table class="mono">
+<tr><th>Chromosome</th><th>Decoding</th><th class="c">x</th><th class="c">f(x) = x²</th></tr>
+<tr><td>00101</td><td>4 + 1</td><td class="c">5</td><td class="c">25</td></tr>
+<tr><td>10110</td><td>16 + 4 + 2</td><td class="c">22</td><td class="c">484</td></tr>
+<tr><td>01111</td><td>8 + 4 + 2 + 1</td><td class="c">15</td><td class="c">225</td></tr>
+<tr><td><b>11000</b></td><td>16 + 8</td><td class="c">24</td><td class="c"><b>576</b></td></tr>
+</table>
+<p>Best chromosome: <b>11000</b> (x = 24, f = 576).</p>
+<div class="tip">"Discuss the action of the fitness function" (Mid 2023-24 Q2(b)): definition, objective vs fitness, three of the six techniques with their small examples, and why fitness drives selection.</div>
+
+<!-- ============================================================ -->
+<h2 id="psel">6. Parent selection</h2>
+<div class="def"><b>Parent selection:</b> the process of selecting parents which mate and recombine to create offspring for the next generation. Fitter individuals should get a higher chance — but not so dominant that diversity collapses.</div>
+<ul>
+  <li>Selection happens at two stages: <b>parent selection</b> (who reproduces) and <b>survivor selection</b> (who enters the next generation, <a href="#ssel">§10</a>).</li>
+  <li><b>Premature convergence:</b> one extremely fit solution takes over the whole population in a few generations; all solutions crowd together, diversity is lost and the GA stalls. It is undesirable.</li>
+  <li><b>Selection pressure:</b> how strongly fitness decides who becomes a parent. High pressure → fast convergence, risk of premature convergence; low pressure → slow, random-like search.</li>
+  <li>Selection is <b>probabilistic</b>: the fittest individual can be missed; it only has a larger chance.</li>
+</ul>
+<div class="warn">Slide 16 lists "Roulette wheel selection, <i>Event</i> selection, Rank-<i>grounded</i> selection" — read these as <b>tournament</b> selection and <b>rank-based</b> selection.</div>
+
+<h3>6.1 Roulette wheel selection (fitness-proportionate selection, FPS)</h3>
+<div class="eq">p<sub>i</sub> = f<sub>i</sub> / Σ<sub>j</sub> f<sub>j</sub></div>
+<p>Each individual gets a slice of a wheel proportional to its fitness; a fixed point is chosen on the circumference and the wheel is spun; the slice in front of the fixed point is the parent. Spin again for the next parent.</p>
+<ol class="steps">
+  <li>Calculate S = the sum of all fitnesses.</li>
+  <li>Generate a random number r between 0 and S (or 0 and 1 if you use probabilities).</li>
+  <li>Starting from the top of the population, keep adding fitnesses to a partial sum P while P &lt; r.</li>
+  <li>The individual for which P first exceeds r is chosen.</li>
+</ol>
+<div class="two">
+<figure><img src="../assets/img/u2/image20.png" alt="Roulette wheel with fixed point; D chosen" class="slideimg"><figcaption>Fig. 6 — Roulette wheel selection (slides).</figcaption></figure>
+<div>
+<h3 class="sub">Slide example (OneMax)</h3>
+<table class="mono">
+<tr><th>Chr.</th><th class="c">f</th><th class="c">p</th><th class="c">cumulative</th></tr>
+<tr><td>P1</td><td class="c">3</td><td class="c">0.273</td><td class="c">0.000–0.273</td></tr>
+<tr><td>P2</td><td class="c">4</td><td class="c">0.364</td><td class="c">0.273–0.636</td></tr>
+<tr><td>P3</td><td class="c">2</td><td class="c">0.182</td><td class="c">0.636–0.818</td></tr>
+<tr><td>P4</td><td class="c">2</td><td class="c">0.182</td><td class="c">0.818–1.000</td></tr>
+</table>
+<p>Total = 11. r = 0.50 falls in 0.273–0.636 → <b>P2</b> selected.</p>
+</div>
+</div>
+<h3 class="sub">Practice Q1 (slides): fitness 10, 20, 30, 40; r = 0.12, 0.35, 0.67, 0.91</h3>
+<table class="mono">
+<tr><th>Ind.</th><th class="c">f</th><th class="c">p = f/100</th><th class="c">cumulative interval</th><th>random numbers falling here</th></tr>
+<tr><td>P1</td><td class="c">10</td><td class="c">0.10</td><td class="c">[0.00, 0.10)</td><td>—</td></tr>
+<tr><td>P2</td><td class="c">20</td><td class="c">0.20</td><td class="c">[0.10, 0.30)</td><td>0.12</td></tr>
+<tr><td>P3</td><td class="c">30</td><td class="c">0.30</td><td class="c">[0.30, 0.60)</td><td>0.35</td></tr>
+<tr><td>P4</td><td class="c">40</td><td class="c">0.40</td><td class="c">[0.60, 1.00]</td><td>0.67, 0.91</td></tr>
+</table>
+<p>Selected parents: <b>P2, P3, P4, P4</b>. P4 is chosen twice — valid; the same individual may be selected many times.</p>
+<h3 class="sub">PYQ (M.Tech mid 2023-24 Q5(a)): RWS with A 8.4, B 3.3, C 1.6, D 4.5, E 5.3</h3>
+<div class="two">
+<div>
+<table class="mono">
+<tr><th>Chr.</th><th class="c">f</th><th class="c">p = f/23.1</th><th class="c">cumulative</th></tr>
+<tr><td>A</td><td class="c">8.4</td><td class="c">0.3636</td><td class="c">0.3636</td></tr>
+<tr><td>B</td><td class="c">3.3</td><td class="c">0.1429</td><td class="c">0.5065</td></tr>
+<tr><td>C</td><td class="c">1.6</td><td class="c">0.0693</td><td class="c">0.5758</td></tr>
+<tr><td>D</td><td class="c">4.5</td><td class="c">0.1948</td><td class="c">0.7706</td></tr>
+<tr><td>E</td><td class="c">5.3</td><td class="c">0.2294</td><td class="c">1.0000</td></tr>
+</table>
+<p>Assume five spins give r = 0.15, 0.42, 0.55, 0.78, 0.93 → <b>A, B, C, E, E</b>. A (36 %) is expected 5 × 0.3636 ≈ 1.8 times; C only 0.35 times.</p>
+</div>
+<figure><svg viewBox="0 -24 300 250" width="300" role="img" aria-label="Roulette wheel for A to E"><path d="M130,120 L130.0,20.0 A100,100 0 0 1 205.6,185.5 Z" fill="var(--key)" stroke="#fff" stroke-width="2"/><text x="190.0" y="96.6" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">A 36.4%</text><path d="M130,120 L205.6,185.5 A100,100 0 0 1 125.9,219.9 Z" fill="var(--accent)" stroke="#fff" stroke-width="2"/><text x="156.2" y="184.6" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">B 14.3%</text><path d="M130,120 L125.9,219.9 A100,100 0 0 1 84.2,208.9 Z" fill="#6a4c93" stroke="#fff" stroke-width="2"/><text x="111" y="200" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">C</text><path d="M130,120 L84.2,208.9 A100,100 0 0 1 30.8,107.1 Z" fill="#3d8b4f" stroke="#fff" stroke-width="2"/><text x="71.5" y="154.6" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">D 19.5%</text><path d="M130,120 L30.8,107.1 A100,100 0 0 1 130.0,20.0 Z" fill="#b08a2e" stroke="#fff" stroke-width="2"/><text x="86.4" y="74.4" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">E 22.9%</text><path d="M130,18 l-7,-14 h14 z" fill="var(--ink)"/><text x="144" y="14" font-size="12" fill="var(--ink)">fixed point</text></svg><figcaption>Fig. 7 — Wheel for the PYQ table (C = 6.9 %).</figcaption></figure>
+</div>
+<table>
+<tr><th>Advantages (slides)</th><th>Limitations</th></tr>
+<tr><td>Simple and widely used; better individuals get a greater chance; keeps some diversity (weak ones can still be picked)</td><td>One extremely fit individual dominates → premature convergence; fails with negative or near-zero fitness (needs scaling); when fitnesses are close (end of run) every slice is nearly equal → selection pressure lost; high sampling noise</td></tr>
+</table>
+<div class="tip">"Explain fitness proportionate selection" (End-term 2024-25 Q1.5) and "Explain the principle and working of RWS in the following case" (M.Tech mid Q5(a)): formula, four implementation steps, wheel diagram, the probability + cumulative table, chosen random numbers → selected parents, then advantages/limitations.</div>
+
+<h3>6.2 Rank-based selection</h3>
+<p>Every individual is <b>ranked</b> by fitness; selection probability depends on the <b>rank, not the raw fitness</b> value. With best = rank N and worst = rank 1 (linear ranking):</p>
+<div class="eq">p<sub>i</sub> = rank<sub>i</sub> / Σ rank = rank<sub>i</sub> / (N(N+1)/2)</div>
+<ul>
+  <li>Fixes the "dominance" problem of RWS: a super-fit individual only gets one rank's worth of advantage.</li>
+  <li>Works with <b>negative fitness</b> values.</li>
+  <li>Useful when fitness values are <b>very close</b> (end of a run): under RWS everybody then gets an almost equal slice and selection pressure is lost; ranks spread the probabilities out again.</li>
+</ul>
+<div class="warn">Slide 51 copies a sentence that reads as if rank selection itself causes "almost equal share of the pie … loss in selection pressure". That describes the <b>problem of FPS</b> when fitnesses are close; rank selection is the <b>cure</b> (see the PYQ below: FPS gives 0.14 to everybody, rank gives 0.04–0.25). Also: slide 50 ranks best = N, the slide table (Fig. 8) ranks best = 1. Either is fine — state your convention.</div>
+<figure><img src="../assets/img/u2/image23.png" alt="Table of chromosomes A to F with fitness values and ranks" class="slideimg"><figcaption>Fig. 8 — Ranking by fitness (slides; here rank 1 = best).</figcaption></figure>
+<h3 class="sub">PYQ (Mid 2024-25 Q3): rank selection on A 8.2, B 8.1, C 8.06, D 7.96, E 7.99, F 8.25, G 8.03</h3>
+<table class="mono">
+<tr><th>Chr.</th><th class="c">f</th><th class="c">rank (worst = 1)</th><th class="c">p<sub>rank</sub> = r/28</th><th class="c">p<sub>FPS</sub> = f/56.59</th></tr>
+<tr><td>A</td><td class="c">8.20</td><td class="c">6</td><td class="c">0.2143</td><td class="c">0.1449</td></tr>
+<tr><td>B</td><td class="c">8.10</td><td class="c">5</td><td class="c">0.1786</td><td class="c">0.1431</td></tr>
+<tr><td>C</td><td class="c">8.06</td><td class="c">4</td><td class="c">0.1429</td><td class="c">0.1424</td></tr>
+<tr><td>D</td><td class="c">7.96</td><td class="c">1</td><td class="c">0.0357</td><td class="c">0.1407</td></tr>
+<tr><td>E</td><td class="c">7.99</td><td class="c">2</td><td class="c">0.0714</td><td class="c">0.1412</td></tr>
+<tr><td>F</td><td class="c">8.25</td><td class="c">7</td><td class="c">0.2500</td><td class="c">0.1458</td></tr>
+<tr><td>G</td><td class="c">8.03</td><td class="c">3</td><td class="c">0.1071</td><td class="c">0.1419</td></tr>
+</table>
+<p>Σrank = 1+…+7 = 28. Cumulative (order A…G): 0.214, 0.393, 0.536, 0.571, 0.643, 0.893, 1.000 — then spin as in RWS. <b>Conclusion:</b> FPS gives every chromosome ≈ 14 % (no pressure); rank selection makes F 7× more likely than D.</p>
+<h3 class="sub">PYQ (M.Tech mid 2023-24 Q2(d)): A 8.2, B 8.15, C 8.23, D 7.98, E 8.3</h3>
+<table class="mono">
+<tr><th>Chr.</th><th class="c">f</th><th class="c">rank</th><th class="c">p = r/15</th><th class="c">cumulative</th></tr>
+<tr><td>D</td><td class="c">7.98</td><td class="c">1</td><td class="c">0.067</td><td class="c">0.067</td></tr>
+<tr><td>B</td><td class="c">8.15</td><td class="c">2</td><td class="c">0.133</td><td class="c">0.200</td></tr>
+<tr><td>A</td><td class="c">8.20</td><td class="c">3</td><td class="c">0.200</td><td class="c">0.400</td></tr>
+<tr><td>C</td><td class="c">8.23</td><td class="c">4</td><td class="c">0.267</td><td class="c">0.667</td></tr>
+<tr><td>E</td><td class="c">8.30</td><td class="c">5</td><td class="c">0.333</td><td class="c">1.000</td></tr>
+</table>
+<p>(FPS would give all five ≈ 0.20.) <b>Advantage:</b> prevents an extremely fit individual from dominating too quickly; works with negative fitness. <b>Limitation:</b> convergence may be slower; needs sorting (O(N log N)); ignores how much better the best is.</p>
+<div class="tip">"What is rank selection? How is it different from other techniques?" (Back-mid 2024-25 Q2): definition, formula, the comparison column p<sub>rank</sub> vs p<sub>FPS</sub>, and the comparison table at the end of this section.</div>
+
+<h3>6.3 Tournament (k-way) selection</h3>
+<p>Randomly pick <b>k</b> individuals (tournament size, e.g. k = 2 or 3); the one with the best fitness wins and becomes a parent. Repeat for the next parent. Slide example: picked P1, P3, P4 with fitness 3, 2, 2 → winner <b>P1</b>.</p>
+<figure><img src="../assets/img/u2/image24.png" alt="K individuals selected at random, best one picked as parent" class="slideimg"><figcaption>Fig. 9 — K-way tournament selection: select K chromosomes at random, pick the best (slides).</figcaption></figure>
+<ul>
+  <li><b>k controls selection pressure directly:</b> larger k → stronger pressure toward the fittest; k = 1 is random selection.</li>
+  <li>Works with <b>negative fitness</b>; no sum of fitnesses, no sorting, no normalisation; suits large and parallel populations.</li>
+  <li>Most widely used technique in practice. Variants: with/without replacement; probabilistic tournament (best wins with probability p &lt; 1).</li>
+</ul>
+<h3 class="sub">PYQ (End-term 2024-25 Q1.5): k-way tournament</h3>
+<div class="warn">The printed table is garbled (header "Fitness Value | Chromosome" and values 1 A 5 B 3 Q 4 D 6 E 8 F 7 G). Read in header order it gives <b>A = 1, B = 5, Q = 3, D = 4, E = 6, F = 8, G = 7</b>. State this reading and a tournament size in your answer.</div>
+<table class="mono">
+<tr><th>Tournament (k = 3, random draws)</th><th>Fitness</th><th>Winner (parent)</th></tr>
+<tr><td>1: {A, Q, E}</td><td>1, 3, 6</td><td><b>E</b></td></tr>
+<tr><td>2: {B, D, G}</td><td>5, 4, 7</td><td><b>G</b></td></tr>
+<tr><td>3: {F, A, B}</td><td>8, 1, 5</td><td><b>F</b></td></tr>
+</table>
+<p>Parents for crossover: (E, G), then F with the next winner. Note the worst (A) can never win a tournament of size ≥ 2 unless it meets only itself; the best (F) wins every tournament it enters. For comparison FPS on this table (Σ = 34) gives A 0.029, B 0.147, Q 0.088, D 0.118, E 0.176, F 0.235, G 0.206.</p>
+<p><b>Advantages (slides):</b> easy to implement; no fitness normalisation; suitable for large populations; simple, efficient. <b>Limitation:</b> with large k the population loses diversity quickly.</p>
+
+<h3>6.4 Stochastic universal sampling (SUS)</h3>
+<div class="def"><b>SUS (Baker, 1987):</b> like roulette wheel, but uses <b>N equally spaced pointers</b> on the wheel and selects all N parents with a <b>single spin</b>, instead of spinning once per selection. This reduces the sampling bias/randomness of plain RWS.</div>
+<ol class="steps">
+  <li>Compute p<sub>i</sub> = f<sub>i</sub>/Σf and the cumulative intervals (as in RWS).</li>
+  <li>Number of parents to select = N; pointer spacing d = 1/N (or Σf/N on the fitness scale).</li>
+  <li>Draw <b>one</b> random start r ∈ [0, d).</li>
+  <li>Pointers are at r, r + d, r + 2d, …, r + (N−1)d.</li>
+  <li>Each individual is selected as many times as pointers fall in its interval.</li>
+</ol>
+<p>Each individual is selected either ⌊N·p<sub>i</sub>⌋ or ⌈N·p<sub>i</sub>⌉ times — never far from its expected count N·p<sub>i</sub> (<b>minimum spread</b>, zero bias).</p>
+<h3 class="sub">PYQ (Mid 2023-24 Q5(a)): SUS with A 8.3, B 8.1, C 3.5, D 4.5 — select 4 parents</h3>
+<table class="mono">
+<tr><th>Chr.</th><th class="c">f</th><th class="c">p = f/24.4</th><th class="c">interval</th><th class="c">expected N·p</th><th class="c">pointers</th><th class="c">selected</th></tr>
+<tr><td>A</td><td class="c">8.3</td><td class="c">0.3402</td><td class="c">[0, 0.3402)</td><td class="c">1.36</td><td class="c">0.10</td><td class="c">1</td></tr>
+<tr><td>B</td><td class="c">8.1</td><td class="c">0.3320</td><td class="c">[0.3402, 0.6721)</td><td class="c">1.33</td><td class="c">0.35, 0.60</td><td class="c">2</td></tr>
+<tr><td>C</td><td class="c">3.5</td><td class="c">0.1434</td><td class="c">[0.6721, 0.8156)</td><td class="c">0.57</td><td class="c">—</td><td class="c">0</td></tr>
+<tr><td>D</td><td class="c">4.5</td><td class="c">0.1844</td><td class="c">[0.8156, 1)</td><td class="c">0.74</td><td class="c">0.85</td><td class="c">1</td></tr>
+</table>
+<p>N = 4, d = 0.25, chosen start r = 0.10 → pointers 0.10, 0.35, 0.60, 0.85. Mating pool: <b>A, B, B, D</b>.</p>
+<figure><svg viewBox="0 0 560 98" width="560" role="img" aria-label="SUS: four pointers over a bar divided into A, B, C, D"><rect x="20.0" y="40" width="176.9" height="34" fill="var(--key)" stroke="#fff" stroke-width="2"/><text x="108.4" y="62" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">A</text><rect x="196.9" y="40" width="172.6" height="34" fill="var(--accent)" stroke="#fff" stroke-width="2"/><text x="283.2" y="62" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">B</text><rect x="369.5" y="40" width="74.6" height="34" fill="#6a4c93" stroke="#fff" stroke-width="2"/><text x="406.8" y="62" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">C</text><rect x="444.1" y="40" width="95.9" height="34" fill="#3d8b4f" stroke="#fff" stroke-width="2"/><text x="492.0" y="62" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">D</text><text x="20.0" y="90" text-anchor="middle" font-size="11" fill="var(--muted)">0</text><text x="150.0" y="90" text-anchor="middle" font-size="11" fill="var(--muted)">0.25</text><text x="280.0" y="90" text-anchor="middle" font-size="11" fill="var(--muted)">0.5</text><text x="410.0" y="90" text-anchor="middle" font-size="11" fill="var(--muted)">0.75</text><text x="540.0" y="90" text-anchor="middle" font-size="11" fill="var(--muted)">1</text><path d="M72.0,38 l-6,-14 h12 z" fill="var(--ink)"/><text x="72.0" y="20" text-anchor="middle" font-size="11" fill="var(--ink)">0.10</text><path d="M202.0,38 l-6,-14 h12 z" fill="var(--ink)"/><text x="202.0" y="20" text-anchor="middle" font-size="11" fill="var(--ink)">0.35</text><path d="M332.0,38 l-6,-14 h12 z" fill="var(--ink)"/><text x="332.0" y="20" text-anchor="middle" font-size="11" fill="var(--ink)">0.60</text><path d="M462.0,38 l-6,-14 h12 z" fill="var(--ink)"/><text x="462.0" y="20" text-anchor="middle" font-size="11" fill="var(--ink)">0.85</text></svg><figcaption>Fig. 10 — SUS: the wheel "unrolled" into a line, four equally spaced pointers from one spin (r = 0.10, d = 0.25).</figcaption></figure>
+<h3 class="sub">PYQ (Back-mid 2024-25 Q8(b)): SUS with A 8.5, B 8.1, C 8.06, D 7.56, E 7.98, F 8.42, G 8.04</h3>
+<table class="mono">
+<tr><th>Chr.</th><th class="c">f</th><th class="c">p = f/56.66</th><th class="c">interval</th><th class="c">N·p</th><th class="c">pointer</th></tr>
+<tr><td>A</td><td class="c">8.50</td><td class="c">0.1500</td><td class="c">[0, 0.1500)</td><td class="c">1.05</td><td class="c">0.1000</td></tr>
+<tr><td>B</td><td class="c">8.10</td><td class="c">0.1430</td><td class="c">[0.1500, 0.2930)</td><td class="c">1.00</td><td class="c">0.2429</td></tr>
+<tr><td>C</td><td class="c">8.06</td><td class="c">0.1423</td><td class="c">[0.2930, 0.4352)</td><td class="c">1.00</td><td class="c">0.3857</td></tr>
+<tr><td>D</td><td class="c">7.56</td><td class="c">0.1334</td><td class="c">[0.4352, 0.5687)</td><td class="c">0.93</td><td class="c">0.5286</td></tr>
+<tr><td>E</td><td class="c">7.98</td><td class="c">0.1408</td><td class="c">[0.5687, 0.7095)</td><td class="c">0.99</td><td class="c">0.6714</td></tr>
+<tr><td>F</td><td class="c">8.42</td><td class="c">0.1486</td><td class="c">[0.7095, 0.8581)</td><td class="c">1.04</td><td class="c">0.8143</td></tr>
+<tr><td>G</td><td class="c">8.04</td><td class="c">0.1419</td><td class="c">[0.8581, 1)</td><td class="c">0.99</td><td class="c">0.9571</td></tr>
+</table>
+<p>N = 7, d = 1/7 = 0.1429, r = 0.10. Each chromosome receives exactly one pointer → mating pool <b>A, B, C, D, E, F, G</b>. Lesson: with such close fitness values, SUS (like RWS) applies almost no selection pressure — rank or tournament selection would be better here.</p>
+<h3 class="sub">PYQ (M.Tech ET 2023-24 Q4(b)): SUS with A 8.4, B 8.2, R 3.6, S 4.9, T 8.5</h3>
+<table class="mono">
+<tr><th>Chr.</th><th class="c">f</th><th class="c">p = f/33.6</th><th class="c">interval</th><th class="c">N·p</th><th class="c">pointer</th></tr>
+<tr><td>A</td><td class="c">8.4</td><td class="c">0.2500</td><td class="c">[0, 0.2500)</td><td class="c">1.25</td><td class="c">0.1</td></tr>
+<tr><td>B</td><td class="c">8.2</td><td class="c">0.2440</td><td class="c">[0.2500, 0.4940)</td><td class="c">1.22</td><td class="c">0.3</td></tr>
+<tr><td>R</td><td class="c">3.6</td><td class="c">0.1071</td><td class="c">[0.4940, 0.6012)</td><td class="c">0.54</td><td class="c">0.5</td></tr>
+<tr><td>S</td><td class="c">4.9</td><td class="c">0.1458</td><td class="c">[0.6012, 0.7470)</td><td class="c">0.73</td><td class="c">0.7</td></tr>
+<tr><td>T</td><td class="c">8.5</td><td class="c">0.2530</td><td class="c">[0.7470, 1)</td><td class="c">1.27</td><td class="c">0.9</td></tr>
+</table>
+<p>N = 5, d = 0.2, r = 0.1 → pool <b>A, B, R, S, T</b>. (A different r, e.g. 0.19, gives pointers 0.19, 0.39, 0.59, 0.79, 0.99 → A, B, R, T, T — always within ⌊Np⌋…⌈Np⌉.)</p>
+<table>
+<tr><th>Advantages of SUS (slides)</th><th>Disadvantages</th></tr>
+<tr><td>Reduces random selection error; gives a more accurate representation of fitness proportions; less biased than repeated RWS; one spin only; guarantees fitter individuals get at least their "fair share" and encourages highly fit ones to be chosen at least once</td><td>Still fitness-proportionate: fails for negative fitness, needs Σf; super-individual can still dominate; when fitnesses are close it gives almost no pressure; needs the mating-pool size fixed in advance</td></tr>
+</table>
+<div class="tip">"Demonstrate the operation of SUS" / "Evaluate SUS from this table" (Mid 2024-25 Q7; Back-mid Q8(b); Mid 2023-24 Q5(a); M.Tech ET Q4(b)): write the 5 steps, the table with p, interval and pointer columns, draw Fig. 10 for your numbers, state the mating pool, then advantages and disadvantages. Always state N, d and your chosen r.</div>
+
+<h3>6.5 Random selection</h3>
+<p>Parents chosen at random from the population. <b>No selection pressure</b> toward fitter individuals, so it is usually avoided.</p>
+<figure><img src="../assets/img/u2/image26.png" alt="Equal slices: no selection pressure" class="slideimg"><figcaption>Fig. 11 — Random selection: equal slices, no selection pressure (slides).</figcaption></figure>
+
+<h3>6.6 Boltzmann selection</h3>
+<div class="eq">P(i) = e<sup>f<sub>i</sub>/T</sup> / Σ<sub>j</sub> e<sup>f<sub>j</sub>/T</sup></div>
+<p>A "temperature" T controls pressure (as in simulated annealing): <b>high T</b> → nearly random (exploration early); <b>low T</b> → nearly greedy (exploitation late). T is lowered over the generations. A GA must balance <b>exploration</b> (searching new areas) and <b>exploitation</b> (improving promising areas): <i>successful GA = exploration + exploitation</i>.</p>
+
+<h3>6.7 Truncation selection and elitism</h3>
+<p><b>Truncation:</b> keep only the top X % by fitness and pick parents uniformly from them. Threshold 50 % on 11000 (576), 10110 (484), 01001 (81), 00011 (9) → only {11000, 10110} can be parents. Simple and fast but very strong pressure → high risk of premature convergence. <b>Elitism:</b> the best individual(s) are always copied to the next generation — a guarantee, not a probabilistic method; combined with another method.</p>
+
+<h3>6.8 Comparison of selection techniques (slides)</h3>
+<table>
+<tr><th>Technique</th><th>Selection pressure</th><th>Negative fitness?</th><th>Notes</th></tr>
+<tr><td>Roulette wheel</td><td>Moderate–high, depends on fitness spread</td><td>No</td><td>Dominated by outliers</td></tr>
+<tr><td>Rank</td><td>Moderate, controllable, steady</td><td>Yes</td><td>Fixes outlier domination; robust to scaling</td></tr>
+<tr><td>Tournament</td><td>Controlled by k</td><td>Yes</td><td>Most commonly used</td></tr>
+<tr><td>SUS</td><td>Same as roulette, lower variance</td><td>No</td><td>More "fair" sampling, one spin</td></tr>
+<tr><td>Boltzmann</td><td>Adjustable over time</td><td>Yes</td><td>Exploration → exploitation schedule</td></tr>
+<tr><td>Truncation</td><td>Very high</td><td>Yes</td><td>Loses diversity fast</td></tr>
+<tr><td>Elitist</td><td>N/A (guarantee)</td><td>Yes</td><td>Combined with another method</td></tr>
+<tr><td>Random</td><td>None</td><td>Yes</td><td>Usually avoided</td></tr>
+</table>
+<p>There is no universally best technique — it is a trade-off between selection pressure and diversity preservation.</p>
+<div class="tip">"How is parent selection performed? Discuss with example" (Back-mid Q4; Mid 2023-24 Q3(b)): definition + premature convergence, then RWS and tournament with their small slide examples, and this comparison table.</div>
+
+<!-- ============================================================ -->
+<h2 id="xover">7. Recombination (crossover)</h2>
+<div class="def"><b>Crossover (slides):</b> a genetic operator, analogous to reproduction and biological crossover, in which <b>more than one parent</b> is selected and one or more offspring are produced from the genetic material of the parents. It is applied with a <b>high probability p<sub>c</sub></b> (typically 0.6–0.9). It is the primary <b>exploitation</b> operator: it combines good partial solutions ("building blocks") from different parents.</div>
+<p><b>Crossover mask:</b> a string that tells, for each bit position, which parent contributes to the offspring. Two good parents usually give a good child; if not, the poor child is removed at the next selection.</p>
+
+<h3>7.1 Single-point (one-point) crossover</h3>
+<p>Choose one random cut point; exchange the tails.</p>
+<pre>Parent 1: 1 1 0 | 1 0 1 1          Child 1: 1 1 0 | <b>1 1 0 0</b>
+Parent 2: 0 0 1 | 1 1 0 0    →     Child 2: 0 0 1 | <b>1 0 1 1</b></pre>
+
+<h3>7.2 Two-point and multi-point (n-point) crossover</h3>
+<div class="two">
+<figure><img src="../assets/img/u2/image31.png" alt="Two-point crossover bars" class="slideimg"><figcaption>Fig. 12 — Two-point crossover: two random points, exchange the middle (slides).</figcaption></figure>
+<figure><img src="../assets/img/u2/image32.png" alt="Two point crossover worked example" class="slideimg"><figcaption>Fig. 13 — Example: 11011|00100|110110 × 10101|11000|011110 (slides).</figcaption></figure>
+</div>
+<figure><img src="../assets/img/u2/image30.png" alt="Multi-point crossover with alternating segments" class="slideimg"><figcaption>Fig. 14 — Multi-point crossover: a generalisation of one-point; alternating segments are swapped (slides).</figcaption></figure>
+
+<h3>7.3 Uniform crossover</h3>
+<p>Each gene is treated separately: for every position flip a coin (p = 0.5, or biased toward one parent) to decide which parent supplies it.</p>
+<pre>Parent 1:  1 1 0 1 0 1 1
+Parent 2:  0 0 1 1 1 0 0
+Mask:      A B A A B B A     (A = from P1, B = from P2)
+Child:     1 0 0 1 1 0 1</pre>
+<figure><img src="../assets/img/u2/image34.png" alt="Uniform crossover of all-zero and all-one parents" class="slideimg"><figcaption>Fig. 15 — Uniform crossover of an all-0 and an all-1 parent: the children are the mask and its complement (slides).</figcaption></figure>
+
+<h3>7.4 PYQ crossover numericals (solved)</h3>
+<p>Papers do not fix the cut points — <b>always state them</b>. Swapped parts in bold.</p>
+<h3 class="sub">(a) Mid 2023-24 Q3(a): C1 = 1101111000011110, C2 = 1011000100110110</h3>
+<pre>One-point, cut after bit 8:
+C1 = 11011110 | 00011110            O1 = 11011110 <b>00110110</b>
+C2 = 10110001 | 00110110     →      O2 = 10110001 <b>00011110</b>
+
+Two-point, cuts after bits 4 and 12:
+C1 = 1101 | 11100001 | 1110         O1 = 1101 <b>00010011</b> 1110 = 1101000100111110
+C2 = 1011 | 00010011 | 0110   →     O2 = 1011 <b>11100001</b> 0110 = 1011111000010110</pre>
+<h3 class="sub">(b) Mid 2024-25 Q7 / Back-mid Q6: C1 = 1001111000011110, C2 = 1111000100110100</h3>
+<pre>Single-point, cut after bit 8:
+O1 = 10011110 <b>00110100</b> = 1001111000110100
+O2 = 11110001 <b>00011110</b> = 1111000100011110
+
+Multi-point (3 points), cuts after bits 4, 8, 12 — swap segments 2 and 4:
+C1 = 1001 | 1110 | 0001 | 1110      O1 = 1001 <b>0001</b> 0001 <b>0100</b> = 1001000100010100
+C2 = 1111 | 0001 | 0011 | 0100  →   O2 = 1111 <b>1110</b> 0011 <b>1110</b> = 1111111000111110</pre>
+<h3 class="sub">(c) M.Tech mid 2023-24 Q2(a): uniform crossover, P1 = twenty 1s, P2 = twenty 0s</h3>
+<pre>Mask (1 = take from P1): 1 0 0 1 1 0 1 0 1 1 0 0 1 0 0 1 1 1 0 1
+P1:                      1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+P2:                      0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+Child 1 (mask rule):     1 0 0 1 1 0 1 0 1 1 0 0 1 0 0 1 1 1 0 1
+Child 2 (inverse mask):  0 1 1 0 0 1 0 1 0 0 1 1 0 1 1 0 0 0 1 0</pre>
+<p>With all-1 / all-0 parents, child 1 <i>is</i> the mask and child 2 its complement — exactly what Fig. 15 shows.</p>
+
+<h3>7.5 Arithmetic recombination (real-valued)</h3>
+<figure><img src="../assets/img/u2/image35.png" alt="Whole arithmetic recombination with alpha weighted average" class="slideimg"><figcaption>Fig. 16 — Whole arithmetic recombination: Child1 = α·x + (1−α)·y, Child2 = α·y + (1−α)·x; with α = 0.5 both children are identical (slides).</figcaption></figure>
+<table>
+<tr><th>Type (Eiben &amp; Smith)</th><th>Rule</th></tr>
+<tr><td>Simple arithmetic</td><td>pick a point k; after k each child gene = α·x<sub>i</sub> + (1−α)·y<sub>i</sub></td></tr>
+<tr><td>Single arithmetic</td><td>average only one random gene k; the rest copied</td></tr>
+<tr><td>Whole arithmetic</td><td>average every gene (Fig. 16)</td></tr>
+<tr><td>Blend (BLX-α)</td><td>child gene drawn uniformly from [min − αd, max + αd], d = |x<sub>i</sub> − y<sub>i</sub>|</td></tr>
+</table>
+<p>Example, α = 0.3, x = [0.1, 0.2, 0.3], y = [0.5, 0.4, 0.9]: whole arithmetic child 1 = 0.3x + 0.7y = [0.38, 0.34, 0.72].</p>
+
+<h3 id="perm">7.6 Permutation crossovers (TSP, scheduling)</h3>
+<h3 class="sub">Order crossover (OX, Davis' OX1)</h3>
+<p>Copy a segment from parent 1; fill the remaining positions with the other values <b>in the order they appear in parent 2</b>.</p>
+<figure><img src="../assets/img/u2/image36.png" alt="OX1 steps on 0 to 9 permutations" class="slideimg"><figcaption>Fig. 17 — Davis' OX1: copy 3 4 5 6 from P1; starting from the second cut in P2, copy unused numbers, wrapping around → 2 8 1 3 4 5 6 9 7 0 (slides).</figcaption></figure>
+<pre>Slide example:  P1 = [1 2 | 3 4 5 | 6 7]    P2 = [5 4 | 6 7 1 | 2 3]
+1. copy slice from P1:            [_ _ 3 4 5 _ _]
+2. P2's order skipping 3,4,5:      6 7 1 2   (read from the start of P2)
+3. fill left to right:            [6 7 3 4 5 1 2]</pre>
+<div class="warn">Slide 76 fills from the <i>start</i> of P2 into the empty slots left to right; Davis' OX1 (slide 77 / Fig. 17) starts reading P2 <i>after the second cut</i> and fills from the second cut, wrapping round — for slide 76's parents that gives [7 1 3 4 5 2 6]. Both give valid tours; in the exam name the variant you use.</div>
+<h3 class="sub">Partially mapped crossover (PMX)</h3>
+<pre>P1 = [1 2 3 | 4 5 6 | 7 8]      P2 = [3 7 5 | 1 6 8 | 2 4]     cuts after 3 and 6
+Step 1  swap segments:   C1 = [_ _ _ | 1 6 8 | _ _]   C2 = [_ _ _ | 4 5 6 | _ _]
+Step 2  mapping:         4 ↔ 1,  5 ↔ 6,  6 ↔ 8
+Step 3  C1 from P1 outside the segment:
+        pos1: 1 is in segment → 1↔4 → <b>4</b>      pos2: 2   pos3: 3   pos7: 7
+        pos8: 8 in segment → 8↔6 → 6 in segment → 6↔5 → <b>5</b>
+        C1 = [4 2 3 | 1 6 8 | 7 5]
+        C2 from P2 the same way (pos3: 5→6→8, pos8: 4→1):
+        C2 = [3 7 8 | 4 5 6 | 2 1]</pre>
+<p>PMX preserves <b>absolute positions</b> as far as possible; the mapping guarantees no duplicates.</p>
+<h3 class="sub">Cycle crossover (CX)</h3>
+<pre>Position:  1 2 3 4 5 6 7 8
+P1      = [1 2 3 4 5 6 7 8]
+P2      = [8 5 2 1 3 6 4 7]
+Cycle 1: pos1 (P1=1) → P2 has 8 → 8 is at pos8 → P2 has 7 → pos7 → P2 has 4 → pos4 → P2 has 1 → back to pos1
+         cycle 1 = {1, 4, 7, 8}
+Child 1: cycle positions from P1, the rest from P2 = [1 5 2 4 3 6 7 8]
+Child 2: roles reversed                           = [8 2 3 1 5 6 4 7]</pre>
+<p>CX makes every gene come from one parent <i>in the same position</i> — the strictest position-preserving operator. (In general cycles alternate: cycle 1 from P1, cycle 2 from P2, cycle 3 from P1 …; here cycle 2 = {2, 3, 5} and cycle 3 = {6} give the same children.)</p>
+<div class="tip">"Demonstrate the operation of different types of crossover with justifications" (Mid 2024-25 Q5): one-point, two-point, multi-point, uniform (binary), arithmetic (real) and OX/PMX (permutation), each with a 2-line example; the "justification" is the representation it suits and whether it keeps the child valid.</div>
+
+<!-- ============================================================ -->
+<h2 id="mut">8. Mutation</h2>
+<div class="def"><b>Mutation:</b> a small, random change in a <b>single</b> individual, applied with a low probability p<sub>m</sub> (e.g. 0.01–0.05 per gene, or 1/L for a string of length L). It is the main <b>exploration</b> operator: it makes the process "forcefully dynamic when variation in the population is going stable" (slides).</div>
+<p><b>Purpose:</b> (1) maintain genetic diversity; (2) explore new regions and escape local optima; (3) act as a "background" operator that fine-tunes rather than destroys. <b>Rate trade-off:</b> too low → population gets stuck (premature convergence); too high → search becomes random and destroys good building blocks.</p>
+<table>
+<tr><th>Representation</th><th>Operator</th><th>Description</th></tr>
+<tr><td>Binary</td><td>Bit-flip</td><td>flip 0→1 or 1→0 with probability p<sub>m</sub> per bit</td></tr>
+<tr><td>Integer</td><td>Random resetting / creep</td><td>new random value from the set / add a small ± step</td></tr>
+<tr><td>Real</td><td>Uniform</td><td>replace gene by a random value in its range</td></tr>
+<tr><td>Real</td><td>Gaussian (creep / non-uniform)</td><td>gene += N(0, σ), then clip to bounds</td></tr>
+<tr><td>Permutation</td><td>Swap</td><td>pick two positions, swap their values</td></tr>
+<tr><td>Permutation</td><td>Insertion</td><td>remove an element, insert it at another position</td></tr>
+<tr><td>Permutation</td><td>Scramble</td><td>pick a sub-sequence, shuffle it randomly</td></tr>
+<tr><td>Permutation</td><td>Inversion</td><td>pick a sub-sequence, reverse it</td></tr>
+<tr><td>Tree (GP)</td><td>Subtree</td><td>replace a random subtree by a new random subtree</td></tr>
+</table>
+<pre>Bit-flip   (flip position 3, 0-indexed):  1 0 1 <b>1</b> 0 0 1 0  →  1 0 1 <b>0</b> 0 0 1 0
+Swap       (positions 1 and 4, 0-indexed): [3, <b>1</b>, 4, 2, <b>5</b>]  →  [3, <b>5</b>, 4, 2, <b>1</b>]
+Inversion  (reverse positions 2–5):        [3, <b>1, 4, 6, 2</b>, 5]  →  [3, <b>2, 6, 4, 1</b>, 5]</pre>
+<div class="two">
+<figure><img src="../assets/img/u2/image37.png" alt="Swap and scramble mutation" class="slideimg"><figcaption>Fig. 18 — Swap and scramble mutation (slides).</figcaption></figure>
+<figure><img src="../assets/img/u2/image38.png" alt="Inversion mutation" class="slideimg"><figcaption>Fig. 19 — Inversion mutation: 2 3 4 5 6 reversed to 6 5 4 3 2 (slides).</figcaption></figure>
+</div>
+<div class="warn">Slide 89's inversion line is garbled ("[3,1,4,6,2,5] → [3,1,6,4,2,5]" is a <i>swap</i> of positions 3 and 4, not an inversion). The correct inversion example is the one shown above: reversing positions 2–5 gives [3, 2, 6, 4, 1, 5]. Inversion is popular for TSP because reversing a segment keeps most adjacencies (good sub-tours).</div>
+<h3>Crossover vs mutation (M.Tech mid 2023-24 Q1(c))</h3>
+<table>
+<tr><th>Point</th><th>Crossover (recombination)</th><th>Mutation</th></tr>
+<tr><td>Parents</td><td>two (or more)</td><td>one</td></tr>
+<tr><td>Role</td><td>exploitation — combines existing building blocks</td><td>exploration — introduces new genetic material</td></tr>
+<tr><td>Probability</td><td>high, p<sub>c</sub> ≈ 0.6–0.9</td><td>low, p<sub>m</sub> ≈ 0.001–0.05 (≈ 1/L)</td></tr>
+<tr><td>New alleles?</td><td>no — only reshuffles what parents have</td><td>yes — can create alleles absent from the population</td></tr>
+<tr><td>Diversity</td><td>reduces it over time (children resemble parents)</td><td>restores it</td></tr>
+<tr><td>Example</td><td>110|1011 × 001|1100 → 1101100</td><td>1011<b>0</b>0 → 1011<b>1</b>0</td></tr>
+</table>
+<p><b>Natural selection</b> = differential survival and reproduction of individuals due to differences in phenotype; <b>reproduction</b> = creating offspring from selected parents (in GA: crossover + mutation of the mating pool). (M.Tech mid 2023-24 Q1(a).)</p>
+<div class="tip">"Explain mutation" (Mid 2023-24 Q1(a), 2.5 marks): the definition box + purpose + one bit-flip example. For 8 marks add the operator table and the crossover vs mutation table.</div>
+
+<!-- ============================================================ -->
+<h2 id="popm">9. Population models</h2>
+<div class="def"><b>Population model:</b> the rule that decides <b>how many</b> individuals are replaced in each iteration of a GA and therefore how fast the population turns over. The two basic models are the <b>generational model</b> and the <b>steady-state model</b> (Eiben &amp; Smith). The model fixes the <b>population size μ</b> (constant during the run) and the <b>number of offspring λ</b> made per iteration.</div>
+<p>A GA population is a <b>multiset</b> of genotypes (duplicates allowed). It is the unit of evolution: individuals do not change, the population does. Selection works on the whole population, so the population model changes both the speed of the search and its diversity.</p>
+
+<div class="two">
+<div><h3>Generational model</h3>
+<ol class="steps">
+  <li>Start with μ individuals (generation t).</li>
+  <li>Select parents from the whole population.</li>
+  <li>Create λ = μ offspring by crossover + mutation.</li>
+  <li>Offspring <b>replace the whole population</b> → generation t + 1.</li>
+</ol>
+<p>Every individual lives exactly one generation. Used by the <b>simple GA</b>. Often combined with <b>elitism</b> (copy the best 1–2 unchanged) so the best solution is not lost.</p></div>
+<div><h3>Steady-state model</h3>
+<ol class="steps">
+  <li>Start with μ individuals.</li>
+  <li>Select a few parents.</li>
+  <li>Create only λ &lt; μ offspring (often λ = 1 or 2).</li>
+  <li>Offspring <b>replace λ members</b> (e.g. the worst or the oldest); the rest stay.</li>
+</ol>
+<p>The population changes a little at a time; good offspring can be used as parents at once. Example: <b>GENITOR</b> (Whitley) replaces the worst member.</p></div>
+</div>
+
+<h3 class="sub">Generation gap</h3>
+<div class="eq">generation gap G = λ / μ = fraction of the population replaced per iteration</div>
+<p>G = 1 → generational. G &lt; 1 → steady-state. G = 1/μ → one offspring per iteration.</p>
+
+<h3 class="sub">Worked example — μ = 6</h3>
+<table class="mono">
+<tr><th>Model</th><th class="c">Offspring per iteration λ</th><th class="c">Members replaced</th><th class="c">Generation gap λ/μ</th><th class="c">Offspring evaluated to make 60 new individuals</th></tr>
+<tr><td>Generational</td><td class="c">6</td><td class="c">all 6</td><td class="c">6/6 = 1</td><td class="c">10 iterations × 6 = 60</td></tr>
+<tr><td>Steady-state, λ = 2</td><td class="c">2</td><td class="c">2 worst</td><td class="c">2/6 ≈ 0.33</td><td class="c">30 iterations × 2 = 60</td></tr>
+<tr><td>Steady-state, λ = 1</td><td class="c">1</td><td class="c">1 worst</td><td class="c">1/6 ≈ 0.17</td><td class="c">60 iterations × 1 = 60</td></tr>
+</table>
+<p>The fitness-evaluation budget is the same; what differs is how soon a new good individual can become a parent (next iteration in steady-state, next generation in generational).</p>
+
+<h3 class="sub">Summary of models</h3>
+<table>
+<tr><th>Model</th><th>What happens each iteration</th><th>Generation gap</th><th>Example</th></tr>
+<tr><td><b>Generational</b></td><td>μ parents produce λ = μ offspring; the whole population is replaced (optionally keeping elites)</td><td>1</td><td>Simple GA (SGA)</td></tr>
+<tr><td><b>Steady-state</b></td><td>only λ &lt; μ offspring (often 1–2) are created and replace λ old members (e.g. the worst)</td><td>λ/μ (e.g. 1/μ)</td><td>GENITOR (Whitley)</td></tr>
+<tr><td><b>(μ + λ) / (μ, λ)</b></td><td>λ offspring from μ parents; survivors chosen from parents+offspring or offspring only</td><td>—</td><td>Evolution strategies</td></tr>
+</table>
+<table>
+<tr><th>Point</th><th>Generational</th><th>Steady-state</th></tr>
+<tr><td>Offspring per iteration</td><td>λ = μ</td><td>λ &lt; μ (often 1–2)</td></tr>
+<tr><td>Generation gap</td><td>1</td><td>λ/μ &lt; 1</td></tr>
+<tr><td>Lifetime of an individual</td><td>exactly one generation</td><td>until it is replaced (can be long)</td></tr>
+<tr><td>Use of new good solutions</td><td>next generation</td><td>immediately</td></tr>
+<tr><td>Selection pressure / convergence</td><td>lower, slower</td><td>higher, faster (risk of premature convergence)</td></tr>
+<tr><td>Risk of losing the best</td><td>yes, unless elitism is used</td><td>low when the worst is replaced</td></tr>
+<tr><td>Example</td><td>Simple GA (Holland / Goldberg)</td><td>GENITOR, steady-state GA</td></tr>
+</table>
+<div class="tip">"Explain population models" (8 marks): definition box → both step lists side by side → generation gap formula → the μ = 6 table → comparison table. Link it to survivor selection (next section): the population model says <i>how many</i> are replaced, survivor selection says <i>which ones</i>.</div>
+
+<!-- ============================================================ -->
+<h2 id="ssel">10. Survivor selection (replacement)</h2>
+<div class="def"><b>Survivor selection (slides):</b> decides which individuals — from the combined pool of parents and newly created offspring — survive into the next generation. Population size is usually constant, so it is really about <b>who gets removed</b>. It must keep fitter individuals while still maintaining diversity.</div>
+<p><b>Elitism:</b> the current fittest member is always propagated to the next generation; under no circumstance can it be replaced.</p>
+<h3>10.1 Age-based replacement</h3>
+<p>No notion of fitness: each individual may stay for a finite number of generations, after which it is removed however good it is.</p>
+<ul>
+  <li><b>Pure generational:</b> every individual lives exactly one generation; the whole population "ages out" together.</li>
+  <li><b>(μ, λ)</b> (ES): only the λ offspring survive; all μ parents are discarded regardless of fitness.</li>
+  <li><b>Pros:</b> simple, guaranteed turnover, no individual "hogs" the population. <b>Cons:</b> a great solution can be lost — fix with elitism.</li>
+</ul>
+<figure><img src="../assets/img/u2/image39.png" alt="Age-based selection: oldest P4 and P7 replaced by C1 and C2" class="slideimg"><figcaption>Fig. 20 — Age-based selection: the oldest members P4 (age 10) and P7 (age 9) are replaced by offspring C1, C2; other ages +1 (slides).</figcaption></figure>
+<h3>10.2 Fitness-based replacement</h3>
+<ul>
+  <li><b>Replace worst</b> (GENITOR, steady-state GAs): offspring replace the worst individuals.</li>
+  <li><b>Elitism:</b> best individual(s) carried forward unchanged (the lab code's <code>ELITE_COUNT</code>).</li>
+  <li><b>(μ + λ):</b> parents and offspring compete; the best μ of μ + λ survive — a good parent can survive indefinitely.</li>
+  <li><b>Round-robin tournament:</b> each individual plays q random tournaments in the combined pool; those with the most wins survive.</li>
+</ul>
+<figure><img src="../assets/img/u2/image40.png" alt="Fitness-based selection: least fit replaced by children" class="slideimg"><figcaption>Fig. 21 — Fitness-based selection: the least fit (fitness 1 and 0) are replaced by the children (slides).</figcaption></figure>
+<h3 class="sub">Numerical (slides): μ = 3 parents P1 9, P2 7, P3 5; λ = 4 offspring O1 10, O2 8, O3 6, O4 4</h3>
+<table class="mono">
+<tr><th>Scheme</th><th>Pool</th><th>Next population</th></tr>
+<tr><td>(μ + λ)</td><td>parents + offspring: 10, 9, 8, 7, 6, 5, 4</td><td><b>{O1 = 10, P1 = 9, O2 = 8}</b></td></tr>
+<tr><td>(μ, λ)</td><td>offspring only: 10, 8, 6, 4</td><td><b>{O1 = 10, O2 = 8, O3 = 6}</b> (P1 = 9 lost)</td></tr>
+</table>
+<h3 class="sub">Practice Q5 (slides): parents 80, 70, 65, 90 (ages 4, 2, 5, 1); offspring 75, 60, 85, 72 (age 0); population size 4</h3>
+<table class="mono">
+<tr><th>Strategy</th><th>Survivors</th><th class="c">mean fitness</th></tr>
+<tr><td>Age-based (keep the 4 youngest = all offspring)</td><td>75, 60, 85, 72</td><td class="c">73.0</td></tr>
+<tr><td>Fitness-based (best 4 of 8)</td><td>90 (P, age 1), 85 (O), 80 (P, age 4), 75 (O)</td><td class="c">82.5</td></tr>
+</table>
+<p>Age-based loses the best solution (90) but guarantees full turnover → diversity; fitness-based keeps the best but can lose diversity fast.</p>
+<table>
+<tr><th></th><th>Age-based</th><th>Fitness-based</th></tr>
+<tr><td>Basis of removal</td><td>how long it has existed</td><td>how good it is</td></tr>
+<tr><td>Risk</td><td>can lose the best solution</td><td>can lose diversity too fast</td></tr>
+<tr><td>Typical fix</td><td>add elitism</td><td>add diversity-preserving mechanisms</td></tr>
+</table>
+<div class="tip">"What is survivor selection in GA?" (M.Tech mid 2023-24 Q2(c)): definition, elitism, the two families with Figs. 20–21, and the (μ+λ)/(μ,λ) numerical.</div>
+
+<!-- ============================================================ -->
+<h2 id="stop">11. Termination condition</h2>
+<p>A GA improves fast at first and then saturates; we want to stop when the solution is close to optimal. Usual conditions (slides):</p>
+<ol>
+  <li>No improvement in the population for X iterations (stall counter: reset to 0 whenever an offspring beats the population, otherwise +1; stop when it reaches a preset value).</li>
+  <li>An absolute number of generations (or fitness evaluations / CPU time) is reached.</li>
+  <li>The objective value reaches a predefined target.</li>
+</ol>
+<p>Also used: population diversity drops below a threshold. The best condition is problem-specific.</p>
+
+<!-- ============================================================ -->
+<h2 id="variants">12. GA variants: simple GA, steady-state GA, messy GA</h2>
+<h3>12.1 Simple GA (SGA)</h3>
+<div class="def"><b>Simple / canonical GA (Holland, Goldberg):</b> binary representation, fitness-proportionate (roulette) parent selection, one-point crossover with p<sub>c</sub> ≈ 0.6–1.0, bit-flip mutation with p<sub>m</sub> ≈ 1/L, <b>generational</b> replacement (all parents replaced by offspring).</div>
+<h3 class="sub">Working with example (Mid 2025 Q2.3(a); End-term 2024-25 Q2.4(a)) — maximise x², x ∈ [0, 31]</h3>
+<table class="mono">
+<tr><th>Step</th><th>Detail</th></tr>
+<tr><td>Initial population</td><td>01101 (13 → 169), 11000 (24 → 576), 01000 (8 → 64), 10011 (19 → 361); Σf = 1170</td></tr>
+<tr><td>RWS probabilities</td><td>0.144, 0.492, 0.055, 0.309 → expected copies 0.58, 1.97, 0.22, 1.23</td></tr>
+<tr><td>Mating pool</td><td>01101, 11000, 11000, 10011 (the weak 01000 dies out)</td></tr>
+<tr><td>One-point crossover</td><td>0110|1 × 1100|0 → 01100, 11001; 11|000 × 10|011 → 11011, 10000</td></tr>
+<tr><td>Mutation</td><td>none this generation (p<sub>m</sub> = 0.001)</td></tr>
+<tr><td>New population</td><td>01100 (144), 11001 (625), 11011 (729), 10000 (256); Σf = 1754, max 729</td></tr>
+</table>
+<p>Average fitness rises 293 → 439 and the best 576 → 729 in one generation — the classic Goldberg example.</p>
+<h3>12.2 Steady-state GA</h3>
+<div class="def"><b>Steady-state GA:</b> instead of replacing the whole population, each iteration creates only <b>one or two offspring</b>, which immediately replace one or two existing members (usually the worst, or by tournament). Generation gap = 1/μ or 2/μ.</div>
+<pre>initialise and evaluate population P
+repeat
+    select two parents from P            (tournament / rank)
+    child ← mutate(crossover(p1, p2)); evaluate child
+    if child is not a duplicate: replace the worst member of P by child
+until termination</pre>
+<table>
+<tr><th>Point</th><th>Generational SGA</th><th>Steady-state GA</th></tr>
+<tr><td>Offspring per iteration</td><td>μ</td><td>1–2</td></tr>
+<tr><td>Replacement</td><td>whole population</td><td>worst / oldest / random member</td></tr>
+<tr><td>Use of new children</td><td>next generation only</td><td>immediately available as parents</td></tr>
+<tr><td>Elitism</td><td>must be added</td><td>implicit with replace-worst</td></tr>
+<tr><td>Convergence</td><td>slower, more diverse</td><td>faster, higher risk of premature convergence</td></tr>
+</table>
+<div class="warn">Mid 2024-25 Q2 asks to "compare simple GA and SGA" — SGA <i>is</i> the simple GA. Say so, then compare the generational SGA with the <b>steady-state GA</b> (table above) or the messy GA.</div>
+<h3>12.3 Messy GA (MGA)</h3>
+<div class="def"><b>Messy GA (Goldberg, Korb &amp; Deb, 1989):</b> a GA with <b>variable-length</b> chromosomes in which each gene is a <b>(locus, allele)</b> pair, so genes can appear in any order. It aims to find and combine tightly linked building blocks.</div>
+<ul>
+  <li><b>Over-specification:</b> a locus appears twice → first-come-first-served (left to right). <b>Under-specification:</b> a locus missing → filled from a <b>competitive template</b> (a locally optimal string).</li>
+  <li><b>Operators:</b> <b>cut</b> (split a string) and <b>splice</b> (join two strings) instead of fixed crossover; mutation as usual.</li>
+  <li><b>Phases:</b> <i>primordial</i> phase — enumerate short building blocks and enrich good ones by selection only; <i>juxtapositional</i> phase — cut-and-splice + selection combine them.</li>
+</ul>
+<p>Example (3-bit problem): <code>(1,0)(3,1)(2,1)(1,1)</code> → locus 1 = 0 (first occurrence wins), locus 2 = 1, locus 3 = 1 → string <b>011</b>. <code>(2,0)</code> alone is under-specified; with template 111 it becomes <b>101</b>.</p>
+<table>
+<tr><th>Point</th><th>SGA</th><th>MGA</th></tr>
+<tr><td>Length</td><td>fixed</td><td>variable</td></tr>
+<tr><td>Gene</td><td>allele at a fixed position</td><td>(locus, allele) pair, any order</td></tr>
+<tr><td>Recombination</td><td>one-point crossover</td><td>cut and splice</td></tr>
+<tr><td>Missing / repeated genes</td><td>impossible</td><td>template fill / first-come-first-served</td></tr>
+<tr><td>Phases</td><td>one loop</td><td>primordial + juxtapositional</td></tr>
+<tr><td>Linkage</td><td>depends on gene order (building blocks can be broken)</td><td>learns tight linkage</td></tr>
+</table>
+<div class="tip">"Differentiate / comparative analysis between SGA and MGA with example" (Mid 2023-24 Q1(c); Back-mid 2024-25 Q3): both definitions, the table, and the (1,0)(3,1)(2,1)(1,1) → 011 example.</div>
+
+<!-- ============================================================ -->
+<h2 id="practice">13. Professor's practice numericals (solved)</h2>
+<h3 class="sub">Q2 (slides 6–15): 6-bit chromosomes, maximise f(x) = x(31 − x)</h3>
+<table class="mono">
+<tr><th>Step</th><th>Working</th></tr>
+<tr><td>1. Decode</td><td>P1 001101 = 13, P2 101010 = 42, P3 110011 = 51, P4 011100 = 28</td></tr>
+<tr><td>2. Fitness</td><td>13·18 = <b>234</b>, 42·(−11) = −462, 51·(−20) = −1020, 28·3 = 84</td></tr>
+<tr><td>3. Rank</td><td>234 &gt; 84 &gt; −462 &gt; −1020 → P1 &gt; P4 &gt; P2 &gt; P3</td></tr>
+<tr><td>4. Tournament (k = 2)</td><td>(P1, P2) → P1; (P3, P4) → P4. Parents P1 = 001101, P4 = 011100. (Negative fitness → roulette impossible; tournament works.)</td></tr>
+<tr><td>5. Two-point crossover</td><td>P1 = 0|0110|1, P4 = 0|1110|0 → O1 = 0<b>1110</b>1 = 011101, O2 = 0<b>0110</b>0 = 001100</td></tr>
+<tr><td>6. Mutation (bit 4 of O1)</td><td>011<b>1</b>01 → 011<b>0</b>01 = O1′</td></tr>
+<tr><td>7. Offspring fitness</td><td>O1′ = 25 → 25·6 = 150; O2 = 12 → 12·19 = 228</td></tr>
+<tr><td>8. (μ + λ), μ = 4, λ = 2</td><td>234, 228, 150, 84, −462, −1020 → survivors <b>P1, O2, O1′, P4</b></td></tr>
+<tr><td>9. Best</td><td>P1 = 001101, x = 13, f = 234 (optimum of x(31−x) is at x = 15.5, f = 240.25)</td></tr>
+</table>
+<div class="warn">Slide 9 says "crossover points after bit 1 and after bit 4" but its segments 0|0110|1 are cut after bit 1 and after bit <b>5</b> — the answer above uses 1 and 5, matching the slide's result. Slide 11 also prints "25×6 = 25" and "12×19 = 12" (typos for 150 and 228).</div>
+<h3 class="sub">More practice Q1 (slide 16): P1 1010, P2 1100, P3 0111, P4 0001; f = number of 1s</h3>
+<table class="mono">
+<tr><th>Step</th><th>Working</th></tr>
+<tr><td>a. Fitness</td><td>2, 2, 3, 1 (Σ = 8)</td></tr>
+<tr><td>b. RWS</td><td>p = 0.25, 0.25, 0.375, 0.125; cumulative 0.25, 0.50, 0.875, 1.00</td></tr>
+<tr><td>c. r = 0.15, 0.72</td><td>0.15 → P1; 0.72 → P3</td></tr>
+<tr><td>d. One-point after bit 2</td><td>10|10 × 01|11 → O1 = 10<b>11</b>, O2 = 01<b>10</b></td></tr>
+<tr><td>e. Mutate bit 4 of O1</td><td>1011 → 101<b>0</b></td></tr>
+<tr><td>f. Offspring fitness</td><td>O1′ = 1010 → 2; O2 = 0110 → 2</td></tr>
+<tr><td>g. Elitist survivor selection</td><td>keep the elite P3 (3); offspring replace the two worst parents P4 (1) and, on the tie, P2 → {P1 1010, P3 0111, O1′ 1010, O2 0110}</td></tr>
+</table>
+<h3 class="sub">Q2 (slide 17): (1+1)-ES, x = 8, minimise f(x) = (x − 3)², offspring 6, 4, 7</h3>
+<table class="mono">
+<tr><th>Gen</th><th class="c">parent (f)</th><th class="c">offspring (f)</th><th>decision</th></tr>
+<tr><td>1</td><td class="c">8 (25)</td><td class="c">6 (9)</td><td>9 &lt; 25 → replace; parent = 6</td></tr>
+<tr><td>2</td><td class="c">6 (9)</td><td class="c">4 (1)</td><td>1 &lt; 9 → replace; parent = 4</td></tr>
+<tr><td>3</td><td class="c">4 (1)</td><td class="c">7 (16)</td><td>16 &gt; 1 → keep parent 4</td></tr>
+</table>
+<p>Final solution <b>x = 4, f = 1</b> (true optimum x = 3).</p>
+<h3 class="sub">Q3 (slide 18): fitness 12, 18, 9, 25, 16, 20</h3>
+<p>Best 25, worst 9, average 100/6 = 16.67, best − worst = 16, relative fitness RF<sub>i</sub> = f<sub>i</sub>/Σf = {0.12, 0.18, 0.09, 0.25, 0.16, 0.20} (Σf = 100).</p>
+<h3 class="sub">Q4 (slide 20): TSP, cities A–E</h3>
+<table class="mono">
+<tr><th></th><th class="c">A</th><th class="c">B</th><th class="c">C</th><th class="c">D</th><th class="c">E</th></tr>
+<tr><td>A</td><td class="c">0</td><td class="c">10</td><td class="c">15</td><td class="c">20</td><td class="c">12</td></tr>
+<tr><td>B</td><td class="c">10</td><td class="c">0</td><td class="c">35</td><td class="c">25</td><td class="c">17</td></tr>
+<tr><td>C</td><td class="c">15</td><td class="c">35</td><td class="c">0</td><td class="c">30</td><td class="c">28</td></tr>
+<tr><td>D</td><td class="c">20</td><td class="c">25</td><td class="c">30</td><td class="c">0</td><td class="c">16</td></tr>
+<tr><td>E</td><td class="c">12</td><td class="c">17</td><td class="c">28</td><td class="c">16</td><td class="c">0</td></tr>
+</table>
+<table class="mono">
+<tr><th>Step</th><th>Working</th></tr>
+<tr><td>1. Distances</td><td>P1 A-B-C-D-E-A = 10+35+30+16+12 = <b>103</b>; P2 A-C-B-E-D-A = 15+35+17+16+20 = <b>103</b></td></tr>
+<tr><td>2. Fitness</td><td>F = 1/D (or 1/(1+D)) → both 1/103: a tie, either can be called "better"</td></tr>
+<tr><td>3. OX (copy positions 1–2 of P1)</td><td>child [A B _ _ _]; read P2 from position 3: B, E, D, A, C → skip A, B → E, D, C → <b>A-B-E-D-C</b> = 10+17+16+30+15 = <b>88</b></td></tr>
+<tr><td>4. Swap mutation (positions 3, 4)</td><td>A-B-E-D-C → <b>A-B-D-E-C</b> = 10+25+16+28+15 = <b>94</b></td></tr>
+<tr><td>5. Survivor selection (μ + λ, μ = 2)</td><td>{O′ 94, P1 103} (tie with P2 broken by order)</td></tr>
+</table>
+<p>A-B-E-D-C (88) is the optimum tour (checked over all 24 tours) — the mutation made it worse, which is why p<sub>m</sub> is kept small and elitism is used.</p>
+
+<!-- ============================================================ -->
+<h2 id="es">14. Evolution strategies (ES)</h2>
+<div class="def"><b>Evolution strategy:</b> an evolutionary algorithm for <b>continuous (real-valued)</b> parameter optimization, developed by <b>Rechenberg and Schwefel</b> (TU Berlin, 1960s). Key features: real-valued vectors, <b>Gaussian mutation</b> as the main operator, and <b>self-adaptation</b> of the mutation step sizes.</div>
+<ul>
+  <li><b>Representation:</b> ⟨x<sub>1</sub>…x<sub>n</sub>, σ<sub>1</sub>…σ<sub>n</sub>⟩ — object variables plus strategy parameters (step sizes), which evolve too.</li>
+  <li><b>Mutation:</b> σ′ = σ · e<sup>τ·N(0,1)</sup>, then x′<sub>i</sub> = x<sub>i</sub> + σ′ · N<sub>i</sub>(0,1) (τ ∝ 1/√n). Mutate σ first, then x with the new σ.</li>
+  <li><b>1/5 success rule</b> (Rechenberg, for (1+1)-ES): every k generations measure p<sub>s</sub> = fraction of successful mutations; if p<sub>s</sub> &gt; 1/5 increase σ (σ/c), if p<sub>s</sub> &lt; 1/5 decrease σ (σ·c), with 0.817 ≤ c ≤ 1.</li>
+  <li><b>Recombination:</b> <i>discrete</i> (each gene copied from one parent at random) or <i>intermediate</i> (average of parents); global variants use a new pair of parents per gene.</li>
+  <li><b>Parent selection:</b> uniform random (selection pressure is all in survivor selection).</li>
+  <li><b>Survivor selection:</b> <b>(μ, λ)</b> — best μ of λ offspring only (preferred: forgets bad σ, handles moving optima) or <b>(μ + λ)</b> — best μ of parents + offspring (elitist). Usually λ ≈ 7μ.</li>
+  <li><b>(1+1)-ES:</b> one parent, one Gaussian-mutated child, keep the better (see practice Q2 in §13).</li>
+</ul>
+<table>
+<tr><th>Point</th><th>GA</th><th>ES</th></tr>
+<tr><td>Representation</td><td>mainly binary</td><td>real-valued + step sizes</td></tr>
+<tr><td>Main operator</td><td>crossover</td><td>Gaussian mutation</td></tr>
+<tr><td>Parent selection</td><td>fitness-based (RWS, tournament)</td><td>uniform random</td></tr>
+<tr><td>Survivor selection</td><td>generational / steady-state</td><td>deterministic (μ, λ) or (μ + λ)</td></tr>
+<tr><td>Self-adaptation</td><td>usually no</td><td>yes (σ evolves)</td></tr>
+</table>
+<p><b>Applications:</b> the first ES experiments optimised hydrodynamic shapes (a jointed plate in a wind tunnel, a two-phase nozzle); today: continuous engineering design, controller tuning, neural-network weight optimisation (CMA-ES).</p>
+
+<!-- ============================================================ -->
+<h2 id="apps">15. Example applications</h2>
+<table>
+<tr><th>Application</th><th>Representation</th><th>Fitness</th></tr>
+<tr><td>0/1 knapsack</td><td>binary (1 = item taken)</td><td>profit − penalty for overweight</td></tr>
+<tr><td>Travelling salesman / vehicle routing</td><td>permutation</td><td>1 / tour length</td></tr>
+<tr><td>University timetabling</td><td>integer (slot per course)</td><td>1 / (1 + weighted clash penalty)</td></tr>
+<tr><td>PID controller gain tuning</td><td>real [K<sub>p</sub>, K<sub>i</sub>, K<sub>d</sub>]</td><td>− tracking error</td></tr>
+<tr><td>Feature selection in ML</td><td>binary mask</td><td>model accuracy − size penalty</td></tr>
+<tr><td>Designing electronic circuits, code-breaking, image processing, artificial creativity (slides)</td><td>various</td><td>problem-specific</td></tr>
+<tr><td>Multi-objective design (user's projects: <a href="../traffic_signal_moga/">traffic signals</a>, <a href="../explainable_ai_ga/">explainable AI feature selection</a>)</td><td>real / binary</td><td>several objectives (NSGA-II, Unit 4)</td></tr>
+</table>
+<h3>Evolving artificial neural networks with EC (slides)</h3>
+<p>Evolutionary generation of ANNs splits into three fields:</p>
+<ol>
+  <li><b>Evolution of weights</b> — topology fixed in advance; the EA trains the connection weights to minimise network error; weights encoded as binary or real values.</li>
+  <li><b>Evolution of architectures</b> — the EA creates the topology. <b>Direct encoding:</b> one-to-one gene ↔ connection, typically a connection matrix (1 = link present). <b>Indirect encoding:</b> only some characteristics are encoded — <i>parametric</i> (number of layers, nodes per layer, connections between layers) or <i>grammatical</i> (production rules that generate the matrix). GP has been used to evolve architecture and weights together, for feed-forward and recurrent nets.</li>
+  <li><b>Evolution of learning rules</b> — the EA tunes how the network learns (relationship between architecture, weights and learning).</li>
+</ol>
+<p>(More in <a href="unit-5-advanced-ec.html">Unit 5 — evolutionary neural networks</a>.)</p>
+
+<!-- ============================================================ -->
+<h2 id="code">16. Program: simple GA (life cycle) — maximise x² over 5-bit strings</h2>
+<pre>import random
+
+L, N, PC, PM, GENS = 5, 6, 0.9, 0.05, 20     # bits, population, crossover rate, mutation rate, generations
+
+def fitness(c):                               # maximise f(x) = x^2, x in [0, 31]
+    return int(c, 2) ** 2
+
+def roulette(pop):
+    total = sum(fitness(c) for c in pop)
+    r, s = random.uniform(0, total), 0
+    for c in pop:
+        s += fitness(c)
+        if s >= r:
+            return c
+    return pop[-1]
+
+def crossover(a, b):                          # one-point
+    if random.random() &lt; PC:
+        p = random.randint(1, L - 1)
+        return a[:p] + b[p:], b[:p] + a[p:]
+    return a, b
+
+def mutate(c):                                # bit-flip
+    return ''.join(('1' if g == '0' else '0') if random.random() &lt; PM else g for g in c)
+
+pop = [''.join(random.choice('01') for _ in range(L)) for _ in range(N)]
+for g in range(GENS):
+    best = max(pop, key=fitness)
+    print(g, best, int(best, 2), fitness(best))
+    new = [best]                              # elitism: keep the best
+    while len(new) &lt; N:
+        c1, c2 = crossover(roulette(pop), roulette(pop))
+        new += [mutate(c1), mutate(c2)]
+    pop = new[:N]
+best = max(pop, key=fitness)
+print('Best:', best, 'x =', int(best, 2), 'f =', fitness(best))</pre>
+<p>Sample run ends with <code>Best: 11111 x = 31 f = 961</code>. Each block maps to a GA-cycle step: initialise → evaluate → select (roulette) → crossover → mutate → replace (with elitism) → stop after GENS.</p>
+<div class="tip">"Write a program to implement simple GA / display the life cycle of a GA / demonstrate crossover" (Back-mid Q9(a); Mid 2024-25 Q4; Mid 2023-24 Q5(c); M.Tech mid Q5(c)): write this program and label each function with its GA-cycle step. More programs: <a href="exam-programs.html">Exam programs</a>.</div>
+
+<!-- ============================================================ -->
+<h2 id="gp">17. Genetic programming — introduction &amp; representation</h2>
+<div class="def"><b>Genetic programming (GP, Koza 1992):</b> an evolutionary algorithm that evolves <b>computer programs or expressions</b>, represented as <b>parse trees</b>. Fitness = how well the program solves the task (e.g. error on test cases). It is used for machine-learning style tasks: modelling, classification, symbolic regression.</div>
+<ul>
+  <li><b>Function set F:</b> internal nodes — e.g. {+, −, ×, /, sin, IF, AND, OR}.</li>
+  <li><b>Terminal set T:</b> leaves — variables and constants, e.g. {x, y, 2, π, true}.</li>
+  <li><b>Closure:</b> every function must accept any value any other node can return (e.g. protected division: x/0 returns 1). <b>Sufficiency:</b> F ∪ T must be able to express a solution.</li>
+  <li>Trees are <b>variable-size</b>, unlike fixed-length GA strings.</li>
+</ul>
+<div class="two">
+<figure class="ptree" data-tree='+[ ×[2 π] −[ +[x 3] /[y +[5 1]] ] ]'><figcaption>Fig. 22 — Arithmetic formula 2·π + ((x + 3) − y/(5 + 1)).</figcaption></figure>
+<figure class="ptree" data-tree='→[ ∧[x true] ∨[ ∨[x y] ↔[z ∧[x y]] ] ]'><figcaption>Fig. 23 — Logical formula (x ∧ true) → ((x ∨ y) ∨ (z ↔ (x ∧ y))).</figcaption></figure>
+</div>
+<p>A program such as <code>i = 1; while (i &lt; 20) { i = i + 1 }</code> can also be a tree (root ";", children "=" and "while"). Credit-scoring rule: IF (NOC = 2) AND (S &gt; 80000) THEN good ELSE bad — a tree with AND at the root.</p>
+
+<!-- ============================================================ -->
+<h2 id="gpops">18. GP: mutation, recombination, parent &amp; survivor selection</h2>
+<h3>Mutation — subtree mutation</h3>
+<p>Pick a random node; replace the subtree rooted there by a new randomly generated subtree. Applied with low probability (Koza originally used p<sub>m</sub> = 0, relying on crossover alone).</p>
+<div class="two">
+<figure class="ptree" data-tree='+[ x ×[y 3] ]'><figcaption>Parent: x + y·3 (subtree ×[y 3] chosen)</figcaption></figure>
+<figure class="ptree" data-tree='+[ x −[x 1] ]'><figcaption>Child: x + (x − 1)</figcaption></figure>
+</div>
+<h3>Recombination — subtree crossover</h3>
+<p>Pick a random node in each parent; <b>swap the subtrees</b> rooted there. Two parents → two children; the children can differ in size and depth from the parents. Applied with high probability (p<sub>c</sub> ≈ 0.9).</p>
+<div class="two">
+<figure class="ptree" data-tree='+[ ×[x y] −[z 2] ]'><figcaption>Parent 1 — chosen subtree ×[x y]</figcaption></figure>
+<figure class="ptree" data-tree='×[ +[a 1] /[b c] ]'><figcaption>Parent 2 — chosen subtree /[b c]</figcaption></figure>
+<figure class="ptree" data-tree='+[ /[b c] −[z 2] ]'><figcaption>Child 1 = (b/c) + (z − 2)</figcaption></figure>
+<figure class="ptree" data-tree='×[ +[a 1] ×[x y] ]'><figcaption>Child 2 = (a + 1) · (x·y)</figcaption></figure>
+</div>
+<h3>Parent selection — fitness proportional / over-selection</h3>
+<p>Usually fitness-proportionate or tournament. For very large populations Koza used <b>over-selection</b>: rank the population, split it into a top group (x %) and the rest; <b>80 %</b> of selections come from the top group, 20 % from the rest. x = 32 % for μ = 1000, 16 % for 2000, 8 % for 4000, 4 % for 8000.</p>
+<h3>Survivor selection</h3>
+<p>Traditionally <b>generational</b> (children replace parents); modern GP often uses steady-state replacement with elitism.</p>
+<h3 class="sub">GP technical summary (Eiben &amp; Smith)</h3>
+<table>
+<tr><th>Component</th><th>GP choice</th></tr>
+<tr><td>Representation</td><td>tree structures</td></tr>
+<tr><td>Recombination</td><td>exchange of subtrees</td></tr>
+<tr><td>Mutation</td><td>random change in trees (subtree replacement)</td></tr>
+<tr><td>Parent selection</td><td>fitness proportional (over-selection for large μ)</td></tr>
+<tr><td>Survivor selection</td><td>generational replacement</td></tr>
+<tr><td>Population size</td><td>large (often 1000+)</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="gpinit">19. GP: initialisation</h2>
+<p>A maximum initial depth D<sub>max</sub> is set. Two methods:</p>
+<ul>
+  <li><b>Full:</b> every branch has depth exactly D<sub>max</sub> — nodes above depth D<sub>max</sub> come from F, nodes at depth D<sub>max</sub> from T → complete, bushy trees.</li>
+  <li><b>Grow:</b> each node below the maximum is chosen from F ∪ T, so branches stop at different depths ≤ D<sub>max</sub> → irregular trees.</li>
+  <li><b>Ramped half-and-half</b> (standard): depths ramped from 2 to D<sub>max</sub>; at each depth half of the trees are built with <i>full</i>, half with <i>grow</i>. Example: μ = 500, D<sub>max</sub> = 6 → 100 trees each at depths 2, 3, 4, 5, 6, of which 50 full and 50 grow. Gives a diverse mix of sizes and shapes.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="bloat">20. Bloat in genetic programming</h2>
+<div class="def"><b>Bloat ("survival of the fattest"):</b> the tendency of the average tree size to grow during a GP run without a matching improvement in fitness.</div>
+<ul>
+  <li><b>Causes:</b> variable-length trees with subtree crossover; <b>introns</b> (code with no effect, e.g. x + 0, x × 1, IF false …) protect useful code from destructive crossover, so larger trees are more likely to keep their fitness after variation.</li>
+  <li><b>Effects:</b> slower evaluation, more memory, programs hard to read, over-fitting.</li>
+  <li><b>Countermeasures:</b> (1) maximum tree size / depth — reject or repair children over the limit; (2) <b>parsimony pressure</b> — fitness penalty proportional to size, f′ = f − c·size; (3) size-fair or bloat-aware crossover and mutation operators; (4) multi-objective selection on fitness and size.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="phys">21. Problems involving "physical" environments</h2>
+<p>Here the evolved program is not a formula evaluated on data but a <b>controller</b> that must act in an environment: a robot, a simulated ant, a vehicle, a game agent. Examples: the artificial ant following a food trail (Santa Fe trail), wall-following and obstacle-avoiding robots, evolved walking gaits.</p>
+<ul>
+  <li><b>Fitness evaluation = running the program in the environment</b> (simulation or real hardware) and measuring behaviour (food eaten, distance covered, collisions).</li>
+  <li><b>Difficulties:</b> each evaluation is <b>expensive</b> (time-consuming simulation or physical trials); <b>noisy</b> (sensor noise, random start positions → evaluate several times and average); the <b>reality gap</b> — controllers evolved in simulation may fail on the real robot.</li>
+  <li><b>Function/terminal sets</b> are actions and sensors: IF-FOOD-AHEAD, MOVE, LEFT, RIGHT, PROGN.</li>
+</ul>
+<p>Links to <a href="unit-5-advanced-ec.html">Unit 5 — evolutionary robotics</a>.</p>
+
+<!-- ============================================================ -->
+<h2 id="gpapps">22. GP applications &amp; working of tree-based GP</h2>
+<h3>Working of tree-based GP (M.Tech ET 2023-24 Q2(c))</h3>
+<ol class="steps">
+  <li>Choose the <b>function set</b> and <b>terminal set</b>.</li>
+  <li><b>Initialise</b> a population of random trees (ramped half-and-half).</li>
+  <li><b>Evaluate</b> each tree: run it on the fitness cases and compute the error (e.g. sum of |y<sub>pred</sub> − y|).</li>
+  <li><b>Select</b> parents (tournament / fitness-proportional / over-selection).</li>
+  <li>Create children by <b>subtree crossover</b> (most), <b>subtree mutation</b> and reproduction (copying).</li>
+  <li><b>Replace</b> the population (generational), apply depth limits against bloat.</li>
+  <li><b>Stop</b> when a tree fits all cases or after G generations; return the best program.</li>
+</ol>
+<h3 class="sub">Example — symbolic regression</h3>
+<p>Data points from y = x² + x + 1 at x = −1, 0, 1, 2 → y = 1, 1, 3, 7. F = {+, −, ×}, T = {x, 1}. A random tree x × x has errors |1−1| + |0−1| + |1−3| + |4−7| = 0 + 1 + 2 + 3 = 6; a later tree +[ ×[x x] +[x 1] ] has error 0 → solution found.</p>
+<h3>Applications</h3>
+<p>Symbolic regression and data modelling, classification rules (credit scoring), automatic design of electronic circuits and antennas, robot / agent controllers, image filters, financial trading rules, automatic programming and program repair.</p>
+
+<!-- ============================================================ -->
+<h2 id="gavsgp">23. GA vs GP</h2>
+<table>
+<tr><th>Point</th><th>Genetic algorithm</th><th>Genetic programming</th></tr>
+<tr><td>Individual</td><td>fixed-length string (binary/real/permutation)</td><td>variable-size tree (program)</td></tr>
+<tr><td>Evolves</td><td>solution parameters</td><td>the procedure/formula producing the solution</td></tr>
+<tr><td>Crossover</td><td>1-point, n-point, uniform</td><td>subtree exchange</td></tr>
+<tr><td>Mutation</td><td>bit-flip, Gaussian, swap</td><td>subtree replacement (often p<sub>m</sub> ≈ 0)</td></tr>
+<tr><td>Population size</td><td>tens–hundreds</td><td>often thousands</td></tr>
+<tr><td>Special problem</td><td>premature convergence</td><td>bloat</td></tr>
+<tr><td>Proposed by</td><td>Holland (1960s–1975)</td><td>Koza (1992)</td></tr>
+<tr><td>Example</td><td>knapsack, TSP</td><td>symbolic regression, controllers</td></tr>
+</table>
+
+<footer>
+Go deeper: Eiben &amp; Smith, <i>Introduction to Evolutionary Computing</i>, 2nd ed. — ch. 4 (representation, mutation, recombination), ch. 5 (fitness, selection, population management), ch. 6 (popular EA variants: genetic algorithms, evolution strategies, genetic programming). D. E. Goldberg, <i>Genetic Algorithms in Search, Optimization and Machine Learning</i> (1989) for SGA and the messy GA.<br>
+Stuck? Ask Claude: "give me a fresh SUS table to solve", "quiz me on crossover vs mutation", or "mark my 15-mark answer on the working of a simple GA".
+</footer>
+</main>
+<script src="../assets/diagrams.js"></script>
+</body>
+</html>

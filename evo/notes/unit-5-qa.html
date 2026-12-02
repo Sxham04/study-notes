@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 5 Q&amp;A — Evolutionary Computing</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> <a href="unit-3-swarm-intelligence.html">Unit 3</a> <a href="unit-4-multimodal-and-moea.html">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html" aria-current="page">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
+<header class="unit">
+  <div class="kicker">Evolutionary Computing · CSN442 · Unit 5 question bank</div>
+  <h1>Unit 5 — Questions &amp; Answers: Evolutionary Robotics, Neural Networks, Dynamic Landscapes, Parallel &amp; Multiobjective EC</h1>
+  <p class="src">Every syllabus topic of Unit 5, as short questions with answers. Cover the answer, say it aloud or write it, then open it. Full explanations: <a href="unit-5-advanced-ec.html">Unit 5 notes</a>.</p>
+</header>
+
+<div class="qa-tools"><button data-qa="open">Show all answers</button><button data-qa="close">Hide all</button><span id="qa-count"></span></div>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#er">Evolutionary robotics (Q1–Q12)</a></li>
+  <li><a href="#enn">Evolutionary neural networks (Q13–Q23)</a></li>
+  <li><a href="#bp">Backpropagation, activation &amp; delta rule (Q24–Q31)</a></li>
+  <li><a href="#dyn">Dynamic landscapes (Q32–Q38)</a></li>
+  <li><a href="#pec">Parallel EC (Q39–Q45)</a></li>
+  <li><a href="#mec">Multiobjective EC (Q46–Q52)</a></li>
+  <li><a href="#int">Putting it together (Q53–Q54)</a></li>
+  <li><a href="#mcq">Quick self-test (10 MCQs)</a></li>
+  <li><a href="#cov">Coverage</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="er">1. Evolutionary robotics</h2>
+<p class="src">Notes: <a href="unit-5-advanced-ec.html#er">Unit 5 §2</a> · Asked in end-term A Q2.5 (15) and B Q4(c) (10) · Full answers: <a href="pyq-end-term-questions.html">End-term PYQs</a></p>
+
+<details class="qa"><summary><span class="qnum">Q1</span>Define evolutionary robotics.<span class="tag">2 marks</span></summary><div class="a">
+<p><b>Evolutionary robotics (ER)</b> uses evolutionary algorithms to develop robot <u>controllers</u>, physical designs (<u>morphology</u>), or both. The designer defines only the task and the fitness criteria; evolution searches for solutions that perform well under those criteria.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q2</span>In ER, what is a controller, morphology, genotype and phenotype?<span class="tag">2 marks</span></summary><div class="a">
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Controller</td><td>converts sensor information into actions (move, turn, stop)</td></tr>
+<tr><td>Morphology</td><td>the robot's physical structure: body, limbs, sensor arrangement</td></tr>
+<tr><td>Genotype</td><td>the encoded design that evolution modifies</td></tr>
+<tr><td>Phenotype</td><td>the resulting robot and its behaviour</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q3</span>Why is evolutionary robotics needed? Give an example.<span class="tag">3 marks</span></summary><div class="a">
+<p>Hand-designing responses to many interacting conditions (walls, corners, moving people, sensor noise) is very difficult. ER finds the behaviour by search instead of programming it rule by rule.</p>
+<p><b>Example:</b> evolution improves a cleaning robot's controller so it navigates rooms while avoiding furniture.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q4</span>Define the development of evolutionary robotics. <span class="tag pyq">End-term PYQ</span> <span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Year</th><th>Milestone</th></tr>
+<tr><td>1984</td><td>Braitenberg's <i>Vehicles</i>: simple sensor–motor wiring gives lifelike behaviour, which inspired evolving such wiring</td></tr>
+<tr><td>1992–93</td><td>Cliff, Harvey &amp; Husbands (Sussex) develop "evolutionary robotics": neural controllers evolved in simulation</td></tr>
+<tr><td>1994</td><td>Floreano &amp; Mondada evolve obstacle avoidance on a real Khepera robot; Karl Sims co-evolves body and brain of virtual creatures</td></tr>
+<tr><td>1997</td><td>Jakobi's minimal simulations with added noise reduce the reality gap</td></tr>
+<tr><td>2000</td><td>Nolfi &amp; Floreano's book <i>Evolutionary Robotics</i>; Lipson &amp; Pollack's GOLEM robots are evolved, then 3-D printed</td></tr>
+<tr><td>2000s–now</td><td>swarm robotics, on-line (embodied) evolution, self-modelling and damage-recovering robots</td></tr>
+</table>
+<p>Trend: from evolving controllers in simulation, to evolving on real robots, to evolving bodies and controllers together.</p>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#er">Unit 5 notes</a> · <a href="pyq-end-term-questions.html">End-term PYQs</a> · <b>Asked:</b> A Q2.5 (15, with Q5 and Q36)</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q5</span>Demonstrate the principle workflow of evolutionary robotics. <span class="tag pyq">End-term PYQ</span> <span class="tag">8 marks</span></summary><div class="a">
+<figure class="flow" data-flow='["Initialization","","Evaluation (sim / real robot)","","Selection","","Variation","","Replacement","repeat","Final testing"]'><figcaption>Principle workflow of ER (slide 6).</figcaption></figure>
+<ol class="steps">
+  <li><b>Initialization</b>: create a population of different candidate controllers.</li>
+  <li><b>Evaluation</b>: run each controller in simulation or on a physical robot and observe task performance.</li>
+  <li><b>Selection</b>: choose parents by the quality of their behaviour.</li>
+  <li><b>Variation</b>: crossover and mutation produce new candidate controllers.</li>
+  <li><b>Replacement</b>: form the new population; repeat until the stopping condition.</li>
+  <li><b>Final testing</b>: check promising controllers in unfamiliar conditions before physical use.</li>
+</ol>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#er">Unit 5 notes</a> · <a href="pyq-end-term-questions.html">End-term PYQs</a> · <b>Asked:</b> A Q2.5 (15); B Q4(c) (10)</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q6</span>How is a robot controller represented in a chromosome?<span class="tag">4 marks</span></summary><div class="a">
+<ul>
+  <li><b>Sensor inputs</b>: obstacle distance, target direction.</li>
+  <li><b>Controller genes</b>: neural-network weights, decision rules, or the controller's structure.</li>
+  <li><b>Decoding</b>: the chromosome is converted into a working controller.</li>
+  <li><b>Motor outputs</b>: turning, stopping, changing speed.</li>
+</ul>
+<p>A good representation lets crossover and mutation make meaningful variations, and prevents or repairs invalid controllers. Example: two chromosomes encode two obstacle-avoidance rules, one turning early at a wall and one turning close to it; fitness decides which is better.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q7</span>What makes a good fitness function for a robot? Give the classic obstacle-avoidance fitness.<span class="tag">5 marks</span></summary><div class="a">
+<ul>
+  <li><b>Task success</b>: reward progress to the goal (reach a destination, explore an area).</li>
+  <li><b>Behaviour quality</b>: penalise collisions, wasted movement, excess energy.</li>
+  <li><b>Robust evaluation</b>: test several start positions and obstacle layouts.</li>
+  <li><b>Watch for loopholes</b>: rewarding movement alone gives a robot that moves forever without finishing; review the observed behaviour too.</li>
+</ul>
+<p class="eq">Φ = V · (1 − √Δv) · (1 − i)</p>
+<p>V = average wheel speed (move fast), Δv = difference of wheel speeds (go straight, do not spin), i = highest proximity reading (keep away from walls); all in [0, 1] (Floreano &amp; Mondada, 1994).</p>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#er">Unit 5 notes</a></p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q8</span>Numerical: robot R1 has V = 0.8, Δv = 0.25, i = 0.2. Robot R2 spins fast on the spot: V = 0.9, Δv = 1, i = 0. Find Φ for each.<span class="tag">3 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th>Robot</th><th>V</th><th>1 − √Δv</th><th>1 − i</th><th class="c">Φ</th></tr>
+<tr><td>R1</td><td>0.8</td><td>1 − 0.5 = 0.5</td><td>0.8</td><td class="c"><b>0.32</b></td></tr>
+<tr><td>R2</td><td>0.9</td><td>1 − 1 = 0</td><td>1.0</td><td class="c"><b>0</b></td></tr>
+</table>
+<p>The (1 − √Δv) factor stops the spinning "cheat": R2 is fast but gets zero fitness.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q9</span>What is the reality gap? How is it reduced?<span class="tag">4 marks</span></summary><div class="a">
+<p>The <b>reality gap</b> is the difference between behaviour in simulation and behaviour on the physical robot.</p>
+<ul>
+  <li><b>Cause</b>: the simulator simplifies sensor noise, friction, motor response and contact.</li>
+  <li><b>Effect</b>: high simulated fitness may not predict real success (a robot that turns well on a simulated floor slips on a real one).</li>
+  <li><b>Reduce it</b>: vary simulated conditions (surfaces, noise); use feedback from the real robot to improve the model.</li>
+  <li><b>Limit</b>: these reduce transfer problems, but physical testing is still needed.</li>
+</ul>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q10</span>Illustrate evolutionary robotics and its principles. <span class="tag pyq">End-term PYQ</span> <span class="tag">5 marks</span></summary><div class="a">
+<ol>
+  <li><b>Task-driven, not hand-programmed</b>: the designer says <i>what</i>; evolution finds <i>how</i>.</li>
+  <li><b>Embodiment and situatedness</b>: behaviour emerges from body, controller and environment together.</li>
+  <li><b>Genotype → phenotype decoding</b>: chromosome is decoded into a controller and/or body.</li>
+  <li><b>Fitness must reward the real goal</b> and be tested in varied conditions.</li>
+  <li><b>Bridge the reality gap</b> between simulation and the real robot.</li>
+  <li><b>Keep diversity</b> so alternative behaviours remain available.</li>
+</ol>
+<p>Then draw the Q5 workflow to "illustrate" it.</p>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#er">Unit 5 notes</a> · <a href="pyq-end-term-questions.html">End-term PYQs</a> · <b>Asked:</b> B Q4(c) (10, with steepest ascent)</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q11</span>Compare simulation vs real-robot evaluation, off-line vs on-line evolution, and controller-only vs body + brain evolution.<span class="tag">4 marks</span></summary><div class="a">
+<table>
+<tr><th>Choice</th><th>Option A</th><th>Option B</th></tr>
+<tr><td>Where evaluated</td><td>Simulation: fast, safe, parallel, cheap; has a reality gap</td><td>Real robot: true behaviour; slow, wears hardware</td></tr>
+<tr><td>When evolution runs</td><td>Off-line: evolve first, deploy the best fixed controller</td><td>On-line (embodied): robots keep evolving while working</td></tr>
+<tr><td>What evolves</td><td>Controller only (fixed body)</td><td>Body + brain co-evolution (e.g. Sims' creatures)</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q12</span>List applications of evolutionary robotics.<span class="tag">2 marks</span></summary><div class="a">
+<p>Obstacle avoidance and navigation, wall following, homing to a charger, gait evolution for legged robots, swarm robots (foraging, aggregation), arm grasping, damage recovery, automatic body design, delivery and cleaning robots.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="enn">2. Evolutionary neural networks</h2>
+<p class="src">Notes: <a href="unit-5-advanced-ec.html#enn">Unit 5 §3</a> · Asked in end-term B Q5(a) (10)</p>
+
+<details class="qa"><summary><span class="qnum">Q13</span>Define neuroevolution (evolutionary neural networks).<span class="tag">2 marks</span></summary><div class="a">
+<p><b>Neuroevolution</b> uses evolutionary algorithms to improve a neural network's parameters, structure, or both. Each individual encodes a network that is built and evaluated; selection and variation gradually find networks with better task performance. It works even when useful loss derivatives are unavailable (e.g. a robot that only gets "reached goal / failed").</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q14</span>What can evolve in a neural network? What is fixed vs changing topology?<span class="tag">3 marks</span></summary><div class="a">
+<ul>
+  <li><b>Weights</b>: strength and direction of influence between neurons.</li>
+  <li><b>Biases</b>: how each neuron responds to its inputs.</li>
+  <li><b>Topology</b>: which neurons and connections exist.</li>
+  <li>(Extra) learning rule or activation type.</li>
+</ul>
+<p><b>Fixed topology</b>: every candidate has the same structure; only parameters evolve. <b>Changing topology</b>: candidates also differ in structure (e.g. a navigation network gains an extra connection).</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q15</span>Discuss the architecture of evolutionary neural networks. <span class="tag pyq">End-term PYQ</span> <span class="tag">5 marks</span></summary><div class="a">
+<figure class="flow" data-flow='["Population of genomes","decode","Neural networks","evaluate on task","Fitness","select + vary","New genomes"]'><figcaption>Evolutionary neural network: loop until termination.</figcaption></figure>
+<ul>
+  <li><b>Evolutionary level</b>: population of chromosomes, fitness, selection, crossover, mutation.</li>
+  <li><b>Network level</b>: the decoded network that maps inputs to outputs.</li>
+  <li><b>Decoding</b> links the two levels.</li>
+</ul>
+<p><b>Three layers of evolution</b> (Yao, 1999): connection weights (fastest, replaces gradient training), architecture (nodes, connectivity), learning rules (slowest).</p>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#enn">Unit 5 notes</a> · <a href="pyq-end-term-questions.html">End-term PYQs</a> · <b>Asked:</b> B Q5(a) (10, with backprop program)</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q16</span>Differentiate direct and indirect encoding of a network.<span class="tag">3 marks</span></summary><div class="a">
+<table>
+<tr><th></th><th>Direct</th><th>Indirect (developmental)</th></tr>
+<tr><td>Idea</td><td>every weight / connection written in the genome</td><td>genome holds rules that grow the network</td></tr>
+<tr><td>Genome size</td><td>grows with network size</td><td>compact; can describe large regular networks</td></tr>
+<tr><td>Example</td><td>weight vector, connection matrix, NEAT genes</td><td>grammar / cellular encoding, HyperNEAT</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q17</span>Numerical: a 3-4-2 feed-forward network with biases has its weights evolved directly. How many genes? How many bits if each gene uses 8 bits?<span class="tag">3 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th>Part</th><th>Count</th></tr>
+<tr><td>input → hidden weights</td><td>3 × 4 = 12</td></tr>
+<tr><td>hidden → output weights</td><td>4 × 2 = 8</td></tr>
+<tr><td>biases (hidden + output)</td><td>4 + 2 = 6</td></tr>
+<tr><td><b>genes</b></td><td><b>26</b></td></tr>
+<tr><td><b>bits</b> at 8 bits/gene</td><td>26 × 8 = <b>208</b></td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q18</span>Explain NEAT.<span class="tag">5 marks</span></summary><div class="a">
+<p><b>NEAT</b> (NeuroEvolution of Augmenting Topologies, Stanley &amp; Miikkulainen 2002) evolves both connection weights and structure.</p>
+<table>
+<tr><th>Feature</th><th>What it does</th></tr>
+<tr><td>Simple beginning</td><td>starts from minimal networks; complexity grows only when useful</td></tr>
+<tr><td>Structural mutation</td><td>add a connection, or add a hidden node by splitting a connection</td></tr>
+<tr><td>Innovation numbers</td><td>historical markings so crossover can line up matching genes of different structures</td></tr>
+<tr><td>Speciation</td><td>similar networks compete mainly within their species, protecting new structures</td></tr>
+</table>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#enn">Unit 5 notes</a></p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q19</span>Why does NEAT use speciation?<span class="tag">2 marks</span></summary><div class="a">
+<p>A new hidden node or connection first <i>lowers</i> fitness because its weights are untuned. Competing only inside its species protects it long enough to tune its weights and improve, instead of being eliminated at once.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q20</span>Numerical: NEAT compatibility distance δ = c₁E/N + c₂D/N + c₃W̄ with c₁ = c₂ = 1, c₃ = 0.4, E = 2 excess genes, D = 1 disjoint gene, N = 10, W̄ = 0.5, threshold 3.0. Same species?<span class="tag">3 marks</span></summary><div class="a">
+<p>δ = 2/10 + 1/10 + 0.4 × 0.5 = 0.2 + 0.1 + 0.2 = <b>0.5</b>. Since 0.5 &lt; 3.0, the two networks are in the <b>same species</b>.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q21</span>Compare evolutionary search with gradient training of a network.<span class="tag">4 marks</span></summary><div class="a">
+<table>
+<tr><th>Feature</th><th>Gradient training</th><th>Evolutionary search</th></tr>
+<tr><td>Guidance</td><td>loss derivatives</td><td>candidate fitness</td></tr>
+<tr><td>Update</td><td>adjust one network's parameters</td><td>select and vary a population</td></tr>
+<tr><td>Structure</td><td>usually fixed beforehand</td><td>can evolve if encoded</td></tr>
+<tr><td>Main cost</td><td>repeated gradient updates</td><td>evaluating many candidates</td></tr>
+<tr><td>Needs differentiable loss?</td><td>yes</td><td>no</td></tr>
+</table>
+<p><b>Hybrid</b>: evolve the architecture, train its weights by gradients.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q22</span>How are evolved networks created and evaluated? Why is a generalization check needed?<span class="tag">3 marks</span></summary><div class="a">
+<ol class="steps">
+  <li><b>Create</b>: decode each chromosome into a network.</li>
+  <li><b>Evaluate</b>: on development data (prediction) or trial environments (control).</li>
+  <li><b>Select and vary</b> parameters or structure.</li>
+  <li><b>Final assessment</b> on independent test data or environments.</li>
+</ol>
+<p>A network can score well during evolution yet fail on unfamiliar inputs (evolved in one room layout, fails in another), so the final check must use unseen cases.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q23</span>What is a fitness landscape?<span class="tag">2 marks</span></summary><div class="a">
+<p>It relates candidate solutions, their neighbourhood and their fitness. <b>Position</b> = a candidate, <b>height</b> = its quality, <b>neighbourhood</b> = candidates reachable by the variation operators. It can have multiple optima, so diversity (Unit 4) helps explore several regions.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="bp">3. Backpropagation, activation functions &amp; delta rule <span class="tag">asked in end-term B, outside the course-description wording</span></h2>
+<p class="src">Notes: <a href="unit-5-advanced-ec.html#bp">Unit 5 §4</a>, <a href="unit-5-advanced-ec.html#act">§5</a> · Programs: <a href="exam-programs.html">Exam programs</a></p>
+
+<details class="qa"><summary><span class="qnum">Q24</span>What is an activation function? Why must it be non-linear?<span class="tag">2 marks</span></summary><div class="a">
+<p>The function f applied to a neuron's net input (net = Σwᵢxᵢ + b) to give its output y = f(net). Without non-linearity, any number of layers collapses into one linear layer and cannot learn non-linear mappings such as XOR.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q25</span>Give the sigmoid function, its range and derivative. List its advantages and disadvantages.<span class="tag">5 marks</span> <span class="tag rep">Repeated</span></summary><div class="a">
+<p class="eq">σ(x) = 1 / (1 + e<sup>−x</sup>), range (0, 1), σ′(x) = σ(x)(1 − σ(x)), max σ′ = 0.25 at x = 0</p>
+<div class="two">
+<div><b>Advantages</b><ul><li>smooth, differentiable (usable in backprop)</li><li>output reads as a probability</li><li>derivative from the output itself</li><li>bounded output</li></ul></div>
+<div><b>Disadvantages</b><ul><li>vanishing gradient (σ′ ≈ 0 for |x| &gt; 4)</li><li>not zero-centred</li><li>exp() is costly</li><li>slow in deep networks</li></ul></div>
+</div>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#act">Unit 5 notes</a> · <b>Asked:</b> C Q2.3(b) (7.5), G Q4(c) (5) — mid-terms</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q26</span>Numerical: inputs x = (1, 0.5, −1), weights w = (0.4, −0.6, 0.2), bias b = 0.3. Find the output with sigmoid, tanh and ReLU.<span class="tag">3 marks</span></summary><div class="a">
+<p>net = 0.4(1) − 0.6(0.5) + 0.2(−1) + 0.3 = 0.4 − 0.3 − 0.2 + 0.3 = <b>0.2</b></p>
+<table class="mono">
+<tr><th>Activation</th><th class="c">Output</th></tr>
+<tr><td>sigmoid 1/(1 + e<sup>−0.2</sup>)</td><td class="c"><b>0.5498</b></td></tr>
+<tr><td>tanh(0.2)</td><td class="c">0.1974</td></tr>
+<tr><td>ReLU max(0, 0.2)</td><td class="c">0.2</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q27</span>State the backpropagation algorithm (sigmoid units). <span class="tag pyq">End-term PYQ</span> <span class="tag">5 marks</span> <span class="tag rep">Repeated</span></summary><div class="a">
+<ol class="steps">
+  <li>Initialise weights and biases to small random values; choose learning rate η.</li>
+  <li><b>Forward pass</b>: hⱼ = σ(Σᵢ wᵢⱼxᵢ + bⱼ), y = σ(Σⱼ vⱼhⱼ + b).</li>
+  <li><b>Output error term</b>: δₒ = (t − y) · y(1 − y).</li>
+  <li><b>Hidden error terms</b>: δⱼ = δₒ · vⱼ · hⱼ(1 − hⱼ) (use the old vⱼ).</li>
+  <li><b>Update</b>: vⱼ ← vⱼ + η δₒ hⱼ; wᵢⱼ ← wᵢⱼ + η δⱼ xᵢ.</li>
+  <li>Repeat for all patterns and epochs until E = ½Σ(t − y)² is small.</li>
+</ol>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#bp">Unit 5 notes</a> · <a href="pyq-end-term-questions.html">End-term PYQs</a> · <b>Asked:</b> B Q5(a) (10)</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q28</span>Numerical: 2-1-1 network, no biases, x = (1, 0), w₁ = 0.5, w₂ = −0.3 (input → hidden), v = 0.8 (hidden → output), t = 1, η = 0.5. Do one backprop update.<span class="tag">6 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th>Step</th><th>Calculation</th><th class="c">Value</th></tr>
+<tr><td>net h</td><td>0.5(1) − 0.3(0)</td><td class="c">0.5</td></tr>
+<tr><td>h</td><td>σ(0.5)</td><td class="c">0.6225</td></tr>
+<tr><td>net y</td><td>0.8 × 0.6225</td><td class="c">0.4980</td></tr>
+<tr><td>y</td><td>σ(0.4980)</td><td class="c">0.6220</td></tr>
+<tr><td>E</td><td>½(1 − 0.6220)²</td><td class="c">0.07145</td></tr>
+<tr><td>δₒ</td><td>(0.3780)(0.6220)(0.3780)</td><td class="c">0.08888</td></tr>
+<tr><td>δₕ</td><td>0.08888 × 0.8 × 0.6225 × 0.3775</td><td class="c">0.01671</td></tr>
+<tr><td>new v</td><td>0.8 + 0.5 × 0.08888 × 0.6225</td><td class="c"><b>0.8277</b></td></tr>
+<tr><td>new w₁</td><td>0.5 + 0.5 × 0.01671 × 1</td><td class="c"><b>0.5084</b></td></tr>
+<tr><td>new w₂</td><td>−0.3 + 0.5 × 0.01671 × 0</td><td class="c">−0.3 (x₂ = 0)</td></tr>
+<tr><td>check</td><td>forward pass with new weights</td><td class="c">y = 0.6264, E = 0.06979 ↓</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q29</span>Discuss the architecture of evolutionary neural networks. Create a program to implement the backpropagation algorithm. <span class="tag pyq">End-term PYQ</span> <span class="tag">10 marks</span></summary><div class="a">
+<p>Two halves, about 5 marks each. The code alone is not the full answer.</p>
+<ol>
+  <li><b>ENN architecture (≈ 5 marks)</b>: a population of genomes is decoded into networks, which are evaluated on the task; the fitness drives selection and variation. What evolves: weights, topology (direct or indirect encoding), learning rules; NEAT evolves weights and topology together. Draw the loop and the three-level table. Full answer: Q15.</li>
+  <li><b>Backprop steps (≈ 1 mark)</b>: forward pass → output delta δ = (t − y)y(1 − y) → hidden deltas δ<sub>h</sub> = h(1 − h)·v·δ → update w += η·δ·input → repeat for all patterns and epochs.</li>
+  <li><b>Program (≈ 4 marks)</b>, 2-3-1 network learning XOR:</li>
+</ol>
+<pre>import math, random
+random.seed(1)
+def sig(z): return 1 / (1 + math.exp(-z))
+X = [[0,0],[0,1],[1,0],[1,1]]; T = [0,1,1,0]; H, lr = 3, 0.5
+w = [[random.uniform(-1,1) for _ in range(3)] for _ in range(H)]  # x1, x2, bias
+v = [random.uniform(-1,1) for _ in range(H+1)]                     # h1..hH, bias
+for epoch in range(20000):
+    for x, t in zip(X, T):
+        h = [sig(a[0]*x[0] + a[1]*x[1] + a[2]) for a in w]          # forward
+        y = sig(sum(v[j]*h[j] for j in range(H)) + v[H])
+        do = (t - y) * y * (1 - y)                                  # output delta
+        dh = [do * v[j] * h[j] * (1 - h[j]) for j in range(H)]      # hidden deltas
+        for j in range(H):                                          # updates
+            v[j] += lr*do*h[j]
+            w[j][0] += lr*dh[j]*x[0]; w[j][1] += lr*dh[j]*x[1]; w[j][2] += lr*dh[j]
+        v[H] += lr*do
+for x, t in zip(X, T):
+    h = [sig(a[0]*x[0] + a[1]*x[1] + a[2]) for a in w]
+    y = sig(sum(v[j]*h[j] for j in range(H)) + v[H])
+    print(x, "target", t, "output", round(y, 3))</pre>
+<p><b>Output:</b></p>
+<pre>[0, 0] target 0 output 0.011
+[0, 1] target 1 output 0.989
+[1, 0] target 1 output 0.988
+[1, 1] target 0 output 0.011</pre>
+<p>Point to the three commented blocks (forward, deltas, updates) when you explain the code.</p>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#bp">Unit 5 notes</a> · <a href="exam-programs.html">Exam programs</a> · <b>Asked:</b> B Q5(a) (10)</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q30</span>State the delta rule. How is it related to backpropagation?<span class="tag">3 marks</span></summary><div class="a">
+<p class="eq">Δwᵢ = η (t − y) xᵢ</p>
+<p>The delta (Widrow–Hoff / LMS) rule changes each weight of a single-layer linear unit in proportion to its error. It is gradient descent on E = ½(t − y)². Backpropagation generalises it to networks with hidden layers. It needs a differentiable activation, unlike the perceptron rule.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q31</span>Numerical: linear unit with w = (0.5, −0.2), b = 0, η = 0.1. Input x = (2, 1), target t = 1. Apply one delta-rule update.<span class="tag">3 marks</span></summary><div class="a">
+<p>y = 0.5(2) − 0.2(1) + 0 = 0.8; error t − y = 0.2</p>
+<p>w₁ = 0.5 + 0.1 × 0.2 × 2 = <b>0.54</b>; w₂ = −0.2 + 0.1 × 0.2 × 1 = <b>−0.18</b>; b = 0 + 0.1 × 0.2 = <b>0.02</b></p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="dyn">4. Dynamic landscapes</h2>
+<p class="src">Notes: <a href="unit-5-advanced-ec.html#dyn">Unit 5 §6</a> · Asked in end-term A Q2.5 (part of 15)</p>
+
+<details class="qa"><summary><span class="qnum">Q32</span>What is a dynamic fitness landscape?<span class="tag">2 marks</span></summary><div class="a">
+<p>A fitness landscape that changes during optimization, so a previously good solution may become less effective or infeasible. The goal is to keep adapting the search so solutions stay useful under current conditions. Solving such problems with an EA is <b>evolutionary dynamic optimization</b>.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q33</span>What can change in a dynamic problem? Give examples.<span class="tag">3 marks</span></summary><div class="a">
+<table>
+<tr><th>What changes</th><th>Example</th></tr>
+<tr><td>Objectives</td><td>delivery speed now matters more than fuel saving</td></tr>
+<tr><td>Constraints</td><td>a road closes, so a route becomes invalid</td></tr>
+<tr><td>Environment</td><td>traffic, obstacles, demand or resources change over time</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q34</span>Why can fitness values become outdated? Why can a converged population fail?<span class="tag">2 marks</span></summary><div class="a">
+<p>Stored fitness values describe the <i>old</i> landscape, and the best solution may move to another region. A converged (low-diversity) population sits at the old optimum and cannot follow the move, which is why diversity matters.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q35</span>What are the types of environmental change? How do frequency and severity matter?<span class="tag">4 marks</span></summary><div class="a">
+<table>
+<tr><th>Type</th><th>Meaning</th><th>Example</th></tr>
+<tr><td>Abrupt</td><td>sudden change</td><td>unexpected road closure</td></tr>
+<tr><td>Gradual</td><td>slow shift</td><td>traffic builds through the evening</td></tr>
+<tr><td>Recurrent</td><td>earlier conditions return</td><td>same congestion every working day</td></tr>
+<tr><td>Irregular</td><td>no dependable pattern</td><td>random breakdowns</td></tr>
+</table>
+<p><b>Frequency</b>: frequent changes leave less time to adapt. <b>Severity</b>: a big change needs more exploration than a small adjustment.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q36</span>How is evolutionary dynamic optimization performed? <span class="tag pyq">End-term PYQ</span> <span class="tag">8 marks</span></summary><div class="a">
+<figure class="flow" data-flow='["Detect change","","Reevaluate","","Respond","","Track","","Assess"]'><figcaption>Responding to a changing problem (slides 17–18).</figcaption></figure>
+<ol class="steps">
+  <li><b>Detect</b>: monitor the environment, or re-check a few stored "sentinel" candidates; a fitness change signals a landscape change.</li>
+  <li><b>Reevaluate</b>: update the fitness of retained solutions so selection uses current information.</li>
+  <li><b>Respond</b>: add diversity (random immigrants, higher mutation), recall stored solutions (memory), restart part of the population, or use subpopulations.</li>
+  <li><b>Track</b>: keep evaluating as the landscape changes again.</li>
+  <li><b>Assess</b>: judge recovery speed and quality over time, not one final answer.</li>
+</ol>
+<p><b>Example</b>: after a road closes, a route optimizer keeps routes that still work, re-evaluates stored alternatives and generates new routes that avoid the closure.</p>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#dyn">Unit 5 notes</a> · <a href="pyq-end-term-questions.html">End-term PYQs</a> · <b>Asked:</b> A Q2.5 (15, with Q4 and Q5)</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q37</span>Explain the adaptation mechanisms for dynamic landscapes. Which suits which type of change?<span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Mechanism</th><th>How it works</th><th>Best for</th></tr>
+<tr><td>Random immigrants</td><td>replace some individuals with new random ones each generation</td><td>keeping diversity all the time</td></tr>
+<tr><td>Adaptive mutation / hypermutation</td><td>raise mutation rate after a change, then lower it</td><td>abrupt changes</td></tr>
+<tr><td>Memory</td><td>store good earlier solutions, re-evaluate and reuse them</td><td>recurrent changes</td></tr>
+<tr><td>Partial restart</td><td>re-initialise part of the population, keep the promising ones</td><td>severe changes</td></tr>
+<tr><td>Subpopulations</td><td>separate groups explore different regions</td><td>optimum jumping between peaks</td></tr>
+</table>
+<p>Key idea: combine useful past information with fresh exploration.</p>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#dyn">Unit 5 notes</a></p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q38</span>Numerical: the error of the best solution over 8 generations is 6, 4, 2, 0, 5, 2, 1, 0 (the landscape changes before generation 5). Find the offline error and the recovery time. Name the standard benchmark.<span class="tag">3 marks</span></summary><div class="a">
+<p>Offline error = average error over all generations = (6 + 4 + 2 + 0 + 5 + 2 + 1 + 0) / 8 = 20 / 8 = <b>2.5</b> (lower is better).</p>
+<p>Recovery time after the change = <b>3 generations</b> (error 5 at generation 5, back to 0 at generation 8).</p>
+<p>Standard test: Branke's <b>Moving Peaks Benchmark</b>, whose peaks change height, width and position over time.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="pec">5. Parallel evolutionary computing</h2>
+<p class="src">Notes: <a href="unit-5-advanced-ec.html#pec">Unit 5 §7</a> · Not yet asked in an end-term; prepare 5–8 mark answers</p>
+
+<details class="qa"><summary><span class="qnum">Q39</span>Define parallel EC. Why is it needed?<span class="tag">3 marks</span></summary><div class="a">
+<p><b>Parallel evolutionary computing</b> uses multiple processors or computers to perform parts of an EA at the same time.</p>
+<p><b>Needed because</b>: fitness evaluation can be expensive (a simulation or training run per candidate); bigger populations need more evaluations; hard problems need many generations; parallel execution cuts total time. EAs suit it since individuals are evaluated independently.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q40</span>Differentiate evaluation parallelism and population parallelism.<span class="tag">3 marks</span></summary><div class="a">
+<table>
+<tr><th></th><th>Evaluation parallelism</th><th>Population parallelism</th></tr>
+<tr><td>Idea</td><td>workers evaluate individuals of one shared population</td><td>separate populations or interacting neighbourhoods</td></tr>
+<tr><td>Benefit</td><td>speeds expensive evaluation; central control</td><td>spreads search; helps keep diversity</td></tr>
+<tr><td>Model</td><td>global (master–worker)</td><td>island, cellular</td></tr>
+</table>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q41</span>Explain the global (master–worker) model.<span class="tag">5 marks</span></summary><div class="a">
+<ol class="steps">
+  <li>Coordinator creates or keeps the single population.</li>
+  <li>It sends candidates to available workers.</li>
+  <li>Workers evaluate them simultaneously and return fitness.</li>
+  <li>Coordinator does selection, variation and replacement; repeat.</li>
+</ol>
+<p><b>Advantage</b>: good when evaluation takes much longer than population management; search behaves exactly like the serial EA. <b>Limitation</b>: the coordinator can become a bottleneck, and in a synchronous version slow workers delay the next generation.</p>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#pec">Unit 5 notes</a></p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q42</span>Explain the island model and its migration parameters.<span class="tag">5 marks</span></summary><div class="a">
+<p>The search is split into separate populations (<b>islands</b>); each runs its own EA locally and occasionally exchanges individuals (<b>migration</b>).</p>
+<table>
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td>Migration interval</td><td>generations between exchanges (e.g. every 25–150)</td></tr>
+<tr><td>Migration size</td><td>individuals sent each time (e.g. 2–5)</td></tr>
+<tr><td>Emigrant selection / immigrant replacement</td><td>send best or random; replace worst or random</td></tr>
+<tr><td>Topology</td><td>ring, torus, fully connected</td></tr>
+</table>
+<p><b>Advantages</b>: islands explore different regions, share discoveries, keep diversity. <b>Limitation</b>: too much migration makes islands alike; too little blocks useful exchange.</p>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#pec">Unit 5 notes</a></p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q43</span>Explain the cellular model.<span class="tag">4 marks</span></summary><div class="a">
+<p>Individuals sit on a grid; each mates only within its local neighbourhood (e.g. N, S, E, W).</p>
+<ol class="steps">
+  <li>Place individuals in the neighbourhood structure.</li>
+  <li>Select parents from the local neighbourhood.</li>
+  <li>Create offspring by variation; evaluate.</li>
+  <li>Apply local replacement (replace the cell if the child is better); repeat over the grid.</li>
+</ol>
+<p><b>Advantage</b>: good solutions spread slowly, so different regions keep different solutions (diversity). <b>Limitation</b>: useful information spreads slowly.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q44</span>Compare the global, island and cellular models.<span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Feature</th><th>Global</th><th>Island</th><th>Cellular</th></tr>
+<tr><td>Population</td><td>one shared</td><td>separate islands</td><td>individuals in neighbourhoods</td></tr>
+<tr><td>Interaction</td><td>coordinator ↔ workers</td><td>migration</td><td>local neighbours</td></tr>
+<tr><td>Granularity</td><td>parallel evaluation only</td><td>coarse-grained</td><td>fine-grained</td></tr>
+<tr><td>Diversity</td><td>as in serial EA</td><td>islands keep alternatives</td><td>local interaction keeps alternatives</td></tr>
+<tr><td>Limitation</td><td>coordinator bottleneck</td><td>migration needs tuning</td><td>slow information spread</td></tr>
+</table>
+<p>Faster execution does not automatically mean better solutions (slide 25).</p>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#pec">Unit 5 notes</a></p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q45</span>Numerical: 200 evaluations per generation take 3 s each; the coordinator needs 4 s per generation; 20 workers. Find speedup and efficiency. Also find the Amdahl speedup for 95 % parallel work on 16 processors.<span class="tag">4 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th>Quantity</th><th>Calculation</th><th class="c">Value</th></tr>
+<tr><td>Serial time / generation</td><td>200 × 3 + 4</td><td class="c">604 s</td></tr>
+<tr><td>Parallel time / generation</td><td>(200 / 20) × 3 + 4</td><td class="c">34 s</td></tr>
+<tr><td>Speedup S</td><td>604 / 34</td><td class="c"><b>17.76</b></td></tr>
+<tr><td>Efficiency S / P</td><td>17.76 / 20</td><td class="c"><b>0.888</b></td></tr>
+<tr><td>Amdahl S = 1 / ((1 − f) + f / P)</td><td>1 / (0.05 + 0.95 / 16)</td><td class="c"><b>9.14</b></td></tr>
+<tr><td>Amdahl limit (P → ∞)</td><td>1 / 0.05</td><td class="c">20</td></tr>
+</table>
+<p>The serial part (coordinator) caps the speedup.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="mec">6. Multiobjective evolutionary computing</h2>
+<p class="src">Notes: <a href="unit-5-advanced-ec.html#mec">Unit 5 §8</a> and <a href="unit-4-multimodal-and-moea.html">Unit 4</a> · MOEA asked in end-term A Q1.4 and B Q2(b), Q5(b)</p>
+
+<details class="qa"><summary><span class="qnum">Q46</span>Define multiobjective EC. Why does it give a set of solutions, not one?<span class="tag">3 marks</span> <span class="tag rep">Repeated</span></summary><div class="a">
+<p><b>Multiobjective EC</b> uses EAs to solve problems with two or more objectives that may conflict. Improving one objective can worsen another, so no single solution is best for all of them; the result is a set of trade-offs.</p>
+<p><b>Example</b>: a robot design should maximise navigation reliability and minimise energy and hardware cost. Better sensors raise reliability but also cost and energy.</p>
+<p class="src"><b>Asked:</b> A Q1.4 (8), B Q2(b) (5), B Q5(b) (10); also mid-terms E, F, G</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q47</span>Why are EAs well suited to multiobjective problems? What is the role of the decision-maker and constraints?<span class="tag">3 marks</span></summary><div class="a">
+<ul>
+  <li><b>Population</b>: an EA holds many candidates at once, so one run can keep many compromises (cheap basic robot, energy-efficient robot, reliable expensive robot).</li>
+  <li><b>Decision-maker</b>: picks one trade-off from the final set by practical priorities (budget, battery, reliability).</li>
+  <li><b>Constraints</b>: define acceptable solutions; violators are infeasible.</li>
+  <li><b>Diversity</b> keeps the compromises different.</li>
+</ul>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q48</span>Define dominance, nondominated solution, Pareto-optimal solution, Pareto set and Pareto front.<span class="tag">5 marks</span> <span class="tag rep">Repeated</span></summary><div class="a">
+<ul>
+  <li><b>Dominance</b>: A dominates B if A is at least as good in every objective and strictly better in at least one.</li>
+  <li><b>Nondominated</b>: no other solution in the comparison set dominates it.</li>
+  <li><b>Pareto-optimal</b>: no feasible solution in the whole problem dominates it; improving one objective must worsen another.</li>
+  <li><b>Pareto-optimal set</b>: all Pareto-optimal solutions, in decision space.</li>
+  <li><b>Pareto front</b>: their objective values, in objective space.</li>
+</ul>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#mec">Unit 5 notes</a> · <b>Asked:</b> A Q1.4, B Q5(b); also mid-terms E, F, G</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q49</span>Numerical: minimise both objectives for P(2, 8), Q(3, 5), R(5, 3), S(4, 6), T(6, 4), U(7, 7). Do nondominated sorting and find the crowding distance of Q in the first front.<span class="tag">5 marks</span></summary><div class="a">
+<table class="mono">
+<tr><th>Solution</th><th>Dominated by</th><th class="c">Front</th></tr>
+<tr><td>P (2, 8)</td><td>—</td><td class="c">F1</td></tr>
+<tr><td>Q (3, 5)</td><td>—</td><td class="c">F1</td></tr>
+<tr><td>R (5, 3)</td><td>—</td><td class="c">F1</td></tr>
+<tr><td>S (4, 6)</td><td>Q</td><td class="c">F2</td></tr>
+<tr><td>T (6, 4)</td><td>R</td><td class="c">F2</td></tr>
+<tr><td>U (7, 7)</td><td>Q, R, S, T</td><td class="c">F3</td></tr>
+</table>
+<p>F1 sorted by f₁: P, Q, R. P and R are boundary points (CD = ∞).</p>
+<p>CD(Q) = (5 − 2)/(5 − 2) + (8 − 3)/(8 − 3) = 1 + 1 = <b>2.0</b></p>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#mec">Unit 5 notes</a></p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q50</span>What is crowding distance and why is it used?<span class="tag">3 marks</span></summary><div class="a">
+<p class="eq">CDᵢ = Σₘ (fₘ(i+1) − fₘ(i−1)) / (fₘ<sup>max</sup> − fₘ<sup>min</sup>), boundary solutions get ∞</p>
+<p>It estimates how isolated a solution is within its front. Larger = less crowded. Among equal ranks NSGA-II prefers the larger distance, keeping a spread of trade-offs. It measures local spread, not closeness to the true Pareto front.</p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q51</span>Explain the working of NSGA-II.<span class="tag">8 marks</span> <span class="tag rep">Repeated</span></summary><div class="a">
+<ol class="steps">
+  <li><b>Initialise and evaluate</b> a random population P₀ of size N on all objectives.</li>
+  <li><b>Select parents</b> by binary tournament (better rank wins; equal rank → larger crowding distance); crossover + mutation give offspring Qₜ.</li>
+  <li><b>Combine</b> Rₜ = Pₜ ∪ Qₜ (size 2N), so parents compete with offspring (elitism).</li>
+  <li><b>Nondominated sorting</b> of Rₜ into F1, F2, …</li>
+  <li><b>Form the next population</b>: copy whole fronts from F1; if a front does not fit, take its members in decreasing crowding distance until N are chosen.</li>
+  <li><b>Repeat</b>; return the final nondominated set as the Pareto approximation.</li>
+</ol>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#mec">Unit 5 notes</a></p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q52</span>Name other multiobjective EAs with their key idea.<span class="tag">4 marks</span></summary><div class="a">
+<table>
+<tr><th>Method</th><th>Key idea</th></tr>
+<tr><td>SPEA2</td><td>dominance-strength fitness, density estimation, external archive</td></tr>
+<tr><td>MOEA/D</td><td>decomposes the problem into scalar subproblems that share information</td></tr>
+<tr><td>PAES</td><td>evolutionary local search with an archive of nondominated solutions</td></tr>
+<tr><td>NSGA-III</td><td>reference directions to spread solutions with many objectives</td></tr>
+</table>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="int">7. Putting it together</h2>
+<p class="src">Notes: <a href="unit-5-advanced-ec.html#int">Unit 5 §9</a></p>
+
+<details class="qa"><summary><span class="qnum">Q53</span>Explain how a campus delivery robot could use all five Unit 5 topics.<span class="tag">5 marks</span></summary><div class="a">
+<table>
+<tr><th>Topic</th><th>Contribution</th></tr>
+<tr><td>Evolutionary robotics</td><td>search for behaviour that moves safely between buildings</td></tr>
+<tr><td>Neuroevolution</td><td>evolve the neural controller from sensors to actions</td></tr>
+<tr><td>Dynamic landscapes</td><td>adapt when paths get crowded or a route closes</td></tr>
+<tr><td>Parallel EC</td><td>evaluate many controllers or scenarios at once</td></tr>
+<tr><td>Multiobjective EC</td><td>keep trade-offs between time, energy and reliability</td></tr>
+</table>
+<p>Diversity ties them together: it keeps alternatives when conditions or priorities change.</p>
+<p class="src">Full answer: <a href="unit-5-advanced-ec.html#int">Unit 5 notes</a></p>
+</div></details>
+
+<details class="qa"><summary><span class="qnum">Q54</span>List the advantages and limitations of evolutionary computing (slide 37).<span class="tag">3 marks</span></summary><div class="a">
+<div class="two">
+<div><b>Advantages</b><ul><li>flexible: optimises parameters, structures and behaviours from task feedback</li><li>keeps multiple alternatives and compromises</li><li>no gradients or exact model needed; naturally parallel</li></ul></div>
+<div><b>Limitations</b><ul><li>high computational cost of repeated evaluations</li><li>results depend on representation, fitness and operators</li><li>no guarantee of the global optimum</li></ul></div>
+</div>
+<p>Good practice: repeat independent runs, test unfamiliar conditions, report quality and time separately.</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="mcq">8. Quick self-test</h2>
+<div class="scorebar">Score: <span id="score">0</span> / <span id="total">0</span></div>
+
+<div class="mcq" data-ans="b"><p>1. In evolutionary robotics, the phenotype is:</p><ol type="a"><li>the encoded chromosome</li><li>the resulting robot and its behaviour</li><li>the fitness value</li><li>the simulator</li></ol><div class="why">Genotype = encoded design; phenotype = the robot and how it behaves.</div></div>
+
+<div class="mcq" data-ans="c"><p>2. The reality gap arises mainly because:</p><ol type="a"><li>populations are too small</li><li>mutation rate is too high</li><li>simulators simplify noise, friction and motor response</li><li>fitness functions are multiobjective</li></ol><div class="why">Simplified physics makes simulated fitness a poor predictor of real behaviour.</div></div>
+
+<div class="mcq" data-ans="b"><p>3. NEAT begins evolution with:</p><ol type="a"><li>large random networks</li><li>minimal networks with no hidden nodes</li><li>pretrained networks</li><li>a fixed deep topology</li></ol><div class="why">Complexification: start small, add structure only when useful.</div></div>
+
+<div class="mcq" data-ans="d"><p>4. In NEAT, innovation numbers are used to:</p><ol type="a"><li>set the learning rate</li><li>count species</li><li>measure fitness</li><li>line up matching genes during crossover</li></ol><div class="why">Historical markings let networks of different structure cross over meaningfully.</div></div>
+
+<div class="mcq" data-ans="a"><p>5. The sigmoid derivative has a maximum value of:</p><ol type="a"><li>0.25</li><li>0.5</li><li>1</li><li>unbounded</li></ol><div class="why">σ′ = σ(1 − σ), largest at σ = 0.5: 0.5 × 0.5 = 0.25.</div></div>
+
+<div class="mcq" data-ans="c"><p>6. The delta rule weight change is:</p><ol type="a"><li>Δw = η t x</li><li>Δw = η y x</li><li>Δw = η (t − y) x</li><li>Δw = (t − y) / x</li></ol><div class="why">Change is proportional to the error times the input.</div></div>
+
+<div class="mcq" data-ans="b"><p>7. Which mechanism best suits recurrent (cyclic) changes?</p><ol type="a"><li>random immigrants</li><li>memory</li><li>hypermutation</li><li>full restart</li></ol><div class="why">Memory stores good past solutions for conditions that return.</div></div>
+
+<div class="mcq" data-ans="d"><p>8. Random immigrants means:</p><ol type="a"><li>migrating the best individual between islands</li><li>raising the mutation rate</li><li>restarting the whole population</li><li>replacing some individuals with new random ones each generation</li></ol><div class="why">It injects fresh diversity continuously.</div></div>
+
+<div class="mcq" data-ans="a"><p>9. The main limitation of the global (master–worker) model is:</p><ol type="a"><li>the coordinator can become a bottleneck</li><li>islands become identical</li><li>information spreads slowly</li><li>it changes the search behaviour</li></ol><div class="why">One coordinator manages the whole population; slow workers can also delay a synchronous generation.</div></div>
+
+<div class="mcq" data-ans="b"><p>10. In NSGA-II, between two solutions of the same rank, the one preferred has:</p><ol type="a"><li>the smaller crowding distance</li><li>the larger crowding distance</li><li>the lower index</li><li>the older age</li></ol><div class="why">Larger distance = less crowded region = better spread of trade-offs.</div></div>
+
+<!-- ============================================================ -->
+<h2 id="cov">9. Coverage</h2>
+<table>
+<tr><th>Syllabus topic (CDD Unit 5)</th><th>Questions</th></tr>
+<tr><td>Evolutionary robotics</td><td>Q1–Q12</td></tr>
+<tr><td>Evolutionary neural networks</td><td>Q13–Q23</td></tr>
+<tr><td>Backpropagation, activation, delta rule (asked in end-term B)</td><td>Q24–Q31</td></tr>
+<tr><td>Dynamic landscapes</td><td>Q32–Q38</td></tr>
+<tr><td>Parallel EC</td><td>Q39–Q45</td></tr>
+<tr><td>Multiobjective EC</td><td>Q46–Q52</td></tr>
+<tr><td>Integrated example, advantages and limitations</td><td>Q53–Q54</td></tr>
+</table>
+<table>
+<tr><th>End-term question</th><th>Covered by</th></tr>
+<tr><td>A Q2.5 — development of ER, principle workflow, how dynamic optimization is performed (15)</td><td>Q4, Q5, Q36 (+ Q37)</td></tr>
+<tr><td>B Q4(c) — evolutionary robotics and its principles (with steepest ascent, 10)</td><td>Q5, Q10</td></tr>
+<tr><td>B Q5(a) — architecture of evolutionary neural networks + backprop program (10)</td><td>Q15, Q27, Q29</td></tr>
+</table>
+
+<footer>
+Go deeper: <a href="unit-5-advanced-ec.html">Unit 5 notes</a> (diagrams, NEAT add-node figure, worked backprop table); Eiben &amp; Smith, <i>Introduction to Evolutionary Computing</i>, 2nd ed.<br>
+Stuck? Ask Claude: "quiz me on Unit 5 numericals with new numbers", or "mark my 15-mark answer on evolutionary robotics".
+</footer>
+</main>
+<script src="../assets/qa.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/diagrams.js"></script>
+</body>
+</html>

@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 4 Notes — Composites</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Composite Materials · MEN367 / MEF381 · Unit 4 (End-term)</div>
+  <h1>Laminate Analysis, Tooling, Prepregs, Joining &amp; Machining</h1>
+  <p class="src">Sources: syllabus Unit 4; course slides (ppt2 laminates, hybrid/laminated lecture notes, "Joining of composites" PDF); end-term papers; standard texts (Agarwal &amp; Broutman Ch. 5–6; Kaw, <i>Mechanics of Composite Materials</i> Ch. 2–4; Campbell, <i>Manufacturing Processes for Advanced Composites</i>). Most laminate-analysis and tooling content is from these texts because no slides cover it. ← <a href="unit-3-manufacturing-mechanics.html">Unit 3</a> · <a href="unit-5-testing-failure-thermal.html">Unit 5</a> →</p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#notation">Lamina, laminate &amp; notation</a></li>
+  <li><a href="#types">Types of laminates</a></li>
+  <li><a href="#symmetric">Symmetric laminates</a></li>
+  <li><a href="#lamina">Evaluation of lamina properties</a></li>
+  <li><a href="#hooke">Stress–strain of a lamina</a></li>
+  <li><a href="#offaxis">Angle (off-axis) lamina</a></li>
+  <li><a href="#clt">Laminate analysis (CLT, ABD)</a></li>
+  <li><a href="#procedure">Stress &amp; strain in a laminate</a></li>
+  <li><a href="#criteria">Max stress &amp; max strain criteria</a></li>
+  <li><a href="#tooling">Tooling</a></li>
+  <li><a href="#specialty">Specialty (consumable) materials</a></li>
+  <li><a href="#prepreg">Prepreg &amp; classification</a></li>
+  <li><a href="#machine">Prepreg-making machine</a></li>
+  <li><a href="#joining">Joining of composites</a></li>
+  <li><a href="#machining">Machining &amp; drilling</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="notation">1. Lamina, laminate &amp; notation</h2>
+<div class="def"><b>Lamina (ply):</b> a single thin layer (0.1–0.3 mm) of aligned fibers in a matrix. It is the basic building block.</div>
+<div class="def"><b>Laminate:</b> two or more laminae stacked and bonded, with chosen fiber orientations (the <b>stacking sequence</b> or lay-up), to get the required stiffness and strength in several directions.</div>
+<figure>
+<svg viewBox="0 0 600 230" role="img" aria-label="Laminate stack with z coordinates">
+  <style>.t{font:12px system-ui,sans-serif;fill:#222}</style>
+  <g stroke="#333">
+    <rect x="60" y="20" width="300" height="36" fill="#e1f0f1"/><rect x="60" y="56" width="300" height="36" fill="#fbe3b5"/>
+    <rect x="60" y="92" width="300" height="36" fill="#fbe3b5"/><rect x="60" y="128" width="300" height="36" fill="#e1f0f1"/>
+  </g>
+  <g stroke="#0d5c63" stroke-width="1.5"><line x1="70" y1="38" x2="350" y2="38"/><line x1="70" y1="146" x2="350" y2="146"/></g>
+  <g stroke="#8a3b12" stroke-width="1.5"><line x1="80" y1="60" x2="80" y2="88"/><line x1="140" y1="60" x2="140" y2="88"/><line x1="200" y1="60" x2="200" y2="88"/><line x1="260" y1="60" x2="260" y2="88"/><line x1="320" y1="60" x2="320" y2="88"/><line x1="80" y1="96" x2="80" y2="124"/><line x1="140" y1="96" x2="140" y2="124"/><line x1="200" y1="96" x2="200" y2="124"/><line x1="260" y1="96" x2="260" y2="124"/><line x1="320" y1="96" x2="320" y2="124"/></g>
+  <line x1="30" y1="92" x2="390" y2="92" stroke="#b3261e" stroke-dasharray="6 4"/>
+  <text class="t" x="470" y="96" fill="#b3261e">mid-plane (z = 0)</text>
+  <text class="t" x="370" y="42">ply 1: 0°  (z₀ = −h/2 at top)</text>
+  <text class="t" x="370" y="78">ply 2: 90°</text>
+  <text class="t" x="370" y="114">ply 3: 90°</text>
+  <text class="t" x="370" y="150">ply 4: 0°  (z₄ = +h/2)</text>
+  <path d="M30 20 v150" stroke="#333" marker-end="url(#zz)"/><text class="t" x="16" y="190">z</text>
+  <text class="t" x="60" y="200">[0/90/90/0] = [0/90]<tspan font-size="9" dy="3">s</tspan></text>
+  <defs><marker id="zz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker></defs>
+</svg>
+<figcaption>A 4-ply symmetric cross-ply laminate. Plies are numbered from the top. z<sub>k</sub> is the z-coordinate of the bottom of ply k.</figcaption>
+</figure>
+<h3 class="sub">Laminate code (stacking-sequence notation)</h3>
+<table>
+<tr><th>Code</th><th>Meaning</th><th>Full stack</th></tr>
+<tr><td>[0/90/45]</td><td>Ply angles from top to bottom</td><td>0, 90, 45</td></tr>
+<tr><td>[0/90]<sub>s</sub></td><td>s = symmetric: mirror about the mid-plane</td><td>0, 90, 90, 0</td></tr>
+<tr><td>[0/90]<sub>2</sub></td><td>Subscript 2: repeat the group twice</td><td>0, 90, 0, 90</td></tr>
+<tr><td>[0<sub>2</sub>/90]</td><td>Subscript on an angle: consecutive identical plies</td><td>0, 0, 90</td></tr>
+<tr><td>[±45]<sub>s</sub></td><td>± means +45 then −45</td><td>45, −45, −45, 45</td></tr>
+<tr><td>[0/90/0̅]<sub>s</sub></td><td>Bar: the ply is split by the mid-plane (odd ply count)</td><td>0, 90, 0, 90, 0</td></tr>
+</table>
+<p>Axes: 1-2 are the ply (material) axes (1 along the fibers). x-y are the laminate (global) axes. θ is the angle from x to 1, positive counter-clockwise.</p>
+
+<h2 id="types">2. Types of laminates</h2>
+<table>
+<tr><th>Type</th><th>Definition</th><th>Example</th><th>Key behaviour</th></tr>
+<tr><td><b>Unidirectional</b></td><td>All plies at the same angle (usually 0°)</td><td>[0]<sub>8</sub></td><td>Strongest along the fibers, weakest across them</td></tr>
+<tr><td><b>Cross-ply</b></td><td>Only 0° and 90° plies</td><td>[0/90]<sub>s</sub></td><td>A<sub>16</sub> = A<sub>26</sub> = 0 (no shear–extension coupling); orthotropic</td></tr>
+<tr><td><b>Angle-ply</b></td><td>Equal numbers of +θ and −θ plies of equal thickness</td><td>[+45/−45]<sub>s</sub></td><td>Good shear stiffness and strength; balanced</td></tr>
+<tr><td><b>Symmetric</b></td><td>Mirror image about the mid-plane</td><td>[0/45/90]<sub>s</sub></td><td>[B] = 0: no bending–extension coupling, no warping</td></tr>
+<tr><td><b>Antisymmetric</b></td><td>Ply at +θ above the mid-plane has a −θ partner at the same distance below</td><td>[−45/+45]... e.g. [+θ/−θ]</td><td>A<sub>16</sub> = A<sub>26</sub> = 0 but B ≠ 0 (twist coupling)</td></tr>
+<tr><td><b>Balanced</b></td><td>Every +θ ply has a −θ ply of the same material and thickness (anywhere)</td><td>[0/+30/−30/90]</td><td>A<sub>16</sub> = A<sub>26</sub> = 0</td></tr>
+<tr><td><b>Quasi-isotropic</b></td><td>Equal angles of 180°/n, giving equal in-plane stiffness in all directions</td><td>[0/±45/90]<sub>s</sub>, [0/±60]<sub>s</sub></td><td>[A] isotropic; used to mimic metal sheets</td></tr>
+<tr><td><b>Hybrid</b></td><td>Plies of different materials</td><td>Carbon and glass plies</td><td>Cost and toughness balance</td></tr>
+</table>
+<figure><img src="img/u1/types_s03_0.png" alt="Angle-ply and cross-ply"><figcaption>(a) Angle-ply and (b) cross-ply laminates (slides).</figcaption></figure>
+<h3 class="sub">Angle-ply vs cross-ply (asked in end-term)</h3>
+<table>
+<tr><th>Angle-ply</th><th>Cross-ply</th></tr>
+<tr><td>Plies at +θ and −θ (e.g. ±45°)</td><td>Plies at 0° and 90° only</td></tr>
+<tr><td>High in-plane shear stiffness and strength</td><td>High stiffness along x and y; low shear stiffness</td></tr>
+<tr><td>Non-symmetric angle-ply has bend–twist coupling (D<sub>16</sub>, D<sub>26</sub> ≠ 0)</td><td>No shear coupling (A<sub>16</sub> = A<sub>26</sub> = D<sub>16</sub> = D<sub>26</sub> = 0)</td></tr>
+<tr><td>Used for torsion tubes, drive shafts (±45°), pressure vessels (±55°)</td><td>Used for plates and panels with biaxial loads</td></tr>
+</table>
+
+<h2 id="symmetric">3. Symmetric laminates and their conditions</h2>
+<div class="def"><b>Symmetric laminate:</b> a laminate whose plies above the mid-plane are a mirror image of the plies below it.</div>
+<p>For every ply at distance +z from the mid-plane there must be an identical ply at −z with:</p>
+<ol>
+  <li>the <b>same material</b> (same E<sub>1</sub>, E<sub>2</sub>, ν<sub>12</sub>, G<sub>12</sub>);</li>
+  <li>the <b>same thickness</b>;</li>
+  <li>the <b>same fiber orientation θ</b>;</li>
+  <li>the <b>same distance</b> from the mid-plane.</li>
+</ol>
+<p>Then Q̄<sub>ij</sub>(z) = Q̄<sub>ij</sub>(−z), and the coupling matrix vanishes:</p>
+<span class="eq">B<sub>ij</sub> = ½ Σ (Q̄<sub>ij</sub>)<sub>k</sub>(z<sub>k</sub>² − z<sub>k−1</sub>²) = 0</span>
+<p><b>Consequences</b>:</p>
+<ul>
+  <li>In-plane loads cause only in-plane strains: no bending or twisting (no <b>extension–bending coupling</b>).</li>
+  <li>The laminate does <b>not warp</b> when cooled after curing (thermal residual stresses are balanced).</li>
+  <li>Analysis is simpler: {N} = [A]{ε⁰} and {M} = [D]{κ} separate.</li>
+</ul>
+<p>Examples: [0/90]<sub>s</sub>, [±45]<sub>s</sub>, [0/±45/90]<sub>s</sub>.</p>
+<p>A <b>symmetric balanced</b> laminate (e.g. [0/±45/90]<sub>s</sub>) also has A<sub>16</sub> = A<sub>26</sub> = 0, so it does not shear under normal loads either.</p>
+
+<!-- ============================================================ -->
+<h2 id="lamina">4. Evaluation of lamina properties (micromechanics)</h2>
+<p>A unidirectional lamina needs four elastic constants: E<sub>1</sub>, E<sub>2</sub>, ν<sub>12</sub> and G<sub>12</sub>. They can be predicted from fiber and matrix properties, or measured by testing (<a href="unit-5-testing-failure-thermal.html">Unit 5</a>).</p>
+<table>
+<tr><th>Constant</th><th>Rule of mixtures (ROM)</th><th>Basis</th></tr>
+<tr><td>Longitudinal modulus E<sub>1</sub></td><td>E<sub>1</sub> = E<sub>f</sub>V<sub>f</sub> + E<sub>m</sub>V<sub>m</sub></td><td>Iso-strain (accurate)</td></tr>
+<tr><td>Transverse modulus E<sub>2</sub></td><td>1/E<sub>2</sub> = V<sub>f</sub>/E<sub>f</sub> + V<sub>m</sub>/E<sub>m</sub></td><td>Iso-stress (underestimates)</td></tr>
+<tr><td>Major Poisson's ratio ν<sub>12</sub></td><td>ν<sub>12</sub> = ν<sub>f</sub>V<sub>f</sub> + ν<sub>m</sub>V<sub>m</sub></td><td>Iso-strain</td></tr>
+<tr><td>In-plane shear modulus G<sub>12</sub></td><td>1/G<sub>12</sub> = V<sub>f</sub>/G<sub>f</sub> + V<sub>m</sub>/G<sub>m</sub></td><td>Iso-stress (underestimates)</td></tr>
+<tr><td>Minor Poisson's ratio ν<sub>21</sub></td><td>ν<sub>21</sub> = ν<sub>12</sub>·E<sub>2</sub>/E<sub>1</sub></td><td>Reciprocal relation</td></tr>
+<tr><td>Density ρ</td><td>ρ = ρ<sub>f</sub>V<sub>f</sub> + ρ<sub>m</sub>V<sub>m</sub></td><td>Mass balance</td></tr>
+</table>
+<h3 class="sub">Halpin–Tsai equations (better E<sub>2</sub> and G<sub>12</sub>)</h3>
+<span class="eq">M/M<sub>m</sub> = (1 + ξηV<sub>f</sub>) / (1 − ηV<sub>f</sub>), &nbsp;&nbsp; η = (M<sub>f</sub>/M<sub>m</sub> − 1) / (M<sub>f</sub>/M<sub>m</sub> + ξ)</span>
+<p>M is E<sub>2</sub> or G<sub>12</sub>. ξ is a reinforcing factor: ξ = 2 for E<sub>2</sub> and ξ = 1 for G<sub>12</sub> (circular fibers, square array).</p>
+<p><b>Example</b>: glass/epoxy, E<sub>f</sub> = 70 GPa, E<sub>m</sub> = 3.5 GPa, V<sub>f</sub> = 0.6.</p>
+<ul>
+  <li>η = (20 − 1)/(20 + 2) = 0.864</li>
+  <li>E<sub>2</sub> = 3.5(1 + 2 × 0.864 × 0.6)/(1 − 0.864 × 0.6) = 3.5 × 2.037/0.482 = <b>14.8 GPa</b></li>
+  <li>The inverse ROM gives only 8.1 GPa. Halpin–Tsai is closer to experiment.</li>
+</ul>
+
+<h2 id="hooke">5. Stress–strain relations of a lamina (on-axis)</h2>
+<p>A thin lamina is in <b>plane stress</b> (σ<sub>3</sub> = τ<sub>13</sub> = τ<sub>23</sub> = 0). It is orthotropic in the 1-2 axes.</p>
+<h3 class="sub">Compliance form (strain from stress)</h3>
+<span class="eq">ε<sub>1</sub> = σ<sub>1</sub>/E<sub>1</sub> − ν<sub>21</sub>σ<sub>2</sub>/E<sub>2</sub>, &nbsp; ε<sub>2</sub> = −ν<sub>12</sub>σ<sub>1</sub>/E<sub>1</sub> + σ<sub>2</sub>/E<sub>2</sub>, &nbsp; γ<sub>12</sub> = τ<sub>12</sub>/G<sub>12</sub></span>
+<p>[S]: S<sub>11</sub> = 1/E<sub>1</sub>, S<sub>12</sub> = −ν<sub>12</sub>/E<sub>1</sub>, S<sub>22</sub> = 1/E<sub>2</sub>, S<sub>66</sub> = 1/G<sub>12</sub>.</p>
+<h3 class="sub">Reduced stiffness form (stress from strain)</h3>
+<span class="eq">{σ<sub>1</sub>, σ<sub>2</sub>, τ<sub>12</sub>}<sup>T</sup> = [Q]{ε<sub>1</sub>, ε<sub>2</sub>, γ<sub>12</sub>}<sup>T</sup></span>
+<span class="eq">Q<sub>11</sub> = E<sub>1</sub>/(1 − ν<sub>12</sub>ν<sub>21</sub>), &nbsp; Q<sub>22</sub> = E<sub>2</sub>/(1 − ν<sub>12</sub>ν<sub>21</sub>), &nbsp; Q<sub>12</sub> = ν<sub>12</sub>E<sub>2</sub>/(1 − ν<sub>12</sub>ν<sub>21</sub>), &nbsp; Q<sub>66</sub> = G<sub>12</sub></span>
+<p>Q<sub>16</sub> = Q<sub>26</sub> = 0 on-axis: there is no coupling between normal and shear.</p>
+<p><b>Example</b> (graphite/epoxy T300/5208): E<sub>1</sub> = 181 GPa, E<sub>2</sub> = 10.3 GPa, ν<sub>12</sub> = 0.28, G<sub>12</sub> = 7.17 GPa.</p>
+<ul>
+  <li>ν<sub>21</sub> = 0.28 × 10.3/181 = 0.0159</li>
+  <li>1 − ν<sub>12</sub>ν<sub>21</sub> = 0.9955</li>
+  <li>Q<sub>11</sub> = <b>181.8</b>, Q<sub>22</sub> = <b>10.35</b>, Q<sub>12</sub> = <b>2.90</b>, Q<sub>66</sub> = <b>7.17</b> GPa</li>
+</ul>
+
+<h2 id="offaxis">6. Angle (off-axis) lamina</h2>
+<p>When the fibers are at angle θ to the load axis x, the stresses must be transformed. Let c = cos θ and s = sin θ.</p>
+<h3 class="sub">Stress transformation (x-y → 1-2)</h3>
+<span class="eq">σ<sub>1</sub> = c²σ<sub>x</sub> + s²σ<sub>y</sub> + 2csτ<sub>xy</sub></span>
+<span class="eq">σ<sub>2</sub> = s²σ<sub>x</sub> + c²σ<sub>y</sub> − 2csτ<sub>xy</sub></span>
+<span class="eq">τ<sub>12</sub> = −csσ<sub>x</sub> + csσ<sub>y</sub> + (c² − s²)τ<sub>xy</sub></span>
+<p>Strains transform the same way using ε and γ/2.</p>
+<p><b>Example</b>: θ = 60°, σ<sub>x</sub> = 2, σ<sub>y</sub> = −3, τ<sub>xy</sub> = 4 MPa, with c = 0.5 and s = 0.866.</p>
+<ul>
+  <li>σ<sub>1</sub> = 0.25(2) + 0.75(−3) + 2(0.433)(4) = <b>1.714 MPa</b></li>
+  <li>σ<sub>2</sub> = 0.75(2) + 0.25(−3) − 3.464 = <b>−2.714 MPa</b></li>
+  <li>τ<sub>12</sub> = −0.866 − 1.299 + (−0.5)(4) = <b>−4.165 MPa</b></li>
+</ul>
+<h3 class="sub">Transformed reduced stiffness [Q̄]</h3>
+<span class="eq">{σ<sub>x</sub>, σ<sub>y</sub>, τ<sub>xy</sub>}<sup>T</sup> = [Q̄]{ε<sub>x</sub>, ε<sub>y</sub>, γ<sub>xy</sub>}<sup>T</sup></span>
+<span class="eq">Q̄<sub>11</sub> = Q<sub>11</sub>c⁴ + 2(Q<sub>12</sub> + 2Q<sub>66</sub>)s²c² + Q<sub>22</sub>s⁴</span>
+<span class="eq">Q̄<sub>22</sub> = Q<sub>11</sub>s⁴ + 2(Q<sub>12</sub> + 2Q<sub>66</sub>)s²c² + Q<sub>22</sub>c⁴</span>
+<span class="eq">Q̄<sub>12</sub> = (Q<sub>11</sub> + Q<sub>22</sub> − 4Q<sub>66</sub>)s²c² + Q<sub>12</sub>(c⁴ + s⁴)</span>
+<span class="eq">Q̄<sub>66</sub> = (Q<sub>11</sub> + Q<sub>22</sub> − 2Q<sub>12</sub> − 2Q<sub>66</sub>)s²c² + Q<sub>66</sub>(c⁴ + s⁴)</span>
+<span class="eq">Q̄<sub>16</sub> = (Q<sub>11</sub> − Q<sub>12</sub> − 2Q<sub>66</sub>)c³s − (Q<sub>22</sub> − Q<sub>12</sub> − 2Q<sub>66</sub>)cs³</span>
+<span class="eq">Q̄<sub>26</sub> = (Q<sub>11</sub> − Q<sub>12</sub> − 2Q<sub>66</sub>)cs³ − (Q<sub>22</sub> − Q<sub>12</sub> − 2Q<sub>66</sub>)c³s</span>
+<p>Q̄<sub>16</sub> and Q̄<sub>26</sub> ≠ 0 off-axis, so a normal stress causes shear strain (<b>shear coupling</b>). This is why an angle lamina distorts under tension.</p>
+<h3 class="sub">Off-axis Young's modulus</h3>
+<span class="eq">1/E<sub>x</sub> = c⁴/E<sub>1</sub> + (1/G<sub>12</sub> − 2ν<sub>12</sub>/E<sub>1</sub>)s²c² + s⁴/E<sub>2</sub></span>
+<p>E<sub>x</sub> drops very fast as θ moves away from 0°. For carbon/epoxy it falls to below 20% of E<sub>1</sub> by θ ≈ 20°.</p>
+
+<!-- ============================================================ -->
+<h2 id="clt">7. Laminate analysis: classical lamination theory (CLT)</h2>
+<h3 class="sub">Assumptions</h3>
+<ul>
+  <li>Plies are perfectly bonded; the bond line is infinitely thin and does not deform in shear.</li>
+  <li>The laminate is thin, and each ply is in plane stress.</li>
+  <li>Kirchhoff hypothesis: normals to the mid-plane stay straight and normal, with no through-thickness shear.</li>
+  <li>Small strains and displacements; linear-elastic plies.</li>
+</ul>
+<h3 class="sub">Strain through the thickness</h3>
+<span class="eq">{ε} = {ε⁰} + z{κ}</span>
+<p>{ε⁰} = mid-plane strains (ε<sub>x</sub>⁰, ε<sub>y</sub>⁰, γ<sub>xy</sub>⁰). {κ} = curvatures (κ<sub>x</sub>, κ<sub>y</sub>, κ<sub>xy</sub>). The strain is linear in z, but the <b>stress jumps</b> from ply to ply because Q̄ changes.</p>
+<h3 class="sub">Force and moment resultants</h3>
+<p>N and M are forces and moments per unit width (N/m, N·m/m).</p>
+<span class="eq">{N} = ∫ {σ} dz, &nbsp; {M} = ∫ {σ} z dz &nbsp;(over −h/2 to h/2)</span>
+<span class="eq">{N; M} = [A B; B D] {ε⁰; κ}</span>
+<span class="eq">A<sub>ij</sub> = Σ (Q̄<sub>ij</sub>)<sub>k</sub>(z<sub>k</sub> − z<sub>k−1</sub>)</span>
+<span class="eq">B<sub>ij</sub> = ½ Σ (Q̄<sub>ij</sub>)<sub>k</sub>(z<sub>k</sub>² − z<sub>k−1</sub>²)</span>
+<span class="eq">D<sub>ij</sub> = ⅓ Σ (Q̄<sub>ij</sub>)<sub>k</sub>(z<sub>k</sub>³ − z<sub>k−1</sub>³)</span>
+<table>
+<tr><th>Matrix</th><th>Name</th><th>Relates</th><th>Zero when</th></tr>
+<tr><td>[A]</td><td>Extensional stiffness</td><td>In-plane forces ↔ mid-plane strains</td><td>A<sub>16</sub>, A<sub>26</sub> = 0 for balanced laminates</td></tr>
+<tr><td>[B]</td><td>Coupling stiffness</td><td>Forces ↔ curvatures; moments ↔ strains</td><td>[B] = 0 for symmetric laminates</td></tr>
+<tr><td>[D]</td><td>Bending stiffness</td><td>Moments ↔ curvatures</td><td>D<sub>16</sub>, D<sub>26</sub> = 0 for cross-ply (or antisymmetric)</td></tr>
+</table>
+
+<h2 id="procedure">8. Determination of stress and strain in a laminate</h2>
+<ol>
+  <li>For each ply: find Q<sub>11</sub>, Q<sub>12</sub>, Q<sub>22</sub>, Q<sub>66</sub> from E<sub>1</sub>, E<sub>2</sub>, ν<sub>12</sub>, G<sub>12</sub>.</li>
+  <li>Transform to [Q̄]<sub>k</sub> using each ply angle θ<sub>k</sub>.</li>
+  <li>Find the ply interface coordinates z<sub>0</sub> … z<sub>n</sub> (z<sub>0</sub> = −h/2).</li>
+  <li>Compute [A], [B] and [D].</li>
+  <li>Assemble the 6×6 [ABD] and invert it. Solve {ε⁰; κ} = [ABD]⁻¹{N; M}.</li>
+  <li>Global strains in ply k at height z: {ε}<sub>x</sub> = {ε⁰} + z{κ} (check the top, middle and bottom of each ply).</li>
+  <li>Global stresses in ply k: {σ}<sub>x</sub> = [Q̄]<sub>k</sub>{ε}<sub>x</sub>.</li>
+  <li>Transform to the ply axes (σ<sub>1</sub>, σ<sub>2</sub>, τ<sub>12</sub>) and apply a failure criterion ply by ply.</li>
+</ol>
+<div class="tip">For a symmetric laminate under in-plane load only: {ε⁰} = [A]⁻¹{N}, κ = 0, and every ply has the same strain. Stresses still differ ply by ply.</div>
+<p><b>Mini-example</b>: [0/90]<sub>s</sub> of T300/5208, each ply 0.125 mm (h = 0.5 mm), N<sub>x</sub> = 100 N/mm.</p>
+<ul>
+  <li>For the 0° ply Q̄ = Q; for the 90° ply Q̄<sub>11</sub> = Q<sub>22</sub> and Q̄<sub>22</sub> = Q<sub>11</sub>.</li>
+  <li>A<sub>11</sub> = (181.8 + 10.35) × 0.25 = 48.04 GPa·mm = 48.04 MN/m; A<sub>22</sub> = 48.04 MN/m; A<sub>12</sub> = 2.90 × 0.5 = 1.45 MN/m.</li>
+  <li>ε<sub>x</sub>⁰ = N<sub>x</sub>A<sub>22</sub>/(A<sub>11</sub>A<sub>22</sub> − A<sub>12</sub>²) = (10⁵ N/m × 48.04)/((48.04² − 1.45²) × 10⁶ N/m) ≈ <b>2.08 × 10⁻³</b></li>
+  <li>ε<sub>y</sub>⁰ = −(A<sub>12</sub>/A<sub>22</sub>)ε<sub>x</sub>⁰ ≈ −6.3 × 10⁻⁵</li>
+  <li>0° ply: σ<sub>1</sub> ≈ 181.8(2.08e-3) + 2.90(−6.3e-5) ≈ <b>378 MPa</b></li>
+  <li>90° ply: σ<sub>x</sub> ≈ 10.35(2.08e-3) + 2.90(−6.3e-5) ≈ <b>21.3 MPa</b> (this is σ<sub>2</sub> for that ply)</li>
+  <li>Check: (378 + 21.3)/2 × 0.5 mm ≈ 100 N/mm ✓</li>
+</ul>
+<p>The 0° plies carry about 95% of the load. The 90° plies will crack first, because their transverse strength is low.</p>
+
+<h2 id="criteria">9. Maximum stress and maximum strain criteria</h2>
+<p>Lamina strengths (ply axes): X<sub>T</sub>, X<sub>C</sub> (longitudinal tension and compression), Y<sub>T</sub>, Y<sub>C</sub> (transverse), S (in-plane shear). A ply fails when <b>any one</b> component reaches its limit. These are non-interactive criteria.</p>
+<h3 class="sub">Maximum stress criterion</h3>
+<span class="eq">−X<sub>C</sub> &lt; σ<sub>1</sub> &lt; X<sub>T</sub>, &nbsp; −Y<sub>C</sub> &lt; σ<sub>2</sub> &lt; Y<sub>T</sub>, &nbsp; |τ<sub>12</sub>| &lt; S</span>
+<h3 class="sub">Maximum strain criterion</h3>
+<span class="eq">−ε<sub>1C</sub> &lt; ε<sub>1</sub> &lt; ε<sub>1T</sub>, &nbsp; −ε<sub>2C</sub> &lt; ε<sub>2</sub> &lt; ε<sub>2T</sub>, &nbsp; |γ<sub>12</sub>| &lt; γ<sub>12u</sub></span>
+<p>The ultimate strains are ε<sub>1T</sub> = X<sub>T</sub>/E<sub>1</sub>, ε<sub>2T</sub> = Y<sub>T</sub>/E<sub>2</sub>, γ<sub>12u</sub> = S/G<sub>12</sub>. Max strain includes Poisson effects, so it differs slightly from max stress.</p>
+<p><b>Off-axis uniaxial strength</b> (max stress, load σ<sub>x</sub> at angle θ): the lamina fails at the smallest of</p>
+<span class="eq">σ<sub>x</sub> = X<sub>T</sub>/cos²θ, &nbsp; Y<sub>T</sub>/sin²θ, &nbsp; S/(sinθ cosθ)</span>
+<p>At small θ the fibers fail; at intermediate θ (about 5–45°) shear governs; at large θ transverse failure governs.</p>
+<p>Interactive criteria (Tsai–Hill, Tsai–Wu) and laminate failure prediction are covered in <a href="unit-5-testing-failure-thermal.html#predict">Unit 5</a>.</p>
+
+<!-- ============================================================ -->
+<h2 id="tooling">10. Tooling</h2>
+<div class="def"><b>Tool (mould):</b> the surface on which a composite part is laid up and cured. It controls the part's shape, dimensions and surface finish, and must survive the cure cycle (heat, pressure, vacuum).</div>
+<h3 class="sub">Requirements of a good tool</h3>
+<ul>
+  <li>Dimensional stability at the cure temperature, with a <b>CTE matched to the part</b> (otherwise the part distorts or is wrongly sized).</li>
+  <li>Vacuum-tight surface; good surface finish.</li>
+  <li>Suitable thermal mass and conductivity for uniform heating.</li>
+  <li>Durability (number of parts), easy release, low cost and weight.</li>
+</ul>
+<table>
+<tr><th>Tool material</th><th>CTE (10⁻⁶/°C)</th><th>Pros</th><th>Cons</th></tr>
+<tr><td>Steel</td><td>~ 12</td><td>Durable, cheap, good for high-volume moulds (compression, RTM)</td><td>Heavy, slow to heat, CTE mismatch with CFRP</td></tr>
+<tr><td>Aluminium</td><td>~ 23</td><td>Light, easy to machine, heats fast</td><td>Large CTE mismatch, soft</td></tr>
+<tr><td>Invar (Fe–36% Ni)</td><td>~ 1.5</td><td>CTE matches CFRP; precise aerospace tools</td><td>Very expensive, heavy, slow to heat</td></tr>
+<tr><td>CFRP / GFRP (composite tools)</td><td>~ 2–15</td><td>CTE matches the part, light, cheap for large tools</td><td>Lower durability, limited cycles</td></tr>
+<tr><td>Electroformed nickel</td><td>~ 13</td><td>Excellent surface replication</td><td>Costly</td></tr>
+<tr><td>Monolithic graphite / ceramic</td><td>~ 2–3</td><td>High temperature, low CTE</td><td>Brittle</td></tr>
+<tr><td>Wood, plaster, MDF, foam</td><td>—</td><td>Cheap masters and prototypes</td><td>Low temperature, few parts</td></tr>
+<tr><td>Silicone rubber</td><td>High</td><td>Flexible mandrels, pressure intensifiers</td><td>Short life</td></tr>
+</table>
+<p><b>Types</b>: male or female (open) moulds, matched die (closed) moulds, mandrels (removable, collapsible, soluble, inflatable), caul plates and pressure pads.</p>
+
+<h2 id="specialty">11. Specialty (consumable) materials</h2>
+<p>These are disposable materials used in vacuum-bag and autoclave processing. They are discarded after each cure.</p>
+<figure><img src="img/u3/bagstack.png" alt="Bagging stack"><figcaption>Typical vacuum-bag stack showing the specialty materials (slides).</figcaption></figure>
+<table>
+<tr><th>Material</th><th>Function</th><th>Typical materials</th></tr>
+<tr><td><b>Release agent</b></td><td>Coating on the tool so the cured resin does not stick</td><td>Wax, PVA film, silicone, semi-permanent polymer (Frekote); silicone-free if the part will be bonded or painted</td></tr>
+<tr><td><b>Peel ply</b></td><td>Woven fabric placed directly on the laminate and peeled off after cure. It leaves a clean, rough surface ready for bonding or painting, and protects the surface until then.</td><td>Nylon 6,6; polyester (dry or release-coated)</td></tr>
+<tr><td><b>Release film</b></td><td>Separates the laminate from the bleeder. <b>Perforated</b> films let resin and air through; <b>non-perforated</b> films stop resin flow (no-bleed).</td><td>FEP, PTFE, PMP, polyolefin films</td></tr>
+<tr><td><b>Release fabric</b></td><td>A porous, non-stick woven fabric that both releases and lets resin pass</td><td>PTFE-coated glass fabric</td></tr>
+<tr><td><b>Bleeder ply</b></td><td>Absorbs excess resin squeezed out of the laminate, which controls fiber volume fraction and resin content</td><td>Glass cloth, polyester felt</td></tr>
+<tr><td><b>Breather ply</b></td><td>Porous layer under the bag that gives a continuous path for air and volatiles, so the vacuum spreads evenly. Also cushions the bag against sharp corners.</td><td>Polyester non-woven felt (4–10 oz)</td></tr>
+<tr><td><b>Bagging film</b></td><td>Flexible airtight membrane that transmits the vacuum or autoclave pressure</td><td>Nylon 6/66 (up to about 200 °C), polyimide/Kapton (up to about 400 °C), polyethylene (low temperature); reusable silicone bags</td></tr>
+<tr><td><b>Sealant tape</b></td><td>Seals the bag to the tool edge</td><td>Synthetic rubber putty tape</td></tr>
+<tr><td><b>Others</b></td><td>Edge dams (stop lateral resin flow), caul plates (smooth bag-side surface), vacuum valves and ports, thermocouples, flash-breaker tape</td><td>Cork, rubber, metal, tape</td></tr>
+</table>
+<p><b>Bleed vs no-bleed</b>: older prepregs had extra resin that a bleeder removed. Modern "net-resin" prepregs use a non-perforated release film with no bleeder.</p>
+
+<!-- ============================================================ -->
+<h2 id="prepreg">12. Prepreg and its classification</h2>
+<div class="def"><b>Prepreg</b> (pre-impregnated): reinforcement fibers or fabric already impregnated with a controlled amount of resin, partly cured to the tacky <b>B-stage</b>, and supplied on a roll with backing paper, ready for lay-up and cure.</div>
+<ul>
+  <li><b>B-stage</b>: the resin is partially reacted, so it is solid or tacky but still able to flow and fully cure. (A-stage is uncured; C-stage is fully cured.)</li>
+  <li><b>Storage</b>: kept frozen at −18 °C to stop curing. Shelf life is 6–12 months frozen. <b>Out-time</b> (life at room temperature) is about 10–30 days.</li>
+  <li><b>Key properties</b>:
+    <ul>
+      <li><i>Resin content</i>: about 32–42 wt%</li>
+      <li><i>Tack</i>: stickiness</li>
+      <li><i>Drape</i>: ability to conform to curves</li>
+      <li><i>Gel time</i> and <i>flow</i></li>
+      <li><i>Volatile content</i></li>
+      <li><i>Areal weight</i> (g/m²)</li>
+    </ul></li>
+</ul>
+<div class="two">
+<div><h3 class="sub">Advantages</h3><ul><li>Precise, uniform resin content and fiber alignment; high V<sub>f</sub> (55–65%)</li><li>Clean handling; no resin mixing at the shop</li><li>Best mechanical properties and low voids (with autoclave)</li><li>Easy automated lay-up (ATL, AFP)</li></ul></div>
+<div><h3 class="sub">Disadvantages</h3><ul><li>Expensive</li><li>Needs freezer storage; limited shelf and out-life</li><li>Usually needs heat (and often autoclave) curing</li></ul></div>
+</div>
+<h3 class="sub">Classification of prepregs</h3>
+<table>
+<tr><th>Basis</th><th>Types</th></tr>
+<tr><td>Reinforcement form</td><td><b>Unidirectional (UD) tape</b>; <b>woven fabric</b> prepreg (plain, twill, satin); <b>tow / roving</b> prepreg (for filament winding and AFP); slit tape; non-crimp fabric</td></tr>
+<tr><td>Fiber</td><td>Carbon, glass, aramid, hybrid</td></tr>
+<tr><td>Matrix</td><td><b>Thermoset</b>: epoxy, phenolic, BMI, cyanate ester, polyester. <b>Thermoplastic</b>: PEEK, PPS, PEI (no B-stage, unlimited shelf life, needs melt processing at 300–400 °C).</td></tr>
+<tr><td>Impregnation method</td><td><b>Hot-melt</b> (solvent-free, the most common) and <b>solvent / solution dip</b></td></tr>
+<tr><td>Cure temperature</td><td>Low (80–100 °C), medium (120 °C), high (175–180 °C, aerospace)</td></tr>
+<tr><td>Resin content / flow</td><td>Net-resin (no-bleed) vs excess-resin (bleed); toughened vs untoughened</td></tr>
+</table>
+
+<h2 id="machine">13. Design and working of a prepreg-making machine</h2>
+<h3 class="sub">(a) Hot-melt process (most common)</h3>
+<figure>
+<svg viewBox="0 0 740 260" role="img" aria-label="Hot-melt prepreg machine">
+  <style>.t{font:12px system-ui,sans-serif;fill:#222}.b{fill:#e1f0f1;stroke:#0d5c63}</style>
+  <g fill="#cfe7ea" stroke="#0d5c63"><circle cx="40" cy="70" r="14"/><circle cx="40" cy="110" r="14"/><circle cx="40" cy="150" r="14"/></g>
+  <text class="t" x="10" y="190">fiber creel</text>
+  <g stroke="#0d5c63" stroke-width="2"><line x1="54" y1="70" x2="130" y2="120"/><line x1="54" y1="110" x2="130" y2="120"/><line x1="54" y1="150" x2="130" y2="120"/></g>
+  <rect class="b" x="130" y="100" width="40" height="40" rx="4"/><text class="t" x="117" y="160">comb / spreader</text>
+  <circle cx="230" cy="40" r="18" fill="#fbe3b5" stroke="#8a3b12"/><text class="t" x="200" y="16">resin film on paper (top)</text>
+  <circle cx="230" cy="205" r="18" fill="#fbe3b5" stroke="#8a3b12"/><text class="t" x="196" y="243">resin film on paper (bottom)</text>
+  <path d="M245 50 L300 112" stroke="#8a3b12" stroke-width="2"/><path d="M245 195 L300 128" stroke="#8a3b12" stroke-width="2"/>
+  <line x1="170" y1="120" x2="640" y2="120" stroke="#0d5c63" stroke-width="3"/>
+  <g fill="#b3261e" opacity=".85"><circle cx="330" cy="104" r="14"/><circle cx="330" cy="136" r="14"/><circle cx="390" cy="104" r="14"/><circle cx="390" cy="136" r="14"/></g>
+  <text class="t" x="310" y="80">heated nip rolls</text><text class="t" x="310" y="170">(impregnation, ~80–120 °C)</text>
+  <rect x="440" y="125" width="90" height="10" fill="#9ec9e8"/><text class="t" x="440" y="155">chill plate</text>
+  <path d="M560 120 Q590 60 620 40" stroke="#8a3b12" fill="none" stroke-width="2"/><circle cx="625" cy="35" r="10" fill="#fbe3b5" stroke="#8a3b12"/><text class="t" x="560" y="22">top paper removed, PE film added</text>
+  <circle cx="650" cy="120" r="22" fill="#cfe7ea" stroke="#0d5c63"/><text class="t" x="600" y="165">take-up roll (prepreg)</text>
+</svg>
+<figcaption>Hot-melt prepregging line (schematic, after Campbell). Two resin films sandwich the spread fibers and are pressed in by heated nip rolls.</figcaption>
+</figure>
+<ol>
+  <li><b>Film casting</b> (a separate coater): hot resin (about 60–90 °C) is coated in a thin, uniform film onto silicone-release paper by a knife-over-roll (doctor blade) or reverse-roll coater. Film weight sets the resin content.</li>
+  <li><b>Fiber creel and spreading</b>: hundreds of tows are unwound under controlled tension and spread by combs or spreader bars into a flat, uniform sheet (for UD tape). For fabric prepreg, a fabric roll is used instead.</li>
+  <li><b>Impregnation zone</b>: the fiber sheet is sandwiched between the top and bottom resin films. It passes over hot plates and through heated <b>nip (compaction) rolls</b>. Heat lowers the resin viscosity and pressure drives it into the fibers.</li>
+  <li><b>Chill plate</b>: cools the prepreg to stop the reaction and fix the B-stage.</li>
+  <li><b>Paper handling</b>: the top paper is removed and replaced with a polyethylene interleaf film; the bottom paper stays as backing.</li>
+  <li><b>Slitting and take-up</b>: edges are trimmed, the prepreg is slit to width if needed, wound onto a core, sealed in a bag and frozen.</li>
+</ol>
+<p><b>Controls</b>: line speed, nip pressure and gap, temperature profile, film weight and tension. These are monitored by online areal-weight gauges (β-ray).</p>
+<h3 class="sub">(b) Solvent (solution dip) process</h3>
+<ol>
+  <li>Resin is dissolved in a solvent (acetone, MEK) to give low viscosity.</li>
+  <li>Fabric or fiber passes through a <b>dip tank</b>, then metering (squeeze) rolls that set the resin pick-up.</li>
+  <li>It passes through a vertical <b>drying tower or oven</b>, which evaporates the solvent and advances the resin to B-stage.</li>
+  <li>Interleaf film is added and the prepreg is wound up.</li>
+</ol>
+<p>The solvent process suits fabrics and high-viscosity resins (phenolics). It has drawbacks: residual solvent causes voids, solvent emissions, and less precise resin control. Hot-melt is cleaner and more accurate.</p>
+
+<!-- ============================================================ -->
+<h2 id="joining">14. Joining of composites</h2>
+<p class="src">From the "Joining of composites" slides. Asked in end-terms (2023-24 Q3b, Q4a; 2025-26 Q13).</p>
+<p><b>Primary processing</b> shapes the part (moulding, filament winding, pultrusion). <b>Secondary processing</b> covers machining, cutting, fitting and assembly of the parts, e.g. assembly of aircraft parts.</p>
+<p><b>Need for joining</b>: to build large or complex structures from smaller parts, allow relative motion between mating parts, distribute and transfer load, and allow maintenance, repair and service.</p>
+<figure><img src="img/u4/join_types.png" alt="Three joining techniques"><figcaption>Adhesive joining, mechanical joining and fusion bonding (slides).</figcaption></figure>
+<h3>(a) Adhesive joining</h3>
+<p>A permanent joint. An <b>adhesive</b> (liquid or film, often epoxy, cured by heat) is applied between the parts being joined, called <b>adherends</b> (substrates). The bond comes mainly from <b>mechanical interlocking</b> of the adhesive in the surface peaks, pores and crevices, plus chemical adhesion. Smooth surfaces are roughened artificially.</p>
+<figure><img src="img/u4/adhesive_joints.png" alt="Types of adhesive joints"><figcaption>Joint types: single lap, double lap, single and double cover (strap) lap, scarf lap. A double cover-lap is stronger than a single lap; a scarf joint is the most efficient but costly to machine.</figcaption></figure>
+<h3 class="sub">Failure mechanisms of adhesive joints</h3>
+<figure><img src="img/u4/adhesive_failure.png" alt="Adhesive joint failure modes" style="max-width:520px"><figcaption>Adhesive, cohesive and mixed failure (slides).</figcaption></figure>
+<ul>
+  <li><b>Adhesive (interfacial) failure</b>: separation at the adhesive–adherend interface. It signals poor surface preparation or wetting.</li>
+  <li><b>Cohesive failure</b>: the crack runs <i>within</i> the adhesive layer (adhesive remains on both surfaces), or within the adherend. In a composite adherend this is interlaminar failure or delamination of its surface plies. This is the preferred mode, because it means the interface was good.</li>
+  <li><b>Mixed failure</b>: a combination of interfacial and cohesive failure, with debonding.</li>
+</ul>
+<p>Lap joints carry load by adhesive <b>shear</b>. Shear stress peaks at the overlap ends, and <b>peel</b> (through-thickness tension) stress there starts failure. Composites are weak in peel, so peel must be minimised.</p>
+<h3 class="sub">Factors affecting adhesive joint strength</h3>
+<ul>
+  <li>Surface preparation: abrade or grit-blast, solvent-clean, use a peel ply, plasma treatment.</li>
+  <li>Wettability of the adhesive on the surface.</li>
+  <li>Joint configuration and overlap length (strength plateaus beyond a certain length).</li>
+  <li>Adhesive thickness (best at about 0.1–0.3 mm), adherend stiffness and thickness, and taper.</li>
+  <li>Type of loading: shear is good; peel and cleavage are bad.</li>
+  <li>Adhesive type and cure; environment (moisture, temperature).</li>
+</ul>
+<div class="two">
+<div><h3 class="sub">Advantages</h3><ul><li>Fast and cheap</li><li>No holes, so no fiber cutting or stress concentration</li><li>Uniform stress distribution</li><li>Light, sealed, smooth joint</li><li>Joins dissimilar materials and large structures</li><li>Adherends are not affected by heat</li></ul></div>
+<div><h3 class="sub">Limitations</h3><ul><li>Extensive surface preparation needed</li><li>Pressure and long cure time may be needed</li><li>Permanent: cannot be disassembled</li><li>Hard to inspect (NDT)</li><li>Sensitive to temperature and moisture; weak in peel</li><li>Health and safety issues with adhesives</li></ul></div>
+</div>
+<h3>(b) Mechanical joining</h3>
+<p>Non-permanent joining by <b>fasteners</b> (bolts, screws) or <b>rivets</b>, or by integral mechanical attachment (snap-fits). It needs <b>drilling</b> holes in the composite.</p>
+<p><b>Failure modes of bolted joints</b>:</p>
+<ul>
+  <li><b>Net-tension</b>: fracture across the hole when the width is too small</li>
+  <li><b>Shear-out</b>: when the edge distance is too small</li>
+  <li><b>Bearing</b>: local crushing at the hole. This is the preferred, progressive mode.</li>
+  <li><b>Cleavage</b></li>
+  <li><b>Fastener pull-through</b></li>
+  <li><b>Bolt failure</b></li>
+</ul>
+<p><b>Factors</b>: type of loading; stress concentration at the hole; method of hole making and drilling-induced damage; fastener material and clamping torque; edge distance (e/d about 3 or more) and width (w/d about 4–6 or more); laminate lay-up (quasi-isotropic is best).</p>
+<p><b>Advantages</b>: can be disassembled for inspection and repair; little surface preparation; easy to inspect; tolerant of environment. <b>Limitations</b>: drilling damages fibers, holes concentrate stress, extra weight; galvanic corrosion between carbon fiber and aluminium fasteners (use titanium); bearing failure.</p>
+<h3>(c) Fusion bonding (welding) of thermoplastic composites</h3>
+<p>Used for <b>thermoplastic</b> matrices only. The joint surfaces are heated locally above Tg or Tm, pressed together, and the polymer chains <b>diffuse and entangle</b> across the interface. On cooling they form one material. This is reorientation of bonds on heating: at T = 0 there is no bonding; at T &gt; 0 the interface softens; at T ≫ 0 chains inter-diffuse and join.</p>
+<figure><img src="img/u4/tp_chains.png" alt="Thermoplastic chains before/after heating" style="max-width:480px"><figcaption>Thermoplastic chains before and after heating (slides).</figcaption></figure>
+<ul>
+  <li><b>Methods</b>:
+    <ul>
+      <li>Resistance welding (a heating element at the interface)</li>
+      <li>Induction welding</li>
+      <li>Ultrasonic welding</li>
+      <li>Microwave joining (an electromagnetic absorbent material at the interface, heated in a microwave oven under pressure)</li>
+      <li>Hot-plate and laser welding</li>
+    </ul></li>
+  <li><b>Bonding mechanisms</b>: chemical bonding, chain diffusion, chain entanglement.</li>
+  <li><b>Factors</b>: heating duration, interface temperature, welding pressure, holding (consolidation) time, thermoplastic properties.</li>
+  <li><b>Advantages</b>: fast, no surface preparation or adhesive, re-weldable.</li>
+  <li><b>Limitations</b>: thermoplastics only; risk of de-consolidation and fiber movement.</li>
+</ul>
+<h3 class="sub">Challenges in joining polymer composites</h3>
+<ul>
+  <li>Drilling damage (delamination, fiber pull-out) and stress concentration at holes</li>
+  <li>Low bearing and interlaminar (peel) strength; anisotropy</li>
+  <li>Galvanic corrosion between carbon and metals</li>
+  <li>Thermosets cannot be welded</li>
+  <li>Surface preparation and inspection of bonds</li>
+  <li>CTE mismatch with metal parts; moisture sensitivity</li>
+  <li>Weight of fasteners; difficult repair</li>
+</ul>
+
+<h2 id="machining">15. Machining &amp; drilling of polymer composites</h2>
+<p>Composites are <b>abrasive</b> (glass and carbon fibers wear tools fast), <b>heterogeneous</b> and <b>anisotropic</b>, have low thermal conductivity (heat stays at the cut), and are weak in the through-thickness direction. Drilling is the most common machining operation, because about 100,000 holes are needed per large aircraft.</p>
+<figure>
+<svg viewBox="0 0 600 220" role="img" aria-label="Peel-up and push-out delamination">
+  <style>.t{font:12px system-ui,sans-serif;fill:#222}</style>
+  <g fill="#e1f0f1" stroke="#0d5c63"><rect x="40" y="90" width="220" height="12"/><rect x="40" y="102" width="220" height="12"/><rect x="40" y="114" width="220" height="12"/><rect x="40" y="126" width="220" height="12"/></g>
+  <rect x="135" y="20" width="30" height="80" fill="#999"/><path d="M135 100 L150 118 L165 100z" fill="#999"/>
+  <path d="M115 90 Q125 70 135 88" fill="none" stroke="#b3261e" stroke-width="2.5"/><path d="M185 90 Q175 70 165 88" fill="none" stroke="#b3261e" stroke-width="2.5"/>
+  <text class="t" x="60" y="170">Peel-up at entry: the cutting edge pulls</text><text class="t" x="60" y="186">the top plies upward along the flutes</text>
+  <g fill="#e1f0f1" stroke="#0d5c63"><rect x="340" y="60" width="220" height="12"/><rect x="340" y="72" width="220" height="12"/><rect x="340" y="84" width="220" height="12"/></g>
+  <path d="M410 96 Q450 125 490 96" fill="#e1f0f1" stroke="#b3261e" stroke-width="2.5"/>
+  <rect x="435" y="10" width="30" height="74" fill="#999"/><path d="M435 84 L450 104 L465 84z" fill="#999"/>
+  <text class="t" x="465" y="122">thrust force F</text>
+  <text class="t" x="350" y="170">Push-out at exit: thrust force bends</text><text class="t" x="350" y="186">and splits the last unsupported plies</text>
+</svg>
+<figcaption>Drilling-induced delamination. Delamination factor F<sub>d</sub> = D<sub>max</sub>/D (damaged diameter / hole diameter).</figcaption>
+</figure>
+<h3 class="sub">Drilling defects</h3>
+<p>Delamination (peel-up at entry, push-out at exit, the most serious), fiber pull-out and <b>fuzzing</b> (uncut fibers), matrix burning or thermal degradation, splintering and spalling, hole oversize, ovality and poor wall finish, tool wear.</p>
+<h3 class="sub">Factors affecting the drilling process</h3>
+<table>
+<tr><th>Factor</th><th>Effect</th></tr>
+<tr><td><b>Feed rate</b></td><td>The most important. Higher feed gives higher <b>thrust force</b> and more delamination. Reduce feed near the exit. Delamination starts above a <b>critical thrust force</b>.</td></tr>
+<tr><td><b>Cutting speed (rpm)</b></td><td>Higher speed gives more heat (matrix softening or burning) and tool wear; too low gives fuzzing.</td></tr>
+<tr><td><b>Drill geometry</b></td><td>Point angle (smaller angle, lower thrust), helix and rake angle. Special drills: brad-point, dagger, step, core (hollow), candle-stick, saw drills.</td></tr>
+<tr><td><b>Tool material</b></td><td>HSS wears fast. Use carbide, diamond-coated carbide or PCD.</td></tr>
+<tr><td><b>Tool wear</b></td><td>A blunt tool raises thrust and heat, so more delamination.</td></tr>
+<tr><td><b>Workpiece</b></td><td>Fiber type (aramid fuzzes, carbon and glass are abrasive), fiber orientation and lay-up, thickness, V<sub>f</sub>, matrix type.</td></tr>
+<tr><td><b>Backup support</b></td><td>A backing plate under the exit reduces push-out.</td></tr>
+<tr><td><b>Coolant / dust extraction</b></td><td>Controls heat. Carbon dust is conductive and hazardous, so vacuum extraction is used; water can be absorbed.</td></tr>
+<tr><td><b>Pilot hole, machine rigidity, clamping</b></td><td>Reduce thrust and vibration.</td></tr>
+</table>
+<p><b>Other machining methods</b>: abrasive water-jet cutting (no heat, fast), laser cutting (heat-affected zone), ultrasonic-assisted machining, diamond routing and grinding.</p>
+
+<footer>
+  Have a doubt? Ask your teacher-agent (Claude) any follow-up question.<br>
+  Primary sources: A.K. Kaw, <i>Mechanics of Composite Materials</i>, Ch. 2–4 (lamina and laminate analysis); F.C. Campbell, <i>Manufacturing Processes for Advanced Composites</i>, Ch. 2, 3, 13 (prepregs, tooling, joining). · ← <a href="unit-3-manufacturing-mechanics.html">Unit 3</a> · <a href="unit-5-testing-failure-thermal.html">Unit 5</a> →
+</footer>
+</main>
+</body>
+</html>

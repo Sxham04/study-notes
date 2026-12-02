@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 1 Notes — Compiler Design</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<nav class="course" aria-label="Course pages"><b>Mid-term:</b> <a href="unit-1-introduction-lexical-grammars.html" aria-current="page">Unit 1</a> <a href="unit-2-parsing-techniques.html">Unit 2</a> <a href="pyq-mid-questions.html">Mid-term PYQs</a> <b>Quiz 2:</b> <a href="unit-3-semantic-analysis-icg.html">Unit 3</a> <a href="unit-4-symbol-table-runtime.html">Unit 4</a> <a href="quiz-2-practice.html">Quiz 2 practice</a></nav>
+<header class="unit">
+  <div class="kicker">Compiler Design · CSN401 · Unit 1 (Mid-term syllabus)</div>
+  <h1>Introduction: Translators, Phases, Lexical Analysis &amp; Grammars</h1>
+  <p class="src">Sources: course slides <i>CSN401_CD_Unit1.pptx</i> + Aho, Lam, Sethi &amp; Ullman, <i>Compilers: Principles, Techniques &amp; Tools</i> (the "Dragon Book", ch. 1–4). Next: <a href="unit-2-parsing-techniques.html">Unit 2 — Parsing</a> · Practice: <a href="pyq-mid-questions.html">PYQ sheet</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#trans">Translators</a></li>
+  <li><a href="#lps">Language processing system (cousins)</a></li>
+  <li><a href="#phases">Six phases of a compiler</a></li>
+  <li><a href="#trace">Tracing a statement through all phases</a></li>
+  <li><a href="#st">Symbol table &amp; error handler</a></li>
+  <li><a href="#pass">Front end / back end, passes</a></li>
+  <li><a href="#types">Types of compilers</a></li>
+  <li><a href="#lex">Lexical analysis: token, pattern, lexeme</a></li>
+  <li><a href="#count">Counting tokens</a></li>
+  <li><a href="#flex">Flex (Lex) tool</a></li>
+  <li><a href="#str">Strings &amp; languages</a></li>
+  <li><a href="#re">Regular expressions &amp; automata</a></li>
+  <li><a href="#chomsky">Chomsky hierarchy</a></li>
+  <li><a href="#cfg">CFG, derivations, parse trees</a></li>
+  <li><a href="#amb">Ambiguous grammar</a></li>
+  <li><a href="#lr">Left recursion</a></li>
+  <li><a href="#lf">Left factoring</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="trans">1. Translators</h2>
+<div class="def"><b>Translator:</b> a program that converts a program written in one language (the <i>source</i>) into an equivalent program in another language (the <i>target</i>), keeping its meaning. It reports errors in the source.</div>
+
+<table>
+<tr><th>Translator</th><th>Input → Output</th><th>Example</th></tr>
+<tr><td><b>Compiler</b></td><td>High-level language → low-level (assembly / machine) code. Translates the whole program at once.</td><td>gcc (C), javac (Java → bytecode)</td></tr>
+<tr><td><b>Interpreter</b></td><td>High-level language → executes directly, statement by statement. No target file is produced.</td><td>Python, Ruby, JavaScript, BASIC</td></tr>
+<tr><td><b>Assembler</b></td><td>Assembly language (mnemonics: MOV, ADD) → machine code. Roughly one-to-one mapping.</td><td>MASM, NASM</td></tr>
+<tr><td><b>Preprocessor</b></td><td>Source with macros/directives → pure source</td><td>C preprocessor (cpp)</td></tr>
+<tr><td><b>Decompiler / Disassembler</b></td><td>Low-level → high-level / machine → assembly (reverse direction)</td><td>objdump</td></tr>
+</table>
+
+<h3 class="sub">Compiler vs interpreter</h3>
+<table>
+<tr><th>Point</th><th>Compiler</th><th>Interpreter</th></tr>
+<tr><td>Processing</td><td>Whole program at once</td><td>One statement at a time</td></tr>
+<tr><td>Intermediate / object code</td><td>Generated</td><td>Not generated</td></tr>
+<tr><td>Errors reported</td><td>After checking the whole program</td><td>As soon as the faulty statement is reached</td></tr>
+<tr><td>Execution speed</td><td>Faster (translate once, run many times)</td><td>Slower (re-translated every run)</td></tr>
+<tr><td>Memory</td><td>More (object code is stored)</td><td>Less</td></tr>
+<tr><td>Debugging</td><td>Harder</td><td>Easier</td></tr>
+<tr><td>Examples</td><td>C, C++, Rust</td><td>Python, Ruby, JavaScript</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="lps">2. Language processing system (cousins of the compiler)</h2>
+<p>A compiler never works alone. These programs turn source code into a running program (asked as <i>"steps to convert a pure HLL to assembly / machine code — draw a diagram"</i>).</p>
+<figure>
+<svg viewBox="0 0 560 300" width="560" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="14">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<g fill="none" stroke="#1d1d1f">
+<rect x="160" y="40" width="160" height="32" rx="5" fill="#e1f0f1"/><rect x="160" y="110" width="160" height="32" rx="5" fill="#e1f0f1"/>
+<rect x="160" y="180" width="160" height="32" rx="5" fill="#e1f0f1"/><rect x="160" y="250" width="160" height="32" rx="5" fill="#e1f0f1"/>
+<path d="M240,14V38M240,72V108M240,142V178M240,212V248" marker-end="url(#ar)"/>
+<path d="M380,266H322" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+<path d="M240,282V298" />
+</g>
+<g text-anchor="middle" fill="#1d1d1f">
+<text x="240" y="11" font-size="12">Skeletal source program (with #include, #define)</text>
+<text x="240" y="61" font-weight="bold">Preprocessor</text>
+<text x="240" y="92" font-size="12">Pure HLL source program</text>
+<text x="240" y="131" font-weight="bold">Compiler</text>
+<text x="240" y="162" font-size="12">Target assembly program</text>
+<text x="240" y="201" font-weight="bold">Assembler</text>
+<text x="240" y="232" font-size="12">Relocatable object code (.o)</text>
+<text x="240" y="271" font-weight="bold">Linker / Loader</text>
+<text x="455" y="270" font-size="12">Library files, other .o</text>
+<text x="420" y="295" font-size="12">→ Absolute machine code in memory</text>
+</g>
+</svg>
+<figcaption>Language processing system (slides, Dragon Book §1.1).</figcaption></figure>
+<ul>
+  <li><b>Preprocessor</b>: runs <i>before</i> the compiler. Does macro expansion (<code>#define MAX 100</code> replaces every <code>MAX</code> with <code>100</code>), file inclusion (<code>#include&lt;stdio.h&gt;</code> pastes the header in), conditional compilation (<code>#ifdef</code>) and removes comments.</li>
+  <li><b>Compiler</b>: translates the pure HLL program to assembly code.</li>
+  <li><b>Assembler</b>: translates assembly mnemonics to <i>relocatable</i> machine (object) code.</li>
+  <li><b>Linker</b>: joins several object files and library files into one executable; resolves external references (a function called in one file and defined in another).</li>
+  <li><b>Loader</b>: loads the executable into main memory, relocates addresses to the actual load address, and hands control to the program.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="phases">3. Phases of a compiler</h2>
+<div class="def"><b>Phase:</b> a logically separate step of compilation that takes one representation of the program and produces another. A compiler has <b>6 phases</b>, plus two helpers used by every phase: the <b>symbol table manager</b> and the <b>error handler</b>.</div>
+<figure>
+<svg viewBox="0 0 560 470" width="520" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="14">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<g stroke="#1d1d1f" fill="#e1f0f1">
+<rect x="150" y="40" width="200" height="34" rx="5"/><rect x="150" y="100" width="200" height="34" rx="5"/><rect x="150" y="160" width="200" height="34" rx="5"/>
+<rect x="150" y="240" width="200" height="34" rx="5" fill="#f6e7dc"/><rect x="150" y="300" width="200" height="34" rx="5" fill="#f6e7dc"/><rect x="150" y="360" width="200" height="34" rx="5" fill="#f6e7dc"/>
+<rect x="10" y="190" width="105" height="60" rx="5" fill="#f3f1ea"/><rect x="385" y="190" width="105" height="60" rx="5" fill="#f3f1ea"/>
+</g>
+<g stroke="#1d1d1f" fill="none">
+<path d="M250,12V38M250,74V98M250,134V158M250,194V238M250,274V298M250,334V358M250,394V425" marker-end="url(#a2)"/>
+<path d="M148,57H62V188M148,377H62V252M148,117H90M148,177H90M148,257H90M148,317H90" stroke-dasharray="3 3"/>
+<path d="M352,57H438V188M352,377H438V252M352,117H410M352,177H410M352,257H410M352,317H410" stroke-dasharray="3 3"/>
+</g>
+<g text-anchor="middle" fill="#1d1d1f">
+<text x="250" y="10" font-size="12">Source program (character stream)</text>
+<text x="250" y="62">1. Lexical analyzer</text><text x="250" y="122">2. Syntax analyzer</text><text x="250" y="182">3. Semantic analyzer</text>
+<text x="250" y="262">4. Intermediate code gen.</text><text x="250" y="322">5. Code optimizer</text><text x="250" y="382">6. Code generator</text>
+<text x="250" y="440" font-size="12">Target program</text>
+<text x="62" y="215">Symbol table</text><text x="62" y="233">manager</text>
+<text x="438" y="215">Error</text><text x="438" y="233">handler</text>
+<text x="250" y="88" font-size="11" fill="#5f6368">tokens</text><text x="250" y="148" font-size="11" fill="#5f6368">parse tree</text>
+<text x="250" y="213" font-size="11" fill="#5f6368">annotated tree</text><text x="250" y="288" font-size="11" fill="#5f6368">3-address code</text><text x="250" y="348" font-size="11" fill="#5f6368">optimised IC</text>
+<text x="250" y="464" font-size="12" fill="#0d5c63">Phases 1–3 (+4) = Analysis / front end · Phases 5–6 = Synthesis / back end</text>
+</g>
+</svg>
+<figcaption>Phases of a compiler. Every phase talks to the symbol table and the error handler.</figcaption></figure>
+
+<table>
+<tr><th>Phase</th><th>Input → Output</th><th>What it does</th><th>Typical error caught</th></tr>
+<tr><td><b>1. Lexical analysis</b> (scanning, linear analysis)</td><td>characters → tokens</td><td>Groups characters into lexemes, produces tokens <code>&lt;id,1&gt;</code>, removes white space and comments, enters identifiers in symbol table</td><td>Illegal character (<code>@</code>), malformed number</td></tr>
+<tr><td><b>2. Syntax analysis</b> (parsing, hierarchical analysis)</td><td>tokens → parse / syntax tree</td><td>Checks the token stream against the CFG of the language</td><td>Missing <code>;</code>, unbalanced <code>( )</code></td></tr>
+<tr><td><b>3. Semantic analysis</b></td><td>tree → annotated tree</td><td>Type checking, type conversion (coercion, e.g. <code>inttofloat</code>), declared-before-use, scope checks</td><td>Type mismatch, undeclared variable</td></tr>
+<tr><td><b>4. Intermediate code generation</b></td><td>tree → three-address code</td><td>Machine-independent code, each instruction has at most 3 addresses: <code>t1 = a + b</code></td><td>—</td></tr>
+<tr><td><b>5. Code optimization</b></td><td>IC → better IC</td><td>Faster / smaller code, same output: constant folding, dead-code elimination, common sub-expression elimination</td><td>—</td></tr>
+<tr><td><b>6. Code generation</b></td><td>IC → target code</td><td>Selects instructions, allocates registers and memory</td><td>—</td></tr>
+</table>
+<div class="tip">For a "phases" question (10–15 marks) always: (1) draw the diagram, (2) write one line per phase, (3) trace the given statement through every phase (next section). This combination is asked in almost every paper.</div>
+
+<!-- ============================================================ -->
+<h2 id="trace">4. Tracing a statement through all phases</h2>
+<p>Slide example: <code>amount = principal + interest * 2</code> (principal, interest, amount are real; 2 is an integer).</p>
+<table class="mono">
+<tr><th>Phase</th><th>Output</th></tr>
+<tr><td>Lexical</td><td>&lt;id,1&gt; &lt;=&gt; &lt;id,2&gt; &lt;+&gt; &lt;id,3&gt; &lt;*&gt; &lt;num,2&gt;<br>i.e. id1 = id2 + id3 * 2</td></tr>
+<tr><td>Syntax</td><td>tree: = ( id1 , + ( id2 , * ( id3 , 2 ) ) )</td></tr>
+<tr><td>Semantic</td><td>same tree, 2 replaced by inttofloat(2)</td></tr>
+<tr><td>Intermediate code</td><td>t1 = inttofloat(2)<br>t2 = id3 * t1<br>t3 = id2 + t2<br>id1 = t3</td></tr>
+<tr><td>Code optimization</td><td>t1 = id3 * 2.0<br>id1 = id2 + t1</td></tr>
+<tr><td>Code generation</td><td>MOVF id3, R2<br>MULF #2.0, R2<br>MOVF id2, R1<br>ADDF R2, R1<br>MOVF R1, id1</td></tr>
+</table>
+<div class="two">
+<figure class="ptree" data-tree='=[ id1 +[ id2 *[ id3 2 ] ] ]'><figcaption>Syntax tree</figcaption></figure>
+<figure class="ptree" data-tree='=[ id1 +[ id2 *[ id3 inttofloat[ 2 ] ] ] ]'><figcaption>After semantic analysis (2 converted to real)</figcaption></figure>
+</div>
+<p>Full solved versions of the exam statements <code>A = B*C + D/5</code> and <code>x = a + b*c</code> are in the <a href="pyq-mid-questions.html#q-phases">PYQ sheet</a>.</p>
+
+<!-- ============================================================ -->
+<h2 id="st">5. Symbol table &amp; error handler</h2>
+<div class="def"><b>Symbol table:</b> a data structure that stores every identifier (variable, function, constant, label) with its attributes: name, type, scope, size, memory address, and for functions the number and type of parameters.</div>
+<ul>
+  <li>Lexical analyzer <b>inserts</b> names; semantic analyzer <b>fills / checks</b> types; code generator <b>reads</b> addresses.</li>
+  <li>Operations: <code>insert</code>, <code>lookup</code>, (for scoped tables) <code>enter-scope</code>, <code>exit-scope</code>. It must give fast lookup, so hash tables are common (Unit 4).</li>
+</ul>
+<h3 class="sub">Error handler</h3>
+<p>Each phase can find errors. The error handler <b>detects</b> them, <b>reports</b> them clearly, and <b>recovers</b> so compilation continues.</p>
+<p><b>Goals of the error handler in a parser</b> (Dragon Book §4.1.3):</p>
+<ul>
+  <li>Report the presence of errors clearly and accurately (line number, reason).</li>
+  <li>Recover from each error quickly enough to detect later errors.</li>
+  <li>Add minimal overhead to the processing of correct programs.</li>
+</ul>
+<p>Recovery strategies: <b>panic mode</b> (skip tokens until a synchronising token like <code>;</code> or <code>}</code>), <b>phrase level</b> (local fix, e.g. insert a missing <code>;</code>), <b>error productions</b> (grammar rules for common mistakes), <b>global correction</b> (minimum changes; theoretical).</p>
+<p>Error types: <b>lexical</b> (illegal character, identifier too long), <b>syntactic</b> (missing semicolon), <b>semantic</b> (type mismatch, undeclared variable), <b>logical</b> (infinite loop; not caught by compiler).</p>
+
+<!-- ============================================================ -->
+<h2 id="pass">6. Front end / back end, and passes</h2>
+<div class="two">
+<div><h3 class="sub">Front end (analysis)</h3><p>Lexical, syntax, semantic analysis, intermediate code generation, symbol-table creation. Depends on the <b>source language</b>, mostly independent of the machine.</p></div>
+<div><h3 class="sub">Back end (synthesis)</h3><p>Code optimization, code generation. Depends on the <b>target machine</b>, mostly independent of the source language.</p></div>
+</div>
+<p>Benefit: <i>m</i> languages × <i>n</i> machines need only <i>m</i> front ends + <i>n</i> back ends (not <i>m × n</i> compilers), all sharing one intermediate code.</p>
+
+<div class="def"><b>Pass:</b> one complete reading of the source program (or of its intermediate form) from start to end. One pass may perform several phases together; its output is written to an intermediate file read by the next pass.</div>
+<table>
+<tr><th>One-pass compiler</th><th>Multi-pass (e.g. two-pass) compiler</th></tr>
+<tr><td>Reads the source only once; all phases are done in one scan</td><td>Reads the source / intermediate code two or more times</td></tr>
+<tr><td>Faster, less memory</td><td>Slower, needs memory for intermediate files</td></tr>
+<tr><td>Hard to handle forward references; little optimization</td><td>Handles forward references; better optimization</td></tr>
+<tr><td>Example: Pascal compilers</td><td>Example: most C / Java compilers. Pass 1 = front end (source → IC), pass 2 = back end (IC → target)</td></tr>
+</table>
+<p><b>Forward reference problem:</b> <code>goto L;</code> appears before label <code>L</code> is defined. A one-pass compiler solves it by <i>back-patching</i> (leave the address blank, fill it in later).</p>
+
+<!-- ============================================================ -->
+<h2 id="types">7. Types of compilers</h2>
+<table>
+<tr><th>Type</th><th>Meaning</th></tr>
+<tr><td><b>One-pass</b></td><td>Compiles the whole program in a single pass over the source.</td></tr>
+<tr><td><b>Two-pass / multi-pass</b></td><td>First pass produces intermediate code; second pass produces target code.</td></tr>
+<tr><td><b>Native</b></td><td>Generates code for the <i>same</i> machine/OS it runs on (gcc on x86 Linux producing x86 Linux code).</td></tr>
+<tr><td><b>Cross</b></td><td>Runs on one platform, generates code for a <i>different</i> one (compile on a PC for an ARM micro-controller). Common in embedded systems.</td></tr>
+<tr><td><b>Incremental</b></td><td>Recompiles only the changed parts of the program, not the whole file.</td></tr>
+<tr><td>Source-to-source (transpiler)</td><td>HLL → another HLL (TypeScript → JavaScript).</td></tr>
+<tr><td>Just-in-time (JIT)</td><td>Compiles at run time (Java HotSpot).</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="lex">8. Lexical analysis: token, pattern, lexeme</h2>
+<div class="def"><b>Token:</b> a category (class) of lexical unit, reported to the parser as <code>&lt;token-name, attribute&gt;</code>. Classes: keyword, identifier, operator, constant (number / string literal), special symbol (punctuation).</div>
+<div class="def"><b>Pattern:</b> the rule describing the form a token's lexemes can take, usually a regular expression. E.g. identifier = <code>letter (letter | digit)*</code>.</div>
+<div class="def"><b>Lexeme:</b> the actual sequence of characters in the source that matches a pattern. E.g. <code>total</code>.</div>
+<table>
+<tr><th>Token</th><th>Pattern (informal)</th><th>Sample lexemes</th></tr>
+<tr><td>id</td><td>letter followed by letters / digits</td><td>pi, score, D2</td></tr>
+<tr><td>if (keyword)</td><td>characters i, f</td><td>if</td></tr>
+<tr><td>relop</td><td>&lt; | &lt;= | = | &lt;&gt; | &gt; | &gt;=</td><td>&lt;=, &gt;</td></tr>
+<tr><td>number</td><td>digit+ (. digit+)? (E [+-]? digit+)?</td><td>3.14, 0, 6.02E23</td></tr>
+<tr><td>literal</td><td>anything between " and "</td><td>"core dumped"</td></tr>
+</table>
+<h3 class="sub">Role of the lexical analyzer</h3>
+<ul>
+  <li>Reads characters, groups them into lexemes, returns tokens to the parser on demand (<i>get next token</i>).</li>
+  <li>Removes white space and comments; tracks line numbers for error messages.</li>
+  <li>Enters identifiers into the symbol table; may expand macros.</li>
+  <li>Uses <b>input buffering</b> (two-buffer scheme with sentinels <code>eof</code>) and <b>maximal munch</b> (longest match: <code>&lt;=</code> is one token, not <code>&lt;</code> and <code>=</code>).</li>
+</ul>
+<p><b>Why separate lexing from parsing?</b> Simpler design, better efficiency (specialised buffering), better portability.</p>
+<p><b>Lexical errors</b>: illegal character, unterminated string or comment, malformed number (<code>3.4.5</code>), identifier starting with a digit. Recovery: <i>panic mode</i> (delete characters until a valid token starts), insert / delete / replace / swap one character.</p>
+
+<!-- ============================================================ -->
+<h2 id="count">9. Counting tokens</h2>
+<ol class="steps">
+  <li>Ignore white space, newlines and <b>comments</b> (<code>// ...</code> to end of line, <code>/* ... */</code> even across lines).</li>
+  <li>A <b>string literal</b> <code>"Sum=%d"</code> is <b>one</b> token, whatever is inside it.</li>
+  <li>Use <b>maximal munch</b>: <code>++</code>, <code>==</code>, <code>&lt;=</code>, <code>&amp;&amp;</code>, <code>*=</code>, <code>-&gt;</code> are one token each. <code>***</code> is three <code>*</code> tokens (C has no <code>**</code> operator). <code>&amp;&amp;&amp;</code> is <code>&amp;&amp;</code> + <code>&amp;</code>.</li>
+  <li>Every occurrence counts: an identifier used twice gives two tokens.</li>
+  <li>Count punctuation: <code>( ) { } [ ] ; ,</code> each one token.</li>
+  <li>Preprocessor lines (<code>#define A 12</code>, <code>#include</code>) are removed by the preprocessor. Most answers do not count them; state your assumption in one line.</li>
+</ol>
+<p><b>Example 1:</b> <code>if (x &lt;= y) then min = y;</code> → <code>if ( x &lt;= y ) then min = y ;</code></p>
+<table><tr><th>Category</th><th>Lexemes</th><th>Count</th></tr>
+<tr><td>Keyword</td><td>if, then</td><td>2</td></tr><tr><td>Identifier</td><td>x, y, min, y</td><td>4</td></tr>
+<tr><td>Relational op</td><td>&lt;=</td><td>1</td></tr><tr><td>Assignment</td><td>=</td><td>1</td></tr>
+<tr><td>Punctuation</td><td>( ) ;</td><td>3</td></tr><tr><th colspan="2">Total</th><th>11</th></tr></table>
+<p><b>Example 2:</b> <code>z = (m - n) / (p + q);</code> → identifiers z m n p q (5), operators - / + (3), = (1), punctuation ( ) ( ) ; (5). <b>Total 14.</b></p>
+<p><b>Example 3:</b> <code>printf("Average = %f\n", avg);</code> → printf, (, "Average = %f\n", ",", avg, ), ; → <b>7 tokens.</b></p>
+<div class="warn">Slide 31 lists the identifiers for Example 1 as "a, b, max, a" and the relational operator as "&gt;=". These belong to a different statement. The correct lexemes are shown above; the count (11) is unchanged. Example 2's slide lists the operators as "+, -, *"; they are actually -, /, +.</div>
+
+<!-- ============================================================ -->
+<h2 id="flex">10. Flex (Lex) tool</h2>
+<p><b>Lex / Flex</b> is a <i>lexical-analyzer generator</i>: you write regular-expression patterns with C actions; Flex produces a C scanner <code>lex.yy.c</code> containing the function <code>yylex()</code>.</p>
+<figure class="flow" data-flow='["lex.l", "flex", "lex.yy.c", "gcc", "a.out", "reads input", "tokens"]'><figcaption>Building and running a Flex scanner</figcaption></figure>
+<p><b>Structure of a Lex program</b> (three sections separated by <code>%%</code>):</p>
+<pre>%{
+  #include &lt;stdio.h&gt;          /* 1. Definitions: C code, headers, named patterns */
+%}
+digit   [0-9]
+letter  [a-zA-Z]
+%%
+{digit}+                 { printf("Number "); }        /* 2. Rules: pattern  { action } */
+{letter}({letter}|{digit})* { printf("Identifier "); }
+"+"|"-"|"*"|"/"|"%"      { printf("Operator "); }
+[ \t\n]                  ;                              /* ignore white space */
+.                        { printf("Unknown "); }
+%%
+int yywrap() { return 1; }                              /* 3. User subroutines */
+int main() { yylex(); return 0; }</pre>
+<ul>
+  <li><code>yytext</code>: the matched lexeme · <code>yyleng</code>: its length · <code>yylex()</code>: the scanner, returns next token · <code>yywrap()</code>: called at end of input, return 1 = stop.</li>
+  <li>Conflict rules: the <b>longest match</b> wins; for equal length, the rule <b>listed first</b> wins (so put keywords before the identifier rule).</li>
+  <li>Commands: <code>flex lex.l</code> → <code>gcc lex.yy.c</code> → <code>./a.out</code>.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="str">11. Strings &amp; languages</h2>
+<table>
+<tr><th>Term</th><th>Meaning</th><th>Example on <code>banana</code></th></tr>
+<tr><td>Prefix</td><td>remove 0 or more symbols from the end</td><td>ε, b, ba, ban, …, banana</td></tr>
+<tr><td>Suffix</td><td>remove 0 or more symbols from the start</td><td>ε, a, na, ana, …, banana</td></tr>
+<tr><td>Substring</td><td>remove a prefix and a suffix (contiguous)</td><td>nan</td></tr>
+<tr><td>Proper prefix / suffix / substring</td><td>not ε and not the whole string</td><td>ban (proper prefix)</td></tr>
+<tr><td>Subsequence</td><td>delete 0 or more symbols, not necessarily contiguous</td><td>baan</td></tr>
+</table>
+<p>A string of length <i>n</i> has <i>n</i>+1 prefixes and <i>n</i>+1 suffixes (counting ε and itself).</p>
+<p><b>Operations on languages</b> (L = {x, y}, M = {p, q}): union L ∪ M = {x, y, p, q}; concatenation LM = {xp, xq, yp, yq}; Kleene closure L* = {ε, x, y, xx, xy, …}; positive closure L<sup>+</sup> = L* − {ε} (when ε ∉ L). L* = L<sup>+</sup> ∪ {ε}.</p>
+
+<!-- ============================================================ -->
+<h2 id="re">12. Regular expressions &amp; finite automata</h2>
+<p>Every token pattern is a regular expression. Operators: <code>*</code> (zero or more), <code>+</code> (one or more), <code>?</code> (zero or one), <code>|</code> (or). Precedence: <code>*</code> &gt; concatenation &gt; <code>|</code>, all left-associative.</p>
+<table>
+<tr><th>Language</th><th>Regular expression</th></tr>
+<tr><td>C identifier</td><td><code>(letter | _)(letter | digit | _)*</code></td></tr>
+<tr><td>Unsigned integer</td><td><code>digit+</code></td></tr>
+<tr><td>Binary strings ending in 1</td><td><code>(0|1)*1</code></td></tr>
+<tr><td>Exactly two 1s</td><td><code>0*10*10*</code></td></tr>
+<tr><td>Even length over {0,1}</td><td><code>((0|1)(0|1))*</code></td></tr>
+<tr><td>No two consecutive b's over {a,b}</td><td><code>(a|ba)*(b|ε)</code></td></tr>
+</table>
+<p><b>Finite automaton</b>: states + transitions on input symbols; start state (arrow in), final states (double circle). <b>DFA</b>: exactly one move per state per symbol. <b>NFA</b>: zero, one or many moves, ε-moves allowed. Every RE ↔ an NFA ↔ a DFA, which is why Lex can build a scanner from REs automatically (RE → NFA → DFA).</p>
+<figure>
+<svg viewBox="0 0 360 120" width="360" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="15">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<g fill="none" stroke="#1d1d1f">
+<circle cx="110" cy="70" r="22"/><circle cx="250" cy="70" r="22"/><circle cx="250" cy="70" r="17"/>
+<path d="M50,70H86" marker-end="url(#a3)"/>
+<path d="M130,60Q180,35 230,60" marker-end="url(#a3)"/><path d="M230,82Q180,105 130,82" marker-end="url(#a3)"/>
+<path d="M98,50Q110,10 122,50" marker-end="url(#a3)"/><path d="M238,50Q250,10 262,50" marker-end="url(#a3)"/>
+</g>
+<g text-anchor="middle" fill="#1d1d1f"><text x="110" y="75">q0</text><text x="250" y="75">q1</text>
+<text x="180" y="38">1</text><text x="180" y="112">0</text><text x="110" y="18">0</text><text x="250" y="18">1</text><text x="38" y="66" font-size="12">start</text></g>
+</svg>
+<figcaption>DFA for binary strings ending in 1 (q1 is final).</figcaption></figure>
+<p><b>Identifier-validity questions</b> (e.g. rule <code>l(l+d)*</code>): check the first character (must be a letter / underscore as the rule says), then every later character. <code>a1</code> ✓, <code>Q12</code> ✓, <code>1A2</code> ✗ (starts with a digit; fix by reshuffling: <code>A12</code>).</p>
+
+<!-- ============================================================ -->
+<h2 id="chomsky">13. Chomsky hierarchy of grammars</h2>
+<div class="def"><b>Grammar</b> G = (V, T, P, S): V = non-terminals, T = terminals, P = productions α → β, S = start symbol.</div>
+<table>
+<tr><th>Type</th><th>Name</th><th>Production form</th><th>Machine</th><th>Example language</th></tr>
+<tr><td><b>0</b></td><td>Unrestricted / recursively enumerable (phrase-structure)</td><td>α → β, α contains at least one non-terminal; no other limit</td><td>Turing machine</td><td>any computable language</td></tr>
+<tr><td><b>1</b></td><td>Context-sensitive</td><td>α → β with |α| ≤ |β| (also written αAβ → αγβ)</td><td>Linear-bounded automaton</td><td>a<sup>n</sup>b<sup>n</sup>c<sup>n</sup></td></tr>
+<tr><td><b>2</b></td><td>Context-free</td><td>A → γ, LHS is a <i>single</i> non-terminal, γ ∈ (V ∪ T)*</td><td>Pushdown automaton</td><td>a<sup>n</sup>b<sup>n</sup>, balanced brackets</td></tr>
+<tr><td><b>3</b></td><td>Regular</td><td>A → aB | a (right-linear) or A → Ba | a (left-linear)</td><td>Finite automaton</td><td>a*b*, identifiers</td></tr>
+</table>
+<p>Type 3 ⊂ Type 2 ⊂ Type 1 ⊂ Type 0. Going up, generative power increases; parsing becomes harder. Compilers use <b>Type 3 for tokens</b> (lexer) and <b>Type 2 for syntax</b> (parser). Limitations: Type 3 cannot count (no a<sup>n</sup>b<sup>n</sup>); Type 2 cannot check "declared before use" or a<sup>n</sup>b<sup>n</sup>c<sup>n</sup> (done in semantic analysis).</p>
+<p><b>Grammar for all strings over {a, b}</b> (Type 3): <code>S → aS | bS | ε</code>.</p>
+
+<!-- ============================================================ -->
+<h2 id="cfg">14. CFG, derivations and parse trees</h2>
+<p>CFG parts: <b>terminals</b> (tokens; lower-case, operators, digits), <b>non-terminals</b> (syntactic variables; capitals), <b>start symbol</b>, <b>productions</b>. Example: <code>E → E - E | E / E | (E) | num</code>.</p>
+<ul>
+  <li><b>Derivation</b>: repeatedly replace a non-terminal by the right side of one of its productions (⇒).</li>
+  <li><b>Leftmost derivation (LMD)</b>: always replace the leftmost non-terminal. Used by <b>top-down</b> parsers.</li>
+  <li><b>Rightmost derivation (RMD)</b>, canonical derivation: always replace the rightmost non-terminal. <b>Bottom-up</b> parsers produce an RMD in reverse.</li>
+  <li><b>Sentential form</b>: any string of terminals and non-terminals derivable from S. A <b>sentence</b> has only terminals.</li>
+  <li><b>Parse tree</b>: root = start symbol, interior nodes = non-terminals, leaves = terminals (read left to right = the string, called the <i>yield</i>). LMD and RMD of the same string give the <i>same</i> tree when the grammar is unambiguous.</li>
+</ul>
+<p>Example: S → +SS | *SS | a, string <code>+*aaa</code>:</p>
+<pre>LMD: S ⇒ +SS ⇒ +*SSS ⇒ +*aSS ⇒ +*aaS ⇒ +*aaa
+RMD: S ⇒ +SS ⇒ +Sa  ⇒ +*SSa ⇒ +*Saa ⇒ +*aaa</pre>
+<figure class="ptree" data-tree='S[ + S[ * S[a] S[a] ] S[a] ]'><figcaption>Parse tree for +*aaa (same tree from LMD and RMD)</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="amb">15. Ambiguous grammar</h2>
+<div class="def"><b>Ambiguous grammar:</b> a grammar that produces <b>more than one parse tree</b> (equivalently, more than one LMD, or more than one RMD) for at least one string.</div>
+<p><b>To prove ambiguity</b>: pick one string and show <i>two different LMDs</i> or <i>two different parse trees</i>. One string is enough.</p>
+<p>Example: E → E + E | E * E | id, string <code>id + id * id</code>:</p>
+<div class="two">
+<figure class="ptree" data-tree='E[ E[id] + E[ E[id] * E[id] ] ]'><figcaption>Tree 1: id + (id * id)</figcaption></figure>
+<figure class="ptree" data-tree='E[ E[ E[id] + E[id] ] * E[id] ]'><figcaption>Tree 2: (id + id) * id</figcaption></figure>
+</div>
+<h3 class="sub">Removing ambiguity</h3>
+<p>No general algorithm exists (ambiguity is undecidable). For expressions, rewrite using <b>precedence</b> (one non-terminal per level; lowest precedence nearest the start symbol) and <b>associativity</b> (left-assoc → left recursion, right-assoc → right recursion):</p>
+<pre>E → E + T | T        (+ lowest, left-associative)
+T → T * F | F        (* higher, left-associative)
+F → (E) | id</pre>
+<p>Right-associative <code>^</code>: <code>P → B ^ P | B</code>. Dangling-else ambiguity is resolved by matching each <code>else</code> with the nearest unmatched <code>then</code>.</p>
+<div class="tip">Ambiguous grammars cannot be LL(1) or LR(k). Ambiguity is a property of the grammar, not of the language (except inherently ambiguous languages).</div>
+
+<!-- ============================================================ -->
+<h2 id="lr">16. Left recursion</h2>
+<div class="def"><b>Left-recursive grammar:</b> has a non-terminal A with A ⇒<sup>+</sup> Aα. <b>Direct</b>: A → Aα. <b>Indirect</b>: A → Bα, B → Aβ.</div>
+<p><b>Why remove it?</b> A <b>top-down</b> parser (recursive descent, LL(1)) expanding A → Aα calls A again without consuming input → infinite loop. Bottom-up (LR) parsers handle left recursion fine; in fact they prefer it.</p>
+<p><b>Rule:</b> A → Aα<sub>1</sub> | Aα<sub>2</sub> | … | β<sub>1</sub> | β<sub>2</sub> | … (β's do not start with A) becomes</p>
+<div class="eq">A → β<sub>1</sub>A′ | β<sub>2</sub>A′ | …  &nbsp;&nbsp;&nbsp; A′ → α<sub>1</sub>A′ | α<sub>2</sub>A′ | … | ε</div>
+<p>Example (exam favourite):</p>
+<pre>E → E + T | E - T | T          E → T E'      E' → + T E' | - T E' | ε
+T → T * F | T / F | F    ⟹     T → F T'      T' → * F T' | / F T' | ε
+F → (E) | id                   F → (E) | id</pre>
+<p><b>Indirect</b>: X → Yp | q, Y → Yr | Xs | ε. Substitute X into Y: Y → Yr | Yps | qs | ε. Then remove direct recursion: <code>Y → qsY′ | Y′</code>, <code>Y′ → rY′ | psY′ | ε</code>.</p>
+<p>Special case β = ε: X → Xb | ε becomes X → X′, X′ → bX′ | ε, i.e. simply <code>X → bX | ε</code>.</p>
+
+<!-- ============================================================ -->
+<h2 id="lf">17. Left factoring</h2>
+<div class="def"><b>Left factoring:</b> rewriting productions of a non-terminal that share a common prefix, so that a predictive (top-down) parser can choose the production by looking at one input symbol. It removes <b>non-determinism</b>, not left recursion.</div>
+<div class="eq">A → αβ<sub>1</sub> | αβ<sub>2</sub> | γ &nbsp;&nbsp;⟹&nbsp;&nbsp; A → αA′ | γ, &nbsp;&nbsp; A′ → β<sub>1</sub> | β<sub>2</sub></div>
+<p>Take the <b>longest</b> common prefix; repeat until no two alternatives share a prefix.</p>
+<pre>S → iEtS | iEtSeS | a         ⟹  S → iEtS S' | a ;   S' → eS | ε      (dangling else)
+A → mno | mnp | mqr           ⟹  A → mA1 ;  A1 → nA2 | qr ;  A2 → o | p
+A → ad | a | ab | abc | x     ⟹  A → aA' | x ;  A' → d | ε | bA'' ;  A'' → ε | c</pre>
+<div class="tip">Typical 2-mark theory: "Left recursion causes infinite looping in top-down parsers; left factoring removes the choice between alternatives with a common prefix. Both are done before building an LL(1) table."</div>
+
+<footer>
+Go deeper: Dragon Book ch. 1 (phases), ch. 3 (lexical analysis, Lex), §4.2–4.3 (CFG, ambiguity, left recursion, left factoring). Video: NPTEL <i>Compiler Design</i>, Prof. Santanu Chattopadhyay, IIT Kharagpur, weeks 1–2 (<a href="https://onlinecourses.nptel.ac.in/noc22_cs14/preview">course page</a>).<br>
+Stuck on anything here? Ask Claude: "explain left factoring with another example", or "quiz me on Unit 1".
+</footer>
+</main>
+<script src="../assets/diagrams.js"></script>
+</body>
+</html>

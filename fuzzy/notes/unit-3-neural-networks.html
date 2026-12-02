@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 3 Notes — Fuzzy Logic &amp; Neural Network</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Fuzzy Logic &amp; Neural Network · CSN441 · Unit 3 (Mid-term syllabus)</div>
+  <h1>Introduction to Neural Networks</h1>
+  <p class="src">Sources: course slides <i>Unit 3 Intro to Neural Network.pptx</i> (incl. the handwritten Hebb/perceptron/delta pages, which follow Zurada's textbook example); Fausett for terms the slides skip. Every numerical was recomputed by script; slide mistakes are in red boxes. Back: <a href="unit-1-soft-computing.html">Unit 1</a> · <a href="unit-2-fuzzy-logic.html">Unit 2</a> · Next: <a href="unit-4-nn-architectures.html">Unit 4</a> · Practice: <a href="pyq-mid-questions.html">PYQ sheet</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#bnn">Biological neural network</a></li>
+  <li><a href="#ann">Artificial neural network &amp; analogy</a></li>
+  <li><a href="#neuron">Artificial neuron model</a></li>
+  <li><a href="#act">Activation functions</a></li>
+  <li><a href="#learn">Learning &amp; the basic learning rule</a></li>
+  <li><a href="#bias">Bias and threshold</a></li>
+  <li><a href="#hebb">Hebb's rule</a></li>
+  <li><a href="#perc">Perceptron &amp; convergence theorem</a></li>
+  <li><a href="#delta">Delta rule</a></li>
+  <li><a href="#hyper">Hyperparameters</a></li>
+  <li><a href="#cost">Cost function</a></li>
+  <li><a href="#apps">Applications of ANN</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="bnn">1. Biological neural network (BNN)</h2>
+<ul>
+  <li>The nervous system's centre is the <b>brain</b>; any biological nervous system is a large number of interconnected processing units called <b>neurons</b>.</li>
+  <li>Each neuron is about <b>10 µm</b> long; neurons operate <b>in parallel</b>.</li>
+  <li>The human brain has about <b>10<sup>11</sup> neurons</b>, communicating by <b>electrical impulses</b>.</li>
+</ul>
+<figure><img src="../assets/img/u3/image5.png" alt="Biological neuron with dendrites, soma, axon, axon terminals" class="slideimg"><figcaption>Biological neuron: dendrites, cell body (soma) with nucleus, axon, axon terminals.</figcaption></figure>
+<table>
+<tr><th>Part</th><th>Structure</th><th>Function</th></tr>
+<tr><td><b>Dendrite</b></td><td>Bush of very thin fibres</td><td>Receives input signals from other neurons</td></tr>
+<tr><td><b>Soma</b> (cell body)</td><td>Like the nucleus of the cell</td><td>Sums (accumulates) the incoming signals</td></tr>
+<tr><td><b>Axon</b></td><td>Long cylindrical fibre</td><td>Carries the output impulse to other neurons</td></tr>
+<tr><td><b>Synapse</b></td><td>Junction where the axon meets dendrites of neighbouring neurons</td><td>Passes the signal by chemical <b>neurotransmitter</b>; can accelerate or retard it</td></tr>
+</table>
+<h3>Working of a neuron</h3>
+<ol class="steps">
+  <li>A signal is transmitted between neurons by a chemical called a <b>neurotransmitter</b>.</li>
+  <li>Inputs from other neurons arrive through the <b>dendrites</b> and are summed at the <b>soma</b>.</li>
+  <li>If the sum crosses a <b>threshold</b>, the neuron <b>fires</b>: an electrical impulse (lasting about <b>1 ms</b>) travels down the axon. Below threshold, no pulse.</li>
+  <li>The impulse reaches other neurons through synapses.</li>
+</ol>
+<p class="src">PYQ extra (end-term): the nervous system as three stages — <b>receptors</b> (convert stimuli from body/environment into electrical impulses) → <b>neural net</b> (brain: receives, processes, decides) → <b>effectors</b> (convert impulses into responses/actions). Forward arrows carry information; feedback arrows go back.</p>
+
+<!-- ============================================================ -->
+<h2 id="ann">2. Artificial neural network (ANN)</h2>
+<div class="def"><b>Artificial neural network:</b> a simplified model (imitation) of the biological nervous system — a massive, highly interconnected network of simple processing elements (artificial neurons) — motivated by the kind of computing performed by the human brain.</div>
+<p>A neuron in the nervous system serves to: compute input signals · transport signals at very high speed · store information · perceive, train automatically and learn. Every component of the artificial neuron bears a direct analogy to the biological neuron.</p>
+<figure><img src="../assets/img/u3/image6.png" alt="Analogy between biological and artificial neuron" class="slideimg"><figcaption>Analogy between BNN and ANN: dendrites ↔ inputs, synapse ↔ weights, soma ↔ summation + threshold, axon ↔ output.</figcaption></figure>
+<table>
+<tr><th>Biological neuron</th><th>Artificial neuron</th></tr>
+<tr><td>Dendrites</td><td>Inputs x<sub>1</sub> … x<sub>n</sub></td></tr>
+<tr><td>Synapse (strength)</td><td>Weights w<sub>1</sub> … w<sub>n</sub></td></tr>
+<tr><td>Soma (cell body)</td><td>Summation unit Σ + threshold/activation unit</td></tr>
+<tr><td>Axon</td><td>Output y</td></tr>
+<tr><td>Firing threshold</td><td>Threshold θ (or bias b = −θ)</td></tr>
+</table>
+<h3>BNN vs ANN — differences (PYQ: "three basic differences")</h3>
+<table>
+<tr><th>Point</th><th>Biological NN</th><th>Artificial NN</th></tr>
+<tr><td>Size</td><td>~10<sup>11</sup> neurons, ~10<sup>15</sup> connections</td><td>Tens to millions of units</td></tr>
+<tr><td>Speed</td><td>Slow units (milliseconds)</td><td>Fast units (nanoseconds)</td></tr>
+<tr><td>Processing</td><td>Massively parallel</td><td>Mostly simulated on sequential/GPU hardware</td></tr>
+<tr><td>Signals</td><td>Electrochemical impulses</td><td>Real numbers</td></tr>
+<tr><td>Learning</td><td>Self-organizing, continuous</td><td>Needs a training algorithm and data</td></tr>
+<tr><td>Fault tolerance</td><td>Very high (neurons die, brain works)</td><td>Some, less than brain</td></tr>
+<tr><td>Energy</td><td>~20 W for the whole brain</td><td>Much higher</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="neuron">3. Artificial neuron model</h2>
+<p>A biological neuron receives inputs through dendrites, sums them, and outputs if the sum exceeds a threshold. Synapses accelerate or retard signals — this is modelled by <b>weights</b>: a strong synapse ↔ large weight, a weak synapse ↔ small weight. Weights are multiplicative factors of the inputs.</p>
+<div class="eq">I = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + … + w<sub>n</sub>x<sub>n</sub> = Σ w<sub>i</sub>x<sub>i</sub> &nbsp;&nbsp;&nbsp;&nbsp; y = φ(I)</div>
+<p>φ is the <b>transfer (activation) function</b>. The common one is the <b>thresholding (step, Heaviside) function</b>: y = 1 if I &gt; θ, else 0. This is the McCulloch–Pitts neuron.</p>
+<figure><img src="../assets/img/u3/image9.png" alt="Artificial neuron with summation I and transfer phi" class="slideimg"><figcaption>Artificial neuron: inputs × weights → summation I → transfer φ(I) → output y.</figcaption></figure>
+<h3 class="sub">Worked examples (EEF457 mid-term PYQ)</h3>
+<p>(a) b = 1.2, W = [3 2], p = [−5 6]<sup>T</sup>: n = 3(−5) + 2(6) + 1.2 = <b>−1.8</b>.</p>
+<div class="ans">Symmetrical hard limit (hardlims: +1 if n ≥ 0, else −1) → <b>−1</b>. Saturating linear (satlin: 0 if n &lt; 0, n if 0 ≤ n ≤ 1, 1 if n &gt; 1) → <b>0</b>.</div>
+<p>(b) Single input p = 2.0, w = 2.3, b = −3: net input n = 2.3 × 2 − 3 = <b>1.6</b>. Output depends on f: hardlim → 1; purelin → 1.6; logsig → 1/(1 + e<sup>−1.6</sup>) = 0.832; satlin → 1.</p>
+
+<!-- ============================================================ -->
+<h2 id="act">4. Activation functions</h2>
+<div class="def"><b>Activation function:</b> a mathematical function applied to the weighted sum (net input) of a neuron to produce its output. It decides whether a node is activated, and introduces <b>non-linearity</b> so the network can learn complex relationships between inputs and outputs.</div>
+<p><b>Role:</b> transform the summed weighted input into an output for the next layer · bound the output range · add non-linearity (without it, any number of layers collapses to one linear model). <b>Desired properties:</b> monotonic, differentiable, quick to converge. <b>Types:</b> linear and non-linear.</p>
+<table>
+<tr><th>Function</th><th>f(x)</th><th>f′(x)</th><th>Range</th><th>Notes</th></tr>
+<tr><td>Binary step (hard limit)</td><td>1 if x ≥ 0 (or ≥ θ), else 0</td><td>0</td><td>{0, 1}</td><td>Perceptron. No multi-class output; zero gradient blocks backprop</td></tr>
+<tr><td>Bipolar step (hardlims, sign)</td><td>+1 if x ≥ 0, else −1</td><td>0</td><td>{−1, +1}</td><td>Used in the Hebb/perceptron numericals</td></tr>
+<tr><td>Linear (identity, purelin)</td><td>ax + b (f = x)</td><td>a (constant)</td><td>(−∞, ∞)</td><td>Regression output layer; all-linear network = linear model</td></tr>
+<tr><td>Sigmoid (logistic, logsig)</td><td>1 / (1 + e<sup>−x</sup>)</td><td>f(1 − f), max 0.25</td><td>(0, 1)</td><td>Not zero-centred; saturates → vanishing gradient</td></tr>
+<tr><td>Bipolar sigmoid</td><td>2 / (1 + e<sup>−x</sup>) − 1</td><td>½(1 − f²)</td><td>(−1, 1)</td><td>= tanh(x/2). Used in the delta-rule numerical</td></tr>
+<tr><td>Tanh</td><td>(e<sup>x</sup> − e<sup>−x</sup>) / (e<sup>x</sup> + e<sup>−x</sup>)</td><td>1 − f², max 1</td><td>(−1, 1)</td><td>Zero-centred; steeper than sigmoid → faster convergence; still saturates</td></tr>
+<tr><td>ReLU</td><td>max(0, x)</td><td>0 if x &lt; 0; 1 if x &gt; 0</td><td>[0, ∞)</td><td>Fast training, less vanishing gradient; can blow up; "dead" nodes</td></tr>
+<tr><td>Leaky ReLU</td><td>max(0.01x, x)</td><td>0.01 if x &lt; 0; 1 if x ≥ 0</td><td>(−∞, ∞)</td><td>Fixes dying ReLU with a small negative slope</td></tr>
+<tr><td>Parametric ReLU</td><td>max(αx, x)</td><td>α if x &lt; 0; 1 if x ≥ 0</td><td>(−∞, ∞)</td><td>α is learnt by backprop; behaviour depends on α</td></tr>
+<tr><td>ELU</td><td>x if x ≥ 0; α(e<sup>x</sup> − 1) if x &lt; 0</td><td>1 if x ≥ 0; f(x) + α if x &lt; 0</td><td>(−α, ∞)</td><td>Can give negative output; can blow up</td></tr>
+<tr><td>Softmax</td><td>e<sup>z<sub>i</sub></sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub></sup></td><td>—</td><td>(0, 1), sum = 1</td><td>Multi-class output → class probabilities</td></tr>
+<tr><td>Saturating linear (satlin)</td><td>0 if x &lt; 0; x if 0 ≤ x ≤ 1; 1 if x &gt; 1</td><td>1 inside [0, 1]</td><td>[0, 1]</td><td>PYQ term</td></tr>
+</table>
+<div class="warn">Slide 26 writes ReLU's derivative as just "1"; it is 0 for x &lt; 0 and 1 for x &gt; 0. Slide 48's formula image prints 2/(1 + e<sup>x</sup>) − 1; the bipolar sigmoid is 2/(1 + e<sup><b>−</b>x</sup>) − 1.</div>
+<div class="two">
+<figure class="plot" data-plot='{"x":[-5,5],"y":[-1,1],"w":360,"h":190,"xt":[-5,-2.5,0,2.5,5],"yt":[-1,0,0.5,1],"s":[{"f":"1/(1+Math.exp(-x))","c":"a","l":"sigmoid (0,1)"},{"f":"Math.tanh(x)","c":"b","l":"tanh (−1,1)"},{"f":"2/(1+Math.exp(-x))-1","c":"c","l":"bipolar sigmoid","dash":1}]}'><figcaption>S-shaped functions. Sigmoid crosses 0.5 at 0; tanh and bipolar sigmoid cross 0.</figcaption></figure>
+<figure class="plot" data-plot='{"x":[-3,3],"y":[-1,3],"w":360,"h":190,"xt":[-3,-1.5,0,1.5,3],"yt":[-1,0,1,2,3],"s":[{"f":"x>=0?x:Math.exp(x)-1","c":"d","l":"ELU (α=1)"},{"f":"x>=0?x:0.1*x","c":"b","l":"leaky ReLU (slope 0.1 shown)","dash":1},{"f":"Math.max(0,x)","c":"a","l":"ReLU"}]}'><figcaption>ReLU family: all equal x for x ≥ 0; they differ only for x &lt; 0. Leaky slope exaggerated (real: 0.01) so it is visible.</figcaption></figure>
+</div>
+<div class="two">
+<figure><img src="../assets/img/u3/image12.png" alt="Binary step function" class="slideimg"><figcaption>Binary step.</figcaption></figure>
+<figure><img src="../assets/img/u3/image14.png" alt="Linear function and derivative" class="slideimg"><figcaption>Linear: constant gradient (independent of input).</figcaption></figure>
+<figure><img src="../assets/img/u3/image15.png" alt="Sigmoid and derivative" class="slideimg"><figcaption>Sigmoid and derivative (peak 0.25 at x = 0).</figcaption></figure>
+<figure><img src="../assets/img/u3/image16.png" alt="Tanh and derivative" class="slideimg"><figcaption>Tanh and derivative (peak 1 at x = 0).</figcaption></figure>
+<figure><img src="../assets/img/u3/image17.png" alt="ReLU and derivative" class="slideimg"><figcaption>ReLU and derivative.</figcaption></figure>
+<figure><img src="../assets/img/u3/image19.jpg" alt="ELU and derivative" class="slideimg"><figcaption>ELU and derivative.</figcaption></figure>
+</div>
+<h3>When to use which (slide 33)</h3>
+<ul>
+  <li>ReLU only in <b>hidden layers</b>; avoid sigmoid/tanh in hidden layers of deep nets (vanishing gradients).</li>
+  <li><b>Regression</b> → linear · <b>multiclass</b> → softmax · <b>multilabel</b> → sigmoid · <b>CNN</b> → ReLU · <b>RNN</b> → tanh and/or sigmoid.</li>
+</ul>
+<p><b>Impact on performance:</b> ReLU trains faster and keeps gradients flowing in deep layers; sigmoid/tanh slow convergence; softmax enables multi-class outputs.</p>
+<div class="ans">"Calculate the operation of sigmoid" (PYQ): net = 1 → 1/(1 + e<sup>−1</sup>) = 1/1.368 = <b>0.731</b>; f′ = 0.731 × 0.269 = 0.197. net = 0 → 0.5; net = −1 → 0.269; net = 2 → 0.881.</div>
+
+<!-- ============================================================ -->
+<h2 id="learn">5. Learning and the basic learning rule</h2>
+<p><b>Learning</b> = adjusting weights (and bias) so the network gives the desired output. Three rules in the syllabus: <b>Hebbian</b>, <b>perceptron</b>, <b>delta</b>.</p>
+<table>
+<tr><th>Type</th><th>Meaning</th><th>Example rule</th></tr>
+<tr><td><b>Supervised</b></td><td>A teacher gives the target output d for every input; weights change in proportion to the error (d − y)</td><td>Perceptron, delta</td></tr>
+<tr><td><b>Unsupervised</b></td><td>No target; the network finds patterns/correlations in the inputs by itself</td><td>Hebbian, competitive</td></tr>
+<tr><td>Reinforcement</td><td>Only a reward/penalty signal, not the exact target</td><td>—</td></tr>
+</table>
+<table>
+<tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>x<sub>i</sub>, w<sub>i</sub></td><td>input, weight on input i</td></tr>
+<tr><td>b, θ</td><td>bias, threshold</td></tr>
+<tr><td>η</td><td>learning rate</td></tr>
+<tr><td>y (or O)</td><td>actual output</td></tr>
+<tr><td>d or t</td><td>desired / target output</td></tr>
+<tr><td>net</td><td>Σw<sub>i</sub>x<sub>i</sub> + b</td></tr>
+</table>
+<h3>Basic (error-correction) learning rule</h3>
+<div class="eq">Δw<sub>i</sub> = η (t − y) x<sub>i</sub> &nbsp;&nbsp;&nbsp; w<sub>i</sub>(new) = w<sub>i</sub>(old) + Δw<sub>i</sub> &nbsp;&nbsp;&nbsp; Δb = η (t − y)</div>
+<div class="ans">x = (2, 3), w = (0.4, 0.5), b = 0.1, η = 0.2, t = 1, y = 0 → e = 1.<br>Δw<sub>1</sub> = 0.2 × 1 × 2 = 0.4; Δw<sub>2</sub> = 0.2 × 1 × 3 = 0.6; Δb = 0.2 → <b>w<sub>1</sub> = 0.8, w<sub>2</sub> = 1.1, b = 0.3</b>.<br>Target &gt; output, so weights increase; larger inputs get larger updates.</div>
+<p><b>Significance of the learning rate η</b> (PYQ): it sets the step size of each update. Too small → very slow learning; too large → overshoots, oscillates or diverges. Typical 0 &lt; η ≤ 1.</p>
+
+<!-- ============================================================ -->
+<h2 id="bias">6. Bias and threshold</h2>
+<p>Both shift the decision boundary and control when the neuron turns on.</p>
+<div class="eq">Threshold form: y = 1 if Σw<sub>i</sub>x<sub>i</sub> ≥ θ &nbsp;&nbsp;⟺&nbsp;&nbsp; Bias form: net = Σw<sub>i</sub>x<sub>i</sub> + b ≥ 0, &nbsp; with <b>b = −θ</b></div>
+<ul>
+  <li>Without a bias, the decision boundary is forced through the origin.</li>
+  <li>The bias is a weight on a constant input of 1, so it is learned like any weight.</li>
+</ul>
+<div class="ans">x = (1, 1), w = (0.6, 0.7), θ = 1: Σ = 1.3 ≥ 1 → y = 1. Bias form, b = −1: net = 0.3 ≥ 0 → y = 1. Same answer.</div>
+
+<!-- ============================================================ -->
+<h2 id="hebb">7. Hebb's rule (Hebbian learning)</h2>
+<div class="def"><b>Hebb's rule</b> (Donald Hebb, 1949): a connection becomes stronger when the input neuron and the output neuron are active together — "neurons that fire together, wire together". It is <b>unsupervised</b>: no target or error is needed.</div>
+<div class="eq">Δw<sub>i</sub> = η x<sub>i</sub> y &nbsp;&nbsp;&nbsp; w<sub>i</sub>(new) = w<sub>i</sub>(old) + η x<sub>i</sub> y, &nbsp; y = f(net)</div>
+<div class="ans">Slide example: x = (1, 0), w = (0.2, 0.4), η = 0.5, y = 1 → Δw<sub>1</sub> = 0.5, Δw<sub>2</sub> = 0 → <b>w = (0.7, 0.4)</b>. Only the active input's weight grows.</div>
+<h3 class="sub">Hebb numerical (handwritten slides 39–41)</h3>
+<p>x<sub>1</sub> = [1, −2, 1.5, 0], x<sub>2</sub> = [1, −0.5, −2, −1.5], x<sub>3</sub> = [0, 1, −1, 1.5]; initial W = [1, −1, 0, 0.5]; η = 1; f = bipolar sign (+1 if net &gt; 0, −1 if net &lt; 0). Rule: W<sub>new</sub> = W<sub>old</sub> + η f(net) x.</p>
+<table class="mono">
+<tr><th>Step</th><th>x</th><th>W old</th><th class="c">net</th><th class="c">f(net)</th><th>W new</th></tr>
+<tr><td class="c">1</td><td>[1, −2, 1.5, 0]</td><td>[1, −1, 0, 0.5]</td><td class="c">3</td><td class="c">+1</td><td>[2, −3, 1.5, 0.5]</td></tr>
+<tr><td class="c">2</td><td>[1, −0.5, −2, −1.5]</td><td>[2, −3, 1.5, 0.5]</td><td class="c">−0.25</td><td class="c">−1</td><td>[1, −2.5, 3.5, 2]</td></tr>
+<tr><td class="c">3</td><td>[0, 1, −1, 1.5]</td><td>[1, −2.5, 3.5, 2]</td><td class="c">−3</td><td class="c">−1</td><td><b>[1, −3.5, 4.5, 0.5]</b></td></tr>
+</table>
+<p class="src">Step 1: net = 1(1) + (−2)(−1) + 1.5(0) + 0(0.5) = 3. Step 2: 2 + 1.5 − 3 − 0.75 = −0.25. Step 3: 0 − 2.5 − 3.5 + 3 = −3.</p>
+<h3 class="sub">Hebb net for AND (bipolar, standard textbook example)</h3>
+<p>Inputs and target bipolar; w = 0, b = 0; Δw<sub>i</sub> = x<sub>i</sub>t, Δb = t (supervised Hebb, Fausett).</p>
+<table class="mono" style="width:auto">
+<tr><th class="c">x1</th><th class="c">x2</th><th class="c">t</th><th class="c">Δw1</th><th class="c">Δw2</th><th class="c">Δb</th><th class="c">w1</th><th class="c">w2</th><th class="c">b</th></tr>
+<tr><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">1</td></tr>
+<tr><td class="c">1</td><td class="c">−1</td><td class="c">−1</td><td class="c">−1</td><td class="c">1</td><td class="c">−1</td><td class="c">0</td><td class="c">2</td><td class="c">0</td></tr>
+<tr><td class="c">−1</td><td class="c">1</td><td class="c">−1</td><td class="c">1</td><td class="c">−1</td><td class="c">−1</td><td class="c">1</td><td class="c">1</td><td class="c">−1</td></tr>
+<tr><td class="c">−1</td><td class="c">−1</td><td class="c">−1</td><td class="c">1</td><td class="c">1</td><td class="c">−1</td><td class="c">2</td><td class="c">2</td><td class="c">−2</td></tr>
+</table>
+<p>Final: w = (2, 2), b = −2 → boundary 2x<sub>1</sub> + 2x<sub>2</sub> − 2 = 0, i.e. x<sub>2</sub> = −x<sub>1</sub> + 1. It classifies all four AND patterns correctly.</p>
+
+<!-- ============================================================ -->
+<h2 id="perc">8. Perceptron</h2>
+<div class="def"><b>Perceptron</b> (Rosenblatt, 1958): a single-layer binary classifier that uses a weighted sum and a step function. <span class="eq">net = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b, &nbsp; y = 1 if net ≥ 0, otherwise 0</span> Learning rule (supervised, error correction): Δw<sub>i</sub> = η (t − y) x<sub>i</sub>, Δb = η (t − y). Weights change <b>only when the output is wrong</b>.</div>
+<p><b>Strength:</b> simple, interpretable. <b>Limitation:</b> a single perceptron cannot learn <b>XOR</b>, because XOR is not linearly separable.</p>
+<h3 class="sub">AND gate — one update (slide 42)</h3>
+<p>Targets: (0,0)→0, (0,1)→0, (1,0)→0, (1,1)→1. Start w<sub>1</sub> = w<sub>2</sub> = b = 0, η = 1. For (1, 1), t = 1, y = 0 → e = 1: w<sub>1</sub> = 0 + 1·1·1 = 1, w<sub>2</sub> = 1, b = 1.</p>
+<h3 class="sub">OR gate — full simulation (PYQ: "simulate perceptron learning for 2-D OR")</h3>
+<p>Binary inputs, step y = 1 if net ≥ 0; w = (0, 0), b = 0, η = 1.</p>
+<table class="mono" style="width:auto">
+<tr><th>Epoch</th><th>Updates (input: net → y, t)</th><th>w, b after epoch</th></tr>
+<tr><td class="c">1</td><td>(0,0): 0 → 1, t 0 ⇒ b = −1 · (0,1): −1 → 0, t 1 ⇒ w<sub>2</sub> = 1, b = 0</td><td>(0, 1), 0</td></tr>
+<tr><td class="c">2</td><td>(0,0): 0 → 1 ⇒ b = −1 · (1,0): −1 → 0 ⇒ w<sub>1</sub> = 1, b = 0</td><td>(1, 1), 0</td></tr>
+<tr><td class="c">3</td><td>(0,0): 0 → 1 ⇒ b = −1; others correct</td><td>(1, 1), −1</td></tr>
+<tr><td class="c">4</td><td>no errors — converged</td><td><b>(1, 1), −1</b></td></tr>
+</table>
+<p><b>Observation:</b> converges in a finite number of epochs because OR is linearly separable; final boundary x<sub>1</sub> + x<sub>2</sub> = 1. For <b>XOR</b> the same loop never reaches zero error — weights keep cycling.</p>
+<h3 class="sub">Perceptron numerical (handwritten slides 43–45, corrected)</h3>
+<p>X<sub>1</sub> = [1, −2, 0, −1], X<sub>2</sub> = [0, 1.5, −0.5, −1], X<sub>3</sub> = [−1, 1, 0.5, −1]; w<sub>1</sub> = [1, −1, 0, 0.5]; η = 0.1; d = (−1, −1, 1); O = sgn(net). Shortcut: if d ≠ O, Δw = η(d − O)X = ±2ηX.</p>
+<table class="mono">
+<tr><th>Step</th><th>X</th><th>w before</th><th class="c">net</th><th class="c">O</th><th class="c">d</th><th>Δw</th><th>w after</th></tr>
+<tr><td class="c">1</td><td>X<sub>1</sub></td><td>[1, −1, 0, 0.5]</td><td class="c">2.5</td><td class="c">1</td><td class="c">−1</td><td>[−0.2, 0.4, 0, 0.2]</td><td>[0.8, −0.6, 0, 0.7]</td></tr>
+<tr><td class="c">2</td><td>X<sub>2</sub></td><td>[0.8, −0.6, 0, 0.7]</td><td class="c">−1.6</td><td class="c">−1</td><td class="c">−1</td><td>0 (correct)</td><td>[0.8, −0.6, 0, 0.7]</td></tr>
+<tr><td class="c">3</td><td>X<sub>3</sub></td><td>[0.8, −0.6, 0, 0.7]</td><td class="c">−2.1</td><td class="c">−1</td><td class="c">1</td><td>[−0.2, 0.2, 0.1, −0.2]</td><td><b>[0.6, −0.4, 0.1, 0.5]</b></td></tr>
+</table>
+<div class="warn">The handwritten pages write Δw<sub>1</sub> = [0.2, −0.4, 0, −0.2] (sign flipped — it is 0.1 × (−2) × X<sub>1</sub>), copy X<sub>2</sub>'s last entry as +1 (it must be −1 for net = −1.6), and give the final answer as [0.6, <b>0.4</b>, 0.1, 0.5]. Correct: <b>[0.6, −0.4, 0.1, 0.5]</b>.</div>
+<h3>Perceptron convergence theorem</h3>
+<div class="def"><b>Convergence theorem:</b> if the training classes are <b>linearly separable</b>, the perceptron learning rule finds a separating hyperplane after a <b>finite number of updates</b>.</div>
+<ul>
+  <li>Linearly separable = one straight line / plane / hyperplane separates the classes.</li>
+  <li>AND and OR are linearly separable → the perceptron converges.</li>
+  <li>XOR is not → a single-layer perceptron never reaches zero error. A <b>multilayer</b> network with non-linear activations can represent XOR.</li>
+  <li>Convergence depends on the data <i>and</i> the model; changing η alone cannot fix non-separable data.</li>
+</ul>
+<figure class="plot" data-plot='{"x":[-0.3,1.5],"y":[-0.3,1.5],"w":300,"h":260,"xt":[0,1],"yt":[0,1],"xl":"x₁","yl":"x₂","s":[{"pts":[[-0.3,1.3],[1.3,-0.3]],"c":"b","l":"OR boundary x₁+x₂=1 (any line inside the gap works)","dash":1}],"mark":[[0,0,"0"],[0,1,"1"],[1,0,"1"],[1,1,"1"]]}'><figcaption>OR: one line separates the 0 from the 1s. For XOR, (0,1) and (1,0) are 1 while (0,0) and (1,1) are 0 — no single line can separate them.</figcaption></figure>
+<p><b>Limitations of the perceptron</b> (PYQ): only linearly separable problems (no XOR); binary (hard-limit) output only; single layer, no hidden representation; step function is not differentiable, so gradient methods can't be used; on non-separable data it never converges.</p>
+
+<!-- ============================================================ -->
+<h2 id="delta">9. Delta rule (Widrow–Hoff / LMS)</h2>
+<div class="def"><b>Delta rule:</b> uses <b>gradient descent</b> to reduce the difference between target and prediction (minimise E = ½(t − y)²). Needs a <b>continuous, differentiable</b> activation. <span class="eq">e = t − y, &nbsp;&nbsp; Δw<sub>i</sub> = η · e · f′(net) · x<sub>i</sub>, &nbsp;&nbsp; w<sub>i</sub>(new) = w<sub>i</sub>(old) + Δw<sub>i</sub></span> For a linear neuron f′ = 1, giving Δw<sub>i</sub> = η e x<sub>i</sub> (LMS/ADALINE).</div>
+<p><b>Why it works:</b> each update moves the weights downhill on the cost for the current example (∂E/∂w<sub>i</sub> = −e f′(net) x<sub>i</sub>). <b>Gradient descent</b> in general: w ← w − η ∂J/∂w.</p>
+<h3 class="sub">Slide 47 example (linear neuron)</h3>
+<div class="ans">x = (1, 2), w = (0.2, 0.3), b = 0.1, η = 0.1, t = 2.<br>y = 0.2(1) + 0.3(2) + 0.1 = 0.9; e = 2 − 0.9 = 1.1<br>Δw<sub>1</sub> = 0.1 × 1.1 × 1 = 0.11; Δw<sub>2</sub> = 0.1 × 1.1 × 2 = 0.22; Δb = 0.11 → <b>w<sub>1</sub> = 0.31, w<sub>2</sub> = 0.52, b = 0.21</b>.</div>
+<div class="warn">Slide 47 says "use bipolar sigmoid only" but computes y = net (linear). Its answer is correct for a <b>linear</b> neuron. A bipolar sigmoid cannot reach t = 2 (range −1 to 1). If asked with the bipolar sigmoid, use the method below.</div>
+<h3 class="sub">Delta rule with bipolar sigmoid (handwritten slides 48–51, corrected)</h3>
+<p>Same data as the perceptron numerical: W = [1, −1, 0, 0.5], η = 0.1, d = (−1, −1, 1), f(net) = 2/(1 + e<sup>−net</sup>) − 1, f′(net) = ½(1 − f²).</p>
+<table class="mono">
+<tr><th>Step</th><th>x</th><th class="c">net</th><th class="c">O = f(net)</th><th class="c">f′</th><th class="c">d − O</th><th>W after</th></tr>
+<tr><td class="c">1</td><td>[1, −2, 0, −1]</td><td class="c">2.5</td><td class="c">0.848</td><td class="c">0.140</td><td class="c">−1.848</td><td>[0.974, −0.948, 0, 0.526]</td></tr>
+<tr><td class="c">2</td><td>[0, 1.5, −0.5, −1]</td><td class="c">−1.948</td><td class="c">−0.751</td><td class="c">0.218</td><td class="c">−0.249</td><td>[0.974, −0.956, 0.003, 0.531]</td></tr>
+<tr><td class="c">3</td><td>[−1, 1, 0.5, −1]</td><td class="c">−2.460</td><td class="c">−0.843</td><td class="c">0.145</td><td class="c">1.843</td><td><b>[0.947, −0.930, 0.016, 0.505]</b></td></tr>
+</table>
+<p class="src">Step 1 in full: f(2.5) = 2/(1 + 0.082) − 1 = 0.848; f′ = ½(1 − 0.719) = 0.140; ΔW = 0.1 × (−1.848) × 0.140 × [1, −2, 0, −1] = [−0.026, 0.052, 0, 0.026].</p>
+<div class="warn">Handwritten step 2 takes f(−1.95) = +0.75; it is <b>−0.75</b> (so d − O = −0.25, not −1.75). The update test is "O ≠ d", not "f′(net) ≠ d". The page's final [0.94, −0.92, 0.01, 0.50] is the rounded textbook answer; exact is [0.947, −0.930, 0.016, 0.505].</div>
+<h3>Perceptron rule vs delta rule</h3>
+<table>
+<tr><th>Dimension</th><th>Perceptron rule</th><th>Delta rule</th></tr>
+<tr><td>Output used</td><td>Binary step output</td><td>Continuous neuron output</td></tr>
+<tr><td>Update focus</td><td>Correct a classification mistake</td><td>Reduce a numerical cost</td></tr>
+<tr><td>Activation</td><td>Step function</td><td>Differentiable function</td></tr>
+<tr><td>Optimisation</td><td>Error correction</td><td>Gradient descent</td></tr>
+<tr><td>Limitation</td><td>Fails on non-linearly-separable data</td><td>Needs a differentiable model and suitable cost</td></tr>
+</table>
+<table>
+<tr><th>Rule</th><th>Δw<sub>i</sub></th><th>Supervised?</th></tr>
+<tr><td>Hebb</td><td>η · f(net) · x<sub>i</sub></td><td>No</td></tr>
+<tr><td>Perceptron</td><td>η · (d − O) · x<sub>i</sub></td><td>Yes</td></tr>
+<tr><td>Delta</td><td>η · (d − O) · f′(net) · x<sub>i</sub></td><td>Yes</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="hyper">10. Hyperparameters</h2>
+<div class="def"><b>Hyperparameters:</b> configuration values chosen before or during training that control how the model learns and how it is structured. Unlike weights and biases, they are <b>not learned from the data</b>; the designer sets them or tunes them by experiment.</div>
+<table>
+<tr><th>Parameters</th><th>Hyperparameters</th></tr>
+<tr><td>Learned automatically during training</td><td>Selected before training</td></tr>
+<tr><td>Weights and biases</td><td>Learning rate, epochs, batch size, …</td></tr>
+<tr><td>Updated using the cost function</td><td>Control the training process</td></tr>
+<tr><td>Different for every trained model</td><td>Chosen by the user</td></tr>
+</table>
+<table>
+<tr><th>Hyperparameter</th><th>Effect</th></tr>
+<tr><td>Learning rate η</td><td>Update size: too small slow, too large unstable</td></tr>
+<tr><td>Epochs</td><td>Number of complete passes through the training set</td></tr>
+<tr><td>Batch size</td><td>Examples per update: batch, stochastic (1) or mini-batch</td></tr>
+<tr><td>Layers and neurons</td><td>Model capacity: too few underfit, too many overfit</td></tr>
+<tr><td>Activation</td><td>ReLU, sigmoid, softmax or linear by task</td></tr>
+<tr><td>Regularization λ</td><td>L1: J<sub>new</sub> = J + λΣ|w<sub>i</sub>|; L2: J<sub>new</sub> = J + λΣw<sub>i</sub><sup>2</sup>. Larger λ = stronger restriction on weights, simpler model</td></tr>
+<tr><td>Dropout rate</td><td>Fraction of neurons randomly disabled each training step (0.2 = 20%); reduces overfitting</td></tr>
+</table>
+<p>Good hyperparameters balance learning speed, stability and generalization.</p>
+
+<!-- ============================================================ -->
+<h2 id="cost">11. Cost function</h2>
+<div class="def"><b>Cost function:</b> a mathematical function that measures how far the network's predicted output is from the desired output. Small cost → prediction close to target. Training aims to <b>minimise</b> the cost by updating the weights.</div>
+<p><b>Loss</b> = error for <i>one</i> training example, e.g. E = ½(d − y)². <b>Cost</b> = average loss over all N examples: J(W) = (1/N) Σ E<sub>i</sub>.</p>
+<table>
+<tr><th>Function</th><th>Formula</th><th>Typical use</th></tr>
+<tr><td>MSE</td><td>(1/m) Σ (t − y)²</td><td>Regression; penalises large errors</td></tr>
+<tr><td>MAE</td><td>(1/m) Σ |t − y|</td><td>Regression; less sensitive to outliers</td></tr>
+<tr><td>Binary cross-entropy</td><td>−[t log y + (1 − t) log(1 − y)]</td><td>Binary classification</td></tr>
+<tr><td>Categorical cross-entropy</td><td>−Σ t<sub>i</sub> log y<sub>i</sub></td><td>Multiclass classification</td></tr>
+</table>
+<div class="ans">Squared-error loss, t = 5, y = 4: E = ½(5 − 4)² = 0.5 (plain MSE for this one sample = 1.0).<br>BCE, t = 1, y = 0.8: E = −ln 0.8 ≈ 0.223.</div>
+<p class="src">The ½ factor only simplifies the derivative; it does not move the minimum. Slide 60 labels the ½(t − y)² example "MSE".</p>
+
+<!-- ============================================================ -->
+<h2 id="apps">12. Applications of ANN</h2>
+<table>
+<tr><th>Area</th><th>Examples</th></tr>
+<tr><td>Computer vision</td><td>Face recognition, object detection, medical images</td></tr>
+<tr><td>Language and speech</td><td>Translation, sentiment analysis, speech recognition, chatbots</td></tr>
+<tr><td>Healthcare</td><td>Risk prediction, diagnosis support, patient monitoring</td></tr>
+<tr><td>Finance</td><td>Fraud detection, credit scoring, risk analysis</td></tr>
+<tr><td>Forecasting</td><td>Weather, demand, sales, energy prediction</td></tr>
+<tr><td>Robotics and security</td><td>Navigation, control, intrusion and anomaly detection</td></tr>
+</table>
+<p>The application decides the architecture, output activation, cost function and evaluation metric.</p>
+
+<footer>
+Go deeper: Fausett, <i>Fundamentals of Neural Networks</i> ch. 2 (Hebb net, perceptron, Adaline/delta rule) — the syllabus textbook. Video: NPTEL <i>Fuzzy Logic and Neural Networks</i>, Prof. D. K. Pratihar, IIT Kharagpur (<a href="https://onlinecourses.nptel.ac.in/noc22_ge04/preview">course page</a>), week 4 (neural network fundamentals).<br>
+Stuck? Ask Claude: "give me a 3-pattern perceptron problem and check my table", or "why is f′ = ½(1 − f²) for the bipolar sigmoid?".
+</footer>
+</main>
+<script src="../assets/plots.js"></script>
+</body>
+</html>

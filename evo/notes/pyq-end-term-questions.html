@@ -1,0 +1,1505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>End-term PYQs — Evolutionary Computing</title>
+<link rel="stylesheet" href="../assets/notes.css">
+<style>
+.warn.pyq::before{content:"Paper ambiguity — "}
+.warn.note::before{content:"Careful — "}
+h3 .qnum{font-size:.95rem}
+td.hi{font-weight:700;color:var(--key)}
+.bar{display:block;height:7px;background:var(--accent);border-radius:4px;margin:.15em 0 .2em;min-width:3px}
+.tier{font:700 11px/1.6 system-ui,sans-serif;padding:.05em .5em;border-radius:3px;white-space:nowrap}
+.t1{background:var(--accent);color:#fff}.t2{background:var(--accent-soft);color:var(--accent)}.t3{background:var(--card);color:var(--muted)}
+table.imp td{vertical-align:top}
+@media print{.bar{print-color-adjust:exact;-webkit-print-color-adjust:exact}.tier{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+table.cov td{vertical-align:top}
+</style>
+</head>
+<body>
+<main>
+<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> <a href="unit-3-swarm-intelligence.html">Unit 3</a> <a href="unit-4-multimodal-and-moea.html">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html" aria-current="page">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
+<header class="unit">
+  <div class="kicker">Evolutionary Computing · CSN442 · End-term PYQs (papers A and B only)</div>
+  <h1>End-term Previous-Year Questions — Solved</h1>
+  <p class="src">Sources: the two DIT end-term papers in <a href="../pyq/">../pyq/</a>. <b>A</b> = CSF343 B.Tech end-term ODD 2024-25 (this course's old code). <b>B</b> = CSF650 M.Tech end-term ODD 2023-24. Syllabus = CSN442 course description, Units 1–5. Definitions follow the professor's slides (<i>notes_teacher/</i>); every numerical was recomputed by script. Mid-term papers are not used here; they are on <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a>.</p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#imp"><b>Start here: important topics (end-term)</b></a></li>
+  <li><a href="#papers">The two end-term papers</a></li>
+  <li><a href="#formulas">Formula sheet</a></li>
+  <li><a href="#practice">Professor's practice numericals (solved)</a></li>
+  <li><a href="#paper-a">Paper A — End-term 2024-25 (CSF343), every question answered</a></li>
+  <li><a href="#paper-b">Paper B — End-term 2023-24 (CSF650), every question answered</a></li>
+  <li><a href="#prog">Program questions in the end-terms</a></li>
+</ol></nav>
+<p>How to use: read the question, write your answer on paper, then open <b>Show answer</b>. Answers are exam length (5-mark ≈ 1 page, 8/10-mark ≈ 1.5–2 pages, 15-mark ≈ 2–3 pages): definition → explained points → diagram/table → worked steps → conclusion. Printing the page expands every answer.</p>
+
+<!-- ============================================================ -->
+<h2 id="imp">1. Start here: important topics (end-term)</h2>
+<p>Built only from the <b>31 sub-questions</b> of the two end-term papers (A: 14, B: 17; 253 marks asked in total, since both papers give choices) and the end-term syllabus (Units 1–5). Each question's marks go to its topic, split when one question mixes two topics.</p>
+<div class="two">
+<div class="def"><b>14 topics were asked in both end-terms</b>: EA definition and components, clustering, swarm intelligence / PSO, B&amp;B, multi-objective optimization, evolutionary robotics, selection numericals, genotype–phenotype, competitive learning, local vs global optimization, steepest-ascent hill climbing, multimodal problems, ACO, and "write a program". Prepare every one of them.</div>
+<div class="def"><b>Marks by unit (A + B):</b> Unit 1 ≈ 115 of 253 (45 %), Unit 2 ≈ 32, Unit 3 ≈ 31.5, Unit 4 ≈ 9, Unit 5 ≈ 25, multi-objective optimization (Units 1/4/5) 19, programs 21.5. Unit 1 carries the most marks, so do not skip it because it was in the mid-term.</div>
+<div class="def"><b>The 15-mark questions (paper A, Section 2)</b> paired two topics each: B&amp;B + fuzzy clustering · swarm intelligence + PSO · genotype/phenotype + Darwin · simple GA + competitive learning · evolutionary robotics + dynamic optimization. Expect the same style: one long answer plus one short one.</div>
+<div class="def"><b>Programs in the end-terms:</b> ACO (in both A and B), PSO, backpropagation and fuzzy-set operations (B). The code and real output for each are in <a href="#prog">§7</a> and on <a href="exam-programs.html">Exam programs</a>.</div>
+</div>
+
+<h3>Table A — topics ranked by end-term marks</h3>
+<table class="imp">
+<tr><th>#</th><th>Topic</th><th>Unit</th><th>Priority</th><th>Asked in (marks)</th><th>End-term marks</th><th>Study</th></tr>
+<tr><td>1</td><td>Swarm intelligence: operation, benefits; PSO</td><td>3</td><td><span class="tier t1">Must</span></td><td>A Q2.2 (15) · B Q2(d) (5) · B Q5(c) (5)</td><td><span class="bar" style="width:100%"></span>25</td><td><a href="#a-q2-2">answer</a> · <a href="unit-3-swarm-intelligence.html#intro">notes</a></td></tr>
+<tr><td>2</td><td>Evolutionary computing / EA: definition, principle, components</td><td>1</td><td><span class="tier t1">Must</span></td><td>A Q1.1 (4) · A Q1.6 (8) · B Q3(a) (10)</td><td><span class="bar" style="width:88%"></span>22</td><td><a href="#a-q1-6">answer</a> · <a href="unit-1-optimization-and-ea-basics.html#ea">notes</a></td></tr>
+<tr><td>3</td><td>Clustering: fuzzy, partitioning, density-based vs hierarchical</td><td>1</td><td><span class="tier t1">Must</span></td><td>A Q2.1(b) (7) · B Q1(b) (5) · B Q2(a) (5) · B Q4(a) (5)</td><td><span class="bar" style="width:88%"></span>22</td><td><a href="#a-q2-1">answer</a> · <a href="unit-1-optimization-and-ea-basics.html#clu">notes</a></td></tr>
+<tr><td>4</td><td>"Write a program": ACO ×2, PSO, backprop, fuzzy-set operations</td><td>3, 5</td><td><span class="tier t1">Must</span></td><td>A Q1.3 (4) · B Q1(d) (2.5) · B Q4(a) (5) · B Q5(a) (5) · B Q5(c) (5)</td><td><span class="bar" style="width:86%"></span>21.5</td><td><a href="#prog">answer</a> · <a href="exam-programs.html">notes</a></td></tr>
+<tr><td>5</td><td>Multi-objective optimization; single vs multi; evolutionary MOO</td><td>1, 4, 5</td><td><span class="tier t1">Must</span></td><td>A Q1.4 (4) · B Q2(b) (5) · B Q5(b) (10)</td><td><span class="bar" style="width:76%"></span>19</td><td><a href="#b-q5-b">answer</a> · <a href="unit-4-multimodal-and-moea.html#moea">notes</a></td></tr>
+<tr><td>6</td><td>Branch and bound: least-cost node from node costs</td><td>1</td><td><span class="tier t1">Must</span></td><td>A Q2.1(a) (8) · B Q3(b) (10)</td><td><span class="bar" style="width:72%"></span>18</td><td><a href="#a-q2-1">answer</a> · <a href="unit-1-optimization-and-ea-basics.html#bb">notes</a></td></tr>
+<tr><td>7</td><td>Evolutionary robotics: development, workflow, principles</td><td>5</td><td><span class="tier t1">Must</span></td><td>A Q2.5 (10) · B Q4(c) (5)</td><td><span class="bar" style="width:60%"></span>15</td><td><a href="#a-q2-5">answer</a> · <a href="unit-5-advanced-ec.html#er">notes</a></td></tr>
+<tr><td>8</td><td>Simple GA principle &amp; working; population in GA</td><td>2</td><td><span class="tier t2">High</span></td><td>A Q1.1 (4) · A Q2.4(a) (10)</td><td><span class="bar" style="width:56%"></span>14</td><td><a href="#a-q2-4">answer</a> · <a href="unit-2-genetic-algorithms-and-gp.html#variants">notes</a></td></tr>
+<tr><td>9</td><td>Selection numericals: fitness-proportionate, k-way tournament, SUS</td><td>2</td><td><span class="tier t1">Must</span></td><td>A Q1.5 (8) · B Q4(b) (5)</td><td><span class="bar" style="width:52%"></span>13</td><td><a href="#a-q1-5">answer</a> · <a href="unit-2-genetic-algorithms-and-gp.html#psel">notes</a></td></tr>
+<tr><td>10</td><td>Genotype and phenotype</td><td>1, 2</td><td><span class="tier t1">Must</span></td><td>A Q2.3(a) (6) · B Q3(c) (5)</td><td><span class="bar" style="width:44%"></span>11</td><td><a href="#a-q2-3">answer</a> · <a href="unit-1-optimization-and-ea-basics.html#gen">notes</a></td></tr>
+<tr><td>11</td><td>Competitive learning (hierarchically layered units)</td><td>1</td><td><span class="tier t1">Must</span></td><td>A Q2.4(b) (5) · B Q3(c) (5)</td><td><span class="bar" style="width:40%"></span>10</td><td><a href="#a-q2-4">answer</a> · <a href="unit-1-optimization-and-ea-basics.html#cl">notes</a></td></tr>
+<tr><td>12</td><td>Local vs global optimization; exploration vs exploitation</td><td>1</td><td><span class="tier t1">Must</span></td><td>A Q1.2 (4) · B Q1(a) (5)</td><td><span class="bar" style="width:36%"></span>9</td><td><a href="#a-q1-2">answer</a> · <a href="unit-1-optimization-and-ea-basics.html#lg">notes</a></td></tr>
+<tr><td>13</td><td>Steepest-ascent hill climbing</td><td>1</td><td><span class="tier t1">Must</span></td><td>A Q1.2 (4) · B Q4(c) (5)</td><td><span class="bar" style="width:36%"></span>9</td><td><a href="#a-q1-2">answer</a> · <a href="unit-1-optimization-and-ea-basics.html#hc">notes</a></td></tr>
+<tr><td>14</td><td>Multimodal problems / multimodal AI</td><td>4</td><td><span class="tier t1">Must</span></td><td>A Q1.4 (4) · B Q1(c) (5)</td><td><span class="bar" style="width:36%"></span>9</td><td><a href="#a-q1-4">answer</a> · <a href="unit-4-multimodal-and-moea.html#mm">notes</a></td></tr>
+<tr><td>15</td><td>Darwin's theory: five principles, advantages / disadvantages</td><td>1</td><td><span class="tier t2">High</span></td><td>A Q2.3(b) (9)</td><td><span class="bar" style="width:36%"></span>9</td><td><a href="#a-q2-3">answer</a> · <a href="unit-1-optimization-and-ea-basics.html#darwin">notes</a></td></tr>
+<tr><td>16</td><td>Ant colony optimization: principle</td><td>3</td><td><span class="tier t1">Must</span></td><td>A Q1.3 (4) · B Q1(d) (2.5)</td><td><span class="bar" style="width:26%"></span>6.5</td><td><a href="#a-q1-3">answer</a> · <a href="unit-3-swarm-intelligence.html#aco">notes</a></td></tr>
+<tr><td>17</td><td>Dynamic landscapes (evolutionary dynamic optimization)</td><td>5</td><td><span class="tier t3">Medium</span></td><td>A Q2.5 (5)</td><td><span class="bar" style="width:20%"></span>5</td><td><a href="#a-q2-5">answer</a> · <a href="unit-5-advanced-ec.html#dyn">notes</a></td></tr>
+<tr><td>18</td><td>Tree-based genetic programming</td><td>2</td><td><span class="tier t3">Medium</span></td><td>B Q2(c) (5)</td><td><span class="bar" style="width:20%"></span>5</td><td><a href="#b-q2-c">answer</a> · <a href="unit-2-genetic-algorithms-and-gp.html#gp">notes</a></td></tr>
+<tr><td>19</td><td>Simulated annealing</td><td>1</td><td><span class="tier t3">Medium</span></td><td>B Q4(b) (5)</td><td><span class="bar" style="width:20%"></span>5</td><td><a href="#b-q4-b">answer</a> · <a href="unit-1-optimization-and-ea-basics.html#sa">notes</a></td></tr>
+<tr><td>20</td><td>Evolutionary neural networks: architecture</td><td>5</td><td><span class="tier t3">Medium</span></td><td>B Q5(a) (5)</td><td><span class="bar" style="width:20%"></span>5</td><td><a href="#b-q5-a">answer</a> · <a href="unit-5-advanced-ec.html#enn">notes</a></td></tr>
+</table>
+<p class="src">Priority: <span class="tier t1">Must</span> = asked in both end-terms, or 15+ marks · <span class="tier t2">High</span> = asked once with 8+ marks · <span class="tier t3">Medium</span> = asked once below 8 marks. The bar shows end-term marks asked.</p>
+
+<h3>Table B — syllabus coverage (every course-description topic)</h3>
+<p>19 of the 51 syllabus topics have <b>never</b> been asked in an end-term. They are still in the syllabus, so a new paper can ask any of them: prepare a 5–8 mark answer for each from the unit notes and the unit Q&amp;A pages.</p>
+<table class="cov">
+<tr><th>Unit</th><th>Syllabus topic (course description)</th><th>Asked in end-term</th><th>Priority</th></tr>
+<tr><td rowspan="18"><b>1</b></td><td>Introduction (what is EC)</td><td>A Q1.1</td><td><span class="tier t2">High</span></td></tr>
+<tr><td>Optimization problems</td><td>B Q1(a), B Q5(b) (indirect)</td><td><span class="tier t2">High</span></td></tr>
+<tr><td>Problem domains</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>Global optimization</td><td>A Q1.2</td><td><span class="tier t2">High</span></td></tr>
+<tr><td>Branch and bound</td><td>A Q2.1(a), B Q3(b)</td><td><span class="tier t1">Must</span></td></tr>
+<tr><td>Clustering methods</td><td>A Q2.1(b), B Q1(b), B Q2(a), B Q4(a)</td><td><span class="tier t1">Must</span></td></tr>
+<tr><td>Hybrid methods</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>Simulated annealing</td><td>B Q4(b)</td><td><span class="tier t2">High</span></td></tr>
+<tr><td>Statistical global optimization algorithms</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>Taboo (tabu) search</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>Multi-objective optimization</td><td>A Q1.4, B Q5(b)</td><td><span class="tier t1">Must</span></td></tr>
+<tr><td>Darwinian evolution</td><td>A Q2.3(b)</td><td><span class="tier t2">High</span></td></tr>
+<tr><td>Genetics (genotype / phenotype)</td><td>A Q2.3(a), B Q3(c)</td><td><span class="tier t1">Must</span></td></tr>
+<tr><td>What is an evolutionary algorithm</td><td>B Q3(a)</td><td><span class="tier t2">High</span></td></tr>
+<tr><td>Components of evolutionary algorithms</td><td>A Q1.6, B Q3(a)</td><td><span class="tier t1">Must</span></td></tr>
+<tr><td>Competitive learning</td><td>A Q2.4(b), B Q3(c)</td><td><span class="tier t1">Must</span></td></tr>
+<tr><td>Working of an evolutionary algorithm</td><td>B Q3(a)</td><td><span class="tier t2">High</span></td></tr>
+<tr><td>Evolutionary computing and global optimization</td><td>A Q1.2 (indirect)</td><td><span class="tier t2">High</span></td></tr>
+<tr><td rowspan="15"><b>2</b></td><td>GA: introduction</td><td>A Q2.4(a)</td><td><span class="tier t2">High</span></td></tr>
+<tr><td>Representation of individuals</td><td>A Q2.3(a) (genotype encoding)</td><td><span class="tier t2">High</span></td></tr>
+<tr><td>Mutation</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>Recombination (crossover)</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>Population models</td><td>A Q1.1</td><td><span class="tier t2">High</span></td></tr>
+<tr><td>Parent selection</td><td>A Q1.5, B Q4(b)</td><td><span class="tier t1">Must</span></td></tr>
+<tr><td>Survivor selection</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>Age-based replacement</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>Fitness-based replacement</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>Evolution strategies</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>GA example applications</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>GP: introduction, representation, mutation, recombination, selection, initialization</td><td>B Q2(c)</td><td><span class="tier t2">High</span></td></tr>
+<tr><td>Bloat in GP</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>GP: problems involving "physical" environments</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>GP example applications</td><td>B Q2(c) (part)</td><td><span class="tier t2">High</span></td></tr>
+<tr><td rowspan="8"><b>3</b></td><td>SI: introduction</td><td>A Q2.2, B Q2(d)</td><td><span class="tier t1">Must</span></td></tr>
+<tr><td>Key principles: self-organization, stigmergy</td><td>A Q2.2, B Q2(d)</td><td><span class="tier t1">Must</span></td></tr>
+<tr><td>Natural and artificial examples</td><td>A Q2.2 (part)</td><td><span class="tier t2">High</span></td></tr>
+<tr><td>Computational and real-time SI</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>Ant System; first combinatorial optimization algorithm from ant trails</td><td>A Q1.3</td><td><span class="tier t2">High</span></td></tr>
+<tr><td>Travelling salesman problem</td><td>A Q1.3, B Q1(d) (as the ACO application)</td><td><span class="tier t1">Must</span></td></tr>
+<tr><td>Ant colony optimization</td><td>A Q1.3, B Q1(d)</td><td><span class="tier t1">Must</span></td></tr>
+<tr><td>ABC and AntNet: routing in telecommunication networks</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td rowspan="5"><b>4</b></td><td>Multimodal problems</td><td>A Q1.4, B Q1(c)</td><td><span class="tier t1">Must</span></td></tr>
+<tr><td>Need for diversity</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>Implicit measures</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>Explicit diversity maintenance</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>Multi-objective evolutionary algorithms</td><td>B Q2(b)</td><td><span class="tier t2">High</span></td></tr>
+<tr><td rowspan="5"><b>5</b></td><td>Evolutionary robotics</td><td>A Q2.5, B Q4(c)</td><td><span class="tier t1">Must</span></td></tr>
+<tr><td>Evolutionary neural networks</td><td>B Q5(a)</td><td><span class="tier t2">High</span></td></tr>
+<tr><td>Dynamic landscapes</td><td>A Q2.5</td><td><span class="tier t2">High</span></td></tr>
+<tr><td>Parallel EC</td><td>not yet asked</td><td><span class="tier t3">Prepare 5–8 mark answer</span></td></tr>
+<tr><td>Multiobjective EC</td><td>B Q2(b), B Q5(b)</td><td><span class="tier t2">High</span></td></tr>
+</table>
+<p><b>Asked in an end-term though not named in the course description:</b></p>
+<table>
+<tr><th>Topic</th><th>Asked in</th><th>Where it fits</th></tr>
+<tr><td>Steepest-ascent hill climbing</td><td>A Q1.2, B Q4(c)</td><td>Unit 1, local search before global techniques (in the professor's Unit 1 slides)</td></tr>
+<tr><td>Particle swarm optimization</td><td>A Q2.2, B Q5(c)</td><td>Unit 3, swarm intelligence (in the professor's Unit III slides)</td></tr>
+<tr><td>Program for fuzzy-set operations (union, intersection, complement, difference)</td><td>B Q4(a)</td><td>Outside the CDD wording (fuzzy logic); asked with fuzzy clustering</td></tr>
+<tr><td>Program for backpropagation</td><td>B Q5(a)</td><td>Outside the CDD wording; asked with evolutionary neural networks (lab experiment 8)</td></tr>
+<tr><td>Applications of multimodal AI (data modalities)</td><td>B Q1(c)</td><td>Different meaning of "multimodal" from Unit 4 (see <a href="#b-q1-c">B Q1(c)</a>)</td></tr>
+</table>
+
+<h3>Likely end-term questions (ranked)</h3>
+<ol>
+  <li><b>Swarm intelligence + PSO</b> (15): operation, principles, benefits, PSO equations and algorithm, maybe a program. A Q2.2 (15), B Q2(d), B Q5(c).</li>
+  <li><b>EA definition, principle, components with algorithms</b> (8–10). A Q1.1, A Q1.6, B Q3(a).</li>
+  <li><b>Clustering</b>, especially fuzzy C-means, partitioning, density-based vs hierarchical (5–8). A Q2.1(b) and three B parts.</li>
+  <li><b>Branch and bound with node costs</b> (8–10): least-cost node, FIFO / LIFO / LC order, pruning. A Q2.1(a), B Q3(b).</li>
+  <li><b>Single- vs multi-objective optimization, Pareto, evolutionary MOO</b> (8–10). A Q1.4, B Q2(b), B Q5(b).</li>
+  <li><b>Evolutionary robotics + dynamic landscapes</b> (15). A Q2.5, B Q4(c).</li>
+  <li><b>Selection numerical</b>: k-way tournament or SUS on a fitness table, plus fitness-proportionate theory (8). A Q1.5, B Q4(b).</li>
+  <li><b>Simple GA principle and working with an example</b> (10). A Q2.4(a).</li>
+  <li><b>Genotype vs phenotype + Darwin's five principles</b> (15). A Q2.3.</li>
+  <li><b>ACO principle + program</b> (8). A Q1.3, B Q1(d).</li>
+  <li><b>Local vs global optimization + steepest-ascent hill climbing</b> (8). A Q1.2, B Q4(c).</li>
+  <li><b>Competitive learning in layered units</b> (5–10). A Q2.4(b), B Q3(c).</li>
+  <li><b>Unit 4–5 topics never asked yet</b>: parallel EC (master–slave, island, cellular), implicit vs explicit diversity (fitness sharing, crowding), computational vs real-time SI, ABC / AntNet routing. Unit 4 has only 9 end-term marks so far, so a full Unit 4 question is likely.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="papers">2. The two end-term papers</h2>
+<table>
+<tr><th>Label</th><th>Paper</th><th>Time / marks</th><th>Pattern</th></tr>
+<tr><td class="hi">A</td><td>End-term, ODD 2024-25, <b>CSF343</b> B.Tech CSE (Sem VII) — this course under its old code</td><td>3 h / 100</td><td>Section 1: any 5 of 6 × 8 · Section 2: any 4 of 5 × 15</td></tr>
+<tr><td class="hi">B</td><td>End-term, ODD 2023-24, <b>CSF650</b> M.Tech CSE (Sem III), "Evolutionary Computing Techniques"</td><td>3 h / 100</td><td>Q1 4 × 5 (all) · Q2 4 × 5 (all) · Q3–Q5 any 2 of 3 × 10 each</td></tr>
+</table>
+<div class="tip">Your CSN442 end-term will most likely follow paper <b>A</b>'s pattern: 3 hours, 100 marks, 8-mark and 15-mark questions across all five units. Paper B is from the M.Tech version of the course but covers the same topics, so use it for extra questions.</div>
+
+<!-- ============================================================ -->
+<h2 id="formulas">3. Formula sheet</h2>
+<table>
+<tr><th>Topic</th><th>Formula / rule</th></tr>
+<tr><td>Roulette wheel (FPS)</td><td><code>p<sub>i</sub> = f<sub>i</sub> / Σf<sub>j</sub></code>; cumulative <code>C<sub>i</sub> = p<sub>1</sub>+…+p<sub>i</sub></code>; pick the first i with <code>r &lt; C<sub>i</sub></code>. Expected copies = <code>N·p<sub>i</sub></code>. Needs f ≥ 0.</td></tr>
+<tr><td>SUS</td><td>N pointers, spacing <code>1/N</code> (or <code>F/N</code> in fitness units); one random start <code>r ∈ [0, 1/N)</code>; pointers <code>r, r+1/N, …, r+(N−1)/N</code>. Each lands in a cumulative interval.</td></tr>
+<tr><td>Rank selection</td><td>Sort; worst = rank 1, best = rank N (professor's convention). <code>p<sub>i</sub> = rank<sub>i</sub> / Σrank</code>, with <code>Σrank = N(N+1)/2</code>. Linear ranking (Eiben &amp; Smith): <code>p(i) = (2−s)/μ + 2i(s−1)/(μ(μ−1))</code>, 1 &lt; s ≤ 2, i = 0 for worst.</td></tr>
+<tr><td>k-way tournament</td><td>Draw k at random, best wins. With replacement, the individual of rank i (1 = worst) wins with probability <code>(i/N)<sup>k</sup> − ((i−1)/N)<sup>k</sup></code>. Larger k → higher selection pressure.</td></tr>
+<tr><td>Simulated annealing</td><td><code>Δ = f(x<sub>new</sub>) − f(x<sub>cur</sub>)</code> (minimization). Accept if Δ ≤ 0. Else accept if <code>r &lt; P = e<sup>−Δ/T</sup></code>. Cooling: <code>T<sub>t+1</sub> = αT<sub>t</sub></code>, 0.8 &lt; α &lt; 0.99, so <code>T<sub>n</sub> = α<sup>n</sup>T<sub>0</sub></code>.</td></tr>
+<tr><td>Ant System transition</td><td><code>P<sub>ij</sub><sup>k</sup> = τ<sub>ij</sub><sup>α</sup> η<sub>ij</sub><sup>β</sup> / Σ<sub>l∈N<sub>i</sub><sup>k</sup></sub> τ<sub>il</sub><sup>α</sup> η<sub>il</sub><sup>β</sup></code>, <code>η = 1/d</code></td></tr>
+<tr><td>Pheromone update</td><td>Evaporation <code>τ ← (1−ρ)τ</code>, then deposit <code>τ<sub>ij</sub> ← τ<sub>ij</sub> + Σ<sub>k</sub> Q/L<sub>k</sub></code> on every edge (i,j) in ant k's tour</td></tr>
+<tr><td>PSO</td><td><code>v ← w·v + c<sub>1</sub>r<sub>1</sub>(pbest − x) + c<sub>2</sub>r<sub>2</sub>(gbest − x)</code>; <code>x ← x + v</code></td></tr>
+<tr><td>Fitness sharing</td><td>Professor: <code>f'(i) = f(i) / (number of similar individuals)</code>. General: <code>f'(i) = f(i)/Σ<sub>j</sub> sh(d<sub>ij</sub>)</code>, <code>sh(d) = 1 − (d/σ<sub>share</sub>)<sup>α</sup></code> if d &lt; σ, else 0</td></tr>
+<tr><td>Crowding distance (NSGA-II)</td><td>Boundary points = ∞. Interior: <code>CD<sub>i</sub> = Σ<sub>m</sub> (f<sub>m</sub>(i+1) − f<sub>m</sub>(i−1)) / (f<sub>m</sub><sup>max</sup> − f<sub>m</sub><sup>min</sup>)</code></td></tr>
+<tr><td>Pareto dominance (min)</td><td>x dominates y if x is no worse in every objective and strictly better in at least one</td></tr>
+<tr><td>Competitive learning</td><td>Winner = unit with the largest activation (equivalently, closest weight vector). Only the winner learns: <code>Δw<sub>win</sub> = η(x − w<sub>win</sub>)</code></td></tr>
+<tr><td>Delta rule / backprop</td><td><code>Δw<sub>i</sub> = η(t − y)x<sub>i</sub></code>. Sigmoid <code>σ(x) = 1/(1+e<sup>−x</sup>)</code>, <code>σ' = σ(1−σ)</code>. Output delta <code>δ = (t−y)y(1−y)</code>.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="practice">4. Professor's practice numericals (solved)</h2>
+<p class="src">From <i>Practice numericals (1).pptx</i>: Q1–Q3 are solved on the slides and re-checked here; "More practice" Q1, Q2, Q4, Q5 are unsolved on the slides and solved here. The last three items come from the professor's Unit I (SA) and Unit III (ACO) decks.</p>
+
+<h3 id="pn1"><span class="qnum">P1</span>Roulette-wheel selection</h3>
+<p>Fitness 10, 20, 30, 40. Find the total fitness, the selection probabilities and the cumulative intervals, and the parents selected for r = 0.12, 0.35, 0.67, 0.91.</p>
+<details class="ans"><summary>Show answer</summary>
+<p><u>Roulette-wheel selection</u> gives each individual a slice of the wheel proportional to its fitness. A higher-fitness individual has a larger probability of being chosen as a parent, but selection is never guaranteed.</p>
+<table class="mono">
+<tr><th>Ind.</th><th class="c">f</th><th class="c">p = f/100</th><th class="c">Cumulative</th><th class="c">Interval</th></tr>
+<tr><td>P1</td><td class="c">10</td><td class="c">0.10</td><td class="c">0.10</td><td class="c">[0.00, 0.10)</td></tr>
+<tr><td>P2</td><td class="c">20</td><td class="c">0.20</td><td class="c">0.30</td><td class="c">[0.10, 0.30)</td></tr>
+<tr><td>P3</td><td class="c">30</td><td class="c">0.30</td><td class="c">0.60</td><td class="c">[0.30, 0.60)</td></tr>
+<tr><td>P4</td><td class="c">40</td><td class="c">0.40</td><td class="c">1.00</td><td class="c">[0.60, 1.00]</td></tr>
+</table>
+<p>F<sub>total</sub> = 100. Check: 0.10 + 0.20 + 0.30 + 0.40 = 1.</p>
+<p>r = 0.12 → P2 · r = 0.35 → P3 · r = 0.67 → P4 · r = 0.91 → P4. <b>Selected parents: P2, P3, P4, P4.</b></p>
+<figure>
+<svg viewBox="0 0 330 230" width="330" role="img" aria-label="Roulette wheel with four spins">
+<path d="M110,110 L110.0,15.0 A95,95 0 0 1 165.8,33.1 Z" fill="var(--key-soft)" stroke="var(--ink)" stroke-width="1"/>
+<text x="128.2" y="58.0" text-anchor="middle" font-size="12" font-weight="600">P1 0.100</text>
+<path d="M110,110 L165.8,33.1 A95,95 0 0 1 200.4,139.4 Z" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="1"/>
+<text x="166.0" y="95.8" text-anchor="middle" font-size="12" font-weight="600">P2 0.200</text>
+<path d="M110,110 L200.4,139.4 A95,95 0 0 1 54.2,186.9 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1"/>
+<text x="128.2" y="170.0" text-anchor="middle" font-size="12" font-weight="600">P3 0.300</text>
+<path d="M110,110 L54.2,186.9 A95,95 0 0 1 110.0,15.0 Z" fill="#e3f1e5" stroke="var(--ink)" stroke-width="1"/>
+<text x="54.0" y="95.8" text-anchor="middle" font-size="12" font-weight="600">P4 0.400</text>
+<line x1="184.6" y1="30.5" x2="173.7" y2="42.2" stroke="var(--accent)" stroke-width="2.2"/><circle cx="184.6" cy="30.5" r="3" fill="var(--accent)"/>
+<line x1="198.2" y1="174.1" x2="185.2" y2="164.7" stroke="var(--accent)" stroke-width="2.2"/><circle cx="198.2" cy="174.1" r="3" fill="var(--accent)"/>
+<line x1="14.5" y1="162.5" x2="28.5" y2="154.8" stroke="var(--accent)" stroke-width="2.2"/><circle cx="14.5" cy="162.5" r="3" fill="var(--accent)"/>
+<line x1="51.6" y1="18.0" x2="60.2" y2="31.5" stroke="var(--accent)" stroke-width="2.2"/><circle cx="51.6" cy="18.0" r="3" fill="var(--accent)"/>
+<text x="225" y="30" font-size="12">Slice = probability</text>
+<text x="225" y="48" font-size="12" fill="var(--accent)">&#9679; = where r landed</text>
+</svg><figcaption>Fig. 1 — Roulette wheel for P1–P4 with the four random numbers 0.12, 0.35, 0.67, 0.91 (clockwise from the top).</figcaption></figure>
+<p>P4 is selected twice. That is valid: selection is probabilistic and an individual can be picked more than once. The best individual has the largest chance but is not guaranteed a place.</p>
+</details>
+
+<h3 id="pn2"><span class="qnum">P2</span>Complete GA cycle on f(x) = x(31 − x), 6-bit chromosomes</h3>
+<p>Population P1 = 001101, P2 = 101010, P3 = 110011, P4 = 011100. Decode, compute fitness, rank, pick two parents by tournament, apply two-point crossover, mutate one offspring, re-evaluate, apply (μ+λ) survivor selection, and give the best individual.</p>
+<details class="ans"><summary>Show answer</summary>
+<table class="mono">
+<tr><th>Ind.</th><th class="c">Chromosome</th><th class="c">x (decoded)</th><th class="c">f = x(31−x)</th><th class="c">Rank</th></tr>
+<tr><td>P1</td><td class="c">001101</td><td class="c">13</td><td class="c">13×18 = 234</td><td class="c">1st</td></tr>
+<tr><td>P2</td><td class="c">101010</td><td class="c">42</td><td class="c">42×(−11) = −462</td><td class="c">3rd</td></tr>
+<tr><td>P3</td><td class="c">110011</td><td class="c">51</td><td class="c">51×(−20) = −1020</td><td class="c">4th</td></tr>
+<tr><td>P4</td><td class="c">011100</td><td class="c">28</td><td class="c">28×3 = 84</td><td class="c">2nd</td></tr>
+</table>
+<p><b>Ranking (maximization):</b> 234 &gt; 84 &gt; −462 &gt; −1020, so P1 &gt; P4 &gt; P2 &gt; P3.</p>
+<p><b>Why tournament, not roulette?</b> Two fitness values are negative, and roulette wheel / SUS cannot handle negative fitness. Tournament compares fitness values only, so it works.</p>
+<ol class="steps">
+  <li><b>Tournament 1</b> (P1, P2): 234 vs −462, winner <b>P1</b>. <b>Tournament 2</b> (P3, P4): −1020 vs 84, winner <b>P4</b>.</li>
+  <li><b>Two-point crossover</b>, cuts after bit 1 and after bit 5 (the slide says "after bit 4" but draws a 4-bit middle segment, bits 2–5. Both readings give the same children here, because bit 5 is 0 in both parents): P1 = 0 | 0110 | 1 and P4 = 0 | 1110 | 0. Swap the middle segments: <b>O1 = 011101</b>, <b>O2 = 001100</b>.</li>
+  <li><b>Mutation</b>: flip bit 4 of O1: 011<u>1</u>01 → <b>O1′ = 011001</b>. O2 is unchanged.</li>
+  <li><b>Evaluate offspring</b>: O1′ = 011001 = 25, f = 25×6 = <b>150</b>. O2 = 001100 = 12, f = 12×19 = <b>228</b>.</li>
+  <li><b>(μ+λ) with μ = 4, λ = 2</b>: the pool is 234, −462, −1020, 84, 150, 228. Sorted: 234 &gt; 228 &gt; 150 &gt; 84 &gt; −462 &gt; −1020. Keep the best 4: <b>P1, O2, O1′, P4</b>.</li>
+  <li><b>Best individual</b>: P1 = 001101, x = 13, f = 234.</li>
+</ol>
+<p>Average fitness rises from −291 (old population) to 174 (new population). That is selection plus variation improving the population in one generation.</p>
+<figure class="flow" data-flow='["Decode","","Fitness","","Rank","","Tournament","P1, P4","2-pt crossover","","Mutation","O1′, O2","(μ+λ)","","Best = P1"]'><figcaption>Fig. 2 — The GA cycle traced by this question.</figcaption></figure>
+<div class="warn">Slide 11 prints "f(25) = 25(31−25) = 25×6 = 25" and "f(12) = 12(31−12 = 12×19 = 12". These are typos: the correct values are 150 and 228, which the slide then uses. Slide 15 says f is maximized "around x = 15.5". Over integers, x = 15 and x = 16 both give the maximum f = 240.</div>
+</details>
+
+<h3 id="pn3"><span class="qnum">P3</span>Fitness statistics</h3>
+<p>Fitness values 12, 18, 9, 25, 16, 20. Find the best, worst and average fitness, the best–worst difference, and the relative fitness RF<sub>i</sub> = f<sub>i</sub>/Σf.</p>
+<details class="ans"><summary>Show answer</summary>
+<p>Σf = 100. Best = 25 · Worst = 9 · Average = 100/6 = <b>16.67</b> · Best − Worst = <b>16</b>.</p>
+<p>RF = {12/100, 18/100, 9/100, 25/100, 16/100, 20/100} = <b>{0.12, 0.18, 0.09, 0.25, 0.16, 0.20}</b> (sum = 1). These are exactly the roulette-wheel probabilities.</p>
+</details>
+
+<h3 id="pn4"><span class="qnum">P4</span>GA with selection, crossover and mutation (OneMax)</h3>
+<p>P1 = 1010, P2 = 1100, P3 = 0111, P4 = 0001, with f(x) = number of 1s. (a) fitness, (b) roulette probabilities, (c) parents for r = 0.15 and 0.72, (d) one-point crossover after bit 2, (e) mutate bit 4 of the first offspring, (f) offspring fitness, (g) next population by elitist survivor selection.</p>
+<details class="ans"><summary>Show answer</summary>
+<table class="mono">
+<tr><th>Ind.</th><th class="c">String</th><th class="c">f</th><th class="c">p = f/8</th><th class="c">Interval</th></tr>
+<tr><td>P1</td><td class="c">1010</td><td class="c">2</td><td class="c">0.250</td><td class="c">[0, 0.25)</td></tr>
+<tr><td>P2</td><td class="c">1100</td><td class="c">2</td><td class="c">0.250</td><td class="c">[0.25, 0.50)</td></tr>
+<tr><td>P3</td><td class="c">0111</td><td class="c">3</td><td class="c">0.375</td><td class="c">[0.50, 0.875)</td></tr>
+<tr><td>P4</td><td class="c">0001</td><td class="c">1</td><td class="c">0.125</td><td class="c">[0.875, 1]</td></tr>
+</table>
+<p>(c) r = 0.15 → <b>P1</b>; r = 0.72 → <b>P3</b>.</p>
+<p>(d) P1 = 10|10, P3 = 01|11. After crossover: <b>O1 = 1011</b>, <b>O2 = 0110</b>.</p>
+<p>(e) Flip bit 4 of O1: 1011 → <b>O1′ = 1010</b>.  (f) f(O1′) = 2, f(O2) = 2.</p>
+<p>(g) <u>Elitist replacement</u>: the best individual (P3, f = 3) is always kept, and the two offspring replace the two worst members. The worst are P4 (f = 1) and one f = 2 parent. P1 and P2 tie; remove P2 (any fixed tie rule is fine, so state yours). <b>New population: P1 = 1010, P3 = 0111, O1′ = 1010, O2 = 0110</b>. Average fitness rises from 2.0 to 2.25, and the best (3) is not lost.</p>
+<div class="warn note">O1′ is an exact copy of P1. Duplicates reduce diversity. Mention this as a drawback if you have space.</div>
+</details>
+
+<h3 id="pn5"><span class="qnum">P5</span>(1+1) Evolution Strategy</h3>
+<p>Start at x = 8 and minimize f(x) = (x − 3)². The offspring generated are 6, 4, 7. For each generation, give the objective value, whether the offspring replaces the parent, and the parent after the iteration. State the final solution.</p>
+<details class="ans"><summary>Show answer</summary>
+<p><u>(1+1)-ES</u>: one parent produces one mutant offspring. The offspring replaces the parent only if it is at least as good (plus-selection), so the solution never gets worse.</p>
+<table class="mono">
+<tr><th class="c">Gen</th><th class="c">Parent x</th><th class="c">f(parent)</th><th class="c">Offspring x′</th><th class="c">f(x′)</th><th class="c">Replace?</th><th class="c">Parent after</th></tr>
+<tr><td class="c">1</td><td class="c">8</td><td class="c">25</td><td class="c">6</td><td class="c">9</td><td class="c">Yes (9 &lt; 25)</td><td class="c">6</td></tr>
+<tr><td class="c">2</td><td class="c">6</td><td class="c">9</td><td class="c">4</td><td class="c">1</td><td class="c">Yes (1 &lt; 9)</td><td class="c">4</td></tr>
+<tr><td class="c">3</td><td class="c">4</td><td class="c">1</td><td class="c">7</td><td class="c">16</td><td class="c">No (16 &gt; 1)</td><td class="c">4</td></tr>
+</table>
+<p><b>Final solution: x = 4, f = 1.</b> The true optimum is x = 3 (f = 0), which further mutations would reach.</p>
+</details>
+
+<h3 id="pn6"><span class="qnum">P6</span>TSP with a GA (5 cities)</h3>
+<table class="mono" style="width:auto">
+<tr><th></th><th class="c">A</th><th class="c">B</th><th class="c">C</th><th class="c">D</th><th class="c">E</th></tr>
+<tr><th>A</th><td class="c">0</td><td class="c">10</td><td class="c">15</td><td class="c">20</td><td class="c">12</td></tr>
+<tr><th>B</th><td class="c">10</td><td class="c">0</td><td class="c">35</td><td class="c">25</td><td class="c">17</td></tr>
+<tr><th>C</th><td class="c">15</td><td class="c">35</td><td class="c">0</td><td class="c">30</td><td class="c">28</td></tr>
+<tr><th>D</th><td class="c">20</td><td class="c">25</td><td class="c">30</td><td class="c">0</td><td class="c">16</td></tr>
+<tr><th>E</th><td class="c">12</td><td class="c">17</td><td class="c">28</td><td class="c">16</td><td class="c">0</td></tr>
+</table>
+<p>Parents: P1 = A-B-C-D-E-A and P2 = A-C-B-E-D-A. Find each parent's distance, a fitness function, the better parent, a permutation crossover, a swap mutation, the offspring distance, and the survivors.</p>
+<details class="ans"><summary>Show answer</summary>
+<p><b>Distances.</b> P1: AB + BC + CD + DE + EA = 10 + 35 + 30 + 16 + 12 = <b>103</b>. P2: AC + CB + BE + ED + DA = 15 + 35 + 17 + 16 + 20 = <b>103</b>.</p>
+<p><b>Fitness.</b> TSP is a minimization problem, so use <code>f = 1/L</code> (or <code>f = C − L</code>). Both parents have f = 1/103 ≈ 0.00971, so <b>neither is better (a tie)</b>.</p>
+<p><b>Crossover: order crossover (OX1).</b> Bit-string crossover would create invalid tours with repeated cities, so a permutation operator is needed. Use cut points around positions 2–3:</p>
+<ol class="steps">
+  <li>Child 1 copies P1's segment at positions 2–3: <code>_ B C _ _</code>.</li>
+  <li>Read P2 starting after the second cut (position 4), wrapping round: E, D, A, C, B. Skip B and C (already present) → E, D, A.</li>
+  <li>Fill the empty positions 4, 5, 1 in that order: <b>C1 = A B C E D</b>, L = 10 + 35 + 28 + 16 + 20 = 109.</li>
+  <li>The same procedure with the parents' roles swapped gives <b>C2 = A C B D E</b>, L = 15 + 35 + 25 + 16 + 12 = 103.</li>
+</ol>
+<p><b>Swap mutation</b> on C1: swap the cities at positions 3 and 5 (C ↔ D). A B C E D → <b>A B D E C</b>. L = AB 10 + BD 25 + DE 16 + EC 28 + CA 15 = <b>94</b>.</p>
+<p><b>Survivor selection</b> (fitness-based, keep 2 of {P1 103, P2 103, C1′ 94, C2 103}): keep <b>C1′ = A-B-D-E-C-A (94)</b> and one of the 103 tours. The best tour improved from 103 to 94.</p>
+<div class="tip">There is no single answer: the examiner checks that your crossover keeps a valid permutation and that your arithmetic is right. State your cut points and swap positions clearly. (For reference, brute force gives the true optimum A-B-E-D-C-A = 88.)</div>
+</details>
+
+<h3 id="pn7"><span class="qnum">P7</span>Age-based vs fitness-based replacement</h3>
+<p>Parent fitness 80, 70, 65, 90 (ages 4, 2, 5, 1). Offspring fitness 75, 60, 85, 72 (age 0). Population size 4. (a) Survivors under age-based replacement, (b) under fitness-based replacement, (c) compare the two populations, (d) explain the advantage of each.</p>
+<details class="ans"><summary>Show answer</summary>
+<p>(a) <u>Age-based replacement</u> removes individuals by age, not fitness. Four offspring arrive, so the four oldest members leave. The four oldest are all the parents (ages 5, 4, 2, 1). This is pure generational / (μ,λ) replacement. <b>Survivors = offspring {75, 60, 85, 72}</b>, average 73.0. The best solution, 90, is lost.</p>
+<p>(b) <u>Fitness-based replacement</u> ((μ+λ)): pool parents and offspring and keep the best 4. <b>Survivors = {90 (P, age 1), 85 (O), 80 (P, age 4), 75 (O)}</b>, average 82.5.</p>
+<table>
+<tr><th></th><th>Age-based</th><th>Fitness-based</th></tr>
+<tr><td>Survivors</td><td>75, 60, 85, 72</td><td>90, 85, 80, 75</td></tr>
+<tr><td>Average / best</td><td>73.0 / 85</td><td>82.5 / 90</td></tr>
+<tr><td>Basis of removal</td><td>How long it has existed</td><td>How good it is</td></tr>
+<tr><td>Advantage</td><td>Guarantees turnover and keeps diversity; no individual "hogs" the population</td><td>Never loses the best; faster improvement</td></tr>
+<tr><td>Risk / fix</td><td>Can lose the best → add elitism</td><td>Loses diversity fast → add diversity preservation</td></tr>
+</table>
+</details>
+
+<h3 id="pn8"><span class="qnum">P8</span>SA acceptance numericals (Unit I deck, unsolved there)</h3>
+<p>(1) f<sub>cur</sub> = 80, f<sub>new</sub> = 86, T = 12, r = 0.50. (2) f<sub>cur</sub> = 40, f<sub>new</sub> = 48, T = 4, r = 0.30. (3) T<sub>0</sub> = 100, α = 0.90: find the temperature after five coolings.</p>
+<details class="ans"><summary>Show answer</summary>
+<p>(1) ΔE = 86 − 80 = 6 (worse). P = e<sup>−6/12</sup> = e<sup>−0.5</sup> = <b>0.6065</b>. Since r = 0.50 &lt; 0.6065, the worse solution is <b>accepted</b>.</p>
+<p>(2) ΔE = 48 − 40 = 8. P = e<sup>−8/4</sup> = e<sup>−2</sup> = <b>0.1353</b>. Since r = 0.30 &gt; 0.1353, it is <b>rejected</b>. At low T, worse moves are rarely accepted.</p>
+<p>(3) T<sub>5</sub> = 100 × 0.9<sup>5</sup> = 100 × 0.59049 = <b>59.05</b> (90 → 81 → 72.9 → 65.61 → 59.05).</p>
+<p>Slide example to remember: Δ = 4 gives P = e<sup>−0.8</sup> = 0.449 at T = 5 but only e<sup>−4</sup> = 0.018 at T = 1.</p>
+</details>
+
+<h3 id="pn9"><span class="qnum">P9</span>Pheromone-based selection (Unit III deck, Question 1)</h3>
+<p>An ant at city A can move to B (τ = 2, d = 10), C (τ = 4, d = 20) or D (τ = 1, d = 5). α = 1, β = 2. Find the heuristic values, the selection probabilities, and the most likely city.</p>
+<details class="ans"><summary>Show answer</summary>
+<table class="mono">
+<tr><th>Edge</th><th class="c">τ</th><th class="c">η = 1/d</th><th class="c">τ<sup>1</sup>·η<sup>2</sup></th><th class="c">P</th></tr>
+<tr><td>A–B</td><td class="c">2</td><td class="c">0.10</td><td class="c">2 × 0.01 = 0.02</td><td class="c">0.02/0.07 = 0.286</td></tr>
+<tr><td>A–C</td><td class="c">4</td><td class="c">0.05</td><td class="c">4 × 0.0025 = 0.01</td><td class="c">0.01/0.07 = 0.143</td></tr>
+<tr><td>A–D</td><td class="c">1</td><td class="c">0.20</td><td class="c">1 × 0.04 = 0.04</td><td class="c">0.04/0.07 = <b>0.571</b></td></tr>
+</table>
+<p>Σ = 0.07. <b>D is most likely (57.1%)</b>. D has the least pheromone, but β = 2 makes its short distance dominate. A–C has the most pheromone yet the lowest probability, because it is the longest edge.</p>
+</details>
+
+<!-- ============================================================ -->
+<h2 id="paper-a">5. Paper A — End-term ODD 2024-25 (CSF343, 3 h, 100 marks)</h2>
+<p class="src">Section 1: attempt any five of six (5 × 8 = 40). Section 2: attempt any four of five (4 × 15 = 60).</p>
+
+<h3 id="a-q1-1"><span class="qnum">A Q1.1</span>Define evolutionary computing. Demonstrate the operation of the population in GA. <span class="tag pyq">8 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<div class="def"><b>Evolutionary computation</b> is the term for machine-learning techniques that are modelled on the processes of Darwinian evolution — genetic algorithms, genetic programming, evolutionary programming, evolution strategies and swarm models (ACO, PSO). They automatically find solutions, or near-solutions, to very difficult problems using survival of the fittest and evolutionary pressure. <i>(Professor's definition.)</i></div>
+<p><b>Principle.</b> Two forces act together. <b>Variation</b> (recombination and mutation) creates diversity, which is <i>exploration</i>. <b>Selection</b> (parent and survivor) pushes quality up, which is <i>exploitation</i>. Repeated over generations, the population's fitness increases (Darwinian "survival of the fittest").</p>
+<h4>Operation of the population in GA</h4>
+<p>The <u>population</u> is a multiset of N candidate solutions (chromosomes). It is the <b>unit of evolution</b>: individuals never change, but the population changes from generation to generation. Its size N is fixed during the run, and its <u>diversity</u> is the number of different solutions it holds.</p>
+<figure class="flow" data-flow='["Population P(t), size N","","Evaluate fitness","","Select parents","","Crossover + mutation","","Offspring","replacement","Population P(t+1)"]'><figcaption>Fig. 3 — One generation: the population is the input and the output of every GA cycle.</figcaption></figure>
+<ol class="steps">
+  <li><b>Initialise</b> N random chromosomes (or seed some with heuristic solutions). Example: four 5-bit strings for max x².</li>
+  <li><b>Evaluate</b> every member's fitness; record the average and the best.</li>
+  <li><b>Select parents</b> from the population, fitter members more often (roulette wheel, tournament, SUS).</li>
+  <li><b>Vary</b>: crossover and mutation make offspring.</li>
+  <li><b>Replace</b> (survivor selection) to bring the population back to size N — the whole population each generation (<i>generational</i>) or 1–2 members at a time (<i>steady-state</i>), often keeping the best (elitism).</li>
+  <li><b>Repeat</b> until termination; the population's average fitness rises.</li>
+</ol>
+<table>
+<tr><th>Generational GA (SGA)</th><th>Steady-state GA</th></tr>
+<tr><td>N offspring replace all N parents each generation</td><td>1–2 offspring replace 1–2 members (generation gap ≈ 1/N)</td></tr>
+<tr><td>Can lose the best (unless elitism)</td><td>Best is kept automatically with replace-worst</td></tr>
+<tr><td>More exploration</td><td>Faster convergence, more selection pressure</td></tr>
+</table>
+<p><b>Example:</b> for max x² with N = 4, the population 13, 24, 8, 19 (average fitness 293) becomes 12, 25, 27, 16 (average 439) after one generation — see the worked table in <a href="#a-q2-4">A Q2.4(a)</a>.</p>
+<p><b>Conclusion:</b> the population carries many solutions in parallel; selection pushes its quality up, and variation keeps it diverse, which is how a GA searches globally.</p>
+</details>
+
+<h3 id="a-q1-2"><span class="qnum">A Q1.2</span>Compare global and local optimization. Illustrate in detail the operations of the steepest-ascent algorithm. <span class="tag pyq">8 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<h4>(i) Global vs local optimization (4 marks)</h4>
+<div class="def"><b>Local optimum:</b> the extremum (min or max) of the objective function for a given region of the input space, e.g. a basin. <b>Global optimum:</b> the extremum over the <u>entire</u> search space. Local optimization starts from a point believed to be near the optimum. Global optimization searches larger parts of the space to find the global optimum.</div>
+<figure class="plot" data-plot='{"x":[0,8],"y":[0,6.5],"xt":[0,2,4,6,8],"yt":[0,2,4,6],"xl":"x","yl":"f(x)","s":[{"f":"2+1.5*Math.sin(1.3*x)+0.35*x","c":"b","l":"multimodal f(x)"}],"mark":[[1.35,3.95,"local max"],[6.18,5.64,"global max"],[3.49,1.74,"local min"]]}'><figcaption>Fig. 4 — A multimodal function: a local search started near x = 1 stops at the local max; a global search must reach x ≈ 6.</figcaption></figure>
+<table>
+<tr><th>Local optimization</th><th>Global optimization</th></tr>
+<tr><td>Finds the best point near the start</td><td>Finds the best point in the whole space</td></tr>
+<tr><td>Fast, few evaluations</td><td>Slower, many evaluations</td></tr>
+<tr><td>Can get stuck in local optima; result depends on the start point</td><td>Escapes local optima using randomness and populations</td></tr>
+<tr><td>Hill climbing, gradient descent, Newton's method</td><td>B&amp;B, SA, tabu search, GA/EA, PSO, ACO, random / Monte Carlo search</td></tr>
+<tr><td>Good for unimodal (convex) problems</td><td>Needed for multimodal, discontinuous, non-differentiable problems</td></tr>
+</table>
+<p><b>Why global is "more advanced":</b> real problems are multimodal, noisy and non-differentiable. A global method combines wide exploration with local refinement (often as a hybrid, e.g. GA + hill climbing), so its answer does not depend on a lucky start point.</p>
+<h4>(ii) Steepest-ascent hill climbing (4 marks)</h4>
+<div class="def"><b>Hill climbing</b> is a local search algorithm. It keeps moving in the direction of increasing value to find the peak, and terminates at a state where no neighbour is better. It is a greedy, generate-and-test method with no backtracking, and it keeps only the current state (state + value).</div>
+<h4>Steepest-ascent hill climbing</h4>
+<p>Examines <u>all</u> neighbours and moves to the <u>best</u> one (closest to the goal). It takes more time per step but makes better moves.</p>
+<ol class="steps">
+  <li>Evaluate the initial state; if it is the goal, return. Otherwise current = initial.</li>
+  <li>Loop until a solution is found or current does not change: let SUCC be a state worse than any successor.</li>
+  <li>For each operator: generate a new state and evaluate it. If it is the goal, return. If it is better than SUCC, set SUCC = new state.</li>
+  <li>If SUCC is better than current, set current = SUCC; else stop (local maximum).</li>
+</ol>
+<h4>Worked example — maximize f(x, y) = 30 − (x−2)² − 2(y−3)², moves ±1 in x or y, start (0, 0)</h4>
+<table class="mono">
+<tr><th class="c">Step</th><th class="c">Current (f)</th><th class="c">Neighbours: (x+1, y) · (x, y+1) · (x−1, y) · (x, y−1)</th><th class="c">Best → move</th></tr>
+<tr><td class="c">1</td><td class="c">(0,0) 8</td><td class="c">11 · 18 · 3 · −6</td><td class="c">(0,1) 18</td></tr>
+<tr><td class="c">2</td><td class="c">(0,1) 18</td><td class="c">21 · 24 · 13 · 8</td><td class="c">(0,2) 24</td></tr>
+<tr><td class="c">3</td><td class="c">(0,2) 24</td><td class="c">27 · 26 · 19 · 18</td><td class="c">(1,2) 27</td></tr>
+<tr><td class="c">4</td><td class="c">(1,2) 27</td><td class="c">28 · 29 · 24 · 21</td><td class="c">(1,3) 29</td></tr>
+<tr><td class="c">5</td><td class="c">(1,3) 29</td><td class="c">30 · 27 · 26 · 27</td><td class="c">(2,3) 30</td></tr>
+<tr><td class="c">6</td><td class="c">(2,3) 30</td><td class="c">29 · 28 · 29 · 28</td><td class="c">none better → <b>stop, max = 30</b></td></tr>
+</table>
+<p>Simple hill climbing on the same problem (checking neighbours in the order x+1, y+1, x−1, y−1) takes the first improvement each time: (0,0) 8 → (1,0) 11 → (2,0) 12 → (2,1) 22 → (2,2) 28 → (2,3) 30. Here both reach the peak, because the function is unimodal.</p>
+<table>
+<tr><th>Simple HC</th><th>Steepest-ascent HC</th></tr>
+<tr><td>First better neighbour</td><td>Best of all neighbours</td></tr>
+<tr><td>Less time per step</td><td>More evaluations per step</td></tr>
+<tr><td>Less optimal moves</td><td>Steepest uphill path</td></tr>
+</table>
+<p><b>Problems:</b> <u>local maximum</u> (fix: backtracking / random restart), <u>plateau / flat maximum</u> (fix: big jumps), <u>ridge</u> (fix: move in several directions at once). <b>Stochastic HC</b> picks a random neighbour. <b>Simulated annealing</b> fixes these by sometimes accepting worse moves.</p>
+</details>
+
+<h3 id="a-q1-3"><span class="qnum">A Q1.3</span>Discuss the principle of ant colony optimization. Create a program to implement this algorithm. <span class="tag pyq">8 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<h4>(i) Principle of ACO</h4>
+<div class="def"><b>Ant colony optimization (ACO)</b> is a metaheuristic (Dorigo, 1992; generalized by Dorigo &amp; Di Caro, 1999) inspired by ants' foraging. Ants deposit <u>pheromone</u> on the paths they use. Other ants follow stronger trails, so more ants use the shortest route, its pheromone concentration increases, and the colony converges on the shortest path. Pheromone acts as a <u>distributed memory</u> (stigmergy).</div>
+<figure>
+<svg viewBox="0 0 420 150" width="420" role="img" aria-label="Double bridge: short and long path between nest and food">
+<circle cx="40" cy="75" r="22" fill="var(--key-soft)" stroke="var(--key)"/><text x="40" y="79" text-anchor="middle" font-size="12">Nest</text>
+<circle cx="380" cy="75" r="22" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="380" y="79" text-anchor="middle" font-size="12">Food</text>
+<path d="M62,70 Q210,20 358,70" fill="none" stroke="var(--accent)" stroke-width="6"/>
+<path d="M62,82 Q210,175 358,82" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="210" y="38" text-anchor="middle" font-size="12">short path: ants return sooner → more pheromone</text>
+<text x="210" y="140" text-anchor="middle" font-size="12" fill="var(--muted)">long path: pheromone evaporates</text>
+</svg><figcaption>Fig. 5 — Stages: ants first choose both paths equally → short-path ants return first, adding pheromone → more ants choose it → evaporation weakens the long path → the colony uses the short path.</figcaption></figure>
+<h4>Ant System applied to TSP</h4>
+<ol class="steps">
+  <li>Represent the problem as a graph: cities = nodes, roads = edges with distance d<sub>ij</sub>, pheromone τ<sub>ij</sub> on each edge.</li>
+  <li>Initialise τ<sub>ij</sub> = τ<sub>0</sub> on every edge.</li>
+  <li>Place m ants on starting cities.</li>
+  <li>Each ant builds a complete tour. From city i it chooses an unvisited city j with <code>P<sub>ij</sub> = τ<sub>ij</sub><sup>α</sup>η<sub>ij</sub><sup>β</sup> / Σ<sub>l∈allowed</sub> τ<sub>il</sub><sup>α</sup>η<sub>il</sub><sup>β</sup></code>, where η = 1/d. A tabu list stops repeats.</li>
+  <li>Compute each tour length L<sub>k</sub>.</li>
+  <li>Evaporate: τ<sub>ij</sub> ← (1 − ρ)τ<sub>ij</sub>.</li>
+  <li>Deposit: each ant adds Q/L<sub>k</sub> to every edge of its tour (shorter tour → more pheromone). Record the best tour.</li>
+  <li>Repeat until max iterations, no improvement, or a satisfactory tour.</li>
+</ol>
+<p>α weights pheromone (experience) and β weights distance (greediness). ρ (evaporation) forgets bad paths and avoids stagnation. Worked selection numerical: <a href="#pn9">P9</a>. Pheromone update example: τ = 1, ρ = 0.5, Q = 100. Two ants use edge AB in tours of length 40 and 50 → τ<sub>AB</sub> = 0.5·1 + 100/40 + 100/50 = 0.5 + 2.5 + 2 = <b>5.0</b>. An unused edge drops to 0.5.</p>
+<pre>Initialize τij for every edge
+while termination condition is false:
+    for each ant k: choose a start city; construct a complete tour; compute Lk
+    for every edge (i,j): τij = (1 − ρ)·τij
+    for every ant k: for every edge in its tour: τij += Q / Lk
+    record the best tour
+return best tour</pre>
+<p><b>Variants:</b> Elitist AS (best tour gets extra pheromone), Rank-based AS, MAX–MIN AS (only the best ant deposits; τ bounded in [τ<sub>min</sub>, τ<sub>max</sub>]), Ant Colony System (pseudo-random proportional rule, local update while moving). <b>Telecom routing:</b> ABC (Ant-Based Control, circuit-switched) and AntNet (packet-switched, forward/backward ants). <b>Applications:</b> TSP, vehicle routing, scheduling, network routing, QAP. Program below.</p>
+<h4>(ii) Program (Python, ACO for a 4-city TSP)</h4>
+<pre>import random
+random.seed(1)
+
+dist = [[0, 2, 9, 10],
+        [2, 0, 6, 4],
+        [9, 6, 0, 3],
+        [10, 4, 3, 0]]
+n = 4
+ants = 4
+iterations = 10
+alpha = 1
+beta = 2
+evaporation = 0.5
+Q = 100
+
+pheromone = [[1 for j in range(n)] for i in range(n)]
+
+def tour_length(tour):
+    total = 0
+    for i in range(n):
+        total += dist[tour[i]][tour[(i + 1) % n]]
+    return total
+
+best_tour = None
+best_length = float("inf")
+
+for it in range(iterations):
+    all_tours = []
+    for k in range(ants):
+        start = random.randint(0, n - 1)
+        tour = [start]
+        while len(tour) &lt; n:
+            current = tour[-1]
+            choices = []
+            weights = []
+            for city in range(n):
+                if city not in tour:
+                    w = (pheromone[current][city] ** alpha) * ((1 / dist[current][city]) ** beta)
+                    choices.append(city)
+                    weights.append(w)
+            next_city = random.choices(choices, weights)[0]
+            tour.append(next_city)
+        all_tours.append(tour)
+
+    for i in range(n):
+        for j in range(n):
+            pheromone[i][j] *= (1 - evaporation)
+
+    for tour in all_tours:
+        length = tour_length(tour)
+        if length &lt; best_length:
+            best_length = length
+            best_tour = tour
+        for i in range(n):
+            a = tour[i]
+            b = tour[(i + 1) % n]
+            pheromone[a][b] += Q / length
+            pheromone[b][a] += Q / length
+
+print("Best Tour:", " -&gt; ".join(str(c) for c in best_tour + [best_tour[0]]))
+print("Best Distance:", best_length)</pre>
+<p class="src">Output (real run):</p>
+<pre>Best Tour: 0 -&gt; 1 -&gt; 3 -&gt; 2 -&gt; 0
+Best Distance: 18</pre>
+<p>Explain while writing: the probability rule (pheromone<sup>α</sup> × (1/d)<sup>β</sup>), evaporation, deposit Q/L, and keeping the best tour.</p>
+</details>
+
+<h3 id="a-q1-4"><span class="qnum">A Q1.4</span>What is multimodal in AI? Discuss the operation of multiobjective optimization. <span class="tag pyq">8 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<h4>(i) Multimodal (4 marks)</h4>
+<div class="warn pyq">"Multimodal" has two meanings. In this course (Unit 4) a <b>multimodal problem</b> has several optima. "Multimodal AI" in common usage means AI that combines several <b>data modalities</b> (text, image, audio, video). B Q1(c) asks about applications, which fits the second meaning. Define both in one line, then answer from the course meaning, and add the data-modality applications when the question says "multimodal AI".</div>
+<div class="def"><b>Multimodal optimization problem</b>: a problem with more than one optimal or nearly optimal solution — the fitness landscape has several peaks (local maxima). <i>(Professor.)</i> Example: several warehouse-location sets (Delhi + Jaipur, Agra + Gurgaon, Meerut + Alwar) give almost the same minimum transport cost.</div>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,1.1],"xt":[0,2,4,6,8,10],"yt":[0,0.5,1],"xl":"x","yl":"fitness","s":[{"f":"Math.exp(-2*(x-2)*(x-2))+0.8*Math.exp(-2*(x-5)*(x-5))+0.95*Math.exp(-2*(x-8)*(x-8))","c":"b","l":"three peaks (niches)"}]}'><figcaption>Fig. 6 — A multimodal landscape: a standard EA tends to put the whole population on one peak.</figcaption></figure>
+<p><b>Real-life examples:</b> multiple efficient routes between cities, different valid college timetables, several ML models with similar accuracy, multiple bridge designs, portfolios with similar returns. <b>Main difficulty:</b> a normal EA finds one good solution and the population becomes similar (genetic drift, premature convergence), so it misses the other peaks.</p>
+<p><b>Need for diversity:</b> (1) maintain exploration of different regions, (2) avoid premature convergence, (3) preserve multiple solutions (all important peaks), (4) improve adaptability when the problem changes (a closed road → use an alternative route).</p>
+<table>
+<tr><th>Implicit diversity (indirect)</th><th>Explicit diversity (measured)</th></tr>
+<tr><td>Comes through normal operators: mutation, crossover, random initialization, random selection (professor). Also population structure: island model (separate sub-populations with migration), cellular / spatial EAs, speciation by mating restriction (Eiben &amp; Smith).</td><td>Directly computes distance, similarity or density and uses it in selection or replacement: <b>fitness sharing</b> f′ = f / (number of similar individuals) — e.g. A: 100/5 = 20 vs B: 100/1 = 100, so the uncrowded B is preferred; <b>crowding</b> (offspring replace the most similar parent).</td></tr>
+</table>
+<p><b>Multimodal AI (data modalities) — applications:</b> image captioning and visual question answering (image + text), medical diagnosis combining scans, lab reports and doctor's notes, autonomous driving fusing camera + LiDAR + radar, video understanding (frames + audio + subtitles), voice assistants, emotion recognition from face + voice. Example: a model that reads an X-ray image and the patient's text history together diagnoses better than either alone.</p>
+<h4>(ii) Operation of multi-objective optimization (4 marks)</h4>
+<div class="def"><b>Single-objective optimization</b>: find the solution that minimizes or maximizes <u>one</u> objective f(x) subject to constraints; the answer is a single best point (e.g. image classification minimizes one loss). <b>Multi-objective optimization (MOO)</b>: optimize two or more <u>conflicting</u> objectives F(x) = (f<sub>1</sub>(x), …, f<sub>k</sub>(x)) at once (drug discovery: effectiveness vs toxicity vs stability; a car: low cost vs high mileage). There is no single best — there is a set of trade-off solutions.</div>
+<p><b>Approaches.</b> (1) <u>Scalarization</u>: combine the objectives into one, F = w<sub>1</sub>f<sub>1</sub> + w<sub>2</sub>f<sub>2</sub>. Simple, but needs weights in advance, gives one solution per run, and misses non-convex parts of the front. (2) <u>Pareto approach</u>: compare solutions by <u>dominance</u>. Solution a dominates b if a is no worse in all objectives and strictly better in at least one. Non-dominated solutions form the <u>Pareto-optimal set</u>; their image in objective space is the <u>Pareto front</u>. Pareto-optimal solutions are also called "non-inferior".</p>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,10],"xt":[0,2,4,6,8,10],"yt":[0,2,4,6,8,10],"xl":"f1 = cost (min)","yl":"f2 (min)","s":[{"pts":[[1,9],[2,6],[4,4],[6,2.5],[9,1]],"c":"a","l":"Pareto front"}],"mark":[[1,9,"A"],[2,6,"B"],[4,4,"C"],[6,2.5,"D"],[9,1,"E"],[5,7,"F (dominated by C)"],[7,6,"G"],[3,8,"H"]]}'><figcaption>Fig. 7 — A–E are non-dominated (the front). F, G, H are dominated, e.g. C (4, 4) beats F (5, 7) in both objectives.</figcaption></figure>
+<p><b>Principle of evolutionary MOO</b> (B Q2b): an EA's population naturally holds many solutions, so one run can approximate the whole Pareto front. The two goals are <u>convergence</u> (get close to the true front) and <u>diversity</u> (spread along it). <b>NSGA-II</b> works like this: create offspring → merge parents + offspring (elitism) → fast non-dominated sorting into fronts F1, F2, … → fill the next population front by front → break ties in the last front by <u>crowding distance</u> (prefer isolated points). Others: SPEA2, MOEA/D, weighted-sum GA. (Your own project <a href="../traffic_signal_moga/nsga2.py">traffic_signal_moga/nsga2.py</a> implements NSGA-II.)</p>
+</details>
+
+<h3 id="a-q1-5"><span class="qnum">A Q1.5</span>Explain fitness proportionate selection. Evaluate the K-way tournament selection operation from this table. <span class="tag pyq">8 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<div class="def"><b>Parent selection</b> is the process of selecting parents that mate and recombine to create offspring for the next generation. It drives convergence: good parents lead to fitter solutions. But one extremely fit individual must not take over the population — that causes loss of diversity and <u>premature convergence</u>.</div>
+<h4>(i) Fitness-proportionate (roulette-wheel) selection</h4>
+<p>Each individual gets a slice of a wheel proportional to its fitness: <code>p<sub>i</sub> = f<sub>i</sub> / Σf</code>. Spin once per parent; the slice where the pointer stops is selected. Expected copies of individual i = N·p<sub>i</sub>.</p>
+<ol class="steps">
+  <li>Compute Σf and p<sub>i</sub> for every individual.</li>
+  <li>Compute cumulative probabilities C<sub>i</sub>.</li>
+  <li>Draw r ∈ [0, 1); select the first i with r &lt; C<sub>i</sub>.</li>
+  <li>Repeat N times to fill the mating pool.</li>
+</ol>
+<p>On the paper's table (read as A 1, B 5, Q 3, D 4, E 6, F 8, G 7; Σf = 34, N = 7):</p>
+<table class="mono">
+<tr><th>Ch.</th><th class="c">f</th><th class="c">p</th><th class="c">Cumulative</th><th class="c">Expected N·p</th></tr>
+<tr><td>A</td><td class="c">1</td><td class="c">0.0294</td><td class="c">0.0294</td><td class="c">0.21</td></tr>
+<tr><td>B</td><td class="c">5</td><td class="c">0.1471</td><td class="c">0.1765</td><td class="c">1.03</td></tr>
+<tr><td>Q</td><td class="c">3</td><td class="c">0.0882</td><td class="c">0.2647</td><td class="c">0.62</td></tr>
+<tr><td>D</td><td class="c">4</td><td class="c">0.1176</td><td class="c">0.3824</td><td class="c">0.82</td></tr>
+<tr><td>E</td><td class="c">6</td><td class="c">0.1765</td><td class="c">0.5588</td><td class="c">1.24</td></tr>
+<tr><td>F</td><td class="c">8</td><td class="c">0.2353</td><td class="c">0.7941</td><td class="c">1.65</td></tr>
+<tr><td>G</td><td class="c">7</td><td class="c">0.2059</td><td class="c">1.0000</td><td class="c">1.44</td></tr>
+</table>
+<p>Seven spins with assumed r = 0.12, 0.35, 0.67, 0.91, 0.50, 0.05, 0.83 → <b>B, D, F, G, E, B, G</b>. <b>Advantages:</b> simple; better individuals get a greater chance; weak ones still have some chance (diversity). <b>Limitations:</b> a super-fit individual dominates (premature convergence); needs f ≥ 0; little pressure when fitness values are close; high sampling variance.</p>
+<h4>(ii) K-way tournament selection on the table</h4>
+<div class="warn pyq">The paper's table is printed with its columns jumbled ("Fitness Value | Chromosome" then 1 A 5 B 3 Q 4 D 6 E 8 F 7 G). Read it as fitness then chromosome: <b>A = 1, B = 5, Q = 3, D = 4, E = 6, F = 8, G = 7</b> ("Q" is probably a typo for C). State your reading in the exam.</div>
+<p><u>K-way tournament</u>: pick K individuals at random; the one with the best fitness becomes a parent. Repeat for each parent. It works with negative fitness, needs no Σf or sorting, and K controls the selection pressure. It is the most widely used method in practice.</p>
+<table class="mono">
+<tr><th class="c">Tournament (K = 3, random draw assumed)</th><th class="c">Fitness</th><th class="c">Winner</th></tr>
+<tr><td class="c">A, Q, E</td><td class="c">1, 3, 6</td><td class="c">E</td></tr>
+<tr><td class="c">B, D, G</td><td class="c">5, 4, 7</td><td class="c">G</td></tr>
+<tr><td class="c">F, A, B</td><td class="c">8, 1, 5</td><td class="c">F</td></tr>
+<tr><td class="c">Q, D, A</td><td class="c">3, 4, 1</td><td class="c">D</td></tr>
+</table>
+<p>Parents: (E, G) and (F, D). Even the mediocre D (f = 4) wins when its tournament has no strong rival, which keeps diversity. With replacement, the chance of the rank-i individual winning one K = 3 tournament is <code>(i/7)<sup>3</sup> − ((i−1)/7)<sup>3</sup></code>: F 0.370, G 0.265, E 0.178, B 0.108, D 0.055, Q 0.020, A 0.003. The worst can win only if drawn three times.</p>
+<p><b>Fitness proportionate on the same table</b> (Σ = 34): A 0.029, B 0.147, Q 0.088, D 0.118, E 0.176, F 0.235, G 0.206.</p>
+<table>
+<tr><th>Method</th><th>Selection pressure</th><th>Notes</th></tr>
+<tr><td>Roulette wheel</td><td>Depends on fitness spread</td><td>Dominated by a super-individual; f ≥ 0 only</td></tr>
+<tr><td>SUS</td><td>Same as roulette, less noisy</td><td>Fairer sample spread, one spin</td></tr>
+<tr><td>Rank</td><td>Controllable, steady</td><td>Robust to fitness scaling; slower</td></tr>
+<tr><td>Tournament</td><td>Controlled by K</td><td>Simple, most widely used, handles negatives</td></tr>
+</table>
+</details>
+
+<h3 id="a-q1-6"><span class="qnum">A Q1.6</span>What are the components of evolutionary algorithms? Examine their operation and application with examples. <span class="tag pyq">8 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<p><u>An evolutionary algorithm (EA)</u> starts with a randomly initialised population. In each generation, fit individuals are selected as parents. They cross over to produce offspring, and some offspring are mutated. Survivor selection then picks the individuals for the next generation. This repeats until a termination condition is met.</p>
+<figure class="flow" data-flow='["Initialise population","","Evaluate","","Parent selection","","Recombination","","Mutation","","Evaluate offspring","","Survivor selection","","Terminate?"]'><figcaption>Fig. 8 — General scheme of an EA (if "no" at Terminate?, loop back to Parent selection).</figcaption></figure>
+<pre>BEGIN
+  INITIALISE population with random candidate solutions;
+  EVALUATE each candidate;
+  REPEAT UNTIL (termination condition is satisfied) DO
+    1 SELECT parents;
+    2 RECOMBINE pairs of parents;
+    3 MUTATE the resulting offspring;
+    4 EVALUATE new candidates;
+    5 SELECT individuals for the next generation;
+  OD
+END</pre>
+<h4>Components (professor's list) with examples</h4>
+<table>
+<tr><th>Component</th><th>Role</th><th>Example (maximize x², x ∈ 0..31)</th></tr>
+<tr><td>Representation</td><td>Links the real world to the EA world: genotype ↔ phenotype mapping</td><td>x = 19 is stored as the genotype 10011</td></tr>
+<tr><td>Evaluation (fitness) function</td><td>Represents the requirements the population should adapt to; it is the basis of selection</td><td>10010 → 18 → fitness 18² = 324</td></tr>
+<tr><td>Population</td><td>A multiset of genotypes, the unit of evolution. Individuals do not change; the population does. Its diversity is the number of different solutions present.</td><td>4–100 random strings</td></tr>
+<tr><td>Parent selection</td><td>Probabilistically lets better individuals become parents</td><td>Roulette wheel, tournament, rank, SUS</td></tr>
+<tr><td>Variation operators</td><td>Create new individuals. Mutation is unary (exploration); recombination is n-ary (exploitation of building blocks).</td><td>Bit-flip mutation; one-point crossover</td></tr>
+<tr><td>Survivor selection (replacement)</td><td>Chooses who enters the next generation, often deterministically</td><td>Age-based, fitness-based, (μ+λ), elitism</td></tr>
+<tr><td>Initialisation</td><td>Usually random; can be seeded by heuristics</td><td>Random 5-bit strings</td></tr>
+<tr><td>Termination condition</td><td>When to stop</td><td>Max generations, no improvement for X generations, target fitness reached</td></tr>
+</table>
+<p><b>Applications:</b> scheduling and timetabling, TSP and routing, engineering design, evolvable hardware, robotics controllers, data mining, neural-network design, hyper-parameter tuning.</p>
+<p><b>Conclusion:</b> an EA is a population-based, stochastic, generate-and-test search. Variation explores and selection exploits, so EAs find good solutions where exact methods are too slow.</p>
+</details>
+
+<h3 id="a-q2-1"><span class="qnum">A Q2.1</span>Node 1 has cost ∞ and is expanded into five nodes 2, 3, 4, 5, 6 with costs 26, 13, 20, 31, 40. (a) Explore and calculate the node with the least cost using the branch and bound algorithm. (b) Determine the operation of fuzzy clustering with an example. <span class="tag pyq">8 + 7 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<h4>(a) Branch and bound — least-cost node (8 marks)</h4>
+<div class="def"><b>Branch and bound (B&amp;B)</b> is a problem-solving technique, similar to backtracking, that uses a <u>state-space tree</u> to find the optimal solution of combinatorial, discrete and general optimization (minimization) problems. A maximization problem is converted to minimization. It <u>branches</u> the solution set into subsets (child nodes = partial solutions) and uses <u>bounds</u> to prune subsets that cannot contain a better solution than the best found so far.</div>
+<h4>Operation</h4>
+<ol class="steps">
+  <li>Root = the whole search space, with cost ∞ (no solution known yet).</li>
+  <li><b>Branch:</b> expand a node into children, each fixing one more decision (e.g. which job a worker gets).</li>
+  <li><b>Bound:</b> compute a cost / lower bound for each child. Upper bound = the best complete solution found so far (from any heuristic or local method). Lower bound = from relaxation or duality.</li>
+  <li><b>Select</b> the next live node — FIFO (BFS order), LIFO (DFS order), or <u>least cost (LC)</u>: the node with the minimum cost.</li>
+  <li><b>Prune</b> every node whose lower bound ≥ the current best (upper bound).</li>
+  <li>Stop when no live nodes remain. The best complete solution is optimal.</li>
+</ol>
+<h4>Solution</h4>
+<figure class="ptree" data-box data-tree='"1 : cost ∞"[ "2 : 26" "3 : 13" "4 : 20" "5 : 31" "6 : 40" ]'><figcaption>Fig. 9 — First level of the state-space tree.</figcaption></figure>
+<table>
+<tr><th>Strategy</th><th>Order in which live nodes are explored</th></tr>
+<tr><td>FIFO B&amp;B (queue, breadth-wise)</td><td>2, 3, 4, 5, 6</td></tr>
+<tr><td>LIFO B&amp;B (stack)</td><td>6, 5, 4, 3, 2</td></tr>
+<tr><td><b>Least-cost B&amp;B</b></td><td>3 (13) → 4 (20) → 2 (26) → 5 (31) → 6 (40)</td></tr>
+</table>
+<p><b>Answer:</b> the least-cost node is <b>node 3 with cost 13</b>, so LC-B&amp;B expands node 3 next. Its children (the remaining jobs) are generated and costed the same way; the live node with minimum cost is always expanded. Once a complete solution of cost c* is found, every live node with cost ≥ c* is pruned. If node 3's best completion costs ≤ 20 (the next-cheapest live node), nodes 4, 2, 5 and 6 are all pruned without being expanded.</p>
+<p><b>Applications:</b> 0/1 knapsack, job assignment, TSP, integer programming. <b>Advantage:</b> proven optimum without exploring every node. <b>Disadvantage:</b> worst case is still exponential.</p>
+<h4>(b) Fuzzy clustering (7 marks)</h4>
+<div class="def"><b>Clustering (cluster analysis)</b> is the task of grouping a set of objects so that objects in the same group (cluster) are more similar to each other than to those in other groups. In ML it is an <u>unsupervised</u> technique for unlabelled data; each cluster gets a cluster-ID. Because good clusters need small within-cluster distance and large between-cluster distance, clustering can be formulated as a (multi-objective) <u>optimization problem</u>.</div>
+<h4>Fuzzy clustering — Fuzzy C-means operation</h4>
+<p>Each point x<sub>i</sub> has a membership u<sub>ij</sub> ∈ [0, 1] in each cluster j, with Σ<sub>j</sub> u<sub>ij</sub> = 1. Steps: initialise memberships → compute centroids <code>c<sub>j</sub> = Σ u<sub>ij</sub><sup>m</sup>x<sub>i</sub> / Σ u<sub>ij</sub><sup>m</sup></code> → update <code>u<sub>ij</sub> = 1 / Σ<sub>k</sub>(d<sub>ij</sub>/d<sub>ik</sub>)<sup>2/(m−1)</sup></code> → repeat until stable (m ≈ 2 is the fuzzifier). Example: a customer may belong 0.7 to "budget" and 0.3 to "premium" shoppers. In medical images, a pixel can be partly tissue A and partly tissue B.</p>
+<table>
+<tr><th>Hard clustering (k-means)</th><th>Fuzzy clustering (FCM)</th></tr>
+<tr><td>Each point in exactly one cluster (membership 0 or 1)</td><td>Each point has a membership degree in every cluster (0–1, sum = 1)</td></tr>
+<tr><td>Sharp boundaries</td><td>Handles overlapping clusters</td></tr>
+<tr><td>Centroid = plain mean</td><td>Centroid = membership-weighted mean</td></tr>
+</table>
+</details>
+
+<h3 id="a-q2-2"><span class="qnum">A Q2.2</span>Elaborate the operation of swarm intelligence and its benefits. Demonstrate the principle and operation of Particle Swarm Optimization and its algorithm. <span class="tag pyq">15 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<h4>(i) Swarm intelligence</h4>
+<div class="def"><b>Swarm intelligence (SI)</b> is the collective behaviour of decentralized, self-organized systems, natural or artificial (term by Beni &amp; Wang, 1989). Many simple agents follow simple local rules and interact with each other and the environment. There is no central controller, yet intelligent global behaviour <u>emerges</u> — ant colonies, bee colonies, bird flocks, fish schools.</div>
+<h4>How SI works — key principles (professor's list)</h4>
+<table>
+<tr><th>Principle</th><th>Meaning</th><th>Example</th></tr>
+<tr><td>Self-organization</td><td>Global order arises from local interactions without a leader</td><td>Flocks turning together</td></tr>
+<tr><td>Stigmergy</td><td>Indirect communication by modifying the environment</td><td>Ant pheromone trails; termite mounds</td></tr>
+<tr><td>Positive feedback</td><td>Good choices are reinforced</td><td>More ants → more pheromone on the short path</td></tr>
+<tr><td>Negative feedback</td><td>Balances and stabilizes; prevents saturation</td><td>Pheromone evaporation, food exhaustion</td></tr>
+<tr><td>Randomness</td><td>Fluctuations allow discovery of new solutions</td><td>Random ant moves, random r<sub>1</sub>, r<sub>2</sub> in PSO</td></tr>
+<tr><td>Local information</td><td>Each agent senses only its neighbourhood</td><td>A bird watches its nearest neighbours</td></tr>
+<tr><td>Emergence</td><td>The whole is smarter than the parts</td><td>Shortest path found by the colony, not by one ant</td></tr>
+</table>
+<p><b>Natural examples:</b> ant foraging, honeybee waggle dance, termite colony building, fish schooling, bird flocking. <b>Artificial examples:</b> ACO, PSO, Artificial Bee Colony, robot swarms, drone light shows, self-driving vehicles sharing data. Computational SI runs in software for optimization; real-time SI runs on physical agents (robots, drones) that must react online.</p>
+<h4>Operation of a swarm-intelligence algorithm (general working)</h4>
+<ol class="steps">
+  <li><b>Initialise</b> a population (swarm) of simple agents at random positions or with random partial solutions.</li>
+  <li><b>Sense locally</b>: each agent reads only local information, such as pheromone on nearby edges or the positions of neighbours and the best ones.</li>
+  <li><b>Act by simple rules</b>: move, build a solution step, or update velocity, using a probabilistic rule that mixes exploitation (follow good signals) and exploration (randomness).</li>
+  <li><b>Evaluate</b> the solution each agent produced (fitness / tour length).</li>
+  <li><b>Communicate</b>: directly (share pbest/gbest) or indirectly by stigmergy (deposit pheromone in proportion to quality). Positive feedback strengthens good solutions.</li>
+  <li><b>Forget</b>: negative feedback such as evaporation or inertia stops the swarm locking onto old solutions.</li>
+  <li><b>Repeat</b> until convergence or the iteration limit; the best solution <u>emerges</u> from the group.</li>
+</ol>
+<p><b>Benefits (slide 29 list):</b> collaborative, adaptable, flexible, decentralized, responsive, self-organized, self-correcting. In practice that means:</p>
+<table>
+<tr><th>Benefit</th><th>Why it matters</th></tr>
+<tr><td>Robust / fault tolerant</td><td>No single point of failure; losing some agents does not stop the task</td></tr>
+<tr><td>Scalable</td><td>Agents can be added or removed without redesign</td></tr>
+<tr><td>Adaptive</td><td>Continuous sensing lets the swarm follow changes (dynamic routing, traffic)</td></tr>
+<tr><td>Decentralized and parallel</td><td>Agents work at the same time; no central controller is needed</td></tr>
+<tr><td>Simple agents</td><td>Cheap to build and program; complexity comes from interaction</td></tr>
+<tr><td>Good global search</td><td>Randomness plus shared information escapes local optima in NP-hard problems</td></tr>
+</table>
+<p><b>Disadvantages:</b> behaviour is hard to predict or prove, parameter-sensitive, can stagnate, convergence speed is uncertain.</p>
+<h4>(ii) Particle swarm optimization</h4>
+<div class="def"><b>PSO</b> (Kennedy &amp; Eberhart, 1995) is a population-based optimization technique inspired by bird flocking / fish schooling. Each <u>particle</u> is a candidate solution with a position x and velocity v. It flies through the search space guided by its own best position (<i>pbest</i>, cognitive part) and the swarm's best position (<i>gbest</i>, social part).</div>
+<p class="eq">v<sub>i</sub> ← w·v<sub>i</sub> + c<sub>1</sub>r<sub>1</sub>(pbest<sub>i</sub> − x<sub>i</sub>) + c<sub>2</sub>r<sub>2</sub>(gbest − x<sub>i</sub>) &nbsp;&nbsp; x<sub>i</sub> ← x<sub>i</sub> + v<sub>i</sub></p>
+<p>w = inertia (exploration), c<sub>1</sub>, c<sub>2</sub> ≈ 2 = acceleration coefficients, r<sub>1</sub>, r<sub>2</sub> ∈ U(0, 1). Flocking rules behind it (slide): separation, alignment, cohesion, and a roosting "desire".</p>
+<ol class="steps">
+  <li><b>Initialization</b>: random positions and velocities in the domain.</li>
+  <li><b>Evaluation</b>: fitness of each particle.</li>
+  <li><b>Update personal best</b> if the current position is better.</li>
+  <li><b>Update global best</b> = best of all pbest.</li>
+  <li><b>Update velocity and position</b> with the equations above.</li>
+  <li><b>Termination</b>: repeat steps 2–5 until max iterations or the target fitness.</li>
+</ol>
+<figure class="flow" data-flow='["Initialise x, v randomly","","Evaluate f(x)","","Update pbest, gbest","","Update v, then x","","Stop?","no → repeat","Return gbest"]'><figcaption>PSO flowchart.</figcaption></figure>
+<table>
+<tr><th>Parameter</th><th>Typical value</th><th>Effect</th></tr>
+<tr><td>Swarm size N</td><td>20–50</td><td>more particles = better coverage, more evaluations</td></tr>
+<tr><td>Inertia w</td><td>0.4–0.9 (often decreased over time)</td><td>large w = exploration; small w = exploitation</td></tr>
+<tr><td>c<sub>1</sub> (cognitive)</td><td>≈ 2</td><td>pull toward the particle's own best (pbest)</td></tr>
+<tr><td>c<sub>2</sub> (social)</td><td>≈ 2</td><td>pull toward the swarm's best (gbest)</td></tr>
+<tr><td>v<sub>max</sub></td><td>a fraction of the range</td><td>clamps velocity so particles do not fly out</td></tr>
+</table>
+<p><b>One iteration (minimize f(x) = x²)</b>, w = 0.5, c<sub>1</sub> = c<sub>2</sub> = 1, r<sub>1</sub> = r<sub>2</sub> = 0.5, v = 0, pbest = current positions. Particles x = 4, −2, 1 → f = 16, 4, 1 → gbest = 1. Particle 1: v = 0 + 0.5(4−4) + 0.5(1−4) = −1.5 → x = 2.5 (f = 6.25). Particle 2: v = 0.5(1 − (−2)) = 1.5 → x = −0.5 (f = 0.25, the new gbest). Particle 3: v = 0 → stays at 1. The swarm moves toward 0.</p>
+<table>
+<tr><th>PSO</th><th>GA</th></tr>
+<tr><td>No crossover or mutation; particles have memory (pbest)</td><td>Selection, crossover, mutation; no memory</td></tr>
+<tr><td>Mainly continuous spaces; few parameters</td><td>Discrete or continuous; more operators</td></tr>
+<tr><td>Fast convergence; may converge prematurely</td><td>Slower; better diversity</td></tr>
+</table>
+<p><b>Applications:</b> neural-network training, function optimization, power systems, robotics path planning, feature selection, antenna design. Program: <a href="#b-q5-c">B Q5(c)</a>.</p>
+<p><b>Conclusion:</b> SI gets robust, adaptive global search from many simple agents with local rules; PSO applies this to continuous optimization using memory (pbest) and social sharing (gbest).</p>
+</details>
+
+<h3 id="a-q2-3"><span class="qnum">A Q2.3</span>(a) Explain the principle and working of genotype and phenotype. (b) Define Darwin's theory of evolution. Categorize and explain its five principles. List its advantages and disadvantages. <span class="tag pyq">6 + 9 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<h4>(a) Genotype and phenotype (6 marks)</h4>
+<div class="def"><b>Genotype:</b> the set of genes in DNA responsible for traits. In a GA it is the encoded solution in the computation space (e.g. a bit string). <b>Phenotype:</b> the observable characteristics of an organism. In a GA it is the actual real-world solution. <i>The phenotype depends on the genotype but is also influenced by the environment.</i></div>
+<figure class="flow" data-flow='["Phenotype  x = 19","encoding","Genotype  10011","decoding","Phenotype  x = 19","fitness f(x)","361"]'><figcaption>Fig. 10 — Genotype–phenotype mapping. Fitness is always measured on the phenotype.</figcaption></figure>
+<table>
+<tr><th>Genotype</th><th>Phenotype</th></tr>
+<tr><td>Genetic code, inherited from parents</td><td>Visible traits — hair colour, height</td></tr>
+<tr><td>Not directly visible; found by testing / sequencing</td><td>Observed directly</td></tr>
+<tr><td>GA: chromosome in the search (computation) space</td><td>GA: decoded solution in the problem space</td></tr>
+<tr><td>Operators (crossover, mutation) act here</td><td>Fitness is evaluated here</td></tr>
+</table>
+<p><b>Working in a GA:</b> encode → apply genetic operators to genotypes → decode → evaluate the phenotype. A small genotype change can make a big phenotype change: mutating the first bit of 10011 (19) gives 00011 (3). Decoding must be fast because it runs for every evaluation. In the 0/1 knapsack, the phenotype is the list of item numbers picked, and the genotype is an n-bit string.</p>
+<p><b>Binary representation:</b> genes ∈ {0,1}. Example: 6-bit x ∈ 0..63, 101010 = 42. Gray coding makes neighbouring integers differ by one bit. <b>Real-valued representation:</b> genes are floating-point numbers, e.g. ⟨2.71, −0.35, 8.04⟩ for continuous parameters (weights, dimensions). It gives no precision loss and uses Gaussian or arithmetic operators.</p>
+<h4>(b) Darwin's theory of evolution (9 marks)</h4>
+<div class="def"><b>Darwin's theory of evolution</b> (<i>On the Origin of Species</i>, 1859): evolution is the process of <u>natural selection</u>, by which nature selects the fittest, best-adapted organisms to reproduce, multiply and survive. Traits that help survival are adaptive; as new variants thrive, species emerge and evolve.</div>
+<h4>Five principles (as divided by Ernst Mayr)</h4>
+<ol class="steps">
+  <li><b>A world of constant change</b> — life is not static. Species can change over time; nature is in a state of flux.</li>
+  <li><b>The common ancestor</b> — all creatures come from one or a few sources.</li>
+  <li><b>Gradual change and species formation</b> — change accumulates slowly (gradualism). Punctuated equilibrium (Gould) adds sudden bursts after disasters.</li>
+  <li><b>Inheriting change across a species</b> — new heritable traits spread through a population (Darwin's long-necked giraffes), unlike Lamarck's idea that each individual changes itself. Geography creates new species (Galápagos mockingbirds).</li>
+  <li><b>Evolution by natural selection</b> — the struggle for life decides success or extinction. It relies on reproductive surplus (more offspring than needed), discrete determinants of heredity (genes), and individual heritable differences. It has two steps: chance (outside pressure) and non-chance (inner genetic potential).</li>
+</ol>
+<h4>Natural selection with an example (peppered moth / giraffe)</h4>
+<figure class="flow" data-flow='["Variation","some necks longer","Competition","limited food","Survival of fitter","reach more leaves","More offspring","inherit long neck","Population shifts"]'><figcaption>Fig. 11 — Evolution by natural selection.</figcaption></figure>
+<p>Giraffes vary in neck length. Food is limited, so those with longer necks reach more leaves, live longer and leave more offspring, who inherit long necks. Over many generations the population's average neck length rises. (Peppered moth: soot-darkened trees favoured dark moths, which birds saw less often.)</p>
+<p><b>Terms:</b> <u>Natural selection</u> — differential survival and reproduction of individuals because of differences in heritable traits. <u>Reproduction</u> — producing offspring that inherit parental genes (sexual reproduction = recombination of two parents; mutation adds new variation).</p>
+<table>
+<tr><th>Advantages (as an explanation / as a model for EC)</th><th>Disadvantages / limits</th></tr>
+<tr><td>Explains the diversity and adaptation of life with one simple mechanism</td><td>The common ancestor is not identified; the exact speciation mechanism is not fully explained by genetics</td></tr>
+<tr><td>Testable, and supported by fossils, genetics and observed microbe evolution</td><td>Gradualism is not always true (bacteria evolve in a few generations)</td></tr>
+<tr><td>Gives a robust, problem-independent search principle → evolutionary algorithms</td><td>Slow (needs many generations); no guarantee of the optimum; random chance can lose good traits</td></tr>
+</table>
+<p><b>Applications of evolution in the real world</b>: evolutionary algorithms for optimization (scheduling, routing, design of antennas and car parts), antibiotic-resistance studies, selective breeding of crops and animals, evolving robot controllers, drug design, and neural-architecture search.</p>
+
+<p><b>EC link:</b> the population is the species, fitness is survival ability, selection is natural selection, crossover is reproduction, mutation is random genetic change. Darwinian evolution works on the population scale, chance plays a part, variation affects viability, traits are inherited, and finite resources cause competition.</p>
+</details>
+
+<h3 id="a-q2-4"><span class="qnum">A Q2.4</span>(a) Illustrate the principle and working of Simple GA with example. (b) Explain how competitive learning works in hierarchically layered units. <span class="tag pyq">10 + 5 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<h4>(a) Simple GA — principle and working (10 marks)</h4>
+<div class="def"><b>Genetic algorithm</b>: a population-based probabilistic search and optimization technique that works on the mechanisms of natural genetics and natural selection (Holland, 1975). The <b>Simple GA (SGA)</b> is Holland's / Goldberg's canonical GA: binary representation, fitness-proportionate (roulette-wheel) parent selection, one-point crossover with high p<sub>c</sub>, bit-flip mutation with low p<sub>m</sub>, and generational replacement.</div>
+<h4>The GA cycle (professor's slide)</h4>
+<ol class="steps">
+  <li>Initialize the population (random candidate solutions).</li>
+  <li>Evaluate the fitness of each individual.</li>
+  <li>Repeat until the stopping condition: (a) select parents (fitter ones more likely), (b) recombine (crossover) → offspring, (c) mutate offspring, (d) evaluate offspring, (e) form the new generation (replace/merge).</li>
+  <li>Return the best individual found.</li>
+</ol>
+<figure class="flow" data-flow='["Initial population","","Fitness","","Selection","","Crossover","","Mutation","","Replacement","","Stop?"]'><figcaption>Fig. 12 — Fitness → Selection → Crossover → Mutation → Replacement → Termination check (loop back if not satisfied).</figcaption></figure>
+<h4>Worked example — maximize f(x) = x², x ∈ 0..31 (5-bit), N = 4</h4>
+<table class="mono">
+<tr><th>Ind.</th><th class="c">String</th><th class="c">x</th><th class="c">f = x²</th><th class="c">p = f/Σf</th><th class="c">Expected N·p</th></tr>
+<tr><td>1</td><td class="c">01101</td><td class="c">13</td><td class="c">169</td><td class="c">0.144</td><td class="c">0.58</td></tr>
+<tr><td>2</td><td class="c">11000</td><td class="c">24</td><td class="c">576</td><td class="c">0.492</td><td class="c">1.97</td></tr>
+<tr><td>3</td><td class="c">01000</td><td class="c">8</td><td class="c">64</td><td class="c">0.055</td><td class="c">0.22</td></tr>
+<tr><td>4</td><td class="c">10011</td><td class="c">19</td><td class="c">361</td><td class="c">0.309</td><td class="c">1.23</td></tr>
+</table>
+<p>Σf = 1170, average 293, max 576. The roulette wheel gives a mating pool of, e.g., 1, 2, 2, 4. One-point crossover: 0110|1 × 1100|0 → 01100 (12), 11001 (25); 11|000 × 10|011 → 11011 (27), 10000 (16). New population 12, 25, 27, 16: f = 144, 625, 729, 256, Σ = 1754, average 439, max 729. <b>Average fitness rose from 293 to 439 in one generation</b>, which is the essence of the GA. (This is Goldberg's classic example; numbers checked by script.)</p>
+<p><b>Conclusion:</b> selection copies good strings more often and crossover combines their good parts (building blocks), so the average and best fitness rise each generation; mutation keeps diversity.</p>
+<h4>(b) Competitive learning in hierarchically layered units (5 marks)</h4>
+<div class="def"><b>Competitive learning</b> is a form of <u>unsupervised</u> training in which output units compete for input patterns. The output unit with the highest activation for an input is declared the winner, and its weights are moved closer to the input; the other neurons are left unchanged. It is also called <u>winner-take-all</u>. Output units may have lateral inhibitory connections, so the winner inhibits the others in proportion to its activation.</div>
+<figure>
+<svg viewBox="0 0 400 210" width="400" role="img" aria-label="Competitive learning network">
+<g stroke="var(--line)" stroke-width="1.2">
+<line x1="70" y1="40" x2="300" y2="50"/><line x1="70" y1="40" x2="300" y2="105"/><line x1="70" y1="40" x2="300" y2="160"/>
+<line x1="70" y1="105" x2="300" y2="50"/><line x1="70" y1="105" x2="300" y2="105"/><line x1="70" y1="105" x2="300" y2="160"/>
+<line x1="70" y1="170" x2="300" y2="50"/><line x1="70" y1="170" x2="300" y2="105"/><line x1="70" y1="170" x2="300" y2="160"/>
+</g>
+<g fill="var(--key-soft)" stroke="var(--key)"><circle cx="70" cy="40" r="14"/><circle cx="70" cy="105" r="14"/><circle cx="70" cy="170" r="14"/></g>
+<circle cx="300" cy="50" r="15" fill="var(--accent)" stroke="var(--accent)"/>
+<circle cx="300" cy="105" r="15" fill="#fff" stroke="var(--accent)"/>
+<circle cx="300" cy="160" r="15" fill="#fff" stroke="var(--accent)"/>
+<g fill="none" stroke="var(--accent)" stroke-dasharray="3 3"><path d="M315,55 Q345,78 315,100"/><path d="M315,110 Q345,133 315,155"/><path d="M318,52 Q375,105 318,158"/></g>
+<g font-size="12" text-anchor="middle"><text x="70" y="44">x1</text><text x="70" y="109">x2</text><text x="70" y="174">x3</text><text x="300" y="54" fill="#fff">y1</text><text x="300" y="109">y2</text><text x="300" y="164">y3</text>
+<text x="70" y="203">input layer</text><text x="300" y="203">competitive (output) cluster</text><text x="185" y="20" fill="var(--muted)">excitatory weights w<tspan baseline-shift="sub">ij</tspan></text><text x="365" y="25" fill="var(--accent)">inhibitory</text></g>
+</svg><figcaption>Fig. 13 — Architecture: excitatory connections from the layer below, inhibitory connections inside the cluster; the filled unit is the winner (active = 1, others = 0).</figcaption></figure>
+<p><b>Hierarchically layered units</b> (Rumelhart &amp; Zipser, after Grossberg 1976):</p>
+<ul>
+  <li>Each layer connects to the layer above through <u>excitatory</u> connections, and has <u>inhibitory</u> connections within itself.</li>
+  <li>The units of a layer are split into non-overlapping <u>clusters</u>. Every unit in a cluster inhibits every other unit in that cluster.</li>
+  <li>The unit with the largest input wins: it goes to 1 and the rest go to 0. A unit learns only if it wins.</li>
+  <li>Every unit receives inputs from all units of the layer below. Stimulus patterns are binary (active = 1, inactive = 0).</li>
+</ul>
+<p><b>Learning rule:</b> winner j* = the unit with maximum Σ w<sub>ij</sub>x<sub>i</sub> (or minimum ‖x − w<sub>j</sub>‖). Update <code>Δw<sub>j*</sub> = η(x − w<sub>j*</sub>)</code>; the others are unchanged.</p>
+<p><b>Example:</b> x = (1, 0), w<sub>1</sub> = (0.5, 0.5), w<sub>2</sub> = (0.2, 0.9), η = 0.5. Squared distances: ‖x − w<sub>1</sub>‖² = 0.5 and ‖x − w<sub>2</sub>‖² = 1.45, so unit 1 wins. New w<sub>1</sub> = (0.5 + 0.5·0.5, 0.5 + 0.5·(−0.5)) = <b>(0.75, 0.25)</b>, which has moved toward x.</p>
+<p><b>Features:</b> each cluster of M units classifies the inputs into M groups (a 2-unit cluster is a binary feature detector). It finds structure if it exists, minimizes within-cluster distance and maximizes between-cluster distance. Structured stimuli give stable classifications.</p>
+<p><b>Applications:</b> clustering and vector quantization (image compression), Kohonen self-organizing maps, feature discovery, pattern / character recognition, customer segmentation.</p>
+</details>
+
+<h3 id="a-q2-5"><span class="qnum">A Q2.5</span>Define the development of evolutionary robotics. Demonstrate the principle workflow of evolutionary robotics. How is evolutionary dynamic optimization performed? Discuss briefly. <span class="tag pyq">15 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<div class="def"><b>Evolutionary robotics (ER)</b> uses evolutionary algorithms to develop robot <u>controllers</u>, physical designs (<u>morphology</u>), or both. The designer defines only the task and the fitness criteria; evolution searches for controllers and bodies that perform well. The <u>genotype</u> is the encoded design and the <u>phenotype</u> is the resulting robot and its behaviour.</div>
+<p><b>Development:</b> ER grew in the early 1990s (Sussex, EPFL — Nolfi &amp; Floreano). It was needed because hand-designing responses to many interacting sensor conditions is hard. It started with evolving neural controllers in simulation for small robots (e.g. Khepera), then moved to evolving bodies and controllers together and transferring them to real robots.</p>
+<table>
+<tr><th>Period</th><th>Milestone</th></tr>
+<tr><td>Early 1990s</td><td>Cliff, Harvey &amp; Husbands (Sussex) evolve neural controllers for visually guided robots; the term "evolutionary robotics" takes hold</td></tr>
+<tr><td>1990s</td><td>Floreano &amp; Mondada (EPFL) evolve controllers directly on the real Khepera robot (obstacle avoidance, homing)</td></tr>
+<tr><td>2000</td><td>Nolfi &amp; Floreano's book <i>Evolutionary Robotics</i>; Lipson &amp; Pollack's GOLEM project co-evolves body and brain, and the robots are 3-D printed</td></tr>
+<tr><td>2000s–today</td><td>Self-modelling and resilient robots (Bongard, Zykov &amp; Lipson 2006), swarm robotics, soft robots, reality-gap methods</td></tr>
+</table>
+<h4>Principles of evolutionary robotics</h4>
+<ul>
+  <li><b>Task-based fitness:</b> the designer specifies <i>what</i> to achieve, not <i>how</i>; behaviour emerges from selection.</li>
+  <li><b>Embodiment and situatedness:</b> the controller is evaluated in a body acting in an environment, so behaviour depends on sensor–motor interaction.</li>
+  <li><b>Autonomy:</b> the evolved robot acts without human control during the task.</li>
+  <li><b>Minimal designer bias:</b> evolution may find unexpected solutions a human would not design.</li>
+  <li><b>Robustness by variation:</b> evaluate under several start positions, noise levels and layouts so the behaviour generalises.</li>
+</ul>
+<p><b>Representation:</b> a chromosome encodes controller genes — neural-network weights, decision rules, or structure. Decoding gives a controller that maps sensor inputs (obstacle distance, target direction) to motor outputs (turn, stop, speed).</p>
+<figure class="flow" data-flow='["Initialization","","Evaluation (sim / real)","","Selection","","Variation","","Replacement","repeat","Final testing"]'><figcaption>Fig. 14 — Working of evolutionary robotics.</figcaption></figure>
+<ol class="steps">
+  <li><b>Initialization</b>: a population of different candidate controllers.</li>
+  <li><b>Evaluation</b>: run each controller in simulation or on a physical robot and observe task performance.</li>
+  <li><b>Selection</b>: choose parents by behaviour quality.</li>
+  <li><b>Variation</b>: crossover and mutation produce new controllers.</li>
+  <li><b>Replacement</b>: form the new population; repeat until the stopping condition.</li>
+  <li><b>Final testing</b>: check promising controllers in unfamiliar conditions before physical use.</li>
+</ol>
+<p><b>Fitness in robotics:</b> reward task success (reaching the goal, exploring an area) and behaviour quality (penalize collisions, wasted movement, energy). Test several start positions and obstacle layouts. A poor fitness (reward movement only) gives a robot that moves forever without finishing the task. <b>Reality gap:</b> simulators simplify noise, friction and motor response, so a controller that is good in simulation may fail on a real floor. Reduce the gap by varying simulated conditions and using real-robot feedback; physical testing is still needed. Example: evolving a cleaning robot that navigates rooms while avoiding furniture.</p>
+
+<h4>Evolutionary dynamic optimization (dynamic landscapes)</h4>
+<p>In a <u>dynamic fitness landscape</u> the objectives, constraints or environment change during optimization (a road closes, traffic rises). A previously good solution may become poor or infeasible, stored fitness values become outdated, and the optimum moves. Types of change: abrupt, gradual, recurrent, irregular; frequency and severity matter.</p>
+<ol class="steps">
+  <li><b>Detect</b> change: re-evaluate sentinel solutions or monitor the environment.</li>
+  <li><b>Re-evaluate</b> retained solutions so selection uses current fitness.</li>
+  <li><b>Respond</b>: <i>random immigrants</i> (inject new random individuals), <i>adaptive mutation / hypermutation</i> (raise the mutation rate after a change), <i>memory</i> (store good past solutions for recurring conditions), <i>partial restart</i>, <i>subpopulations</i> exploring different regions.</li>
+  <li><b>Track</b>: keep optimizing as it changes again. Assess recovery speed and quality over time, not just the final solution.</li>
+</ol>
+<table>
+<tr><th>Mechanism</th><th>How it works</th><th>Best when</th></tr>
+<tr><td>Restart</td><td>re-initialise the population after a change</td><td>changes are large and rare</td></tr>
+<tr><td>Hypermutation</td><td>raise the mutation rate for a few generations after a change</td><td>changes are sudden</td></tr>
+<tr><td>Random immigrants</td><td>replace a few members with random ones every generation</td><td>changes are frequent or hard to detect</td></tr>
+<tr><td>Memory</td><td>store good past solutions and re-insert them</td><td>conditions recur (day/night traffic)</td></tr>
+<tr><td>Multi-population</td><td>sub-populations watch several peaks</td><td>the optimum jumps between peaks</td></tr>
+</table>
+<p><b>Performance measures:</b> because there is no single final answer, judge tracking. Use <i>offline error</i> (average gap between best-found and true optimum over the whole run), recovery time after each change, and best-of-generation fitness over time.</p>
+<p>Example: a delivery-route optimizer keeps routes that still work after a road closure, re-evaluates stored alternatives, and generates new routes that avoid the closure. <b>Conclusion:</b> ER and dynamic optimization both rely on diversity plus repeated evaluation to adapt to the real, changing world.</p>
+</details>
+
+<!-- ============================================================ -->
+<h2 id="paper-b">6. Paper B — End-term ODD 2023-24 (CSF650 M.Tech, 3 h, 100 marks)</h2>
+<p class="src">Q1 and Q2: all four parts (5 marks each). Q3, Q4, Q5: any two of three parts (10 marks each).</p>
+
+<h3 id="b-q1-a"><span class="qnum">B Q1(a)</span>Differentiate between exploration and exploitation in optimization. <span class="tag pyq">5 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<div class="def"><b>Exploration</b> (diversification) searches new, unvisited regions of the search space to find promising areas. <b>Exploitation</b> (intensification) searches around the best solutions already found to improve them.</div>
+<table>
+<tr><th>Exploration</th><th>Exploitation</th></tr>
+<tr><td>Searching new, unvisited regions</td><td>Refining around the best solutions found</td></tr>
+<tr><td>Prevents premature convergence; finds the global basin</td><td>Gives precision and fast convergence</td></tr>
+<tr><td>Mutation, high SA temperature, random immigrants, large population</td><td>Selection pressure, crossover of good parents, low temperature, local search</td></tr>
+<tr><td>Too much → random search (slow)</td><td>Too much → stuck in a local optimum</td></tr>
+</table>
+<p>A good algorithm balances the two: SA moves from exploration (high T) to exploitation (low T); in PSO the inertia weight w controls the balance.</p>
+<table>
+<tr><th>Algorithm</th><th>Exploration comes from</th><th>Exploitation comes from</th></tr>
+<tr><td>Genetic algorithm</td><td>mutation, large diverse population</td><td>selection pressure, crossover of good parents, elitism</td></tr>
+<tr><td>Simulated annealing</td><td>high temperature (accepts worse moves)</td><td>low temperature (behaves like hill climbing)</td></tr>
+<tr><td>ACO</td><td>pheromone evaporation, probabilistic choice</td><td>pheromone reinforcement of short tours</td></tr>
+<tr><td>PSO</td><td>large inertia weight w</td><td>pull toward pbest and gbest</td></tr>
+</table>
+<p><b>Conclusion:</b> too much exploration is a slow random search; too much exploitation gets stuck in a local optimum. Good optimizers start exploring and gradually exploit.</p>
+</details>
+
+<h3 id="b-q1-b"><span class="qnum">B Q1(b)</span>Describe the working of the partitioning clustering. <span class="tag pyq">5 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<div class="def"><b>Partitioning (centroid-based) clustering</b> divides n data points into <u>k non-overlapping groups</u>, each represented by its centroid, so that the total within-cluster distance (sum of squared errors) is minimum. The best-known algorithm is <b>K-means</b>; K-medoids uses actual data points as centres.</div>
+<h4>Partitioning — K-means working</h4>
+<ol class="steps"><li>Choose k and k initial centroids.</li><li>Assign each point to the nearest centroid.</li><li>Recompute each centroid as the mean of its points.</li><li>Repeat steps 2–3 until the assignments stop changing (minimizes within-cluster SSE).</li></ol>
+<p>Example: points 1, 2, 3, 10, 11, 12 with k = 2 and start centroids 1 and 12 → clusters {1, 2, 3} and {10, 11, 12}, centroids 2 and 11; stable after one iteration.</p>
+<p><b>Objective:</b> minimize SSE = Σ<sub>clusters</sub> Σ<sub>x in cluster</sub> ‖x − c‖². <b>Pros:</b> simple, fast (≈ O(n·k·iterations)), scales to large data. <b>Cons:</b> k must be given in advance; result depends on the starting centroids; only spherical clusters; sensitive to outliers. <b>Applications:</b> customer segmentation, image compression (colour quantization), document grouping.</p>
+</details>
+
+<h3 id="b-q1-c"><span class="qnum">B Q1(c)</span>Explain various applications of multimodal AI with suitable example. <span class="tag pyq">5 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<div class="warn pyq">"Multimodal AI" here means AI that combines several data modalities (text, image, audio, video, sensor data). In Unit 4, a <i>multimodal problem</i> means a fitness landscape with several optima. Write one line on each meaning, then answer the applications.</div>
+<div class="def"><b>Multimodal AI</b>: models that take in and combine two or more kinds of data so each modality fills gaps in the others, giving more accurate and robust decisions than any single modality.</div>
+<p><b>Multimodal AI (data modalities) — applications:</b> image captioning and visual question answering (image + text), medical diagnosis combining scans, lab reports and doctor's notes, autonomous driving fusing camera + LiDAR + radar, video understanding (frames + audio + subtitles), voice assistants, emotion recognition from face + voice. Example: a model that reads an X-ray image and the patient's text history together diagnoses better than either alone.</p>
+<table>
+<tr><th>Application</th><th>Modalities combined</th></tr>
+<tr><td>Medical diagnosis</td><td>X-ray / MRI image + lab reports + doctor's notes</td></tr>
+<tr><td>Autonomous driving</td><td>Camera + LiDAR + radar + GPS</td></tr>
+<tr><td>Image captioning / visual QA</td><td>Image + text</td></tr>
+<tr><td>Video understanding</td><td>Frames + audio + subtitles</td></tr>
+<tr><td>Voice assistants, emotion recognition</td><td>Speech + face + text</td></tr>
+</table>
+<p><b>Link to EC:</b> such models have many interacting hyper-parameters, which are often tuned with evolutionary or multi-objective search. In the Unit 4 sense, multimodal optimization keeps several good solutions (niches) instead of one — see <a href="#a-q1-4">A Q1.4</a>.</p>
+</details>
+
+<h3 id="b-q1-d"><span class="qnum">B Q1(d)</span>Write a program to implement ant colony optimization. <span class="tag pyq">5 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<p>Steps: initialise pheromone τ = 1 on all edges → each ant builds a tour choosing the next city with probability ∝ τ<sup>α</sup>(1/d)<sup>β</sup> → evaporate τ ← (1 − ρ)τ → each ant deposits Q/L<sub>k</sub> on its edges → keep the best tour → repeat.</p>
+<pre>import random
+random.seed(1)
+
+dist = [[0, 2, 9, 10],
+        [2, 0, 6, 4],
+        [9, 6, 0, 3],
+        [10, 4, 3, 0]]
+n = 4
+ants = 4
+iterations = 10
+alpha = 1
+beta = 2
+evaporation = 0.5
+Q = 100
+
+pheromone = [[1 for j in range(n)] for i in range(n)]
+
+def tour_length(tour):
+    total = 0
+    for i in range(n):
+        total += dist[tour[i]][tour[(i + 1) % n]]
+    return total
+
+best_tour = None
+best_length = float("inf")
+
+for it in range(iterations):
+    all_tours = []
+    for k in range(ants):
+        start = random.randint(0, n - 1)
+        tour = [start]
+        while len(tour) &lt; n:
+            current = tour[-1]
+            choices = []
+            weights = []
+            for city in range(n):
+                if city not in tour:
+                    w = (pheromone[current][city] ** alpha) * ((1 / dist[current][city]) ** beta)
+                    choices.append(city)
+                    weights.append(w)
+            next_city = random.choices(choices, weights)[0]
+            tour.append(next_city)
+        all_tours.append(tour)
+
+    for i in range(n):
+        for j in range(n):
+            pheromone[i][j] *= (1 - evaporation)
+
+    for tour in all_tours:
+        length = tour_length(tour)
+        if length &lt; best_length:
+            best_length = length
+            best_tour = tour
+        for i in range(n):
+            a = tour[i]
+            b = tour[(i + 1) % n]
+            pheromone[a][b] += Q / length
+            pheromone[b][a] += Q / length
+
+print("Best Tour:", " -&gt; ".join(str(c) for c in best_tour + [best_tour[0]]))
+print("Best Distance:", best_length)</pre>
+<p class="src">Output (real run):</p>
+<pre>Best Tour: 0 -&gt; 1 -&gt; 3 -&gt; 2 -&gt; 0
+Best Distance: 18</pre>
+<p>Principle of ACO: <a href="#a-q1-3">A Q1.3</a>.</p>
+</details>
+
+<h3 id="b-q2-a"><span class="qnum">B Q2(a)</span>Compare density-based and hierarchical clustering with examples. <span class="tag pyq">5 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<h4>Density-based (DBSCAN) with diagram</h4>
+<figure>
+<svg viewBox="0 0 420 170" width="420" role="img" aria-label="DBSCAN core, border and noise points">
+<circle cx="90" cy="85" r="45" fill="none" stroke="var(--key)" stroke-dasharray="4 3"/>
+<g fill="var(--key)"><circle cx="90" cy="85" r="5"/><circle cx="70" cy="70" r="4"/><circle cx="105" cy="65" r="4"/><circle cx="75" cy="105" r="4"/><circle cx="110" cy="100" r="4"/><circle cx="125" cy="80" r="4"/><circle cx="150" cy="85" r="4"/><circle cx="170" cy="90" r="4"/><circle cx="160" cy="70" r="4"/></g>
+<circle cx="205" cy="95" r="5" fill="none" stroke="var(--accent)" stroke-width="2"/>
+<circle cx="330" cy="40" r="5" fill="var(--muted)"/>
+<text x="60" y="155" font-size="12">core point (≥ MinPts within ε)</text>
+<text x="190" y="125" font-size="12" fill="var(--accent)">border point</text>
+<text x="300" y="65" font-size="12" fill="var(--muted)">noise</text>
+<text x="40" y="30" font-size="12" fill="var(--key)">ε-neighbourhood</text>
+</svg><figcaption>Fig. 15 — DBSCAN: dense regions are grown from core points; points in sparse regions are noise.</figcaption></figure>
+<p>Parameters ε (radius) and MinPts. A <u>core</u> point has ≥ MinPts points within ε. A <u>border</u> point is within ε of a core point. Everything else is <u>noise</u>. Clusters are grown by connecting density-reachable core points, so they can take any shape.</p>
+<h4>Hierarchical clustering</h4>
+<p>Builds a <u>tree of clusters</u> (dendrogram). <b>Agglomerative</b> (bottom-up): start with every point as its own cluster and repeatedly merge the two closest clusters (single, complete or average linkage) until one cluster remains. <b>Divisive</b> (top-down): start with one cluster and split. Cut the dendrogram at a chosen height to get the clusters; k need not be given in advance.</p>
+<h4>Comparison</h4>
+<table>
+<tr><th>Density-based</th><th>Hierarchical</th></tr>
+<tr><td>Grows clusters from dense regions</td><td>Builds a tree by merging (agglomerative) or splitting (divisive)</td></tr>
+<tr><td>Needs ε and MinPts; number of clusters found automatically</td><td>No k needed; cut the dendrogram at a chosen height</td></tr>
+<tr><td>Arbitrary shapes; labels outliers as noise</td><td>Shape depends on the linkage (single, complete, average); outliers form their own small clusters</td></tr>
+<tr><td>Example: GPS hot-spots, road accidents, irregular land regions</td><td>Example: species taxonomy, document topic trees</td></tr>
+</table>
+</details>
+
+<h3 id="b-q2-b"><span class="qnum">B Q2(b)</span>Illustrate the principle of evolutionary multiobjective optimization. <span class="tag pyq">5 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<div class="def"><b>Evolutionary multi-objective optimization (EMO)</b> uses an evolutionary algorithm's population to approximate the whole set of Pareto-optimal trade-off solutions of a problem with several conflicting objectives in a single run.</div>
+<p><b>Approaches.</b> (1) <u>Scalarization</u>: combine the objectives into one, F = w<sub>1</sub>f<sub>1</sub> + w<sub>2</sub>f<sub>2</sub>. Simple, but needs weights in advance, gives one solution per run, and misses non-convex parts of the front. (2) <u>Pareto approach</u>: compare solutions by <u>dominance</u>. Solution a dominates b if a is no worse in all objectives and strictly better in at least one. Non-dominated solutions form the <u>Pareto-optimal set</u>; their image in objective space is the <u>Pareto front</u>. Pareto-optimal solutions are also called "non-inferior".</p>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,10],"xt":[0,2,4,6,8,10],"yt":[0,2,4,6,8,10],"xl":"f1 = cost (min)","yl":"f2 (min)","s":[{"pts":[[1,9],[2,6],[4,4],[6,2.5],[9,1]],"c":"a","l":"Pareto front"}],"mark":[[1,9,"A"],[2,6,"B"],[4,4,"C"],[6,2.5,"D"],[9,1,"E"],[5,7,"F (dominated by C)"],[7,6,"G"],[3,8,"H"]]}'><figcaption>Fig. 16 — A–E are non-dominated (the front). F, G, H are dominated, e.g. C (4, 4) beats F (5, 7) in both objectives.</figcaption></figure>
+<p><b>Principle of evolutionary MOO</b> (B Q2b): an EA's population naturally holds many solutions, so one run can approximate the whole Pareto front. The two goals are <u>convergence</u> (get close to the true front) and <u>diversity</u> (spread along it). <b>NSGA-II</b> works like this: create offspring → merge parents + offspring (elitism) → fast non-dominated sorting into fronts F1, F2, … → fill the next population front by front → break ties in the last front by <u>crowding distance</u> (prefer isolated points). Others: SPEA2, MOEA/D, weighted-sum GA. (Your own project <a href="../traffic_signal_moga/nsga2.py">traffic_signal_moga/nsga2.py</a> implements NSGA-II.)</p>
+</details>
+
+<h3 id="b-q2-c"><span class="qnum">B Q2(c)</span>Explain the operation of tree-based genetic programming. <span class="tag pyq">5 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<div class="def"><b>Genetic programming (GP)</b> (Koza, 1992) is an EA whose individuals are <u>computer programs or expressions represented as trees</u>. It evolves programs that solve a task, e.g. symbolic regression or controllers. Internal nodes come from the <u>function set</u> {+, −, ×, /, sin, IF…} and leaves from the <u>terminal set</u> {x, y, constants}. <u>Closure</u>: every function must accept any value (e.g. protected division).</div>
+<figure class="ptree" data-tree='+[ ×[ 2 π ] −[ +[ x 3 ] /[ y +[ 5 1 ] ] ] ]'><figcaption>Fig. 17 — Parse tree of 2·π + ((x + 3) − y/(5 + 1)).</figcaption></figure>
+<ol class="steps">
+  <li><b>Initialisation</b>: random trees up to a maximum depth by the <i>full</i> method (all leaves at max depth), the <i>grow</i> method (any shape), or <i>ramped half-and-half</i> (half of each, over a range of depths).</li>
+  <li><b>Evaluation</b>: run or evaluate each program on the fitness cases (e.g. error over sample points).</li>
+  <li><b>Parent selection</b>: fitness proportionate; over-selection for large populations (most parents from the top x%).</li>
+  <li><b>Recombination — subtree crossover</b>: pick a random node in each parent and swap the subtrees below them, e.g. swap the subtree (x + 3) of parent 1 with y/(5+1) of parent 2.</li>
+  <li><b>Mutation — subtree mutation</b>: replace a random subtree with a new random tree (often p<sub>m</sub> = 0 or small; crossover dominates).</li>
+  <li><b>Survivor selection</b>: generational replacement.</li>
+  <li><b>Bloat</b>: average tree size grows without fitness gain ("survival of the fattest"). Countered by maximum depth/size limits, parsimony pressure (penalty for size), and size-fair operators.</li>
+</ol>
+<p><b>GA vs GP:</b> GA uses fixed-length strings and typically optimizes parameters. GP uses variable-size trees and evolves the structure itself (programs, formulas, circuits). Applications: symbolic regression, automatic program synthesis, circuit design, trading rules, robot controllers.</p>
+</details>
+
+<h3 id="b-q2-d"><span class="qnum">B Q2(d)</span>Briefly discuss the working of swarm intelligence. <span class="tag pyq">5 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<div class="def"><b>Swarm intelligence (SI)</b> is the collective behaviour of decentralized, self-organized systems, natural or artificial (term by Beni &amp; Wang, 1989). Many simple agents follow simple local rules and interact with each other and the environment. There is no central controller, yet intelligent global behaviour <u>emerges</u> — ant colonies, bee colonies, bird flocks, fish schools.</div>
+<h4>Operation of a swarm-intelligence algorithm (general working)</h4>
+<ol class="steps">
+  <li><b>Initialise</b> a population (swarm) of simple agents at random positions or with random partial solutions.</li>
+  <li><b>Sense locally</b>: each agent reads only local information, such as pheromone on nearby edges or the positions of neighbours and the best ones.</li>
+  <li><b>Act by simple rules</b>: move, build a solution step, or update velocity, using a probabilistic rule that mixes exploitation (follow good signals) and exploration (randomness).</li>
+  <li><b>Evaluate</b> the solution each agent produced (fitness / tour length).</li>
+  <li><b>Communicate</b>: directly (share pbest/gbest) or indirectly by stigmergy (deposit pheromone in proportion to quality). Positive feedback strengthens good solutions.</li>
+  <li><b>Forget</b>: negative feedback such as evaporation or inertia stops the swarm locking onto old solutions.</li>
+  <li><b>Repeat</b> until convergence or the iteration limit; the best solution <u>emerges</u> from the group.</li>
+</ol>
+<p><b>Example:</b> ants find the shortest path through pheromone (stigmergy); birds in PSO follow their own best and the flock's best position. Full answer with principles and benefits: <a href="#a-q2-2">A Q2.2</a>.</p>
+</details>
+
+<h3 id="b-q3-a"><span class="qnum">B Q3(a)</span>What is an evolutionary algorithm? Illustrate each component with its algorithms. <span class="tag pyq">10 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<div class="def"><b>Evolutionary computation</b> is the term for machine-learning techniques that are modelled on the processes of Darwinian evolution — genetic algorithms, genetic programming, evolutionary programming, evolution strategies and swarm models (ACO, PSO). They automatically find solutions, or near-solutions, to very difficult problems using survival of the fittest and evolutionary pressure. <i>(Professor's definition.)</i></div>
+<p><u>An evolutionary algorithm (EA)</u> starts with a randomly initialised population. In each generation, fit individuals are selected as parents. They cross over to produce offspring, and some offspring are mutated. Survivor selection then picks the individuals for the next generation. This repeats until a termination condition is met.</p>
+<figure class="flow" data-flow='["Initialise population","","Evaluate","","Parent selection","","Recombination","","Mutation","","Evaluate offspring","","Survivor selection","","Terminate?"]'><figcaption>Fig. 18 — General scheme of an EA (if "no" at Terminate?, loop back to Parent selection).</figcaption></figure>
+<pre>BEGIN
+  INITIALISE population with random candidate solutions;
+  EVALUATE each candidate;
+  REPEAT UNTIL (termination condition is satisfied) DO
+    1 SELECT parents;
+    2 RECOMBINE pairs of parents;
+    3 MUTATE the resulting offspring;
+    4 EVALUATE new candidates;
+    5 SELECT individuals for the next generation;
+  OD
+END</pre>
+<table>
+<tr><th>Component</th><th>Role</th><th>Example (maximize x², x ∈ 0..31)</th></tr>
+<tr><td>Representation</td><td>Links the real world to the EA world: genotype ↔ phenotype mapping</td><td>x = 19 is stored as the genotype 10011</td></tr>
+<tr><td>Evaluation (fitness) function</td><td>Represents the requirements the population should adapt to; it is the basis of selection</td><td>10010 → 18 → fitness 18² = 324</td></tr>
+<tr><td>Population</td><td>A multiset of genotypes, the unit of evolution. Individuals do not change; the population does. Its diversity is the number of different solutions present.</td><td>4–100 random strings</td></tr>
+<tr><td>Parent selection</td><td>Probabilistically lets better individuals become parents</td><td>Roulette wheel, tournament, rank, SUS</td></tr>
+<tr><td>Variation operators</td><td>Create new individuals. Mutation is unary (exploration); recombination is n-ary (exploitation of building blocks).</td><td>Bit-flip mutation; one-point crossover</td></tr>
+<tr><td>Survivor selection (replacement)</td><td>Chooses who enters the next generation, often deterministically</td><td>Age-based, fitness-based, (μ+λ), elitism</td></tr>
+<tr><td>Initialisation</td><td>Usually random; can be seeded by heuristics</td><td>Random 5-bit strings</td></tr>
+<tr><td>Termination condition</td><td>When to stop</td><td>Max generations, no improvement for X generations, target fitness reached</td></tr>
+</table>
+<h4>Algorithms available for each component</h4>
+<table>
+<tr><th>Component</th><th>Algorithms / options</th></tr>
+<tr><td>Representation</td><td>Binary (Gray code), integer, real-valued, permutation (TSP), tree (GP)</td></tr>
+<tr><td>Initialisation</td><td>Uniform random; heuristic seeding; full / grow / ramped half-and-half for trees</td></tr>
+<tr><td>Parent selection</td><td>Roulette wheel (FPS), SUS, rank-based, k-way tournament, uniform random</td></tr>
+<tr><td>Recombination</td><td>One-point, n-point, uniform (binary); arithmetic / blend (real); PMX, order, cycle crossover (permutation); subtree crossover (tree)</td></tr>
+<tr><td>Mutation</td><td>Bit-flip; random resetting / creep (integer); Gaussian / uniform (real); swap, insert, scramble, inversion (permutation); subtree mutation (tree)</td></tr>
+<tr><td>Survivor selection</td><td>Generational, steady-state (replace worst), age-based, fitness-based, (μ + λ), (μ, λ), elitism</td></tr>
+<tr><td>Termination</td><td>Maximum generations or evaluations, target fitness, no improvement for k generations, diversity collapse</td></tr>
+</table>
+<p><b>Conclusion:</b> an EA is a population-based, stochastic, generate-and-test search. Variation explores and selection exploits, so EAs find good solutions where exact methods are too slow.</p>
+</details>
+
+<h3 id="b-q3-b"><span class="qnum">B Q3(b)</span>Define branch and bound algorithm. Assume there are four jobs = {J1, J2, J3, J4} with node 1 cost = ∞, and costs of node 2, node 3, node 4, node 5 are 26, 13, 18, 31 respectively. Implement the branch and bound algorithm on it. <span class="tag pyq">10 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<div class="def"><b>Branch and bound (B&amp;B)</b> is a problem-solving technique, similar to backtracking, that uses a <u>state-space tree</u> to find the optimal solution of combinatorial, discrete and general optimization (minimization) problems. A maximization problem is converted to minimization. It <u>branches</u> the solution set into subsets (child nodes = partial solutions) and uses <u>bounds</u> to prune subsets that cannot contain a better solution than the best found so far.</div>
+<h4>Operation</h4>
+<ol class="steps">
+  <li>Root = the whole search space, with cost ∞ (no solution known yet).</li>
+  <li><b>Branch:</b> expand a node into children, each fixing one more decision (e.g. which job a worker gets).</li>
+  <li><b>Bound:</b> compute a cost / lower bound for each child. Upper bound = the best complete solution found so far (from any heuristic or local method). Lower bound = from relaxation or duality.</li>
+  <li><b>Select</b> the next live node — FIFO (BFS order), LIFO (DFS order), or <u>least cost (LC)</u>: the node with the minimum cost.</li>
+  <li><b>Prune</b> every node whose lower bound ≥ the current best (upper bound).</li>
+  <li>Stop when no live nodes remain. The best complete solution is optimal.</li>
+</ol>
+<h4>Solution</h4>
+<figure class="ptree" data-box data-tree='"1 : cost ∞"[ "2 : J1, 26" "3 : J2, 13" "4 : J3, 18" "5 : J4, 31" ]'><figcaption>Fig. 19 — Node 1 (cost ∞) branches on the first job choice; each child carries its cost.</figcaption></figure>
+<table class="mono">
+<tr><th>Strategy</th><th>Order in which live nodes are explored</th></tr>
+<tr><td>FIFO B&amp;B (queue)</td><td>2, 3, 4, 5</td></tr>
+<tr><td>LIFO B&amp;B (stack)</td><td>5, 4, 3, 2</td></tr>
+<tr><td><b>Least-cost B&amp;B</b></td><td>3 (13) → 4 (18) → 2 (26) → 5 (31)</td></tr>
+</table>
+<ol class="steps">
+  <li>Live nodes after expanding node 1: {2: 26, 3: 13, 4: 18, 5: 31}. Upper bound = ∞ (no complete solution yet).</li>
+  <li>LC-B&amp;B selects the minimum-cost live node: <b>node 3 (J2, cost 13)</b>.</li>
+  <li>Expand node 3: generate its children for the remaining jobs and compute their costs; add them to the live list.</li>
+  <li>Always expand the live node with minimum cost. When a complete solution with cost c* is reached, set the upper bound = c* and prune every live node with cost ≥ c*.</li>
+  <li>If node 3's best completion costs ≤ 18, nodes 4 (18), 2 (26) and 5 (31) are pruned without being expanded; otherwise node 4 is explored next.</li>
+</ol>
+<p><b>Answer:</b> the least-cost node is <b>node 3 (job J2, cost 13)</b>; exploration order 3 → 4 → 2 → 5. The professor's slide example works the same way (node costs 25, 12, 19, 30 → node 3; its children J3 = 8 and J4 = 7 → node 7 is the answer node).</p>
+<p><b>Applications:</b> job assignment, 0/1 knapsack, TSP, integer programming. <b>Advantages:</b> does not explore all nodes; gives a proven optimum. <b>Disadvantages:</b> worst case exponential; needs a good bounding function.</p>
+</details>
+
+<h3 id="b-q3-c"><span class="qnum">B Q3(c)</span>Define genotype. Explain the principle and working of competitive learning. <span class="tag pyq">10 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<h4>(i) Genotype</h4>
+<div class="def"><b>Genotype:</b> the set of genes in DNA responsible for traits. In a GA it is the encoded solution in the computation space (e.g. a bit string). <b>Phenotype:</b> the observable characteristics of an organism. In a GA it is the actual real-world solution. <i>The phenotype depends on the genotype but is also influenced by the environment.</i></div>
+<figure class="flow" data-flow='["Phenotype  x = 19","encoding","Genotype  10011","decoding","Phenotype  x = 19","fitness f(x)","361"]'><figcaption>Fig. 20 — Genotype–phenotype mapping. Fitness is always measured on the phenotype.</figcaption></figure>
+<table>
+<tr><th>Genotype</th><th>Phenotype</th></tr>
+<tr><td>Genetic code, inherited from parents</td><td>Visible traits — hair colour, height</td></tr>
+<tr><td>Not directly visible; found by testing / sequencing</td><td>Observed directly</td></tr>
+<tr><td>GA: chromosome in the search (computation) space</td><td>GA: decoded solution in the problem space</td></tr>
+<tr><td>Operators (crossover, mutation) act here</td><td>Fitness is evaluated here</td></tr>
+</table>
+<p><b>Working in a GA:</b> encode → apply genetic operators to genotypes → decode → evaluate the phenotype. A small genotype change can make a big phenotype change: mutating the first bit of 10011 (19) gives 00011 (3). Decoding must be fast because it runs for every evaluation. In the 0/1 knapsack, the phenotype is the list of item numbers picked, and the genotype is an n-bit string.</p>
+<p><b>Binary representation:</b> genes ∈ {0,1}. Example: 6-bit x ∈ 0..63, 101010 = 42. Gray coding makes neighbouring integers differ by one bit. <b>Real-valued representation:</b> genes are floating-point numbers, e.g. ⟨2.71, −0.35, 8.04⟩ for continuous parameters (weights, dimensions). It gives no precision loss and uses Gaussian or arithmetic operators.</p>
+<h4>(ii) Competitive learning</h4>
+<div class="def"><b>Competitive learning</b> is a form of <u>unsupervised</u> training in which output units compete for input patterns. The output unit with the highest activation for an input is declared the winner, and its weights are moved closer to the input; the other neurons are left unchanged. It is also called <u>winner-take-all</u>. Output units may have lateral inhibitory connections, so the winner inhibits the others in proportion to its activation.</div>
+<figure>
+<svg viewBox="0 0 400 210" width="400" role="img" aria-label="Competitive learning network">
+<g stroke="var(--line)" stroke-width="1.2">
+<line x1="70" y1="40" x2="300" y2="50"/><line x1="70" y1="40" x2="300" y2="105"/><line x1="70" y1="40" x2="300" y2="160"/>
+<line x1="70" y1="105" x2="300" y2="50"/><line x1="70" y1="105" x2="300" y2="105"/><line x1="70" y1="105" x2="300" y2="160"/>
+<line x1="70" y1="170" x2="300" y2="50"/><line x1="70" y1="170" x2="300" y2="105"/><line x1="70" y1="170" x2="300" y2="160"/>
+</g>
+<g fill="var(--key-soft)" stroke="var(--key)"><circle cx="70" cy="40" r="14"/><circle cx="70" cy="105" r="14"/><circle cx="70" cy="170" r="14"/></g>
+<circle cx="300" cy="50" r="15" fill="var(--accent)" stroke="var(--accent)"/>
+<circle cx="300" cy="105" r="15" fill="#fff" stroke="var(--accent)"/>
+<circle cx="300" cy="160" r="15" fill="#fff" stroke="var(--accent)"/>
+<g fill="none" stroke="var(--accent)" stroke-dasharray="3 3"><path d="M315,55 Q345,78 315,100"/><path d="M315,110 Q345,133 315,155"/><path d="M318,52 Q375,105 318,158"/></g>
+<g font-size="12" text-anchor="middle"><text x="70" y="44">x1</text><text x="70" y="109">x2</text><text x="70" y="174">x3</text><text x="300" y="54" fill="#fff">y1</text><text x="300" y="109">y2</text><text x="300" y="164">y3</text>
+<text x="70" y="203">input layer</text><text x="300" y="203">competitive (output) cluster</text><text x="185" y="20" fill="var(--muted)">excitatory weights w<tspan baseline-shift="sub">ij</tspan></text><text x="365" y="25" fill="var(--accent)">inhibitory</text></g>
+</svg><figcaption>Fig. 21 — Architecture: excitatory connections from the layer below, inhibitory connections inside the cluster; the filled unit is the winner (active = 1, others = 0).</figcaption></figure>
+<p><b>Hierarchically layered units</b> (Rumelhart &amp; Zipser, after Grossberg 1976):</p>
+<ul>
+  <li>Each layer connects to the layer above through <u>excitatory</u> connections, and has <u>inhibitory</u> connections within itself.</li>
+  <li>The units of a layer are split into non-overlapping <u>clusters</u>. Every unit in a cluster inhibits every other unit in that cluster.</li>
+  <li>The unit with the largest input wins: it goes to 1 and the rest go to 0. A unit learns only if it wins.</li>
+  <li>Every unit receives inputs from all units of the layer below. Stimulus patterns are binary (active = 1, inactive = 0).</li>
+</ul>
+<p><b>Learning rule:</b> winner j* = the unit with maximum Σ w<sub>ij</sub>x<sub>i</sub> (or minimum ‖x − w<sub>j</sub>‖). Update <code>Δw<sub>j*</sub> = η(x − w<sub>j*</sub>)</code>; the others are unchanged.</p>
+<p><b>Example:</b> x = (1, 0), w<sub>1</sub> = (0.5, 0.5), w<sub>2</sub> = (0.2, 0.9), η = 0.5. Squared distances: ‖x − w<sub>1</sub>‖² = 0.5 and ‖x − w<sub>2</sub>‖² = 1.45, so unit 1 wins. New w<sub>1</sub> = (0.5 + 0.5·0.5, 0.5 + 0.5·(−0.5)) = <b>(0.75, 0.25)</b>, which has moved toward x.</p>
+<p><b>Features:</b> each cluster of M units classifies the inputs into M groups (a 2-unit cluster is a binary feature detector). It finds structure if it exists, minimizes within-cluster distance and maximizes between-cluster distance. Structured stimuli give stable classifications.</p>
+<p><b>Applications:</b> clustering and vector quantization (image compression), Kohonen self-organizing maps, feature discovery, pattern / character recognition, customer segmentation.</p>
+</details>
+
+<h3 id="b-q4-a"><span class="qnum">B Q4(a)</span>Define fuzzy clustering. Write a program to perform various operations in fuzzy logic: M = {a 0.4, b 0.5, c 0.3, d 0.8}, N = {a 0.5, b 0.6, c 0.7, d 0.9}. <span class="tag pyq">10 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<h4>(i) Fuzzy clustering</h4>
+<h4>Fuzzy clustering — Fuzzy C-means operation</h4>
+<p>Each point x<sub>i</sub> has a membership u<sub>ij</sub> ∈ [0, 1] in each cluster j, with Σ<sub>j</sub> u<sub>ij</sub> = 1. Steps: initialise memberships → compute centroids <code>c<sub>j</sub> = Σ u<sub>ij</sub><sup>m</sup>x<sub>i</sub> / Σ u<sub>ij</sub><sup>m</sup></code> → update <code>u<sub>ij</sub> = 1 / Σ<sub>k</sub>(d<sub>ij</sub>/d<sub>ik</sub>)<sup>2/(m−1)</sup></code> → repeat until stable (m ≈ 2 is the fuzzifier). Example: a customer may belong 0.7 to "budget" and 0.3 to "premium" shoppers. In medical images, a pixel can be partly tissue A and partly tissue B.</p>
+<h4>(ii) Fuzzy-logic operations — expected results</h4>
+<table class="mono">
+<tr><th>Operation</th><th class="c">a</th><th class="c">b</th><th class="c">c</th><th class="c">d</th></tr>
+<tr><td>M ∪ N = max</td><td class="c">0.5</td><td class="c">0.6</td><td class="c">0.7</td><td class="c">0.9</td></tr>
+<tr><td>M ∩ N = min</td><td class="c">0.4</td><td class="c">0.5</td><td class="c">0.3</td><td class="c">0.8</td></tr>
+<tr><td>M′ = 1 − μ</td><td class="c">0.6</td><td class="c">0.5</td><td class="c">0.7</td><td class="c">0.2</td></tr>
+<tr><td>N′</td><td class="c">0.5</td><td class="c">0.4</td><td class="c">0.3</td><td class="c">0.1</td></tr>
+<tr><td>M − N = M ∩ N′</td><td class="c">0.4</td><td class="c">0.4</td><td class="c">0.3</td><td class="c">0.1</td></tr>
+</table>
+<h4>(iii) Program</h4>
+<pre># (a) Crisp set operations
+X = {0, 2, 5, 6, 8}
+Y = {1, 2, 3, 5, 7}
+U = set(range(10))                       # universe of discourse 0..9
+
+print("Union        X | Y =", sorted(X | Y))
+print("Intersection X &amp; Y =", sorted(X &amp; Y))
+print("Difference   X - Y =", sorted(X - Y))
+print("Difference   Y - X =", sorted(Y - X))
+print("Complement   X'    =", sorted(U - X))
+print("Complement   Y'    =", sorted(U - Y))
+
+# (b) Fuzzy set operations
+M = {"a": 0.4, "b": 0.5, "c": 0.3, "d": 0.8}
+N = {"a": 0.5, "b": 0.6, "c": 0.7, "d": 0.9}
+
+union = {k: max(M[k], N[k]) for k in M}
+inter = {k: min(M[k], N[k]) for k in M}
+comp_M = {k: round(1 - M[k], 2) for k in M}
+comp_N = {k: round(1 - N[k], 2) for k in N}
+diff = {k: round(min(M[k], 1 - N[k]), 2) for k in M}     # M - N = M AND (NOT N)
+
+print("Union        M U N =", union)
+print("Intersection M n N =", inter)
+print("Complement   M'    =", comp_M)
+print("Complement   N'    =", comp_N)
+print("Difference   M - N =", diff)
+print("M is a subset of N :", all(M[k] &lt;= N[k] for k in M))</pre>
+<p class="src">Output (real run):</p>
+<pre>Union        X | Y = [0, 1, 2, 3, 5, 6, 7, 8]
+Intersection X &amp; Y = [2, 5]
+Difference   X - Y = [0, 6, 8]
+Difference   Y - X = [1, 3, 7]
+Complement   X'    = [1, 3, 4, 7, 9]
+Complement   Y'    = [0, 4, 6, 8, 9]
+Union        M U N = {'a': 0.5, 'b': 0.6, 'c': 0.7, 'd': 0.9}
+Intersection M n N = {'a': 0.4, 'b': 0.5, 'c': 0.3, 'd': 0.8}
+Complement   M'    = {'a': 0.6, 'b': 0.5, 'c': 0.7, 'd': 0.2}
+Complement   N'    = {'a': 0.5, 'b': 0.4, 'c': 0.3, 'd': 0.1}
+Difference   M - N = {'a': 0.4, 'b': 0.4, 'c': 0.3, 'd': 0.1}
+M is a subset of N : True</pre>
+</details>
+
+<h3 id="b-q4-b"><span class="qnum">B Q4(b)</span>Explain the operation of simulated annealing. Implement the operations of Stochastic Universal Sampling (SUS) in this case: A 8.4, B 8.2, R 3.6, S 4.9, T 8.5. <span class="tag pyq">10 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<h4>(i) Simulated annealing</h4>
+<div class="def"><b>Simulated annealing (SA)</b> is a global optimization method inspired by <u>annealing</u> of metals: heating to a high temperature and cooling slowly so the metal settles into a low-energy, stable crystalline state. It searches for the minimum of an objective function and <u>sometimes accepts worse solutions</u> early on, which lets it escape local minima. It is both efficient and complete, unlike plain hill climbing.</div>
+<figure class="flow" data-flow='["Start: x, high T","","Neighbour x′","Δ = f(x′) − f(x)","Δ ≤ 0 ?","yes: accept / no: accept if r < e^(−Δ/T)","T ← αT","","Stop if T small"]'><figcaption>Fig. 22 — SA flowchart (loop back to "Neighbour" until stopping).</figcaption></figure>
+<ol class="steps">
+  <li>Start with an initial solution x and a high temperature T.</li>
+  <li>Generate a neighbouring solution x′ (small random change).</li>
+  <li>Compute Δ = f(x′) − f(x). If Δ ≤ 0, accept (better).</li>
+  <li>If Δ &gt; 0, accept with probability P = e<sup>−Δ/T</sup>, i.e. accept when a random r ∈ [0, 1] is less than P.</li>
+  <li>Reduce the temperature: T<sub>new</sub> = αT, 0.8 &lt; α &lt; 0.99.</li>
+  <li>Stop when T is very low or there is no improvement. Return the best solution seen.</li>
+</ol>
+<figure class="plot" data-plot='{"x":[0,30],"y":[0,1],"xl":"T","yl":"P accept","s":[{"f":"Math.exp(-4/x)","c":"a","l":"Δ = 4"},{"f":"Math.exp(-8/x)","c":"b","l":"Δ = 8","dash":1}],"mark":[[5,0.449,"T=5: 0.449"],[1,0.018,"T=1"]]}'><figcaption>Fig. 23 — Acceptance probability rises with temperature and falls with how much worse the move is.</figcaption></figure>
+<p><b>Example (professor's timetable):</b> penalty J = 20·(faculty clashes) + 15·(student clashes) + 5·(room violations) + 2·(gaps). Current J = 36. A move gives J = 27, so it is accepted. A later move gives J = 33 (ΔE = 6). At T = 30, P = e<sup>−0.2</sup> = 0.819, so it is likely accepted. That temporary worse move can lead to a much better timetable. For more numericals see <a href="#pn8">P8</a>.</p>
+<p><b>Behaviour:</b> high T → explores widely (accepts many worse moves); low T → behaves like hill climbing (exploitation). <b>Applications:</b> routing, TSP, scheduling, VLSI chip layout, feature selection, clustering.</p>
+<h4>(ii) SUS on the given table</h4>
+<p>Like the roulette wheel, but with <u>N equally spaced pointers</u> placed in <u>one spin</u>. Spacing 1/N, start r ∈ [0, 1/N). All parents are chosen at once. It reduces the random selection error of repeated spins, and each individual is selected ⌊N·p⌋ or ⌈N·p⌉ times (its "fair share").</p>
+<p>Σf = 33.6, N = 5, pointer spacing 1/5 = 0.2, assumed start r = 0.1.</p>
+<table class="mono">
+<tr><th>Ch.</th><th class="c">f</th><th class="c">p = f/Σf</th><th class="c">Cumulative interval</th><th class="c">Expected N·p</th><th class="c">Pointer</th><th class="c">Selected</th></tr>
+<tr><td>A</td><td class="c">8.4</td><td class="c">0.2500</td><td class="c">[0, 0.2500)</td><td class="c">1.25</td><td class="c">0.1</td><td class="c">A</td></tr>
+<tr><td>B</td><td class="c">8.2</td><td class="c">0.2440</td><td class="c">[0.2500, 0.4940)</td><td class="c">1.22</td><td class="c">0.3</td><td class="c">B</td></tr>
+<tr><td>R</td><td class="c">3.6</td><td class="c">0.1071</td><td class="c">[0.4940, 0.6012)</td><td class="c">0.54</td><td class="c">0.5</td><td class="c">R</td></tr>
+<tr><td>S</td><td class="c">4.9</td><td class="c">0.1458</td><td class="c">[0.6012, 0.7470)</td><td class="c">0.73</td><td class="c">0.7</td><td class="c">S</td></tr>
+<tr><td>T</td><td class="c">8.5</td><td class="c">0.2530</td><td class="c">[0.7470, 1]</td><td class="c">1.26</td><td class="c">0.9</td><td class="c">T</td></tr>
+</table>
+<p><b>Mating pool = A, B, R, S, T.</b> Every chromosome is selected once, which matches its fair share (expected counts 0.54–1.26 round to 0 or 1, or 1 or 2). A different start r shifts which individuals get a second copy, but never more than ⌈N·p⌉ copies.</p>
+<table>
+<tr><th>SUS advantages</th><th>SUS disadvantages</th></tr>
+<tr><td>One spin, O(N); reduces random selection error; more accurate representation of fitness proportions; less biased than repeated roulette; fitter individuals get at least their fair share</td><td>Still fitness-proportionate: fails for negative fitness, dominated by super-individuals, weak pressure when fitness values are close; needs Σf (global information)</td></tr>
+</table>
+</details>
+
+<h3 id="b-q4-c"><span class="qnum">B Q4(c)</span>Write the operation of the steepest-ascent algorithm. Illustrate evolutionary robotics and its principles. <span class="tag pyq">10 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<h4>(i) Steepest-ascent hill climbing</h4>
+<div class="def"><b>Hill climbing</b> is a local search algorithm. It keeps moving in the direction of increasing value to find the peak, and terminates at a state where no neighbour is better. It is a greedy, generate-and-test method with no backtracking, and it keeps only the current state (state + value).</div>
+<h4>Steepest-ascent hill climbing</h4>
+<p>Examines <u>all</u> neighbours and moves to the <u>best</u> one (closest to the goal). It takes more time per step but makes better moves.</p>
+<ol class="steps">
+  <li>Evaluate the initial state; if it is the goal, return. Otherwise current = initial.</li>
+  <li>Loop until a solution is found or current does not change: let SUCC be a state worse than any successor.</li>
+  <li>For each operator: generate a new state and evaluate it. If it is the goal, return. If it is better than SUCC, set SUCC = new state.</li>
+  <li>If SUCC is better than current, set current = SUCC; else stop (local maximum).</li>
+</ol>
+<h4>Worked example — maximize f(x, y) = 30 − (x−2)² − 2(y−3)², moves ±1 in x or y, start (0, 0)</h4>
+<table class="mono">
+<tr><th class="c">Step</th><th class="c">Current (f)</th><th class="c">Neighbours: (x+1, y) · (x, y+1) · (x−1, y) · (x, y−1)</th><th class="c">Best → move</th></tr>
+<tr><td class="c">1</td><td class="c">(0,0) 8</td><td class="c">11 · 18 · 3 · −6</td><td class="c">(0,1) 18</td></tr>
+<tr><td class="c">2</td><td class="c">(0,1) 18</td><td class="c">21 · 24 · 13 · 8</td><td class="c">(0,2) 24</td></tr>
+<tr><td class="c">3</td><td class="c">(0,2) 24</td><td class="c">27 · 26 · 19 · 18</td><td class="c">(1,2) 27</td></tr>
+<tr><td class="c">4</td><td class="c">(1,2) 27</td><td class="c">28 · 29 · 24 · 21</td><td class="c">(1,3) 29</td></tr>
+<tr><td class="c">5</td><td class="c">(1,3) 29</td><td class="c">30 · 27 · 26 · 27</td><td class="c">(2,3) 30</td></tr>
+<tr><td class="c">6</td><td class="c">(2,3) 30</td><td class="c">29 · 28 · 29 · 28</td><td class="c">none better → <b>stop, max = 30</b></td></tr>
+</table>
+<p>Simple hill climbing on the same problem (checking neighbours in the order x+1, y+1, x−1, y−1) takes the first improvement each time: (0,0) 8 → (1,0) 11 → (2,0) 12 → (2,1) 22 → (2,2) 28 → (2,3) 30. Here both reach the peak, because the function is unimodal.</p>
+<table>
+<tr><th>Simple HC</th><th>Steepest-ascent HC</th></tr>
+<tr><td>First better neighbour</td><td>Best of all neighbours</td></tr>
+<tr><td>Less time per step</td><td>More evaluations per step</td></tr>
+<tr><td>Less optimal moves</td><td>Steepest uphill path</td></tr>
+</table>
+<p><b>Problems:</b> <u>local maximum</u> (fix: backtracking / random restart), <u>plateau / flat maximum</u> (fix: big jumps), <u>ridge</u> (fix: move in several directions at once). <b>Stochastic HC</b> picks a random neighbour. <b>Simulated annealing</b> fixes these by sometimes accepting worse moves.</p>
+<h4>(ii) Evolutionary robotics and its principles</h4>
+<div class="def"><b>Evolutionary robotics (ER)</b> uses evolutionary algorithms to develop robot <u>controllers</u>, physical designs (<u>morphology</u>), or both. The designer defines only the task and the fitness criteria; evolution searches for controllers and bodies that perform well. The <u>genotype</u> is the encoded design and the <u>phenotype</u> is the resulting robot and its behaviour.</div>
+<figure class="flow" data-flow='["Initialization","","Evaluation (sim / real)","","Selection","","Variation","","Replacement","repeat","Final testing"]'><figcaption>Fig. 24 — Working of evolutionary robotics.</figcaption></figure>
+<h4>Principles of evolutionary robotics</h4>
+<ul>
+  <li><b>Task-based fitness:</b> the designer specifies <i>what</i> to achieve, not <i>how</i>; behaviour emerges from selection.</li>
+  <li><b>Embodiment and situatedness:</b> the controller is evaluated in a body acting in an environment, so behaviour depends on sensor–motor interaction.</li>
+  <li><b>Autonomy:</b> the evolved robot acts without human control during the task.</li>
+  <li><b>Minimal designer bias:</b> evolution may find unexpected solutions a human would not design.</li>
+  <li><b>Robustness by variation:</b> evaluate under several start positions, noise levels and layouts so the behaviour generalises.</li>
+</ul>
+<p>Full development history and fitness / reality-gap discussion: <a href="#a-q2-5">A Q2.5</a>.</p>
+</details>
+
+<h3 id="b-q5-a"><span class="qnum">B Q5(a)</span>Discuss the architecture of evolutionary neural networks. Create a program to implement the backpropagation algorithm. <span class="tag pyq">10 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<h4>(i) Architecture of evolutionary neural networks</h4>
+<div class="def"><b>Evolutionary neural networks (neuroevolution)</b> use evolutionary algorithms to improve a neural network's parameters (weights, biases), its structure (topology), or both. Each individual encodes a network that is built and evaluated; fitness measures prediction quality or task performance. It works even when loss gradients are unavailable (e.g. robot control rewards).</div>
+<figure class="flow" data-flow='["Population of genomes","decode","Neural networks","evaluate on task","Fitness","select + vary","New genomes"]'><figcaption>Fig. 25 — Architecture of an evolutionary neural network system (loop until termination).</figcaption></figure>
+<p><b>What can evolve:</b> (1) <u>Weights</u> with a fixed topology — the chromosome is a real-valued vector of all weights, and the GA replaces backprop. (2) <u>Architecture</u> — direct encoding (a connection matrix: gene = 1 if a link exists) or indirect encoding (growth rules). (3) <u>Both together</u> — e.g. <b>NEAT</b> (NeuroEvolution of Augmenting Topologies). NEAT starts from minimal networks; structural mutation adds connections or nodes; innovation numbers (historical markings) let crossover match genes; speciation protects new structures. (4) Learning rules and hyper-parameters.</p>
+<table>
+<tr><th>Feature</th><th>Gradient training</th><th>Evolutionary search</th></tr>
+<tr><td>Guidance</td><td>Loss derivatives</td><td>Candidate fitness</td></tr>
+<tr><td>Update</td><td>Adjust parameters</td><td>Select and vary candidates</td></tr>
+<tr><td>Structure</td><td>Fixed beforehand</td><td>Can evolve if encoded</td></tr>
+<tr><td>Main cost</td><td>Repeated gradient updates</td><td>Evaluating many networks</td></tr>
+</table>
+<h4>Architecture of an evolutionary neural network (three levels)</h4>
+<table>
+<tr><th>Level</th><th>What is evolved</th><th>Chromosome</th><th>Time scale</th></tr>
+<tr><td>3 (top)</td><td>Learning rules / hyper-parameters (learning rate, rule coefficients)</td><td>rule parameters</td><td>slowest</td></tr>
+<tr><td>2</td><td>Architecture (number of nodes, connections, activation types)</td><td>connection matrix or growth rules</td><td>medium</td></tr>
+<tr><td>1 (bottom)</td><td>Connection weights and biases</td><td>real-valued vector</td><td>fastest</td></tr>
+</table>
+<p>This layered view follows Yao (1999), "Evolving artificial neural networks". Each upper level sets the conditions under which the level below is evolved or trained.</p>
+<p><b>Worked encoding (weights evolved, XOR):</b> a 2-2-1 network has 4 input→hidden weights, 2 hidden→output weights and 3 biases, so <b>9 genes</b>: chromosome = [w<sub>13</sub>, w<sub>14</sub>, w<sub>23</sub>, w<sub>24</sub>, w<sub>35</sub>, w<sub>45</sub>, b<sub>3</sub>, b<sub>4</sub>, b<sub>5</sub>]. Decode the genes into the network, run the 4 XOR patterns, compute MSE, and set fitness = 1/(1 + MSE). Use tournament selection, arithmetic crossover and Gaussian mutation (σ ≈ 0.3), with elitism. Repeat until all 4 outputs round to the correct class. A full program is on the <a href="unit-5-advanced-ec.html">Unit 5 page</a>.</p>
+<p>A <b>hybrid</b> is common: evolve the architecture, train the weights by backprop. <b>Backprop</b> in brief: forward pass → error E = ½Σ(t − y)² → output delta δ = (t − y)y(1 − y) → hidden delta δ<sub>h</sub> = h(1 − h)Σwδ → update w += η·δ·input.</p>
+
+<h4>(ii) Backpropagation program (XOR, 2-4-1 network)</h4>
+<pre>import numpy as np
+
+np.random.seed(1)
+
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+y = np.array([[0], [1], [1], [0]])
+
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+
+def sigmoid_derivative(x):
+    return x * (1 - x)
+
+
+w1 = np.random.uniform(-1, 1, (2, 4))
+b1 = np.zeros((1, 4))
+w2 = np.random.uniform(-1, 1, (4, 1))
+b2 = np.zeros((1, 1))
+lr = 0.5
+epochs = 10000
+
+for epoch in range(epochs):
+    hidden = sigmoid(np.dot(X, w1) + b1)
+    output = sigmoid(np.dot(hidden, w2) + b2)
+
+    error = y - output
+    d_output = error * sigmoid_derivative(output)
+    d_hidden = np.dot(d_output, w2.T) * sigmoid_derivative(hidden)
+
+    w2 += np.dot(hidden.T, d_output) * lr
+    b2 += np.sum(d_output, axis=0, keepdims=True) * lr
+    w1 += np.dot(X.T, d_hidden) * lr
+    b1 += np.sum(d_hidden, axis=0, keepdims=True) * lr
+
+    if epoch % 2000 == 0:
+        print("Epoch", epoch, "Loss:", round(np.mean(error ** 2), 6))
+
+print("\nInput:")
+print(X)
+print("Actual Output:")
+print(y)
+print("Predicted Output:")
+print(np.round(output, 4))
+print("Rounded Prediction:")
+print(np.round(output).astype(int))</pre>
+<p class="src">Output (real run):</p>
+<pre>Epoch 0 Loss: 0.249726
+Epoch 2000 Loss: 0.002766
+Epoch 4000 Loss: 0.000892
+Epoch 6000 Loss: 0.000516
+Epoch 8000 Loss: 0.000359
+
+Input:
+[[0 0]
+ [0 1]
+ [1 0]
+ [1 1]]
+Actual Output:
+[[0]
+ [1]
+ [1]
+ [0]]
+Predicted Output:
+[[0.0145]
+ [0.9813]
+ [0.9882]
+ [0.02  ]]
+Rounded Prediction:
+[[0]
+ [1]
+ [1]
+ [0]]</pre>
+</details>
+
+<h3 id="b-q5-b"><span class="qnum">B Q5(b)</span>Illustrate single objective optimization. Perform comparative analysis between single-objective and multi-objective optimization. <span class="tag pyq">10 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<div class="def"><b>Single-objective optimization</b>: find the solution that minimizes or maximizes <u>one</u> objective f(x) subject to constraints; the answer is a single best point (e.g. image classification minimizes one loss). <b>Multi-objective optimization (MOO)</b>: optimize two or more <u>conflicting</u> objectives F(x) = (f<sub>1</sub>(x), …, f<sub>k</sub>(x)) at once (drug discovery: effectiveness vs toxicity vs stability; a car: low cost vs high mileage). There is no single best — there is a set of trade-off solutions.</div>
+<p><b>Single-objective example:</b> minimize f(x) = (x − 3)² for x ∈ [0, 10]. There is one best point, x* = 3, f = 0, and any two solutions can be compared directly (smaller f is better). Methods: gradient descent, hill climbing, SA, B&amp;B, a simple GA.</p>
+<p><b>Problem with 1-D optimization</b> (professor's car example): optimizing mileage first and then cost gives a different car from optimizing cost first and then mileage. Sequential single-objective optimization depends on the order, so we need a "bird's-eye view" of the whole solution space.</p>
+<table>
+<tr><th>Point</th><th>Single-objective</th><th>Multi-objective</th></tr>
+<tr><td>Objectives</td><td>One</td><td>Two or more, conflicting</td></tr>
+<tr><td>Result</td><td>One optimal solution</td><td>A set of Pareto-optimal trade-offs</td></tr>
+<tr><td>Comparison</td><td>Simple: a &lt; b</td><td>Dominance; some solutions are incomparable</td></tr>
+<tr><td>Decision</td><td>Automatic</td><td>A decision maker picks from the front</td></tr>
+<tr><td>Methods</td><td>GD, SA, B&amp;B, simple GA</td><td>Weighted sum, ε-constraint, NSGA-II, SPEA2</td></tr>
+<tr><td>Cost</td><td>Cheaper, faster</td><td>More computation; front hard to visualize beyond 3 objectives</td></tr>
+</table>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,10],"xt":[0,2,4,6,8,10],"yt":[0,2,4,6,8,10],"xl":"f1 = cost (min)","yl":"f2 (min)","s":[{"pts":[[1,9],[2,6],[4,4],[6,2.5],[9,1]],"c":"a","l":"Pareto front"}],"mark":[[1,9,"A"],[2,6,"B"],[4,4,"C"],[6,2.5,"D"],[9,1,"E"],[5,7,"F (dominated by C)"],[7,6,"G"],[3,8,"H"]]}'><figcaption>Fig. 26 — A–E are non-dominated (the front). F, G, H are dominated, e.g. C (4, 4) beats F (5, 7) in both objectives.</figcaption></figure>
+<p><b>Single-objective — advantages:</b> simple to define and solve, fast, clear optimum, easy to compare algorithms. <b>Disadvantages:</b> ignores trade-offs, needs objectives merged by guessed weights, and the result depends on the order or weights. <b>MOO — advantages:</b> shows all trade-offs, needs no prior weights, one EA run gives many options, supports informed decisions. Applications: engineering design, drug discovery, hyper-parameter tuning, scheduling, traffic signal timing, portfolio selection.</p>
+</details>
+
+<h3 id="b-q5-c"><span class="qnum">B Q5(c)</span>Define Particle Swarm Optimization. Write a program to implement particle swarm optimization. <span class="tag pyq">10 marks</span></h3>
+<details class="ans"><summary>Show answer</summary>
+<div class="def"><b>PSO</b> (Kennedy &amp; Eberhart, 1995) is a population-based optimization technique inspired by bird flocking / fish schooling. Each <u>particle</u> is a candidate solution with a position x and velocity v. It flies through the search space guided by its own best position (<i>pbest</i>, cognitive part) and the swarm's best position (<i>gbest</i>, social part).</div>
+<p class="eq">v<sub>i</sub> ← w·v<sub>i</sub> + c<sub>1</sub>r<sub>1</sub>(pbest<sub>i</sub> − x<sub>i</sub>) + c<sub>2</sub>r<sub>2</sub>(gbest − x<sub>i</sub>) &nbsp;&nbsp; x<sub>i</sub> ← x<sub>i</sub> + v<sub>i</sub></p>
+<p>w = inertia (exploration), c<sub>1</sub>, c<sub>2</sub> ≈ 2 = acceleration coefficients, r<sub>1</sub>, r<sub>2</sub> ∈ U(0, 1). Flocking rules behind it (slide): separation, alignment, cohesion, and a roosting "desire".</p>
+<ol class="steps">
+  <li><b>Initialization</b>: random positions and velocities in the domain.</li>
+  <li><b>Evaluation</b>: fitness of each particle.</li>
+  <li><b>Update personal best</b> if the current position is better.</li>
+  <li><b>Update global best</b> = best of all pbest.</li>
+  <li><b>Update velocity and position</b> with the equations above.</li>
+  <li><b>Termination</b>: repeat steps 2–5 until max iterations or the target fitness.</li>
+</ol>
+<figure class="flow" data-flow='["Initialise x, v randomly","","Evaluate f(x)","","Update pbest, gbest","","Update v, then x","","Stop?","no → repeat","Return gbest"]'><figcaption>PSO flowchart.</figcaption></figure>
+<table>
+<tr><th>Parameter</th><th>Typical value</th><th>Effect</th></tr>
+<tr><td>Swarm size N</td><td>20–50</td><td>more particles = better coverage, more evaluations</td></tr>
+<tr><td>Inertia w</td><td>0.4–0.9 (often decreased over time)</td><td>large w = exploration; small w = exploitation</td></tr>
+<tr><td>c<sub>1</sub> (cognitive)</td><td>≈ 2</td><td>pull toward the particle's own best (pbest)</td></tr>
+<tr><td>c<sub>2</sub> (social)</td><td>≈ 2</td><td>pull toward the swarm's best (gbest)</td></tr>
+<tr><td>v<sub>max</sub></td><td>a fraction of the range</td><td>clamps velocity so particles do not fly out</td></tr>
+</table>
+<p><b>One iteration (minimize f(x) = x²)</b>, w = 0.5, c<sub>1</sub> = c<sub>2</sub> = 1, r<sub>1</sub> = r<sub>2</sub> = 0.5, v = 0, pbest = current positions. Particles x = 4, −2, 1 → f = 16, 4, 1 → gbest = 1. Particle 1: v = 0 + 0.5(4−4) + 0.5(1−4) = −1.5 → x = 2.5 (f = 6.25). Particle 2: v = 0.5(1 − (−2)) = 1.5 → x = −0.5 (f = 0.25, the new gbest). Particle 3: v = 0 → stays at 1. The swarm moves toward 0.</p>
+<table>
+<tr><th>PSO</th><th>GA</th></tr>
+<tr><td>No crossover or mutation; particles have memory (pbest)</td><td>Selection, crossover, mutation; no memory</td></tr>
+<tr><td>Mainly continuous spaces; few parameters</td><td>Discrete or continuous; more operators</td></tr>
+<tr><td>Fast convergence; may converge prematurely</td><td>Slower; better diversity</td></tr>
+</table>
+<p><b>Applications:</b> neural-network training, function optimization, power systems, robotics path planning, feature selection, antenna design.</p>
+<h4>Program (minimize f(x) = Σx²)</h4>
+<pre># Particle Swarm Optimization: minimise f(x, y) = x^2 + y^2
+import random
+random.seed(1)
+
+def f(p):
+    return p[0] ** 2 + p[1] ** 2
+
+N, ITERS, w, c1, c2 = 5, 30, 0.5, 1.5, 1.5
+pos = [[random.uniform(-10, 10) for _ in range(2)] for _ in range(N)]
+vel = [[0.0, 0.0] for _ in range(N)]
+pbest = [p[:] for p in pos]
+gbest = min(pbest, key=f)[:]
+
+for it in range(1, ITERS + 1):
+    for i in range(N):
+        for d in range(2):
+            r1, r2 = random.random(), random.random()
+            vel[i][d] = (w * vel[i][d]
+                         + c1 * r1 * (pbest[i][d] - pos[i][d])     # cognitive part
+                         + c2 * r2 * (gbest[d] - pos[i][d]))      # social part
+            pos[i][d] += vel[i][d]
+        if f(pos[i]) &lt; f(pbest[i]):
+            pbest[i] = pos[i][:]
+            if f(pbest[i]) &lt; f(gbest):
+                gbest = pbest[i][:]
+    if it % 10 == 0:
+        print("Iter", it, " gbest =", [round(v, 4) for v in gbest], " f =", round(f(gbest), 6))</pre>
+<p class="src">Output (real run):</p>
+<pre>Iter 10  gbest = [-0.1086, -0.0109]  f = 0.011921
+Iter 20  gbest = [0.0016, 0.0143]  f = 0.000207
+Iter 30  gbest = [-0.0001, 0.0007]  f = 0.0</pre>
+</details>
+
+<!-- ============================================================ -->
+<h2 id="prog">7. Program questions in the end-terms</h2>
+<table>
+<tr><th>Program</th><th>Asked in</th><th>Marks</th><th>Outline to write</th><th>Code</th></tr>
+<tr><td>Ant colony optimization</td><td>A Q1.3, B Q1(d)</td><td>4 (of 8), 5</td><td>pheromone init → ants build tours by τ<sup>α</sup>η<sup>β</sup> → evaporate → deposit Q/L → best tour</td><td><a href="#a-q1-3">A Q1.3</a> · <a href="exam-programs.html#aco">Exam programs §13</a></td></tr>
+<tr><td>Particle swarm optimization</td><td>B Q5(c)</td><td>5 (of 10)</td><td>random x, v → evaluate → pbest, gbest → v = wv + c1r1(pbest − x) + c2r2(gbest − x) → x += v → repeat</td><td><a href="#b-q5-c">B Q5(c)</a> · <a href="exam-programs.html#pso">§12</a></td></tr>
+<tr><td>Backpropagation</td><td>B Q5(a)</td><td>5 (of 10)</td><td>forward pass with sigmoid → error → output and hidden deltas → weight updates → repeat for epochs</td><td><a href="#b-q5-a">B Q5(a)</a> · <a href="exam-programs.html#bp">§15</a></td></tr>
+<tr><td>Fuzzy-set operations</td><td>B Q4(a)</td><td>5 (of 10)</td><td>dicts M, N → union max, intersection min, complement 1 − μ, difference min(μ<sub>M</sub>, 1 − μ<sub>N</sub>)</td><td><a href="#b-q4-a">B Q4(a)</a> · <a href="exam-programs.html#sets">§17</a></td></tr>
+</table>
+<div class="tip">Lab experiments in the course description (linear activation, optimization, GA life cycle, GA optimization, PSO, ACO, TSP using GA, backpropagation, delta rule) are the pool program questions come from. Examiners mark the structure (initialise → evaluate → select / update → loop → print best) more than syntax.</div>
+
+<footer>
+Go deeper: Eiben &amp; Smith, <i>Introduction to Evolutionary Computing</i> (2nd ed.) — ch. 3 (what is an EA), ch. 4 (representation, mutation, recombination), ch. 5 (fitness, selection, population management), ch. 6 (GA, ES, GP and other variants), ch. 12 (multiobjective EAs). Your professor's decks in <i>notes_teacher/</i> are the marking reference for definitions.<br>
+Stuck? Ask Claude: "make a mock end-term in paper A's pattern", "mark my 15-mark answer on swarm intelligence and PSO", or "give me a fresh tournament-selection numerical".
+</footer>
+</main>
+<script src="../assets/diagrams.js"></script>
+<script src="../assets/plots.js"></script>
+</body>
+</html>

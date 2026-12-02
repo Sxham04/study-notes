@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 4 Notes — Compiler Design</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<nav class="course" aria-label="Course pages"><b>Mid-term:</b> <a href="unit-1-introduction-lexical-grammars.html">Unit 1</a> <a href="unit-2-parsing-techniques.html">Unit 2</a> <a href="pyq-mid-questions.html">Mid-term PYQs</a> <b>Quiz 2:</b> <a href="unit-3-semantic-analysis-icg.html">Unit 3</a> <a href="unit-4-symbol-table-runtime.html" aria-current="page">Unit 4</a> <a href="quiz-2-practice.html">Quiz 2 practice</a></nav>
+<header class="unit">
+  <div class="kicker">Compiler Design · CSN401 · Unit 4 (Quiz 2 syllabus)</div>
+  <h1>Symbol Tables &amp; Run-Time Environment</h1>
+  <p class="src">Sources: course description (Unit 4 topic list) + Dragon Book §2.7 (symbol tables), ch. 7 (run-time environments), and the end-term papers in <code>pyq/</code>. No Unit 4 slides were provided. Back: <a href="unit-3-semantic-analysis-icg.html">Unit 3</a> · Practice: <a href="quiz-2-practice.html">Quiz practice sheet</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#st">Symbol table: what &amp; why</a></li>
+  <li><a href="#info">Information stored</a></li>
+  <li><a href="#use">Use by each phase</a></li>
+  <li><a href="#ops">Operations</a></li>
+  <li><a href="#ds">Data structures</a></li>
+  <li><a href="#hash">Hash table in detail</a></li>
+  <li><a href="#scope">Scoped symbol tables</a></li>
+  <li><a href="#mem">Memory organization at run time</a></li>
+  <li><a href="#alloc">Storage allocation strategies</a></li>
+  <li><a href="#act">Activations &amp; activation tree</a></li>
+  <li><a href="#ar">Activation record</a></li>
+  <li><a href="#fact">Worked example: fact(5)</a></li>
+  <li><a href="#param">Parameter passing</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="st">1. Symbol table</h2>
+<div class="def"><b>Symbol table:</b> a data structure maintained by the compiler that holds one entry per identifier (variable, constant, function, label, type name) with its attributes. It is created and used by all phases.</div>
+<p><b>Why needed</b>: to check declarations and types (semantic analysis), to know each name's scope, to know storage size and address (code generation), and to give meaningful error messages. It must support fast insertion and lookup because every identifier occurrence triggers a lookup.</p>
+
+<!-- ============================================================ -->
+<h2 id="info">2. Information stored in the symbol table</h2>
+<table>
+<tr><th>Attribute</th><th>Example</th></tr>
+<tr><td>Name (lexeme)</td><td><code>count</code></td></tr>
+<tr><td>Kind / category</td><td>variable, constant, function, procedure, label, array, struct, parameter</td></tr>
+<tr><td>Type</td><td>int, float, pointer(char), array(0..9, int)</td></tr>
+<tr><td>Size / width</td><td>4 bytes</td></tr>
+<tr><td>Scope / nesting level</td><td>global, block level 2</td></tr>
+<tr><td>Address / offset</td><td>offset 8 from frame base, or absolute address 0x1000</td></tr>
+<tr><td>Arrays</td><td>number of dimensions, bounds of each</td></tr>
+<tr><td>Functions</td><td>number, types and passing mode of parameters; return type</td></tr>
+<tr><td>Other</td><td>line where declared / referenced, initial value, structure fields</td></tr>
+</table>
+<p><b>Storing names</b>: (1) <i>fixed-length</i> field in each entry (simple, wastes space for short names, limits length); (2) <i>variable-length</i>: all names kept in one separate string array; the entry stores a pointer (start index) and length. Saves space.</p>
+<p><b>End-term example</b>: linear symbol table for <code>int x, y; sum(); L1: printf("Hello");</code></p>
+<table class="mono"><tr><th>Name</th><th>Kind</th><th>Type</th><th>Size</th><th>Address / note</th></tr>
+<tr><td>x</td><td>variable</td><td>int</td><td>4</td><td>offset 0</td></tr>
+<tr><td>y</td><td>variable</td><td>int</td><td>4</td><td>offset 4</td></tr>
+<tr><td>sum</td><td>function</td><td>int (default return type in old C)</td><td>—</td><td>0 parameters</td></tr>
+<tr><td>L1</td><td>label</td><td>—</td><td>—</td><td>address of the printf statement</td></tr>
+<tr><td>printf</td><td>function</td><td>int</td><td>—</td><td>library function (external), 1 argument</td></tr>
+<tr><td>"Hello"</td><td>constant</td><td>char[6]</td><td>6</td><td>string literal (often kept in a literal table)</td></tr></table>
+<p class="src">Entries are added in order of appearance (linear list).</p>
+
+<!-- ============================================================ -->
+<h2 id="use">3. How each phase uses the symbol table</h2>
+<table>
+<tr><th>Phase</th><th>Use</th></tr>
+<tr><td>Lexical analysis</td><td>Inserts identifiers when first seen; returns token &lt;id, pointer to entry&gt;</td></tr>
+<tr><td>Syntax analysis</td><td>Adds information about declarations (kind, structure)</td></tr>
+<tr><td>Semantic analysis</td><td>Looks up types for type checking; checks declared-before-use, duplicates, scope</td></tr>
+<tr><td>Intermediate code gen.</td><td>Adds temporaries and their types</td></tr>
+<tr><td>Code optimization</td><td>Uses type/usage info (e.g. constants)</td></tr>
+<tr><td>Code generation</td><td>Uses size and address to allocate memory and generate instructions</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="ops">4. Operations on the symbol table</h2>
+<table>
+<tr><th>Operation</th><th>Meaning</th></tr>
+<tr><td><b>insert(name, attributes)</b></td><td>Add a new entry (at a declaration). Must first check the name is not already in the current scope.</td></tr>
+<tr><td><b>lookup(name)</b></td><td>Find the entry for a name; return its attributes, or "not found" (undeclared variable error). Most frequent operation.</td></tr>
+<tr><td><b>delete / free</b></td><td>Remove entries (e.g. all locals of a block when the block ends).</td></tr>
+<tr><td><b>set_attribute / get_attribute</b></td><td>Store or read one attribute (type, address) of an existing entry.</td></tr>
+<tr><td><b>allocate / free (table)</b></td><td>Create a new empty table / release it.</td></tr>
+<tr><td><b>enter_scope (set) / exit_scope (reset)</b></td><td>For block-structured languages: start a new scope at <code>{</code>; at <code>}</code> remove (or hide) that scope's names.</td></tr>
+</table>
+<p>Non-block-structured languages (e.g. old FORTRAN) need only insert and lookup; block-structured (C, Java) also need set/reset.</p>
+
+<!-- ============================================================ -->
+<h2 id="ds">5. Data structures for the symbol table</h2>
+<table>
+<tr><th>Structure</th><th>Insert</th><th>Lookup</th><th>Notes</th></tr>
+<tr><td><b>Linear list (unordered array / linked list)</b></td><td>O(1) (append; O(n) if checking duplicates)</td><td>O(n)</td><td>Simplest, least space; slow for large programs. Search from the end finds the most recent declaration first.</td></tr>
+<tr><td><b>Ordered (sorted) list</b></td><td>O(n) (shift to keep order)</td><td>O(log n) binary search</td><td>Good when lookups far outnumber inserts.</td></tr>
+<tr><td><b>Binary search tree</b></td><td>O(log n) average, O(n) worst</td><td>O(log n) average, O(n) worst</td><td>Each node has left/right pointers (more space). Degrades to a list if names arrive in sorted order; AVL/balanced trees fix this.</td></tr>
+<tr><td><b>Hash table</b></td><td>O(1) average</td><td>O(1) average</td><td><b>Most used in practice.</b> Worst case O(n) if all names collide. Needs a good hash function.</td></tr>
+</table>
+<p>Cost for n entries and e lookups with a linear list ≈ O(n × e), which is why real compilers use hashing.</p>
+
+<!-- ============================================================ -->
+<h2 id="hash">6. Hash table in detail</h2>
+<p>A hash function h(name) maps a name to a bucket index 0…m−1, e.g. sum of character codes mod m. Two names with the same index <b>collide</b>.</p>
+<ul>
+  <li><b>Separate chaining</b> (usual for symbol tables): each bucket points to a linked list of entries with that hash value. Insert at the front of the list (so newer declarations are found first).</li>
+  <li><b>Open addressing</b> (linear probing): on collision, try the next slot (i+1, i+2 …). Table can fill up; deletion is awkward.</li>
+</ul>
+<p>Example, m = 5, h = (sum of letter positions a=1…z=26) mod 5: <code>ab</code> → 3 mod 5 = 3; <code>ba</code> → 3 → collision, chained in bucket 3; <code>c</code> → 3 → also bucket 3; <code>x</code> → 24 mod 5 = 4.</p>
+<p>Good hash function: fast, spreads names uniformly, uses all characters of the name.</p>
+
+<!-- ============================================================ -->
+<h2 id="scope">7. Scoped symbol tables</h2>
+<div class="def"><b>Scope</b> of a declaration: the part of the program where that declaration is visible. In block-structured languages the <b>most closely nested rule</b> applies: a name refers to the declaration in the innermost enclosing block.</div>
+<pre>int x;              /* level 0 (global)   */
+void f() {
+    int y;          /* level 1            */
+    {   int x;      /* level 2: hides global x */
+        x = y;      /* x → level 2, y → level 1 */
+    }
+    x = 5;          /* x → global          */
+}</pre>
+<p><b>Implementations</b></p>
+<ul>
+  <li><b>One table per scope, chained</b>: each block gets its own table with a pointer to the enclosing block's table (a "tree / stack of tables"). Lookup searches the current table, then follows the chain outward. Exiting a block pops its table.</li>
+  <li><b>Single hash table + scope numbers</b>: each entry records its nesting level; new entries go at the front of their chain; on block exit, delete all entries with the current level.</li>
+</ul>
+<figure class="ptree" data-box data-tree='"Global: x, f"[ "f: y"[ "inner block: x" ] ]'><figcaption>Chained scope tables. Lookup of <code>x</code> inside the inner block finds the inner <code>x</code> first.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="mem">8. Memory organization at run time</h2>
+<p>When a program runs, the OS gives it a block of (logical) memory, divided as follows:</p>
+<figure>
+<svg viewBox="0 0 420 300" width="380" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="14" role="img" aria-label="Run-time memory layout: code, static data, heap, free memory, stack">
+<defs><marker id="mm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<g stroke="#1d1d1f">
+<rect x="110" y="10" width="170" height="44" fill="#e1f0f1"/><rect x="110" y="54" width="170" height="44" fill="#e1f0f1"/>
+<rect x="110" y="98" width="170" height="50" fill="#f6e7dc"/><rect x="110" y="148" width="170" height="80" fill="#fff" stroke-dasharray="4 3"/>
+<rect x="110" y="228" width="170" height="60" fill="#f6e7dc"/>
+</g>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#mm)"><path d="M195,128V160"/><path d="M195,250V216"/></g>
+<g text-anchor="middle" fill="#1d1d1f"><text x="195" y="37">Code (text)</text><text x="195" y="81">Static / global data</text><text x="195" y="120">Heap</text>
+<text x="195" y="195" fill="#5f6368">Free memory</text><text x="195" y="275">Stack</text></g>
+<g font-size="12" fill="#5f6368"><text x="292" y="20">low address</text><text x="292" y="286">high address</text>
+<text x="292" y="124">grows toward</text><text x="292" y="139">higher addresses</text><text x="292" y="244">grows toward</text><text x="292" y="259">lower addresses</text>
+<text x="8" y="37">fixed size, known</text><text x="8" y="52">at compile time</text><text x="8" y="124">dynamic data</text><text x="8" y="139">(malloc / new)</text><text x="8" y="255">activation records</text><text x="8" y="270">(function calls)</text></g>
+</svg>
+<figcaption>Typical subdivision of run-time memory (Dragon Book §7.1). Heap and stack grow toward each other.</figcaption></figure>
+<ul>
+  <li><b>Code</b>: the target program; size fixed at compile time.</li>
+  <li><b>Static data</b>: global variables, static locals, constants; size known at compile time.</li>
+  <li><b>Stack</b>: activation records of active procedure calls (locals, parameters, return address).</li>
+  <li><b>Heap</b>: data allocated and freed at run time under program control (<code>malloc/free</code>, <code>new</code>), and data that outlives the call that created it.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="alloc">9. Storage allocation strategies</h2>
+<table>
+<tr><th>Point</th><th>Static allocation</th><th>Stack allocation</th><th>Heap allocation</th></tr>
+<tr><td>When decided</td><td>Compile time</td><td>Run time, at call / return</td><td>Run time, on request</td></tr>
+<tr><td>Freed</td><td>Never (lives for the whole run)</td><td>Automatically when the call returns (LIFO)</td><td>Explicitly (<code>free</code>) or by garbage collection</td></tr>
+<tr><td>Recursion</td><td><b>Not supported</b> (one copy of each local)</td><td>Supported (new record per call)</td><td>Supported</td></tr>
+<tr><td>Dynamic data structures</td><td>No (sizes fixed)</td><td>Limited</td><td>Yes (linked lists, trees)</td></tr>
+<tr><td>Speed</td><td>Fastest</td><td>Fast</td><td>Slowest (search for free block, fragmentation)</td></tr>
+<tr><td>Example</td><td>FORTRAN 77; C globals and <code>static</code></td><td>C/Java local variables</td><td><code>malloc</code>, <code>new</code></td></tr>
+</table>
+<p>Heap problems: <b>fragmentation</b>, <b>memory leak</b> (allocated, never freed), <b>dangling reference</b> (pointer to memory already freed, or to a local of a returned function).</p>
+
+<!-- ============================================================ -->
+<h2 id="act">10. Activations, activation tree, control stack</h2>
+<ul>
+  <li><b>Procedure definition</b>: the code text. <b>Activation</b>: one execution of a procedure. Its <b>lifetime</b> is the time from call to return.</li>
+  <li>Activations are properly nested in time: if p calls q, q's activation ends before p's does.</li>
+  <li><b>Activation tree</b>: each node is one activation; the root is <code>main</code>; a node's children are the calls it makes, left to right in call order.</li>
+  <li><b>Control stack</b>: at any moment holds the activation records of the live activations, i.e. the path from the root to the currently running node of the activation tree.</li>
+  <li><b>Recursive procedure</b>: a new activation can start before an earlier activation of the same procedure has ended.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="ar">11. Activation record (stack frame)</h2>
+<div class="def"><b>Activation record:</b> the block of memory pushed on the control stack for one procedure call, holding everything that call needs. Popped on return.</div>
+<div class="two">
+<div>
+<table>
+<tr><th>Activation record (top to bottom)</th></tr>
+<tr><td>Actual parameters</td></tr>
+<tr><td>Returned value</td></tr>
+<tr><td>Control link (dynamic link)</td></tr>
+<tr><td>Access link (static link)</td></tr>
+<tr><td>Saved machine status (return address, registers)</td></tr>
+<tr><td>Local data</td></tr>
+<tr><td>Temporaries</td></tr>
+</table>
+</div>
+<div>
+<ul>
+  <li><b>Actual parameters</b>: values passed by the caller (often in registers).</li>
+  <li><b>Returned value</b>: space for the function's result.</li>
+  <li><b>Control link</b>: points to the <b>caller's</b> activation record (restores the stack on return).</li>
+  <li><b>Access link</b>: points to the record of the lexically enclosing procedure, to reach non-local data (languages with nested procedures).</li>
+  <li><b>Saved machine status</b>: return address (program counter) and registers to restore.</li>
+  <li><b>Local data</b>: local variables of this call.</li>
+  <li><b>Temporaries</b>: intermediate values (e.g. t1, t2).</li>
+</ul>
+</div>
+</div>
+<p><b>Calling sequence</b>: code that allocates the record and fills it (split between caller and callee). <b>Return sequence</b>: restores machine state and pops the record. Fields whose sizes are known early (parameters, return value, links, status) are placed in the middle; variable-length data at the end.</p>
+
+<!-- ============================================================ -->
+<h2 id="fact">12. Worked example: recursive factorial</h2>
+<pre>int fact(int n) {
+    if (n &lt;= 1) return 1;
+    return n * fact(n - 1);
+}
+main() { … fact(5) … }</pre>
+<figure class="ptree" data-box data-tree='main[ fact(5)[ fact(4)[ fact(3)[ fact(2)[ fact(1) ] ] ] ] ]'><figcaption>Activation tree for fact(5): a chain, since each call makes one recursive call.</figcaption></figure>
+<p><b>Stack when fact(1) is about to return</b> (record = return value, argument n; stack grows downward):</p>
+<table class="mono">
+<tr><th>Activation record</th><th>return value</th><th>n</th></tr>
+<tr><td>main</td><td>—</td><td>—</td></tr>
+<tr><td>fact(5)</td><td>(not yet)</td><td>5</td></tr>
+<tr><td>fact(4)</td><td>(not yet)</td><td>4</td></tr>
+<tr><td>fact(3)</td><td>(not yet)</td><td>3</td></tr>
+<tr><td>fact(2)</td><td>(not yet)</td><td>2</td></tr>
+<tr><td>fact(1) ← top</td><td><b>1</b></td><td>1</td></tr>
+</table>
+<p>After that the records pop one by one, filling return values 2, 6, 24, 120. Maximum stack depth = 6 records (main + 5 calls). Each record has its own n, which is why recursion needs stack (not static) allocation.</p>
+
+<!-- ============================================================ -->
+<h2 id="param">13. Parameter passing</h2>
+<table>
+<tr><th>Method</th><th>What is passed</th><th>Effect on caller's variable</th></tr>
+<tr><td><b>Call by value</b></td><td>Value of the actual parameter (copied)</td><td>Not changed (C default)</td></tr>
+<tr><td><b>Call by reference</b></td><td>Address (l-value) of the actual parameter</td><td>Changed immediately (C++ <code>&amp;</code>, C pointers)</td></tr>
+<tr><td><b>Copy-restore</b> (value-result)</td><td>Value copied in; final value copied back on return</td><td>Changed at return (Ada in out)</td></tr>
+<tr><td><b>Call by name</b></td><td>The expression text, re-evaluated at every use (macro-like)</td><td>Depends on each evaluation (Algol 60)</td></tr>
+</table>
+<p>Example: <code>void swap(int a, int b)</code> by value does not swap the caller's variables; by reference it does.</p>
+<p><b>l-value</b> = location (address) of a name; <b>r-value</b> = its value. In <code>x = y</code>, x needs its l-value, y its r-value.</p>
+
+<footer>
+Go deeper: Dragon Book §2.7 (symbol tables per scope), §7.1–7.2 (storage organization, stack allocation, activation trees and records, calling sequences), §1.6.6 (parameter passing). Video: THE GATEHUB <i>Compiler Design</i> playlist, video 37 (Run Time Environment) and 38 (Activation Record).<br>
+Stuck? Ask Claude: "draw the stack for fib(4)", or "quiz me on symbol table data structures".
+</footer>
+</main>
+<script src="../assets/diagrams.js"></script>
+</body>
+</html>

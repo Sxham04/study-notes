@@ -1,0 +1,45 @@
+# Whitelist: only study notes/sheets for 5 subjects are published. Slides, PDFs, papers, datasets stay local.
+/*
+!/.gitignore
+!/index.html
+!/README.md
+!/.nojekyll
+
+# per subject: index, notes, assets, lessons
+!/compiler/
+!/composite/
+!/creative/
+!/evo/
+!/fuzzy/
+/compiler/*
+/composite/*
+/creative/*
+/evo/*
+/fuzzy/*
+!/*/index.html
+!/*/notes/
+!/*/assets/
+!/*/lessons/
+
+# extras linked from notes
+!/fuzzy/miniproject/
+/fuzzy/miniproject/*
+!/fuzzy/miniproject/viva-sheet.html
+!/fuzzy/miniproject/outputs/
+!/evo/q1_simulated_annealing.py
+!/evo/q2_aco_tsp.py
+!/evo/q1_output.png
+!/evo/q2_output.png
+!/evo/lab3/
+!/evo/traffic_signal_moga/
+!/evo/explainable_ai_ga/
+
+# never
+*.pt
+*.docx
+*.pdf
+*.pptx
+*.rar
+*.zip
+__pycache__/
+.impeccable/

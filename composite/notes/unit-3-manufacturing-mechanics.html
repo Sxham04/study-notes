@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 3 Notes — Composites</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Composite Materials · MEN367 / MEF381 · Unit 3</div>
+  <h1>Manufacturing of Composites &amp; Composite Mechanics</h1>
+  <p class="src">Sources: course slides (Manufacturing of composites, Processing of composites, manufacturing process, ppt6, Stress &amp; Elastic moduli, numericals), short/long fiber lecture notes, past papers, plus Agarwal &amp; Broutman Ch. 3. ← <a href="unit-2-behaviour-treatment-matrix-composites.html">Unit 2</a> · <a href="unit-1-introduction-fibers-matrices.html">Unit 1</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#overview">Processing overview</a></li>
+  <li><a href="#hand">Hand lay-up</a></li>
+  <li><a href="#spray">Spray lay-up</a></li>
+  <li><a href="#bag">Bag moulding</a></li>
+  <li><a href="#autoclave">Autoclave curing</a></li>
+  <li><a href="#compression">Compression moulding</a></li>
+  <li><a href="#injection">Injection moulding</a></li>
+  <li><a href="#rtm">Resin transfer moulding</a></li>
+  <li><a href="#pultrusion">Pultrusion</a></li>
+  <li><a href="#filament">Filament winding</a></li>
+  <li><a href="#extrusion">Extrusion</a></li>
+  <li><a href="#others">Other processes &amp; comparison</a></li>
+  <li><a href="#terms">Mechanics terminology</a></li>
+  <li><a href="#fractions">Volume/weight fractions, density</a></li>
+  <li><a href="#long">UD composite: longitudinal</a></li>
+  <li><a href="#trans">UD composite: transverse</a></li>
+  <li><a href="#strength">UD strength &amp; stress–strain</a></li>
+  <li><a href="#short">Short fiber composites</a></li>
+  <li><a href="#numericals">Solved numericals</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="overview">1. Processing of composites — overview</h2>
+<ul>
+  <li><b>Primary processing</b>: gives the part its (near-net) shape, e.g. lay-up or moulding.</li>
+  <li><b>Secondary processing</b>: machining, drilling, trimming and joining of the shaped parts.</li>
+  <li><b>Three controlling parameters</b>: <b>temperature</b> (heating and cure), <b>pressure</b> (consolidation, void removal) and <b>time</b> (cure and cooling).</li>
+  <li>Matrix forms: thermoplastic as granules or pellets; thermoset as a viscous liquid or gel, mixed with a hardener or catalyst.</li>
+</ul>
+<figure><img src="img/u3/mfg_classes.png" alt="Classification of processing methods"><figcaption>Processing methods. Open mould: hand lay-up, spray lay-up, tape lay-up, autoclave. Closed mould: compression, injection, transfer moulding. Others: pultrusion, filament winding.</figcaption></figure>
+<div class="def"><b>Release agent / gel:</b> a coating on the mould (wax, PVA, silicone) that stops the resin sticking, so the part can be removed easily.</div>
+<div class="def"><b>Gel coat:</b> a first resin-rich layer on the mould that gives the part a smooth, coloured, weather-resistant surface.</div>
+
+<h2 id="hand">2. Hand lay-up (contact moulding)</h2>
+<figure><img src="img/u3/handlayup.png" alt="Hand lay-up schematic"><figcaption>Hand lay-up: open mould, release gel, reinforcement, resin, roller.</figcaption></figure>
+<p><b>Principle</b>: dry fiber mats are placed by hand in an open mould and wetted with resin by brush. A roller consolidates each layer and squeezes out air.</p>
+<ol>
+  <li>Clean the mould and apply release gel, then a gel coat if a good surface is needed.</li>
+  <li>Brush on a layer of resin (mixed with hardener or catalyst).</li>
+  <li>Place a fiber mat. Roll it to wet the fibers and remove trapped air and excess resin.</li>
+  <li>Repeat resin plus mat layers until the required thickness is reached.</li>
+  <li>Cure at room temperature (or with heat), then demould and trim.</li>
+</ol>
+<p><b>Materials</b>: epoxy, polyester, vinylester or phenolic resin; glass, carbon, Kevlar or natural (jute, sisal, hemp) mats; UD, woven or random mats.</p>
+<div class="two">
+<div><h3 class="sub">Advantages</h3><ul><li>Simplest and most widely used</li><li>Very low tooling cost; minimal equipment</li><li>Any part size; large parts possible</li><li>Easy design changes</li></ul></div>
+<div><h3 class="sub">Disadvantages</h3><ul><li>Labour-intensive, slow, quality depends on operator skill</li><li>Only one good surface</li><li>Voids; low and variable fiber fraction</li><li>Needs low-viscosity resin; styrene fumes are a health hazard</li></ul></div>
+</div>
+<p><b>Applications</b>: boat hulls, swimming pools, car body parts, wind blades, tanks, prototypes.</p>
+
+<h2 id="spray">3. Spray lay-up (spray-up)</h2>
+<figure><img src="img/u3/sprayup.png" alt="Spray lay-up schematic"><figcaption>Spray lay-up: roving fed to a chopper gun, which sprays chopped fiber, resin and catalyst onto the mould.</figcaption></figure>
+<p><b>Principle</b>: an extension of hand lay-up. A <b>chopper gun</b> cuts continuous <b>roving</b> into short fibers (25–50 mm) and sprays them together with catalysed resin onto an open mould. A roller then consolidates the layer.</p>
+<ol>
+  <li>Apply release gel (and gel coat) to the mould.</li>
+  <li>Spray chopped fiber, resin and catalyst simultaneously to build up the thickness.</li>
+  <li>Roll to remove air and wet the fibers.</li>
+  <li>Cure (room temperature), then demould.</li>
+</ol>
+<div class="two">
+<div><h3 class="sub">Advantages</h3><ul><li>Faster than hand lay-up; cheap tooling</li><li>Low-cost roving instead of mat</li><li>Virtually no size limit</li><li>Can be automated (robotic gun)</li></ul></div>
+<div><h3 class="sub">Disadvantages</h3><ul><li>Short random fibers only, so lower strength</li><li>Fiber fraction and thickness hard to control</li><li>Resin-rich, heavier parts; voids if roll-out is poor</li><li>Operator dependent; styrene emission</li></ul></div>
+</div>
+<p><b>Applications</b>: small boats, bathtubs and shower trays, truck fairings, ducts, storage tanks, furniture.</p>
+
+<h2 id="bag">4. Bag moulding (vacuum bag &amp; pressure bag)</h2>
+<p><b>Principle</b>: after an open-mould lay-up, a flexible bag is sealed over it. Pressure through the bag consolidates the laminate, squeezes out excess resin and air, and lowers void content. It is an improvement on hand lay-up.</p>
+<div class="two">
+<figure><img src="img/u3/vacuumbag.png" alt="Vacuum bag moulding"><figcaption>Vacuum bag moulding.</figcaption></figure>
+<figure><img src="img/u3/pressurebag.png" alt="Pressure bag moulding"><figcaption>Pressure bag moulding.</figcaption></figure>
+</div>
+<ul>
+  <li><b>Vacuum bag</b>: a film bag is sealed to the mould edge with <b>sealant tape</b>, and a vacuum pump evacuates it. Atmospheric pressure (≤ 1 atm, about 0.1 MPa) presses the lay-up.</li>
+  <li><b>Pressure bag</b>: a rubber bag on top is inflated with compressed air (about 0.2–0.35 MPa) against a pressure plate, pushing the lay-up into a female mould.</li>
+</ul>
+<h3 class="sub">Bagging procedure and layers (mould upward)</h3>
+<figure><img src="img/u3/vacbagging.png" alt="Vacuum bagging layers"><figcaption>Vacuum bagging arrangement.</figcaption></figure>
+<ol>
+  <li><b>Mould</b> with release coat.</li>
+  <li><b>Laminate</b> (the lay-up).</li>
+  <li><b>Peel ply</b>: woven nylon or polyester fabric. It peels off after cure, leaving a clean, textured surface ready for bonding.</li>
+  <li><b>Release film</b> (perforated): lets excess resin through but does not stick to it.</li>
+  <li><b>Bleeder</b>: absorbent fabric that soaks up excess resin.</li>
+  <li><b>Breather</b>: a porous felt that lets air and vacuum spread evenly over the part.</li>
+  <li><b>Vacuum bag film</b> (nylon), sealed with <b>sealant tape</b>; a vacuum port and gauge are connected.</li>
+</ol>
+<p>Apply vacuum, check for leaks, then cure at room temperature, in an oven, or in an autoclave.</p>
+<figure><img src="img/u3/bagstack.png" alt="Detailed bagging stack"><figcaption>Detailed bagging stack (also used for autoclave curing).</figcaption></figure>
+<div class="two">
+<div><h3 class="sub">Advantages</h3><ul><li>Higher fiber content, fewer voids than hand lay-up</li><li>Better consolidation and interlaminar bonding</li><li>Less styrene emission</li><li>Cheap tooling</li></ul></div>
+<div><h3 class="sub">Disadvantages</h3><ul><li>Extra labour and consumables (bag, peel ply, breather are thrown away)</li><li>Limited pressure (≤ 1 atm for vacuum)</li><li>Operator skill; leaks spoil the part</li></ul></div>
+</div>
+<p><b>Applications</b>: aircraft panels, boat decks, wind blades, sports cars, sandwich panels.</p>
+
+<h2 id="autoclave">5. Autoclave curing (autoclave moulding)</h2>
+<figure>
+<svg viewBox="0 0 600 220" role="img" aria-label="Autoclave">
+  <style>.t{font:12px system-ui,sans-serif;fill:#222}</style>
+  <rect x="60" y="30" width="420" height="150" rx="70" fill="#eef4f5" stroke="#333" stroke-width="2"/>
+  <rect x="470" y="40" width="30" height="130" rx="8" fill="#ccc" stroke="#333"/>
+  <rect x="130" y="135" width="280" height="10" fill="#888"/>
+  <path d="M160 135 q110 -40 220 0" fill="#0d5c63" opacity=".5"/>
+  <path d="M150 135 q120 -55 240 0" fill="none" stroke="#8a3b12" stroke-width="2"/>
+  <line x1="390" y1="135" x2="390" y2="200" stroke="#333"/><text class="t" x="400" y="205">vacuum line</text>
+  <g stroke="#b3261e"><path d="M110 60 l20 20"/><path d="M270 45 v25"/><path d="M430 60 l-20 20"/></g>
+  <text class="t" x="185" y="62">pressure 0.5–0.7 MPa (N₂) + heat 120–180 °C</text>
+  <text class="t" x="180" y="165">tool / mould + bagged lay-up (prepreg)</text>
+  <text class="t" x="505" y="110">door</text>
+  <text class="t" x="70" y="200">heaters + fan</text>
+</svg>
+<figcaption>Autoclave: a heated pressure vessel. The bagged lay-up is cured under vacuum + gas pressure + heat. Photo: <a href="https://en.wikipedia.org/wiki/Autoclave_(industrial)">Wikipedia: Autoclave (industrial)</a>.</figcaption>
+</figure>
+<p><b>Principle</b>: an extension of vacuum bagging. The vacuum-bagged <b>prepreg</b> lay-up is placed in an autoclave, a closed pressure vessel. It is cured under controlled <b>heat</b> (120–180 °C, up to about 400 °C for thermoplastics), <b>pressure</b> (about 0.5–0.7 MPa, with N₂ or air) and <b>vacuum</b>, following a set cure cycle.</p>
+<ol>
+  <li>Lay up prepreg plies on the tool (with release agent).</li>
+  <li>Apply the bagging stack (peel ply, release film, bleeder, breather, bag) and seal it.</li>
+  <li>Load into the autoclave and connect the vacuum.</li>
+  <li><b>Cure cycle</b>: ramp the temperature, apply pressure, dwell (resin flows, then gels), hold at cure temperature, then cool slowly under pressure.</li>
+  <li>Release pressure, de-bag and demould. Inspect by NDT.</li>
+</ol>
+<div class="two">
+<div><h3 class="sub">Advantages</h3><ul><li>Highest quality: very low voids (&lt; 1%), high V<sub>f</sub> (60–65%)</li><li>Uniform pressure and temperature, good for large complex parts</li><li>Excellent, repeatable mechanical properties</li></ul></div>
+<div><h3 class="sub">Disadvantages</h3><ul><li>Very high capital and running cost</li><li>Long cycle times; part size limited by the autoclave</li><li>Expensive prepregs and consumables</li></ul></div>
+</div>
+<p><b>Applications</b>: aerospace primary structures (wings, fuselage, B787, A380 parts), F1 chassis, satellite parts.</p>
+
+<!-- ============================================================ -->
+<h2 id="compression">6. Compression moulding</h2>
+<div class="two">
+<figure><img src="img/u3/compression.png" alt="Compression moulding press"><figcaption>Compression moulding press.</figcaption></figure>
+<figure><img src="img/u3/compression2.png" alt="Compression moulding open/closed"><figcaption>Mould open → mould closed.</figcaption></figure>
+</div>
+<p><b>Principle</b>: a measured <b>charge</b> (SMC, BMC, prepreg or mat + resin) is placed in a heated, matched two-part metal mould. A hydraulic press closes the mould. Heat and pressure make the charge flow, fill the cavity and cure.</p>
+<ul>
+  <li><b>SMC</b> (sheet moulding compound): a sheet of chopped glass + polyester resin + filler.</li>
+  <li><b>BMC</b> (bulk moulding compound): a dough-like mixture of short fibers, resin and filler.</li>
+</ul>
+<h3 class="sub">Four main steps</h3>
+<ol>
+  <li><b>Tooling</b>: a two-part matched metal mould is made, mounted in a hydraulic press and heated (130–160 °C for thermosets).</li>
+  <li><b>Preforming / charging</b>: the composite charge is pre-formed close to the part shape, weighed and placed in the lower mould half.</li>
+  <li><b>Compression and cure</b>: the mould closes. High pressure (about 800–2000 psi, i.e. 5.5–14 MPa) makes the charge flow and fill the cavity. It cures under heat for the set time.</li>
+  <li><b>Ejection and finishing</b>: open the mould, eject the part (ejector pins) and trim the flash.</li>
+</ol>
+<figure><img src="img/u3/ptt_triangle.png" alt="Pressure temperature time triangle"><figcaption>The three controlling parameters: temperature, time, pressure.</figcaption></figure>
+<p><b>Controlling parameters</b>: mould heating and cooling rate, maximum pressure, compression (closing) rate, curing time, charge placement, part thickness, and mould material (must have good thermal properties).</p>
+<div class="two">
+<div><h3 class="sub">Advantages</h3><ul><li>Fast cycle (1–5 min); suits high volume</li><li>Good surface finish on both sides; good dimensional accuracy</li><li>Little material waste; inserts and ribs can be moulded in</li><li>Low residual stress; low labour per part</li></ul></div>
+<div><h3 class="sub">Disadvantages</h3><ul><li>High cost of press and matched dies</li><li>Not economical for small batches or prototypes</li><li>Limited part depth and complexity; flash trimming needed</li><li>Short or random fibers mainly, so moderate strength</li></ul></div>
+</div>
+<p><b>Applications</b>: car hoods, fenders, bumpers, spoilers, battery trays, electrical housings, kitchenware, dinnerware.</p>
+
+<h2 id="injection">7. Injection moulding</h2>
+<figure><img src="img/u3/injection.png" alt="Injection moulding machine"><figcaption>Injection moulding: hopper, heated barrel, rotating screw, nozzle, two-part mould.</figcaption></figure>
+<p><b>Principle</b>: thermoplastic pellets (sometimes thermoset) blended with <b>short chopped fibers</b> are melted in a heated barrel. A rotating screw mixes them and injects the melt at high pressure into a closed, cooled mould cavity.</p>
+<ol>
+  <li>Feed polymer pellets and chopped fiber into the hopper. Natural fibers enter through a separate hopper near the nozzle so they are not degraded by long heating and shear.</li>
+  <li>The screw conveys the mixture through the heated barrel, where it melts and mixes.</li>
+  <li>The screw acts as a ram and injects the melt through the nozzle into the closed mould.</li>
+  <li>Hold pressure, let the part cool (or cure, for thermosets), then open the mould and eject.</li>
+</ol>
+<div class="two">
+<div><h3 class="sub">Advantages</h3><ul><li>Very fast (seconds per part), highly automated</li><li>Complex shapes with high dimensional accuracy</li><li>Excellent finish; little scrap (thermoplastic recyclable)</li><li>Lowest cost per part at high volume</li></ul></div>
+<div><h3 class="sub">Disadvantages</h3><ul><li>Only short fibers (&lt; ~ 3 mm, broken by the screw), so low strength</li><li>Very high mould and machine cost</li><li>Fiber orientation hard to control; weld lines</li><li>Not for large parts or small batches</li></ul></div>
+</div>
+<p><b>Applications</b>: automotive interior parts, housings, gears, electrical connectors, appliance parts.</p>
+
+<h2 id="rtm">8. Resin transfer moulding (RTM)</h2>
+<figure><img src="img/u3/rtm.png" alt="RTM setup"><figcaption>RTM: pump unit, mixing head, injection port, vent, gasket, preform in a two-part mould.</figcaption></figure>
+<p><b>Principle</b>: a dry fiber <b>preform</b> is placed in a closed, matched two-part mould. Catalysed low-viscosity resin is pumped in under pressure (about 0.1–1 MPa) through injection ports. The resin impregnates the fibers while air escapes through vents. It is a near-net-shape, closed-mould process.</p>
+<ol>
+  <li>Apply release agent and place the dry preform (woven or chopped mat) in the lower mould.</li>
+  <li>Close and clamp the mould (with a peripheral gasket for sealing).</li>
+  <li>Resin and catalyst mix in the mixing head and are injected. Air leaves through the vents (vacuum may assist: <b>VARTM</b>).</li>
+  <li>Cure (heated mould speeds this up), then open and remove the part.</li>
+</ol>
+<p><b>Controlling parameters</b>: resin viscosity (most important for impregnation), injection pressure and time, mould temperature.</p>
+<div class="two">
+<div><h3 class="sub">Advantages</h3><ul><li>Good finish on <b>both</b> surfaces</li><li>Controlled fiber orientation; continuous and 3-D preforms possible</li><li>Inserts possible; low emissions (closed mould)</li><li>Can be manual or highly automated; medium volumes</li></ul></div>
+<div><h3 class="sub">Disadvantages</h3><ul><li>Matched tooling is expensive</li><li>Part size limited by the mould</li><li>Dry spots if flow is poor; limited fiber volume (resin must penetrate)</li></ul></div>
+</div>
+<p><b>Applications</b>: car body panels, aircraft parts, bathtubs, large containers, wind-blade components.</p>
+
+<h2 id="pultrusion">9. Pultrusion</h2>
+<figure><img src="img/u3/pultrusion.png" alt="Pultrusion schematic"><figcaption>Pultrusion: fiber creel → tension rollers → resin bath → heated die → puller → cut-off saw.</figcaption></figure>
+<p><b>Principle</b>: "pull + extrusion". Continuous fibers (rovings and mats) are <b>pulled</b> through a resin bath and then through a heated die. The die shapes and cures them into a continuous profile of <b>constant cross-section</b>.</p>
+<ol>
+  <li><b>Creel</b>: rovings and mats are drawn off continuously.</li>
+  <li><b>Resin impregnation</b>: fibers pass through a resin bath (or injection die).</li>
+  <li><b>Preformer</b>: guides the wet fibers into the approximate shape and removes excess resin.</li>
+  <li><b>Heated die</b> (100–200 °C): final shaping and curing.</li>
+  <li><b>Puller</b>: caterpillar or reciprocating clamps pull the cured profile at a constant speed (0.5–3 m/min).</li>
+  <li><b>Cut-off saw</b>: cuts the profile to length.</li>
+</ol>
+<figure><img src="img/u3/pultrusion3d.jpeg" alt="Pultrusion line"><figcaption>Industrial pultrusion line.</figcaption></figure>
+<div class="two">
+<div><h3 class="sub">Advantages</h3><ul><li>Continuous, highly automated, low labour</li><li>High fiber content (up to about 70%), mostly longitudinal, so very high axial strength</li><li>Little scrap; consistent quality; any length</li></ul></div>
+<div><h3 class="sub">Disadvantages</h3><ul><li>Only constant cross-sections; no tapers or complex shapes</li><li>Fiber orientation mainly 0° (low transverse strength)</li><li>High initial die and machine cost</li><li>Voids if die entry is too large</li></ul></div>
+</div>
+<p><b>Applications</b>: I-beams, channels, rods, ladder rails, gratings, window frames, cable trays, rebars, antenna masts.</p>
+
+<h2 id="filament">10. Filament winding</h2>
+<p class="src">The syllabus says "filament welding"; this is a typo for filament winding.</p>
+<figure><img src="img/u3/filament.png" alt="Filament winding setup"><figcaption>Filament winding: fiber spool, resin bath, carriage on guide rail, rotating mandrel.</figcaption></figure>
+<p><b>Principle</b>: continuous fiber rovings are drawn from a creel through a resin bath. They are wound <b>under tension</b> onto a <b>rotating mandrel</b> in a precise pattern, while a <b>carriage</b> traverses along the mandrel. After the required thickness is built, the part is cured and the mandrel is removed, leaving a hollow part.</p>
+<ol>
+  <li>Fibers come off the <b>creel</b> and are tensioned.</li>
+  <li>They are impregnated in the <b>resin bath</b>, with excess removed by nip rollers or a doctor blade (wet winding; prepreg tow gives dry winding).</li>
+  <li>The <b>pay-out eye on the carriage</b> traverses back and forth while the mandrel rotates. The ratio of carriage speed to rotation speed sets the <b>winding angle</b>.</li>
+  <li>Cure at room temperature or in an oven (mandrel rotating), then extract the mandrel.</li>
+</ol>
+<p><b>Winding patterns</b>: <b>hoop</b> (about 90°, circumferential strength), <b>helical</b> (±θ, combined axial and hoop strength), <b>polar</b> (near 0°, end domes and axial strength).</p>
+<figure><img src="img/u3/filament2.jpeg" alt="Filament winding line drawing"><figcaption>Fibre spools, resin impregnation, pay-out eye, traverse carriage, mandrel.</figcaption></figure>
+<div class="two">
+<div><h3 class="sub">Advantages</h3><ul><li>Continuous fibers oriented in the load direction</li><li>High V<sub>f</sub> (60–70%); highly reproducible and automated</li><li>Fiber and resin in cheapest form; low labour</li><li>Very large parts possible (no autoclave needed)</li></ul></div>
+<div><h3 class="sub">Disadvantages</h3><ul><li>Limited to convex shapes of revolution; no reverse curvature</li><li>The mandrel must be removable (complex or costly mandrels)</li><li>Poor outer surface finish</li><li>Hard to wind at small angles (&lt; 10°) along the axis</li></ul></div>
+</div>
+<p><b>Applications</b>: pressure vessels (CNG and hydrogen cylinders), pipes, storage tanks, rocket motor casings, drive shafts, railway tank cars.</p>
+
+<h2 id="extrusion">10A. Extrusion</h2>
+<p class="src">Added from the "Extrusion process notes" PDF. Asked in the 2025-26 end-term paper (Q12, 15 marks).</p>
+<figure><img src="img/u3/extrusion.png" alt="Extrusion set-up"><figcaption>Extrusion set-up: hopper, rotating screw, heated barrel, die, cooling roll.</figcaption></figure>
+<p><b>Principle</b>: a continuous, high-volume process. Thermoplastic pellets (optionally mixed with short fibers or fillers) are melted in a heated barrel. A rotating screw pushes the melt through a <b>die</b>, producing a long product of <b>constant cross-section</b>.</p>
+<ol>
+  <li>Pellets or granules are gravity-fed from a top-mounted <b>hopper</b> into the barrel. Additives such as colourants, UV inhibitors and chopped fibers can be mixed in the hopper.</li>
+  <li><b>Heaters</b> around the barrel, together with shear from the screw, melt the plastic.</li>
+  <li>The rotating <b>screw</b> conveys, compresses and mixes the melt. <b>Back pressure</b> gives uniform melting and proper mixing.</li>
+  <li>The melt passes through a <b>breaker plate</b> (with screen pack, which filters it and steadies the flow), then through the <b>die</b>, which gives the shape.</li>
+  <li>The extrudate is cooled while being pulled through <b>cooling rolls</b> or a water bath. Plastics are good insulators and are hard to cool quickly.</li>
+  <li>It is cut to length or wound.</li>
+</ol>
+<p><b>Process parameters</b>: melting temperature, screw speed (rpm, chosen to suit the melt viscosity), extrusion pressure (depends on screw rpm), die type, cooling medium (air or water).</p>
+<p><b>Defects</b>: uneven melt flow causes <b>unwanted residual stresses</b>, which cause <b>warping</b> after solidification.</p>
+<div class="two">
+<div><h3 class="sub">Advantages</h3><ul><li>Continuous, high volume, low cost per metre</li><li>Many cross-sections (pipes, rods, sheets, profiles)</li><li>Additives and short fibers mix in easily</li></ul></div>
+<div><h3 class="sub">Limitations</h3><ul><li>Constant cross-section only</li><li>Short fibers only; they break and align along the flow, so properties are anisotropic</li><li>Warping and residual stress if cooling is uneven</li><li>Costly dies</li></ul></div>
+</div>
+<p><b>Products</b>: pipes, tubes, window and door profiles, rods, sheets, wood-plastic composite decking, cable insulation.</p>
+<p><b>Extrusion vs pultrusion</b>: extrusion <i>pushes</i> a thermoplastic melt with short fibers. Pultrusion <i>pulls</i> continuous fibers through a resin bath and a heated die, which gives much higher axial strength.</p>
+
+<h2 id="others">11. Other processes &amp; comparison</h2>
+<ul>
+  <li><b>Prepreg</b>: fibers pre-impregnated with partially cured (B-stage) resin. Stored frozen, then laid up and cured in an autoclave or oven.</li>
+  <li><b>Automated tape lay-up / fiber placement</b>: a robot head lays prepreg tape onto a tool (aircraft skins).</li>
+  <li><b>Transfer moulding</b>: the charge is heated in a pot and forced through a sprue into a closed mould (between compression and injection moulding).</li>
+</ul>
+<table>
+<tr><th>Process</th><th>Mould</th><th>Fiber form</th><th>Volume</th><th>Typical part</th></tr>
+<tr><td>Hand lay-up</td><td>Open</td><td>Mat, fabric</td><td>Low</td><td>Boat hull</td></tr>
+<tr><td>Spray-up</td><td>Open</td><td>Chopped roving</td><td>Low–medium</td><td>Bathtub</td></tr>
+<tr><td>Vacuum bag / autoclave</td><td>Open + bag</td><td>Fabric, prepreg</td><td>Low</td><td>Aircraft panel</td></tr>
+<tr><td>Compression</td><td>Closed</td><td>SMC, BMC</td><td>High</td><td>Car hood</td></tr>
+<tr><td>Injection</td><td>Closed</td><td>Short fiber</td><td>Very high</td><td>Housing</td></tr>
+<tr><td>RTM</td><td>Closed</td><td>Preform</td><td>Medium</td><td>Car panel</td></tr>
+<tr><td>Pultrusion</td><td>Die</td><td>Continuous roving</td><td>Continuous</td><td>I-beam</td></tr>
+<tr><td>Filament winding</td><td>Mandrel</td><td>Continuous roving</td><td>Medium–high</td><td>Pressure vessel</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="terms">12. Composite mechanics — terminology</h2>
+<figure><img src="img/u3/mech_s07_0.png" alt="Lamina axis system"><figcaption>Unidirectional lamina axes: 1 (L) along the fibers, 2 (T) in-plane transverse, 3 (T′) through thickness.</figcaption></figure>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td><b>Lamina / ply</b></td><td>A single thin layer of fibers in a matrix.</td></tr>
+<tr><td><b>Laminate</b></td><td>A stack of laminae bonded together, with chosen orientations (stacking sequence).</td></tr>
+<tr><td><b>Unidirectional (UD) composite</b></td><td>All fibers continuous and parallel in one direction.</td></tr>
+<tr><td><b>Longitudinal direction (1, L)</b></td><td>Parallel to the fibers: fiber-dominated, strongest.</td></tr>
+<tr><td><b>Transverse direction (2, 3; T, T′)</b></td><td>Perpendicular to the fibers: matrix-dominated, weakest.</td></tr>
+<tr><td><b>Micromechanics</b></td><td>Predicts lamina properties from fiber and matrix properties (rule of mixtures).</td></tr>
+<tr><td><b>Macromechanics</b></td><td>Treats the lamina as a homogeneous anisotropic material; analyses laminates.</td></tr>
+<tr><td><b>Transversely isotropic</b></td><td>A UD lamina behaves the same in directions 2 and 3.</td></tr>
+<tr><td><b>Volume fraction V<sub>f</sub></b></td><td>Fiber volume / composite volume.</td></tr>
+<tr><td><b>Critical fiber length l<sub>c</sub></b></td><td>Minimum fiber length for the fiber to reach its fracture stress.</td></tr>
+<tr><td><b>Rule of mixtures (ROM)</b></td><td>A composite property equals the volume-weighted average of the constituent properties.</td></tr>
+</table>
+<p>Subscripts: f = fiber, m = matrix, c = composite. Lower-case v, w are volume and weight; capitals V, W are volume and weight <i>fractions</i>.</p>
+
+<h2 id="fractions">13. Volume &amp; weight fractions, density</h2>
+<span class="eq">v<sub>c</sub> = v<sub>f</sub> + v<sub>m</sub> &nbsp;&nbsp;→&nbsp;&nbsp; V<sub>f</sub> = v<sub>f</sub>/v<sub>c</sub>, &nbsp;V<sub>m</sub> = v<sub>m</sub>/v<sub>c</sub>, &nbsp;V<sub>f</sub> + V<sub>m</sub> = 1</span>
+<span class="eq">w<sub>c</sub> = w<sub>f</sub> + w<sub>m</sub> &nbsp;&nbsp;→&nbsp;&nbsp; W<sub>f</sub> = w<sub>f</sub>/w<sub>c</sub>, &nbsp;W<sub>m</sub> = w<sub>m</sub>/w<sub>c</sub>, &nbsp;W<sub>f</sub> + W<sub>m</sub> = 1</span>
+<h3 class="sub">Derivation: density in terms of volume fractions</h3>
+<p>Mass is conserved: w<sub>c</sub> = w<sub>f</sub> + w<sub>m</sub>. With w = ρv:</p>
+<span class="eq">ρ<sub>c</sub>v<sub>c</sub> = ρ<sub>f</sub>v<sub>f</sub> + ρ<sub>m</sub>v<sub>m</sub></span>
+<p>Divide by v<sub>c</sub>:</p>
+<span class="eq">ρ<sub>c</sub> = ρ<sub>f</sub>V<sub>f</sub> + ρ<sub>m</sub>V<sub>m</sub></span>
+<h3 class="sub">Density in terms of weight fractions</h3>
+<p>Volumes add: v<sub>c</sub> = v<sub>f</sub> + v<sub>m</sub>, so w<sub>c</sub>/ρ<sub>c</sub> = w<sub>f</sub>/ρ<sub>f</sub> + w<sub>m</sub>/ρ<sub>m</sub>. Divide by w<sub>c</sub>:</p>
+<span class="eq">1/ρ<sub>c</sub> = W<sub>f</sub>/ρ<sub>f</sub> + W<sub>m</sub>/ρ<sub>m</sub></span>
+<h3 class="sub">Conversion and voids</h3>
+<span class="eq">W<sub>f</sub> = (ρ<sub>f</sub>/ρ<sub>c</sub>)·V<sub>f</sub> &nbsp;&nbsp;&nbsp; W<sub>m</sub> = (ρ<sub>m</sub>/ρ<sub>c</sub>)·V<sub>m</sub></span>
+<span class="eq">Void fraction V<sub>v</sub> = (ρ<sub>c,theoretical</sub> − ρ<sub>c,experimental</sub>) / ρ<sub>c,theoretical</sub></span>
+<p>Voids lower strength (especially interlaminar shear) and fatigue life. Good laminates have below 1% voids; hand lay-up can exceed 5%.</p>
+
+<!-- ============================================================ -->
+<h2 id="long">14. UD composite — longitudinal modulus (iso-strain)</h2>
+<figure><img src="img/u3/mech_s13_1.png" alt="Longitudinal model"><figcaption>Model for longitudinal loading: fibers and matrix in parallel.</figcaption></figure>
+<p><b>Assumptions</b>: perfect fiber–matrix bond (no slip); fibers continuous, parallel and uniform; both constituents linear-elastic; load parallel to the fibers.</p>
+<ol>
+  <li>No slip, so all strains are equal (<b>iso-strain</b>): <span class="eq">ε<sub>c</sub> = ε<sub>f</sub> = ε<sub>m</sub></span></li>
+  <li>The load is shared: <span class="eq">P<sub>c</sub> = P<sub>f</sub> + P<sub>m</sub> &nbsp;⇒&nbsp; σ<sub>c</sub>A<sub>c</sub> = σ<sub>f</sub>A<sub>f</sub> + σ<sub>m</sub>A<sub>m</sub></span></li>
+  <li>Divide by A<sub>c</sub>. For parallel fibers the area fraction equals the volume fraction (A<sub>f</sub>/A<sub>c</sub> = V<sub>f</sub>): <span class="eq">σ<sub>c</sub> = σ<sub>f</sub>V<sub>f</sub> + σ<sub>m</sub>V<sub>m</sub> &nbsp;(rule of mixtures for stress)</span></li>
+  <li>Differentiate with respect to strain (or substitute σ = Eε and cancel the common ε): <span class="eq">E<sub>c</sub> = E<sub>L</sub> = E<sub>f</sub>V<sub>f</sub> + E<sub>m</sub>V<sub>m</sub></span></li>
+</ol>
+<p>This is the <b>rule of mixtures</b> (Voigt model, upper bound). E<sub>L</sub> is fiber-dominated.</p>
+<h3 class="sub">Load shared by the fibers</h3>
+<span class="eq">P<sub>f</sub>/P<sub>c</sub> = E<sub>f</sub>V<sub>f</sub> / (E<sub>f</sub>V<sub>f</sub> + E<sub>m</sub>V<sub>m</sub>) = (E<sub>f</sub>/E<sub>m</sub>) / [(E<sub>f</sub>/E<sub>m</sub>) + V<sub>m</sub>/V<sub>f</sub>]</span>
+<p>When E<sub>f</sub> ≫ E<sub>m</sub>, the fibers carry almost all the load even at low V<sub>f</sub>. For carbon/epoxy (E<sub>f</sub>/E<sub>m</sub> = 100) at V<sub>f</sub> = 0.5, P<sub>f</sub>/P<sub>c</sub> = 0.99.</p>
+<table>
+<tr><th rowspan="2">System (E<sub>f</sub>/E<sub>m</sub>)</th><th colspan="2">E<sub>c</sub>/E<sub>m</sub></th><th colspan="2">P<sub>f</sub>/P<sub>c</sub></th></tr>
+<tr><th>V<sub>f</sub>=10%</th><th>V<sub>f</sub>=50%</th><th>V<sub>f</sub>=10%</th><th>V<sub>f</sub>=50%</th></tr>
+<tr><td>Glass–epoxy (20)</td><td>2.9</td><td>10.5</td><td>0.69</td><td>0.952</td></tr>
+<tr><td>Carbon–epoxy (100)</td><td>10.9</td><td>50.5</td><td>0.917</td><td>0.99</td></tr>
+</table>
+<p class="src">Example 3-1/3-2 from slides: E<sub>c</sub>/E<sub>m</sub> = (E<sub>f</sub>/E<sub>m</sub> − 1)V<sub>f</sub> + 1.</p>
+
+<h2 id="trans">15. UD composite — transverse modulus (iso-stress)</h2>
+<figure><img src="img/u3/mech_s21_0.png" alt="Transverse model"><figcaption>Model for transverse loading: fiber and matrix layers in series.</figcaption></figure>
+<p><b>Assumptions</b>: fiber and matrix are modelled as layers stacked in series normal to the load. Each layer carries the same load over the same area, so the stress is equal. Layer thicknesses are proportional to the volume fractions.</p>
+<ol>
+  <li>Equal stress (<b>iso-stress</b>): <span class="eq">σ<sub>c</sub> = σ<sub>f</sub> = σ<sub>m</sub></span></li>
+  <li>Elongations add: <span class="eq">δ<sub>c</sub> = δ<sub>f</sub> + δ<sub>m</sub> &nbsp;⇒&nbsp; ε<sub>c</sub>t<sub>c</sub> = ε<sub>f</sub>t<sub>f</sub> + ε<sub>m</sub>t<sub>m</sub></span></li>
+  <li>Divide by t<sub>c</sub>, using t<sub>f</sub>/t<sub>c</sub> = V<sub>f</sub> and t<sub>m</sub>/t<sub>c</sub> = V<sub>m</sub>: <span class="eq">ε<sub>c</sub> = ε<sub>f</sub>V<sub>f</sub> + ε<sub>m</sub>V<sub>m</sub></span></li>
+  <li>Substitute ε = σ/E: <span class="eq">σ<sub>c</sub>/E<sub>c</sub> = (σ<sub>f</sub>/E<sub>f</sub>)V<sub>f</sub> + (σ<sub>m</sub>/E<sub>m</sub>)V<sub>m</sub></span></li>
+  <li>Cancel the equal stresses: <span class="eq">1/E<sub>T</sub> = V<sub>f</sub>/E<sub>f</sub> + V<sub>m</sub>/E<sub>m</sub> &nbsp;&nbsp;⇔&nbsp;&nbsp; E<sub>T</sub> = E<sub>f</sub>E<sub>m</sub> / (E<sub>f</sub>V<sub>m</sub> + E<sub>m</sub>V<sub>f</sub>)</span></li>
+</ol>
+<p>This is the <b>inverse rule of mixtures</b> (Reuss model, lower bound). E<sub>T</sub> is matrix-dominated, only slightly above E<sub>m</sub>.</p>
+<p><b>Transverse strain</b> under a known transverse load: ε<sub>T</sub> = σ<sub>c</sub>/E<sub>T</sub>, i.e. ε<sub>c</sub> = σ<sub>c</sub>(V<sub>f</sub>/E<sub>f</sub> + V<sub>m</sub>/E<sub>m</sub>).</p>
+<div class="tip">Longitudinal = parallel = iso-strain = upper bound. Transverse = series = iso-stress = lower bound. The real E<sub>T</sub> is somewhat higher than this estimate; the Halpin–Tsai equation gives a better value.</div>
+
+<h2 id="strength">16. UD strength &amp; stress–strain behaviour</h2>
+<div class="two">
+<figure><img src="img/u3/mech_s20_0.png" alt="Stress strain curves"><figcaption>σ–ε curves of fiber, matrix and composite (V<sub>f</sub> = 25%, 50%). x = fracture.</figcaption></figure>
+<figure><img src="img/u3/mech_s20_1.png" alt="Iso-strain sketch"><figcaption>At a common strain: σ<sub>f</sub> &gt; σ<sub>c</sub> &gt; σ<sub>m</sub>.</figcaption></figure>
+</div>
+<ul>
+  <li>The composite curve lies <b>between</b> the fiber and matrix curves. It is closer to the fiber curve at high V<sub>f</sub>.</li>
+  <li>For a brittle fiber in a ductile matrix, there are four stages:
+    <ol>
+      <li>Both fiber and matrix are elastic.</li>
+      <li>The fiber is elastic and the matrix deforms plastically.</li>
+      <li>Both deform plastically (ductile fibers only).</li>
+      <li>The fibers fracture, followed by composite failure.</li>
+    </ol></li>
+  <li>The composite usually fails when the fibers reach their failure strain ε<sub>fu</sub> (since ε<sub>fu</sub> &lt; ε<sub>mu</sub>).</li>
+</ul>
+<h3 class="sub">Longitudinal tensile strength</h3>
+<span class="eq">σ<sub>cu</sub> = σ<sub>fu</sub>V<sub>f</sub> + σ′<sub>m</sub>(1 − V<sub>f</sub>)</span>
+<p>Here σ′<sub>m</sub> is the matrix stress at the fiber failure strain.</p>
+<ul>
+  <li><b>V<sub>min</sub></b>: below this V<sub>f</sub>, the matrix alone holds the load after the fibers break.
+    <span class="eq">V<sub>min</sub> = (σ<sub>mu</sub> − σ′<sub>m</sub>) / (σ<sub>fu</sub> + σ<sub>mu</sub> − σ′<sub>m</sub>)</span></li>
+  <li><b>V<sub>crit</sub></b>: the V<sub>f</sub> needed for the composite to be <i>stronger than the matrix</i>.
+    <span class="eq">V<sub>crit</sub> = (σ<sub>mu</sub> − σ′<sub>m</sub>) / (σ<sub>fu</sub> − σ′<sub>m</sub>)</span></li>
+</ul>
+<p>Transverse strength is low, limited by matrix and interface strength (with stress concentration around the fibers).</p>
+
+<!-- ============================================================ -->
+<h2 id="short">17. Behaviour of short fiber composites</h2>
+<p><b>Short (discontinuous) fiber composite</b>: fibers shorter than, or comparable to, the critical length, randomly or partly aligned. <b>Long fiber composite</b>: fibers much longer than l<sub>c</sub> (often continuous), aligned.</p>
+<h3 class="sub">Load transfer (shear lag)</h3>
+<p>The load reaches a short fiber only through <b>shear stress τ at the interface</b>. At the fiber ends the fiber stress is zero. It rises along the fiber as shear builds it up, and reaches a maximum σ<sub>f,max</sub> = E<sub>f</sub>ε in the middle if the fiber is long enough. Interfacial shear is highest at the fiber ends.</p>
+<figure>
+<svg viewBox="0 0 620 230" role="img" aria-label="Fiber stress distribution vs length">
+  <style>.t{font:12px system-ui,sans-serif;fill:#222}</style>
+  <g stroke="#333"><line x1="30" y1="190" x2="600" y2="190"/><line x1="30" y1="190" x2="30" y2="20"/></g>
+  <text class="t" x="35" y="18">σ<tspan font-size="9">f</tspan> along fiber</text>
+  <line x1="30" y1="60" x2="600" y2="60" stroke="#999" stroke-dasharray="5 4"/><text class="t" x="480" y="54">σ<tspan font-size="9">fu</tspan> (fiber strength)</text>
+  <path d="M40 190 L80 140 L120 190" fill="none" stroke="#0d5c63" stroke-width="2.5"/>
+  <text class="t" x="50" y="208">l &lt; l<tspan font-size="9">c</tspan></text>
+  <path d="M170 190 L245 60 L320 190" fill="none" stroke="#8a3b12" stroke-width="2.5"/>
+  <text class="t" x="225" y="208">l = l<tspan font-size="9">c</tspan></text>
+  <path d="M370 190 L445 60 L520 60 L595 190" fill="none" stroke="#b3261e" stroke-width="2.5"/>
+  <text class="t" x="450" y="208">l &gt; l<tspan font-size="9">c</tspan></text>
+  <text class="t" x="400" y="110">l<tspan font-size="9">c</tspan>/2</text><text class="t" x="545" y="110">l<tspan font-size="9">c</tspan>/2</text>
+</svg>
+<figcaption>Fiber stress profile. Only when l ≥ l<sub>c</sub> does the fiber reach its full strength; ends of length l<sub>c</sub>/2 are always under-stressed. Ref: Callister, Fig. 16.7.</figcaption>
+</figure>
+<h3 class="sub">Critical fiber length</h3>
+<p>A force balance on a fiber of diameter d: the tensile force σ<sub>fu</sub>(πd²/4) equals the shear force τ(πd)(l<sub>c</sub>/2). Therefore:</p>
+<span class="eq">l<sub>c</sub> = σ<sub>fu</sub>·d / (2τ) &nbsp;&nbsp; (critical aspect ratio l<sub>c</sub>/d = σ<sub>fu</sub>/2τ)</span>
+<p>τ is the interfacial shear strength (or matrix shear yield strength). A stronger interface gives a shorter l<sub>c</sub>, which is why fiber surface treatment matters.</p>
+<ul>
+  <li><b>l &lt; l<sub>c</sub></b>: the fiber never breaks; it <b>pulls out</b>. Behaves almost like a particulate composite.</li>
+  <li><b>l = l<sub>c</sub></b>: the fiber just reaches σ<sub>fu</sub> at its centre.</li>
+  <li><b>l ≫ l<sub>c</sub></b> (about 15 l<sub>c</sub>): behaves almost as a continuous fiber.</li>
+</ul>
+<h3 class="sub">Strength of aligned short fiber composites</h3>
+<span class="eq">l &gt; l<sub>c</sub>: &nbsp; σ<sub>cd</sub> = σ<sub>fu</sub>V<sub>f</sub>(1 − l<sub>c</sub>/2l) + σ′<sub>m</sub>(1 − V<sub>f</sub>)</span>
+<span class="eq">l &lt; l<sub>c</sub>: &nbsp; σ<sub>cd</sub> = (l·τ/d)V<sub>f</sub> + σ′<sub>m</sub>(1 − V<sub>f</sub>)</span>
+<p>Random short fibers give near-isotropic properties. Fiber efficiency is only about 1/5 to 3/8 of aligned fibers.</p>
+<h3 class="sub">Short vs long fiber composites</h3>
+<table>
+<tr><th>Property</th><th>Short fiber</th><th>Long / continuous fiber</th></tr>
+<tr><td>Fiber length</td><td>&lt; l<sub>c</sub> to a few mm</td><td>≫ l<sub>c</sub> (continuous)</td></tr>
+<tr><td>Orientation</td><td>Random or partly aligned</td><td>Aligned (UD or laminate)</td></tr>
+<tr><td>Load-transfer efficiency</td><td>Limited (ends under-stressed)</td><td>Excellent</td></tr>
+<tr><td>Strength and stiffness</td><td>Moderate</td><td>High</td></tr>
+<tr><td>Directionality</td><td>Nearly isotropic</td><td>Highly anisotropic</td></tr>
+<tr><td>Impact, fatigue, creep</td><td>Good impact, lower fatigue and creep resistance</td><td>Superior fatigue and creep resistance</td></tr>
+<tr><td>Processing</td><td>Easy, fast, cheap (injection, compression, spray-up)</td><td>Slower, costly (filament winding, pultrusion, autoclave)</td></tr>
+<tr><td>Examples</td><td>Chopped glass/PP, short carbon/nylon</td><td>Continuous carbon/epoxy, Kevlar/epoxy</td></tr>
+<tr><td>Uses</td><td>Bumpers, dashboards, housings</td><td>Aircraft structures, wind blades, bicycle frames</td></tr>
+</table>
+<div class="tip">"Effect of short and long fibers on the strength of composites" (Assignment 1): explain l<sub>c</sub>, the stress-profile figure, and the comparison table.</div>
+
+<!-- ============================================================ -->
+<h2 id="numericals">18. Solved numericals</h2>
+<h3 class="sub">Q1. Density and weight fractions (slides)</h3>
+<p>UD glass/epoxy, V<sub>f</sub> = 0.20, ρ<sub>f</sub> = 2.58, ρ<sub>m</sub> = 1.15 g/cm³.</p>
+<ul>
+  <li>ρ<sub>c</sub> = 2.58(0.2) + 1.15(0.8) = 0.516 + 0.920 = <b>1.436 g/cm³</b></li>
+  <li>W<sub>f</sub> = (2.58/1.436)(0.2) = <b>0.359</b> (35.9%)</li>
+  <li>W<sub>m</sub> = <b>0.641</b></li>
+</ul>
+<h3 class="sub">Q2. Longitudinal modulus and load share (slides)</h3>
+<p>Carbon/epoxy, V<sub>f</sub> = 0.2, E<sub>f</sub> = 240 GPa, E<sub>m</sub> = 4 GPa.</p>
+<ul>
+  <li>E<sub>L</sub> = 240(0.2) + 4(0.8) = 48 + 3.2 = <b>51.2 GPa</b></li>
+  <li>F<sub>f</sub>/F<sub>c</sub> = 48/51.2 = <b>0.9375</b></li>
+</ul>
+<h3 class="sub">Q3. Transverse modulus, same material (slides)</h3>
+<ul>
+  <li>1/E<sub>T</sub> = 0.2/240 + 0.8/4 = 0.000833 + 0.2 = 0.200833</li>
+  <li>E<sub>T</sub> = <b>4.98 GPa</b>, about 10× lower than E<sub>L</sub> (matrix-dominated).</li>
+</ul>
+<h3 class="sub">Q4. Stresses under axial load (slides)</h3>
+<p>A<sub>c</sub> = 1500 mm², P = 75 kN, V<sub>f</sub> = 0.2, E<sub>f</sub> = 210 GPa, E<sub>m</sub> = 3.5 GPa.</p>
+<ul>
+  <li>E<sub>L</sub> = 42 + 2.8 = 44.8 GPa</li>
+  <li>σ<sub>c</sub> = 75000/1500 = 50 MPa</li>
+  <li>ε = 50/44 800 = <b>1.116 × 10⁻³</b></li>
+  <li>σ<sub>f</sub> = 210 000 × ε = <b>234.4 MPa</b></li>
+  <li>σ<sub>m</sub> = 3500 × ε = <b>3.91 MPa</b></li>
+  <li>Check: 0.2(234.4) + 0.8(3.91) = 50 MPa ✓</li>
+</ul>
+<h3 class="sub">Q5. Void content (slides)</h3>
+<p>Aramid laminate, W<sub>f</sub> = 0.2, ρ<sub>f</sub> = 1.45, ρ<sub>m</sub> = 1.20 g/cm³, measured ρ = 1.22 g/cm³.</p>
+<ul>
+  <li>1/ρ<sub>th</sub> = 0.2/1.45 + 0.8/1.2 = 0.8046, so ρ<sub>th</sub> = 1.2429 g/cm³</li>
+  <li>V<sub>v</sub> = (1.2429 − 1.22)/1.2429 = <b>1.84%</b></li>
+</ul>
+<h3 class="sub">Q6. Panel mass (slides)</h3>
+<p>Panel 100 × 40 × 0.5 cm, V<sub>f</sub> = 0.2, ρ<sub>f</sub> = 2.55, ρ<sub>m</sub> = 1.20 g/cm³.</p>
+<ul>
+  <li>ρ<sub>c</sub> = 0.51 + 0.96 = 1.47 g/cm³</li>
+  <li>Volume = 2000 cm³, so mass = <b>2.94 kg</b></li>
+  <li>Fiber mass = 0.2 × 2000 × 2.55 = <b>1.02 kg</b></li>
+</ul>
+<h3 class="sub">Q7. (PYQ 2023) Strain in a UD composite</h3>
+<p>A = 50 cm², P = 50 kN, E<sub>c</sub> = 300 GPa.</p>
+<ul>
+  <li>σ = 50 000 / (50 × 10⁻⁴ m²) = 10 MPa</li>
+  <li>ε = 10 × 10⁶ / 300 × 10⁹ = <b>3.33 × 10⁻⁵</b></li>
+</ul>
+<h3 class="sub">Q8. (PYQ 2023) Ratio E<sub>L</sub>/E<sub>f</sub></h3>
+<p>Carbon/epoxy, V<sub>f</sub> = 0.30, E<sub>f</sub> = 400 GPa, E<sub>m</sub> = 10 GPa.</p>
+<ul>
+  <li>E<sub>L</sub> = 400(0.3) + 10(0.7) = 120 + 7 = 127 GPa</li>
+  <li>E<sub>L</sub>/E<sub>f</sub> = 127/400 = <b>0.3175</b></li>
+</ul>
+<h3 class="sub">Q9. (PYQ 2023) Weight fractions</h3>
+<p>ρ<sub>f</sub> = 1.5, ρ<sub>m</sub> = 0.80 g/cm³, V<sub>f</sub> = 0.40.</p>
+<ul>
+  <li>ρ<sub>c</sub> = 1.5(0.4) + 0.8(0.6) = 0.60 + 0.48 = 1.08 g/cm³</li>
+  <li>W<sub>f</sub> = 0.60/1.08 = <b>0.556</b></li>
+  <li>W<sub>m</sub> = 0.48/1.08 = <b>0.444</b></li>
+</ul>
+<h3 class="sub">Q10. (Slide question) E<sub>c</sub> with V<sub>m</sub> = 75%</h3>
+<p>E<sub>f</sub> = 400 GPa, E<sub>m</sub> = 3.2 GPa, so V<sub>f</sub> = 0.25.</p>
+<ul>
+  <li>E<sub>c</sub> = 400(0.25) + 3.2(0.75) = <b>102.4 GPa</b></li>
+</ul>
+<p class="src">The slide's answer of 300.8 GPa wrongly used V<sub>f</sub> = 0.75. It is correct only if the question meant V<sub>f</sub> = 75%.</p>
+
+<footer>
+  Have a doubt? Ask your teacher-agent (Claude) any follow-up question.<br>
+  Primary source: B.D. Agarwal &amp; L.J. Broutman, <i>Analysis and Performance of Fiber Composites</i>, Ch. 3 (UD and short fiber mechanics); manufacturing: Mallick, <i>Fiber-Reinforced Composites</i>, Ch. 5. · ← <a href="unit-2-behaviour-treatment-matrix-composites.html">Unit 2</a> · <a href="unit-4-laminates-tooling-prepreg.html">Unit 4</a> →
+</footer>
+</main>
+</body>
+</html>

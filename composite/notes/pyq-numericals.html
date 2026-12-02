@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PYQ Numericals Sheet</title>
+<link rel="stylesheet" href="../assets/notes.css">
+<style>.q{background:var(--card);border-radius:8px;padding:.8em 1em;margin:1.2em 0}.q h3{margin-top:0}.tag{font:600 12px system-ui,sans-serif;color:var(--muted)}.ans{font-weight:700;color:var(--key)}</style>
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Composite Materials · Previous-year numericals</div>
+  <h1>Numericals &amp; Derivations Sheet</h1>
+  <p class="src">Every numerical and derivation asked in the 5 mid-term papers, solved, plus slide practice problems. Paper codes: A = ME342 2022-23, B = MEF381 2022-23 (Sem V), C = MEF381 OE 2023-24, D = MEF381 2023-24 (Sem VI), E = MEN367/MEF381 2025-26 (latest). See also: <a href="pyq-important-topics.html">Important topics</a> · <a href="pyq-theory.html">Theory Q&amp;A</a> · <a href="unit-3-manufacturing-mechanics.html#fractions">Unit 3 notes</a></p>
+</header>
+
+<h2>Formula card</h2>
+<table>
+<tr><th>Quantity</th><th>Formula</th></tr>
+<tr><td>Fractions</td><td>V<sub>f</sub> + V<sub>m</sub> = 1, &nbsp; W<sub>f</sub> + W<sub>m</sub> = 1</td></tr>
+<tr><td>Density (volume fractions)</td><td>ρ<sub>c</sub> = ρ<sub>f</sub>V<sub>f</sub> + ρ<sub>m</sub>V<sub>m</sub></td></tr>
+<tr><td>Density (weight fractions)</td><td>1/ρ<sub>c</sub> = W<sub>f</sub>/ρ<sub>f</sub> + W<sub>m</sub>/ρ<sub>m</sub></td></tr>
+<tr><td>Weight ↔ volume fraction</td><td>W<sub>f</sub> = (ρ<sub>f</sub>/ρ<sub>c</sub>)V<sub>f</sub>, &nbsp; W<sub>m</sub> = (ρ<sub>m</sub>/ρ<sub>c</sub>)V<sub>m</sub></td></tr>
+<tr><td>Longitudinal modulus (iso-strain)</td><td>E<sub>L</sub> = E<sub>f</sub>V<sub>f</sub> + E<sub>m</sub>V<sub>m</sub></td></tr>
+<tr><td>Transverse modulus (iso-stress)</td><td>1/E<sub>T</sub> = V<sub>f</sub>/E<sub>f</sub> + V<sub>m</sub>/E<sub>m</sub></td></tr>
+<tr><td>Load shared by fibers</td><td>P<sub>f</sub>/P<sub>c</sub> = E<sub>f</sub>V<sub>f</sub> / E<sub>L</sub></td></tr>
+<tr><td>Stress, strain</td><td>σ = P/A, &nbsp; ε = σ/E; &nbsp; σ<sub>f</sub> = E<sub>f</sub>ε, σ<sub>m</sub> = E<sub>m</sub>ε (longitudinal)</td></tr>
+<tr><td>Void fraction</td><td>V<sub>v</sub> = (ρ<sub>theoretical</sub> − ρ<sub>experimental</sub>)/ρ<sub>theoretical</sub></td></tr>
+<tr><td>Critical fiber length</td><td>l<sub>c</sub> = σ<sub>fu</sub>d / 2τ</td></tr>
+</table>
+<div class="tip">Units: 1 GPa = 10³ MPa = 10⁹ Pa. 1 cm² = 10⁻⁴ m². 1 MPa = 1 N/mm². Always write the formula, substitute, then box the answer with units.</div>
+
+<!-- ===================================== -->
+<h2>Part 1 — Numericals asked in papers</h2>
+
+<div class="q">
+<h3>N1. Strain in a unidirectional composite</h3>
+<p class="tag">Paper C · Q3(c) · 5 marks</p>
+<p>A unidirectional composite with a 50 cm² cross-section is loaded with 50 kN. Find the strain if E<sub>c</sub> = 300 GPa.</p>
+<p><b>Given:</b> A = 50 cm² = 50 × 10⁻⁴ m² = 5 × 10⁻³ m²; P = 50 × 10³ N; E<sub>c</sub> = 300 × 10⁹ Pa.</p>
+<p>Stress: σ<sub>c</sub> = P/A = 50 × 10³ / 5 × 10⁻³ = 10 × 10⁶ Pa = 10 MPa</p>
+<p>Strain: ε<sub>c</sub> = σ<sub>c</sub>/E<sub>c</sub> = 10 × 10⁶ / 300 × 10⁹</p>
+<p class="ans">ε<sub>c</sub> = 3.33 × 10⁻⁵ (0.0033 %)</p>
+</div>
+
+<div class="q">
+<h3>N2. Ratio of longitudinal composite modulus to fiber modulus</h3>
+<p class="tag">Paper C · Q4(b) · 5 marks</p>
+<p>A carbon–epoxy composite has 30% fiber by volume. E<sub>f</sub> = 400 GPa, E<sub>m</sub> = 10 GPa. Find E<sub>c</sub>/E<sub>f</sub>.</p>
+<p><b>Given:</b> V<sub>f</sub> = 0.30, so V<sub>m</sub> = 0.70.</p>
+<p>E<sub>c</sub> = E<sub>f</sub>V<sub>f</sub> + E<sub>m</sub>V<sub>m</sub> = 400(0.30) + 10(0.70) = 120 + 7 = 127 GPa</p>
+<p>E<sub>c</sub>/E<sub>f</sub> = 127/400</p>
+<p class="ans">E<sub>c</sub>/E<sub>f</sub> = 0.3175, with E<sub>c</sub> = 127 GPa</p>
+<p class="src">Optional extra: the fibers carry P<sub>f</sub>/P<sub>c</sub> = 120/127 = 94.5% of the load.</p>
+</div>
+
+<div class="q">
+<h3>N3. Weight fractions of fiber and matrix</h3>
+<p class="tag">Paper C · Q5(c) · 5 marks</p>
+<p>ρ<sub>f</sub> = 1.5 g/cm³, ρ<sub>m</sub> = 0.80 g/cm³, V<sub>f</sub> = 40%. Find the weight fractions of fiber and matrix.</p>
+<p><b>Given:</b> V<sub>f</sub> = 0.40, so V<sub>m</sub> = 0.60.</p>
+<p>Step 1, composite density: ρ<sub>c</sub> = ρ<sub>f</sub>V<sub>f</sub> + ρ<sub>m</sub>V<sub>m</sub> = 1.5(0.4) + 0.8(0.6) = 0.60 + 0.48 = 1.08 g/cm³</p>
+<p>Step 2: W<sub>f</sub> = (ρ<sub>f</sub>/ρ<sub>c</sub>)V<sub>f</sub> = (1.5/1.08)(0.4) = 0.60/1.08 = 0.5556</p>
+<p>W<sub>m</sub> = (ρ<sub>m</sub>/ρ<sub>c</sub>)V<sub>m</sub> = (0.8/1.08)(0.6) = 0.48/1.08 = 0.4444</p>
+<p>Check: W<sub>f</sub> + W<sub>m</sub> = 1 ✓</p>
+<p class="ans">W<sub>f</sub> = 55.56 %, W<sub>m</sub> = 44.44 %</p>
+</div>
+
+<div class="q" id="n4">
+<h3>N4. Longitudinal elastic modulus of a composite</h3>
+<p class="tag">Paper E (2025-26) · Q7(a) · 5 marks</p>
+<p>Find the elastic modulus of a composite with V<sub>f</sub> = 40%, loaded in the longitudinal direction. E<sub>f</sub> = 300 GPa, E<sub>m</sub> = 3 GPa.</p>
+<p><b>Given:</b> V<sub>f</sub> = 0.40, so V<sub>m</sub> = 0.60. Longitudinal loading, so the iso-strain rule of mixtures applies.</p>
+<p>E<sub>c</sub> = E<sub>f</sub>V<sub>f</sub> + E<sub>m</sub>V<sub>m</sub> = 300(0.40) + 3(0.60) = 120 + 1.8</p>
+<p class="ans">E<sub>c</sub> = 121.8 GPa</p>
+<p class="src">Optional extras: the fibers carry P<sub>f</sub>/P<sub>c</sub> = 120/121.8 = 98.5% of the load. For transverse loading the modulus would be only E<sub>T</sub> = 1/(0.4/300 + 0.6/3) = 4.97 GPa.</p>
+</div>
+
+<!-- ===================================== -->
+<h2>Part 2 — Derivations asked in papers</h2>
+
+<div class="q">
+<h3>D1. Density of the composite in terms of volume fraction</h3>
+<p class="tag">Paper B · Q3(c) · 5 marks</p>
+<p>Let v, w and ρ be volume, weight (mass) and density. Subscripts c, f, m denote composite, fiber and matrix.</p>
+<ol>
+  <li>The composite's mass is the sum of the constituent masses: w<sub>c</sub> = w<sub>f</sub> + w<sub>m</sub></li>
+  <li>Since w = ρv: ρ<sub>c</sub>v<sub>c</sub> = ρ<sub>f</sub>v<sub>f</sub> + ρ<sub>m</sub>v<sub>m</sub></li>
+  <li>Divide by v<sub>c</sub>: ρ<sub>c</sub> = ρ<sub>f</sub>(v<sub>f</sub>/v<sub>c</sub>) + ρ<sub>m</sub>(v<sub>m</sub>/v<sub>c</sub>)</li>
+  <li>With V<sub>f</sub> = v<sub>f</sub>/v<sub>c</sub> and V<sub>m</sub> = v<sub>m</sub>/v<sub>c</sub>:</li>
+</ol>
+<span class="eq">ρ<sub>c</sub> = ρ<sub>f</sub>V<sub>f</sub> + ρ<sub>m</sub>V<sub>m</sub></span>
+<p><b>In weight fractions</b>: volumes add, v<sub>c</sub> = v<sub>f</sub> + v<sub>m</sub>, so w<sub>c</sub>/ρ<sub>c</sub> = w<sub>f</sub>/ρ<sub>f</sub> + w<sub>m</sub>/ρ<sub>m</sub>. Divide by w<sub>c</sub>:</p>
+<span class="eq">1/ρ<sub>c</sub> = W<sub>f</sub>/ρ<sub>f</sub> + W<sub>m</sub>/ρ<sub>m</sub></span>
+<p>If voids are present: ρ<sub>c</sub> = ρ<sub>f</sub>V<sub>f</sub> + ρ<sub>m</sub>V<sub>m</sub> with V<sub>f</sub> + V<sub>m</sub> + V<sub>v</sub> = 1.</p>
+</div>
+
+<div class="q" id="d2">
+<h3>D2. Longitudinal modulus of a unidirectional composite</h3>
+<p class="tag">Paper B · Q5(a) · Paper E · Q6(c) (stress equation) · 5 marks</p>
+<figure><img src="img/u3/mech_s13_1.png" alt="Iso-strain model" style="max-width:420px"><figcaption>Parallel (iso-strain) model.</figcaption></figure>
+<p><b>Assumptions</b>: perfect bonding (no slip); fibers continuous and parallel to the load; fiber and matrix linear-elastic.</p>
+<ol>
+  <li>Same strain in all phases: ε<sub>c</sub> = ε<sub>f</sub> = ε<sub>m</sub> = ε</li>
+  <li>Load is shared: P<sub>c</sub> = P<sub>f</sub> + P<sub>m</sub>, so σ<sub>c</sub>A<sub>c</sub> = σ<sub>f</sub>A<sub>f</sub> + σ<sub>m</sub>A<sub>m</sub></li>
+  <li>Divide by A<sub>c</sub>. For parallel fibers the area fraction equals the volume fraction: <span class="eq">σ<sub>c</sub> = σ<sub>f</sub>V<sub>f</sub> + σ<sub>m</sub>V<sub>m</sub> &nbsp; (stress equation, the answer to E Q6(c))</span></li>
+  <li>Put σ = Eε and cancel the common ε: E<sub>c</sub>ε = E<sub>f</sub>εV<sub>f</sub> + E<sub>m</sub>εV<sub>m</sub></li>
+</ol>
+<span class="eq">E<sub>L</sub> = E<sub>f</sub>V<sub>f</sub> + E<sub>m</sub>V<sub>m</sub> &nbsp; (rule of mixtures)</span>
+<p>Also: P<sub>f</sub>/P<sub>c</sub> = E<sub>f</sub>V<sub>f</sub>/(E<sub>f</sub>V<sub>f</sub> + E<sub>m</sub>V<sub>m</sub>). This is an upper-bound (Voigt) estimate.</p>
+</div>
+
+<div class="q" id="d3">
+<h3>D3. Transverse stiffness of a unidirectional composite</h3>
+<p class="tag">Paper C · Q5(b) · Paper E · Q7(c) · 5 marks</p>
+<figure><img src="img/u3/mech_s21_0.png" alt="Iso-stress model" style="max-width:420px"><figcaption>Series (iso-stress) model.</figcaption></figure>
+<p><b>Assumptions</b>: load is perpendicular to the fibers; fiber and matrix act as layers in series, each with the same area, so each carries the same stress; layer thickness is proportional to volume fraction.</p>
+<ol>
+  <li>σ<sub>c</sub> = σ<sub>f</sub> = σ<sub>m</sub> = σ</li>
+  <li>Elongations add: δ<sub>c</sub> = δ<sub>f</sub> + δ<sub>m</sub>, so ε<sub>c</sub>t<sub>c</sub> = ε<sub>f</sub>t<sub>f</sub> + ε<sub>m</sub>t<sub>m</sub></li>
+  <li>Divide by t<sub>c</sub> (t<sub>f</sub>/t<sub>c</sub> = V<sub>f</sub>, t<sub>m</sub>/t<sub>c</sub> = V<sub>m</sub>): ε<sub>c</sub> = ε<sub>f</sub>V<sub>f</sub> + ε<sub>m</sub>V<sub>m</sub></li>
+  <li>Put ε = σ/E: σ/E<sub>c</sub> = (σ/E<sub>f</sub>)V<sub>f</sub> + (σ/E<sub>m</sub>)V<sub>m</sub></li>
+  <li>Cancel σ:</li>
+</ol>
+<span class="eq">1/E<sub>T</sub> = V<sub>f</sub>/E<sub>f</sub> + V<sub>m</sub>/E<sub>m</sub> &nbsp;⇒&nbsp; E<sub>T</sub> = E<sub>f</sub>E<sub>m</sub>/(E<sub>m</sub>V<sub>f</sub> + E<sub>f</sub>V<sub>m</sub>)</span>
+<p>This is a lower-bound (Reuss) estimate. E<sub>T</sub> is matrix-dominated.</p>
+</div>
+
+<div class="q">
+<h3>D4. Strain developed in the transverse direction of a unidirectional composite</h3>
+<p class="tag">Paper B · Q4(a) · 5 marks · no data was given, so derive the expression</p>
+<p>Under a transverse stress σ<sub>c</sub>, the iso-stress condition holds: σ<sub>f</sub> = σ<sub>m</sub> = σ<sub>c</sub>.</p>
+<ul>
+  <li>Fiber strain: ε<sub>f</sub> = σ<sub>c</sub>/E<sub>f</sub>. Matrix strain: ε<sub>m</sub> = σ<sub>c</sub>/E<sub>m</sub>.</li>
+  <li>The total deformation is the sum of the layer deformations: ε<sub>c</sub> = ε<sub>f</sub>V<sub>f</sub> + ε<sub>m</sub>V<sub>m</sub>.</li>
+</ul>
+<span class="eq">ε<sub>T</sub> = σ<sub>c</sub>(V<sub>f</sub>/E<sub>f</sub> + V<sub>m</sub>/E<sub>m</sub>) = σ<sub>c</sub>/E<sub>T</sub></span>
+<p>Since E<sub>m</sub> ≪ E<sub>f</sub>, ε<sub>m</sub> ≫ ε<sub>f</sub>: the matrix takes most of the transverse strain.</p>
+<p><b>Illustration</b>: σ<sub>c</sub> = 10 MPa, V<sub>f</sub> = 0.6, E<sub>f</sub> = 230 GPa, E<sub>m</sub> = 3.5 GPa.</p>
+<ul>
+  <li>ε<sub>T</sub> = 10(0.6/230 000 + 0.4/3500) = 10(2.61 × 10⁻⁶ + 1.143 × 10⁻⁴) = <b>1.17 × 10⁻³</b></li>
+  <li>E<sub>T</sub> = 8.55 GPa</li>
+</ul>
+</div>
+
+<div class="q" id="d5">
+<h3>D5. Stress–strain diagram for matrix, fiber and composite</h3>
+<p class="tag">Paper B · Q5(c) · Paper E · Q6(b) · 5 marks</p>
+<div class="two">
+<figure><img src="img/u3/mech_s20_0.png" alt="Stress strain curves"><figcaption>Fiber, matrix and composite curves (V<sub>f</sub> = 25%, 50%); x marks fracture.</figcaption></figure>
+<figure><img src="img/u3/mech_s20_1.png" alt="Linear sketch"><figcaption>At a common strain: σ<sub>f</sub> &gt; σ<sub>c</sub> &gt; σ<sub>m</sub>.</figcaption></figure>
+</div>
+<ul>
+  <li>The fiber is steep and linear and breaks at low strain ε<sub>fu</sub>. The matrix has low stiffness and large strain to failure.</li>
+  <li>The composite curve lies between them; a higher V<sub>f</sub> moves it closer to the fiber curve.</li>
+  <li>The composite fractures at about ε<sub>fu</sub> (fiber failure strain), with σ<sub>cu</sub> = σ<sub>fu</sub>V<sub>f</sub> + σ′<sub>m</sub>V<sub>m</sub>.</li>
+  <li>Stages: (1) both elastic, (2) fiber elastic and matrix plastic, (3) fiber fracture, leading to composite failure.</li>
+</ul>
+</div>
+
+<!-- ===================================== -->
+<h2>Part 3 — Practice numericals (from slides)</h2>
+
+<div class="q">
+<h3>P1. Density and weight fraction</h3>
+<p>Glass/epoxy, V<sub>f</sub> = 0.20, ρ<sub>f</sub> = 2.58, ρ<sub>m</sub> = 1.15 g/cm³.</p>
+<p>ρ<sub>c</sub> = 2.58(0.2) + 1.15(0.8) = <span class="ans">1.436 g/cm³</span>; W<sub>f</sub> = (2.58/1.436)(0.2) = <span class="ans">0.359</span>; W<sub>m</sub> = <span class="ans">0.641</span></p>
+</div>
+
+<div class="q">
+<h3>P2. E<sub>L</sub>, E<sub>T</sub> and load share</h3>
+<p>Carbon/epoxy, V<sub>f</sub> = 0.20, E<sub>f</sub> = 240 GPa, E<sub>m</sub> = 4 GPa.</p>
+<p>E<sub>L</sub> = 48 + 3.2 = <span class="ans">51.2 GPa</span>; P<sub>f</sub>/P<sub>c</sub> = 48/51.2 = <span class="ans">0.9375</span>; 1/E<sub>T</sub> = 0.2/240 + 0.8/4 = 0.200833, so E<sub>T</sub> = <span class="ans">4.98 GPa</span></p>
+</div>
+
+<div class="q">
+<h3>P3. Stresses in fiber and matrix</h3>
+<p>A<sub>c</sub> = 1500 mm², P = 75 kN, V<sub>f</sub> = 0.20, E<sub>f</sub> = 210 GPa, E<sub>m</sub> = 3.5 GPa.</p>
+<p>E<sub>L</sub> = 42 + 2.8 = 44.8 GPa; σ<sub>c</sub> = 75 000/1500 = 50 MPa; ε = 50/44 800 = <span class="ans">1.116 × 10⁻³</span></p>
+<p>σ<sub>f</sub> = 210 000ε = <span class="ans">234.4 MPa</span>; σ<sub>m</sub> = 3500ε = <span class="ans">3.91 MPa</span></p>
+</div>
+
+<div class="q">
+<h3>P4. Weight fraction from volume fraction</h3>
+<p>Carbon fiber, V<sub>f</sub> = 0.20, ρ<sub>f</sub> = 1.75, ρ<sub>m</sub> = 1.15 g/cm³.</p>
+<p>ρ<sub>c</sub> = 0.35 + 0.92 = <span class="ans">1.27 g/cm³</span>; W<sub>f</sub> = (1.75/1.27)(0.2) = <span class="ans">0.2756</span></p>
+</div>
+
+<div class="q">
+<h3>P5. Void content</h3>
+<p>Aramid laminate, W<sub>f</sub> = 0.20, ρ<sub>f</sub> = 1.45, ρ<sub>m</sub> = 1.20 g/cm³, measured density 1.22 g/cm³.</p>
+<p>1/ρ<sub>th</sub> = 0.2/1.45 + 0.8/1.2 = 0.8046, so ρ<sub>th</sub> = 1.2429 g/cm³. V<sub>v</sub> = (1.2429 − 1.22)/1.2429 = <span class="ans">1.84 %</span></p>
+</div>
+
+<div class="q">
+<h3>P6. Mass of a panel</h3>
+<p>100 × 40 × 0.5 cm panel, V<sub>f</sub> = 0.20, ρ<sub>f</sub> = 2.55, ρ<sub>m</sub> = 1.20 g/cm³.</p>
+<p>ρ<sub>c</sub> = 1.47 g/cm³; volume = 2000 cm³; mass = <span class="ans">2.94 kg</span>; fiber mass = 0.2 × 2000 × 2.55 = <span class="ans">1.02 kg</span></p>
+</div>
+
+<div class="q">
+<h3>P7. E<sub>c</sub> with V<sub>m</sub> = 75%</h3>
+<p>E<sub>f</sub> = 400 GPa, E<sub>m</sub> = 3.2 GPa, V<sub>m</sub> = 0.75 (so V<sub>f</sub> = 0.25).</p>
+<p>E<sub>c</sub> = 400(0.25) + 3.2(0.75) = <span class="ans">102.4 GPa</span></p>
+<p class="src">The slide's answer of 300.8 GPa assumed V<sub>f</sub> = 0.75.</p>
+</div>
+
+<div class="q">
+<h3>P8. E<sub>c</sub>/E<sub>m</sub> and fiber load share (Agarwal Ex. 3-1, 3-2)</h3>
+<p>E<sub>c</sub>/E<sub>m</sub> = (E<sub>f</sub>/E<sub>m</sub> − 1)V<sub>f</sub> + 1</p>
+<ul>
+  <li>Glass/epoxy (E<sub>f</sub>/E<sub>m</sub> = 20): E<sub>c</sub>/E<sub>m</sub> = 2.9 at V<sub>f</sub> = 10% and 10.5 at 50%; P<sub>f</sub>/P<sub>c</sub> = 0.69 and 0.952.</li>
+  <li>Carbon/epoxy (E<sub>f</sub>/E<sub>m</sub> = 100): E<sub>c</sub>/E<sub>m</sub> = 10.9 and 50.5; P<sub>f</sub>/P<sub>c</sub> = 0.917 and 0.99.</li>
+</ul>
+</div>
+
+<div class="q">
+<h3>P9. Critical fiber length (expected question)</h3>
+<p>Glass fiber, d = 10 µm, σ<sub>fu</sub> = 3450 MPa, interfacial shear strength τ = 30 MPa.</p>
+<p>l<sub>c</sub> = σ<sub>fu</sub>d / 2τ = 3450 × 0.010 / (2 × 30) = <span class="ans">0.575 mm</span></p>
+<p>Fibers much longer than this (about 15 l<sub>c</sub> ≈ 8.6 mm) behave like continuous fibers.</p>
+</div>
+
+<footer>Have a doubt? Ask your teacher-agent (Claude) any follow-up question. · <a href="pyq-theory.html">Theory Q&amp;A →</a></footer>
+</main>
+</body>
+</html>

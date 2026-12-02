@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 5 Notes — Composites</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Composite Materials · MEN367 / MEF381 · Unit 5 (End-term)</div>
+  <h1>Testing, Failure, Residual Stresses &amp; Thermal Analysis</h1>
+  <p class="src">Sources: syllabus Unit 5; "Failure of Composites" PDF (slides); end-term papers; standard texts (Agarwal &amp; Broutman Ch. 7–8; Kaw Ch. 2, 4; Daniel &amp; Ishai Ch. 12) and ASTM test standards. No slides cover testing, residual stress or thermal analysis, so that content is from these texts. ← <a href="unit-4-laminates-tooling-prepreg.html">Unit 4</a> · <a href="unit-1-introduction-fibers-matrices.html">Unit 1</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#overview">Why test; standards</a></li>
+  <li><a href="#burnoff">Fiber content (burn-off) test</a></li>
+  <li><a href="#tensile">Tensile testing</a></li>
+  <li><a href="#compression">Compressive testing</a></li>
+  <li><a href="#shear">Intralaminar &amp; interlaminar shear</a></li>
+  <li><a href="#flexure">Flexural testing</a></li>
+  <li><a href="#fracture">Fracture testing</a></li>
+  <li><a href="#impact">Impact &amp; NDT</a></li>
+  <li><a href="#failure">Failure of composites</a></li>
+  <li><a href="#sudden">Sudden failure: two categories</a></li>
+  <li><a href="#predict">Prediction of laminate failure</a></li>
+  <li><a href="#residual">Residual stresses during curing</a></li>
+  <li><a href="#thermal">Thermal analysis of laminates</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="overview">1. Mechanical testing — why and which standards</h2>
+<p><b>Purpose</b>: measure lamina properties (E<sub>1</sub>, E<sub>2</sub>, ν<sub>12</sub>, G<sub>12</sub> and the strengths X<sub>T</sub>, X<sub>C</sub>, Y<sub>T</sub>, Y<sub>C</sub>, S) for design and analysis; check quality (V<sub>f</sub>, voids, cure); qualify materials; verify failure predictions.</p>
+<p><b>Special difficulties with composites</b>:</p>
+<ul>
+  <li>Anisotropy means separate tests for each direction.</li>
+  <li>Specimens are thin and brittle, so grips cause damage. End tabs are used.</li>
+  <li>Compression causes buckling.</li>
+  <li>Producing a pure shear state is difficult.</li>
+  <li>Results show high scatter, so at least 5 specimens are tested.</li>
+  <li>Results are sensitive to moisture and temperature conditioning.</li>
+</ul>
+<table>
+<tr><th>Test</th><th>ASTM standard</th><th>Gives</th></tr>
+<tr><td>Tension</td><td>D3039</td><td>X<sub>T</sub>, Y<sub>T</sub>, E<sub>1</sub>, E<sub>2</sub>, ν<sub>12</sub></td></tr>
+<tr><td>Compression</td><td>D3410 (IITRI), D6641 (CLC), D695 (modified)</td><td>X<sub>C</sub>, Y<sub>C</sub>, compressive moduli</td></tr>
+<tr><td>In-plane (intralaminar) shear</td><td>D3518 (±45° tension), D5379 (Iosipescu), D4255 (rail shear), D7078 (V-notched rail)</td><td>S, G<sub>12</sub></td></tr>
+<tr><td>Interlaminar shear (short beam)</td><td>D2344</td><td>ILSS</td></tr>
+<tr><td>Flexure</td><td>D790, D7264</td><td>Flexural strength and modulus</td></tr>
+<tr><td>Mode I / II fracture</td><td>D5528 (DCB), D7905 (ENF)</td><td>G<sub>IC</sub>, G<sub>IIC</sub></td></tr>
+<tr><td>Impact / CAI</td><td>D7136 / D7137</td><td>Damage resistance and tolerance</td></tr>
+<tr><td>Fiber or resin content, voids</td><td>D2584 (ignition), D3171 (digestion), D2734 (voids)</td><td>V<sub>f</sub>, W<sub>f</sub>, V<sub>v</sub></td></tr>
+</table>
+
+<h2 id="burnoff">2. Fiber content: burn-off (ignition-loss) test</h2>
+<ol>
+  <li>Weigh an empty crucible (m<sub>1</sub>). Add the composite sample and weigh again (m<sub>2</sub>).</li>
+  <li>Heat in a muffle furnace at about 565–600 °C until the resin burns off completely. This works for glass fibers; carbon and aramid would also burn, so they use acid digestion (D3171) instead.</li>
+  <li>Cool in a desiccator and weigh the crucible plus remaining fiber (m<sub>3</sub>).</li>
+</ol>
+<span class="eq">w<sub>c</sub> = m<sub>2</sub> − m<sub>1</sub>, &nbsp; w<sub>f</sub> = m<sub>3</sub> − m<sub>1</sub>, &nbsp; w<sub>m</sub> = w<sub>c</sub> − w<sub>f</sub></span>
+<span class="eq">V<sub>f</sub> = (w<sub>f</sub>/ρ<sub>f</sub>) / (w<sub>f</sub>/ρ<sub>f</sub> + w<sub>m</sub>/ρ<sub>m</sub>), &nbsp; ρ<sub>c</sub> = w<sub>c</sub> / (w<sub>f</sub>/ρ<sub>f</sub> + w<sub>m</sub>/ρ<sub>m</sub>)</span>
+<p><b>Example</b> (end-term 2022-23 Q4c): crucible 50 g; crucible + composite 70.3 g; crucible + glass 62.6 g; ρ<sub>f</sub> = 2.5, ρ<sub>m</sub> = 1.2 g/cm³.</p>
+<ul>
+  <li>Masses: w<sub>c</sub> = 20.3 g, w<sub>f</sub> = 12.6 g, w<sub>m</sub> = 7.7 g, so W<sub>f</sub> = 0.621.</li>
+  <li>Volumes: v<sub>f</sub> = 12.6/2.5 = 5.04 cm³; v<sub>m</sub> = 7.7/1.2 = 6.417 cm³; total 11.457 cm³.</li>
+  <li><b>V<sub>f</sub> = 5.04/11.457 = 0.44</b> (44%), V<sub>m</sub> = 0.56.</li>
+  <li><b>ρ<sub>c</sub> = 20.3/11.457 = 1.772 g/cm³</b>. Check: 2.5(0.44) + 1.2(0.56) = 1.772 ✓</li>
+</ul>
+<p>If the measured (Archimedes) density is lower than this theoretical value, the difference gives the void content: V<sub>v</sub> = (ρ<sub>theoretical</sub> − ρ<sub>measured</sub>)/ρ<sub>theoretical</sub>.</p>
+
+<!-- ============================================================ -->
+<h2 id="tensile">3. Tensile testing (ASTM D3039)</h2>
+<figure>
+<svg viewBox="0 0 620 170" role="img" aria-label="Tensile coupon with end tabs">
+  <style>.t{font:12px system-ui,sans-serif;fill:#222}</style>
+  <rect x="40" y="70" width="540" height="22" fill="#e1f0f1" stroke="#0d5c63"/>
+  <path d="M40 60 h70 l20 10 h-90z" fill="#fbe3b5" stroke="#8a3b12"/><path d="M40 102 h70 l20 -10 h-90z" fill="#fbe3b5" stroke="#8a3b12"/>
+  <path d="M580 60 h-70 l-20 10 h90z" fill="#fbe3b5" stroke="#8a3b12"/><path d="M580 102 h-70 l-20 -10 h90z" fill="#fbe3b5" stroke="#8a3b12"/>
+  <rect x="300" y="74" width="20" height="14" fill="#b3261e" opacity=".7"/>
+  <text class="t" x="290" y="125">strain gauge</text>
+  <text class="t" x="45" y="50">bonded end tab (GFRP), bevelled</text>
+  <text class="t" x="200" y="62">gauge length</text>
+  <path d="M10 81 h28" stroke="#333" marker-end="url(#ar5)"/><path d="M610 81 h-28" stroke="#333" marker-end="url(#ar5)"/>
+  <text class="t" x="5" y="140">P</text><text class="t" x="600" y="140">P</text>
+  <text class="t" x="150" y="160">0° coupon ≈ 250 × 15 × 1 mm; 90° coupon ≈ 175 × 25 × 2 mm</text>
+  <defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#333"/></marker></defs>
+</svg>
+<figcaption>Straight-sided tensile coupon with bonded end tabs. Composites are not dog-boned: the fillet would split along the fibers.</figcaption>
+</figure>
+<ul>
+  <li><b>Specimen</b>: a straight rectangular strip with bonded <b>end tabs</b>, which spread the grip pressure and prevent failure at the grips.</li>
+  <li><b>Set-up</b>: wedge grips, crosshead speed about 2 mm/min. A longitudinal (and transverse) strain gauge or extensometer gives ε<sub>x</sub> and ε<sub>y</sub>.</li>
+  <li><b>Results</b>:
+    <span class="eq">σ<sub>u</sub> = P<sub>max</sub>/(b·t), &nbsp; E = Δσ/Δε (chord, 1000–3000 µε), &nbsp; ν<sub>12</sub> = −ε<sub>y</sub>/ε<sub>x</sub></span></li>
+  <li>A 0° specimen gives X<sub>T</sub>, E<sub>1</sub> and ν<sub>12</sub>. A 90° specimen gives Y<sub>T</sub> and E<sub>2</sub>.</li>
+  <li><b>Valid failure</b> is in the gauge section, not at the tabs. Failure modes are coded (e.g. LGM: lateral, gauge, middle).</li>
+</ul>
+
+<h2 id="compression">4. Compressive testing</h2>
+<p>Compression is harder to test because thin coupons <b>buckle</b> globally before material failure, and loaded ends may <b>crush</b> (broom). Solutions: a very short unsupported gauge length (about 12.7 mm), anti-buckling guides, and tabs.</p>
+<table>
+<tr><th>Method</th><th>How load is introduced</th></tr>
+<tr><td><b>Shear loading</b>: IITRI fixture (ASTM D3410)</td><td>Wedge grips transfer load into the tabbed specimen by shear.</td></tr>
+<tr><td><b>End loading</b>: modified ASTM D695</td><td>Load on the specimen ends; a side-supported (anti-buckling) jig.</td></tr>
+<tr><td><b>Combined loading (CLC)</b>: ASTM D6641</td><td>Clamping fixtures introduce part shear and part end load. Simple, and works untabbed.</td></tr>
+<tr><td>Sandwich beam in 4-point bending</td><td>The face sheet is in pure compression.</td></tr>
+</table>
+<p>Two strain gauges are placed back-to-back. Their readings must agree within about 10%, which confirms there is no bending or buckling.</p>
+<p><b>Results</b>: X<sub>C</sub> (0°) and Y<sub>C</sub> (90°) = P<sub>max</sub>/(bt), plus compressive moduli.</p>
+<p><b>Typical failure</b>: fiber micro-buckling or kink band (0°); matrix shear on an inclined plane (90°).</p>
+
+<h2 id="shear">5. Intralaminar (in-plane) &amp; interlaminar shear testing</h2>
+<p><b>Intralaminar shear</b> is shear within a ply, in the 1-2 plane, giving S and G<sub>12</sub>. <b>Interlaminar shear</b> is shear between plies (in the 1-3 plane), giving ILSS.</p>
+<h3 class="sub">(a) ±45° tension test (ASTM D3518), the simplest</h3>
+<p>A [±45]<sub>ns</sub> laminate is pulled in tension like D3039. Each ply then sees in-plane shear.</p>
+<span class="eq">τ<sub>12</sub> = P/(2bt), &nbsp; γ<sub>12</sub> = ε<sub>x</sub> − ε<sub>y</sub>, &nbsp; G<sub>12</sub> = τ<sub>12</sub>/γ<sub>12</sub></span>
+<h3 class="sub">(b) Iosipescu V-notched beam (ASTM D5379)</h3>
+<p>A beam with two 90° V-notches is loaded in an antisymmetric fixture. This produces nearly pure, uniform shear between the notches.</p>
+<span class="eq">τ = P/(w·t) &nbsp; (w = width between notch roots)</span>
+<p>Strain gauges at ±45° give γ.</p>
+<h3 class="sub">(c) Rail shear (ASTM D4255)</h3>
+<p>A plate is bolted between two or three rails. Moving the rails relative to each other shears the panel.</p>
+<h3 class="sub">(d) Others</h3>
+<p>The 10° off-axis tension test, and torsion of a thin tube (gives the purest shear, but tubes are costly).</p>
+<h3 class="sub">(e) Interlaminar: short beam shear (ASTM D2344)</h3>
+<p>A short, thick beam is loaded in 3-point bending with span/thickness about 4. Shear dominates, so the specimen fails by interlaminar shear (delamination at the mid-plane).</p>
+<span class="eq">ILSS = 0.75·P<sub>max</sub>/(b·h)</span>
+<p>Used for quality control of the fiber–matrix interface and of surface treatments.</p>
+
+<h2 id="flexure">6. Flexural testing (ASTM D790 / D7264)</h2>
+<p>3-point bending (span/depth 16–32) or 4-point bending.</p>
+<span class="eq">σ<sub>f</sub> = 3PL/(2bh²), &nbsp; E<sub>f</sub> = L³m/(4bh³)</span>
+<p>m is the slope of the load–deflection curve. Flexural tests are simple but give mixed tension, compression and shear, so values differ from the pure tensile values.</p>
+
+<h2 id="fracture">7. Fracture testing</h2>
+<p>Composites have three crack-opening modes: <b>Mode I</b> (opening, peel), <b>Mode II</b> (in-plane sliding shear) and <b>Mode III</b> (tearing). The most important is <b>interlaminar</b> fracture toughness, i.e. resistance to delamination growth, measured as the critical strain energy release rate G<sub>C</sub> (J/m²).</p>
+<figure>
+<svg viewBox="0 0 640 190" role="img" aria-label="DCB and ENF specimens">
+  <style>.t{font:12px system-ui,sans-serif;fill:#222}</style>
+  <path d="M40 60 L280 80 L280 92 L40 92z" fill="#e1f0f1" stroke="#0d5c63"/>
+  <path d="M40 124 L280 104 L280 92 L40 92z" fill="#e1f0f1" stroke="#0d5c63"/>
+  <rect x="280" y="80" width="0" height="0"/>
+  <rect x="280" y="80" width="40" height="24" fill="#e1f0f1" stroke="#0d5c63"/>
+  <rect x="30" y="48" width="18" height="14" fill="#999"/><rect x="30" y="122" width="18" height="14" fill="#999"/>
+  <path d="M39 48 v-25" stroke="#333" marker-end="url(#a6)"/><path d="M39 136 v25" stroke="#333" marker-end="url(#a6)"/>
+  <text class="t" x="50" y="30">P (opening)</text><text class="t" x="60" y="150">pre-crack a (insert film)</text>
+  <line x1="40" y1="92" x2="200" y2="92" stroke="#b3261e" stroke-width="2"/>
+  <text class="t" x="70" y="180">DCB: Mode I (ASTM D5528)</text>
+  <rect x="380" y="80" width="230" height="24" fill="#e1f0f1" stroke="#0d5c63"/>
+  <line x1="380" y1="92" x2="470" y2="92" stroke="#b3261e" stroke-width="2"/>
+  <path d="M390 115 l10 -10 l10 10z" fill="#333"/><path d="M580 115 l10 -10 l10 10z" fill="#333"/>
+  <path d="M495 50 v28" stroke="#333" marker-end="url(#a6)"/><text class="t" x="503" y="58">P</text>
+  <text class="t" x="420" y="180">ENF: Mode II (3-point bend)</text>
+  <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker></defs>
+</svg>
+<figcaption>Double cantilever beam (DCB) for Mode I and end-notched flexure (ENF) for Mode II. Red is the pre-crack.</figcaption>
+</figure>
+<ul>
+  <li><b>DCB (Mode I, ASTM D5528)</b>: a UD laminate with a Teflon-film starter crack and hinges bonded at the ends. It is pulled apart while P, opening δ and crack length a are recorded.
+    <span class="eq">G<sub>IC</sub> = 3Pδ / (2ba) &nbsp; (modified beam theory)</span></li>
+  <li><b>ENF (Mode II)</b>: a pre-cracked beam in 3-point bending (span 2L).
+    <span class="eq">G<sub>IIC</sub> = 9a²Pδ / [2b(2L³ + 3a³)]</span></li>
+  <li><b>Mixed mode</b>: MMB test. <b>Translaminar</b> (across fibers): compact tension (CT) and notched tension tests give K<sub>IC</sub>.</li>
+  <li><b>Typical values</b>: brittle epoxy G<sub>IC</sub> ≈ 100–300 J/m²; toughened epoxy or PEEK ≈ 1000–2000 J/m². G<sub>IIC</sub> is usually 2–4 × G<sub>IC</sub>.</li>
+</ul>
+
+<h2 id="impact">8. Impact testing &amp; non-destructive testing (NDT)</h2>
+<ul>
+  <li><b>Drop-weight impact (ASTM D7136)</b> followed by <b>compression after impact (CAI, D7137)</b> measures damage tolerance. Izod and Charpy tests are used for small coupons.</li>
+  <li><b>NDT</b>:
+    <ul>
+      <li><b>Ultrasonic C-scan</b>: delamination, voids, porosity. The most used method.</li>
+      <li><b>X-ray radiography or CT</b>: fiber misalignment, inclusions, matrix cracks (with dye penetrant).</li>
+      <li><b>Thermography</b>: delamination and disbonds.</li>
+      <li><b>Acoustic emission</b>: damage growth during loading.</li>
+      <li><b>Tap test</b>: disbonds.</li>
+      <li><b>Shearography</b>.</li>
+    </ul></li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="failure">9. Failure of composites</h2>
+<p class="src">Based on the "Failure of Composites" slides, extended with standard texts.</p>
+<ul>
+  <li>Unlike metals, failure of a composite is a <b>complex, multi-stage process</b>. It may start in one "mode", but propagation and final failure may follow different modes.</li>
+  <li>Failure usually <b>starts internally</b>. Changes in behaviour or appearance show only after damage has spread.</li>
+  <li>Internal failure shows up as:
+    <ul>
+      <li>fiber breakage</li>
+      <li>matrix micro-cracks</li>
+      <li>fiber–matrix debonding</li>
+      <li>delamination (separation of laminate layers)</li>
+    </ul></li>
+  <li>Failure is studied first at <b>ply level</b> (unidirectional layer), then at <b>laminate level</b>.</li>
+</ul>
+<h3>Failure of unidirectional layers</h3>
+<p>Before macroscopic failure, many <b>micro-failures</b> and non-linear behaviour change the material response. The failure load of a UD ply can be defined in two ways:</p>
+<ol>
+  <li>The <b>threshold</b> load at which the (normally linear) stress–strain curve becomes non-linear.</li>
+  <li>The load at which the ply actually <b>fractures</b>.</li>
+</ol>
+<h3 class="sub">(a) Longitudinal tension</h3>
+<ul>
+  <li>Fiber strength is <b>statistically distributed</b> (Weibull), so fibers do not all fail at the same load. They fail in a series of events, the weakest first.</li>
+  <li>Fiber breaks may begin at loads <b>below half</b> the ultimate tensile strength of the lamina.</li>
+  <li>The load from a broken fiber is redistributed to neighbouring unbroken fibers through matrix shear, which raises their stress.</li>
+  <li>So the number of breaks grows faster and faster with load. Clusters of breaks join, and the lamina fails suddenly, often with fiber pull-out (a brush-like fracture).</li>
+</ul>
+<figure><img src="img/u5/fiber_breaks.png" alt="Cumulative fiber breaks vs load" style="max-width:420px"><figcaption>Cumulative number of fiber breaks with increasing longitudinal load (slides).</figcaption></figure>
+<h3 class="sub">(b) Longitudinal compression</h3>
+<p>Fibers behave like slender columns supported by the matrix.</p>
+<ul>
+  <li><b>Fiber micro-buckling</b>:
+    <ul>
+      <li><i>Extension mode</i>: out-of-phase buckling, at low V<sub>f</sub></li>
+      <li><i>Shear mode</i>: in-phase buckling, at the usual V<sub>f</sub></li>
+    </ul></li>
+  <li>This leads to <b>kink-band</b> formation.</li>
+  <li>Other modes: matrix shear yielding, fiber crushing, longitudinal splitting.</li>
+  <li>X<sub>C</sub> is usually 50–80% of X<sub>T</sub> for carbon/epoxy, and much lower for Kevlar.</li>
+</ul>
+<h3 class="sub">(c) Transverse tension</h3>
+<p>Matrix or interface cracks run <b>parallel to the fibers</b>, at low strength (Y<sub>T</sub> ≈ 30–60 MPa). Fibers act as stress concentrators.</p>
+<h3 class="sub">(d) Transverse compression</h3>
+<p>Matrix shear failure on a plane inclined at about 50–55° to the load, with fiber crushing and debonding.</p>
+<h3 class="sub">(e) In-plane shear</h3>
+<p>Matrix shear yielding and cracking, plus interface debonding, parallel to the fibers.</p>
+<figure><img src="img/u3/mech_s06_0.png" alt="Transverse tensile and shear failure" style="max-width:420px"><figcaption>Transverse tensile and shear failure of a UD layer.</figcaption></figure>
+<h3>Laminate-level failure sequence</h3>
+<ol>
+  <li><b>Transverse matrix cracking</b> in off-axis (90°) plies: the first ply failure, giving a "knee" in the load–strain curve.</li>
+  <li>The crack density increases until saturation (the characteristic damage state).</li>
+  <li><b>Delamination</b> starts at crack tips and at <b>free edges</b>, where interlaminar stresses are high.</li>
+  <li>Fiber breakage in the 0° plies causes <b>final failure</b>.</li>
+</ol>
+
+<h2 id="sudden">10. Two major categories of sudden failure</h2>
+<p class="src">Asked in end-term 2022-23 Q5(c). This answer uses the standard intralaminar / interlaminar classification.</p>
+<figure>
+<svg viewBox="0 0 640 190" role="img" aria-label="Intralaminar vs interlaminar failure">
+  <style>.t{font:12px system-ui,sans-serif;fill:#222}</style>
+  <g fill="#e1f0f1" stroke="#0d5c63"><rect x="30" y="40" width="250" height="25"/><rect x="30" y="65" width="250" height="25"/><rect x="30" y="90" width="250" height="25"/></g>
+  <path d="M150 65 l8 12 l-8 13" stroke="#b3261e" stroke-width="2.5" fill="none"/>
+  <line x1="205" y1="40" x2="205" y2="65" stroke="#b3261e" stroke-width="2.5"/>
+  <text class="t" x="45" y="140">(a) Intralaminar: cracks within plies</text>
+  <text class="t" x="45" y="156">(fiber breakage, matrix cracking, debonding)</text>
+  <g fill="#e1f0f1" stroke="#0d5c63"><rect x="360" y="40" width="250" height="25"/><rect x="360" y="70" width="250" height="25"/><rect x="360" y="95" width="250" height="25"/></g>
+  <line x1="360" y1="67" x2="520" y2="67" stroke="#b3261e" stroke-width="3"/>
+  <text class="t" x="375" y="140">(b) Interlaminar: delamination</text>
+  <text class="t" x="375" y="156">between plies (peel / interlaminar shear)</text>
+</svg>
+<figcaption>The two major failure categories.</figcaption>
+</figure>
+<ol>
+  <li><b>Intralaminar failure</b> happens within a ply.
+    <ul>
+      <li><i>Fiber-dominated</i>: tensile fiber fracture or compressive kinking along the fibers. This is catastrophic and sudden, because fibers are brittle and the stored elastic energy releases at once.</li>
+      <li><i>Matrix-dominated</i>: transverse matrix cracking, fiber–matrix debonding and shear cracking. These cracks accumulate and trigger fiber failure.</li>
+    </ul></li>
+  <li><b>Interlaminar failure (delamination)</b> is separation of adjacent plies caused by interlaminar normal (peel) and shear stresses.
+    <ul>
+      <li>Typical sources: free edges, holes, ply drops, bonded joints, impact, and out-of-plane loads.</li>
+      <li>A hidden delamination can suddenly cause <b>buckling</b> of the sub-laminates under compression and abrupt loss of stiffness. CAI strength falls 50% or more.</li>
+    </ul></li>
+</ol>
+<p>Both are dangerous because composites show <b>little plastic deformation and warning</b> before final fracture. Brittle fibers and accumulated hidden damage mean final failure is sudden.</p>
+<p>Some texts phrase the two categories as <b>material (strength) failure</b> (fracture of fibers, matrix or interface) and <b>structural instability</b> (buckling of thin-walled composite parts). Mention this pair too.</p>
+
+<h2 id="predict">11. Prediction of laminate failure</h2>
+<h3 class="sub">Lamina failure criteria</h3>
+<table>
+<tr><th>Criterion</th><th>Failure when</th><th>Type</th></tr>
+<tr><td>Maximum stress</td><td>σ<sub>1</sub> ≥ X, or σ<sub>2</sub> ≥ Y, or |τ<sub>12</sub>| ≥ S (tension or compression values as applicable)</td><td>Non-interactive; also shows the failure mode</td></tr>
+<tr><td>Maximum strain</td><td>ε<sub>1</sub> ≥ ε<sub>1u</sub>, or ε<sub>2</sub> ≥ ε<sub>2u</sub>, or |γ<sub>12</sub>| ≥ γ<sub>12u</sub></td><td>Non-interactive; includes Poisson effects</td></tr>
+<tr><td>Tsai–Hill</td><td>(σ<sub>1</sub>/X)² − σ<sub>1</sub>σ<sub>2</sub>/X² + (σ<sub>2</sub>/Y)² + (τ<sub>12</sub>/S)² ≥ 1</td><td>Interactive (energy based)</td></tr>
+<tr><td>Tsai–Wu</td><td>F<sub>1</sub>σ<sub>1</sub> + F<sub>2</sub>σ<sub>2</sub> + F<sub>11</sub>σ<sub>1</sub>² + F<sub>22</sub>σ<sub>2</sub>² + F<sub>66</sub>τ<sub>12</sub>² + 2F<sub>12</sub>σ<sub>1</sub>σ<sub>2</sub> ≥ 1</td><td>Interactive; separate tension and compression; F<sub>1</sub> = 1/X<sub>T</sub> − 1/X<sub>C</sub>, F<sub>11</sub> = 1/(X<sub>T</sub>X<sub>C</sub>), F<sub>66</sub> = 1/S²</td></tr>
+<tr><td>Hashin</td><td>Separate equations for fiber and matrix modes</td><td>Mode-based</td></tr>
+</table>
+<p><b>Strength ratio (SR)</b> = maximum load the ply can take / applied load. SR &gt; 1 means safe; the failure load is SR × the applied load.</p>
+<p><b>Example</b>: the angle-lamina stresses from Unit 4 are σ<sub>1</sub> = 1.714, σ<sub>2</sub> = −2.714, τ<sub>12</sub> = −4.165 MPa. Strengths: X<sub>T</sub> = X<sub>C</sub> = 1500, Y<sub>T</sub> = 40, Y<sub>C</sub> = 246, S = 68 MPa.</p>
+<ul>
+  <li><b>Max stress</b>: 1500/1.714 = 875; 246/2.714 = 90.6; 68/4.165 = 16.3. So <b>SR = 16.3</b>, and the ply fails in shear.</li>
+  <li><b>Tsai–Hill</b>: (1.714/1500)² − (1.714)(−2.714)/1500² + (2.714/246)² + (4.165/68)² = 3.88 × 10⁻³ &lt; 1, so it is safe. SR = 1/√(3.88 × 10⁻³) = <b>16.1</b>.</li>
+</ul>
+<h3 class="sub">Laminate failure: first-ply and last-ply failure</h3>
+<figure>
+<svg viewBox="0 0 520 220" role="img" aria-label="FPF and LPF load-strain">
+  <style>.t{font:12px system-ui,sans-serif;fill:#222}</style>
+  <g stroke="#333"><line x1="50" y1="190" x2="500" y2="190"/><line x1="50" y1="190" x2="50" y2="20"/></g>
+  <text class="t" x="420" y="210">strain ε<tspan font-size="9" dy="3">x</tspan></text><text class="t" x="10" y="20">N<tspan font-size="9" dy="3">x</tspan></text>
+  <path d="M50 190 L180 110 L330 55 L420 40" fill="none" stroke="#0d5c63" stroke-width="2.5"/>
+  <circle cx="180" cy="110" r="5" fill="#8a3b12"/><text class="t" x="190" y="128">FPF: 90° plies crack (knee)</text>
+  <circle cx="420" cy="40" r="5" fill="#b3261e"/><text class="t" x="330" y="30">LPF: 0° fibers break</text>
+  <text class="t" x="240" y="100">reduced slope (ply discount)</text>
+</svg>
+<figcaption>Load–strain curve of a cross-ply laminate: a knee at first-ply failure, final failure at last-ply failure.</figcaption>
+</figure>
+<ol>
+  <li>Using CLT (<a href="unit-4-laminates-tooling-prepreg.html#procedure">Unit 4</a>), find the stresses in each ply under the applied load.</li>
+  <li>Apply a failure criterion to every ply and find each ply's strength ratio. The smallest ratio gives the <b>first-ply failure (FPF)</b> load.</li>
+  <li><b>Ply-discount method</b>: degrade the failed ply.
+    <ul>
+      <li>Matrix failure: set E<sub>2</sub> and G<sub>12</sub> of that ply to zero, or nearly zero.</li>
+      <li>Fiber failure: set all of that ply's stiffnesses to zero.</li>
+    </ul></li>
+  <li>Recompute [A], [B] and [D], then the stresses, then find the next ply to fail. Repeat.</li>
+  <li><b>Last-ply failure (LPF)</b> is when the remaining plies can no longer carry the load. That is the ultimate laminate strength.</li>
+</ol>
+<p>Conservative designs use FPF, since matrix cracks let moisture in. Damage-tolerant designs may use LPF. Free-edge delamination must be checked separately, because CLT ignores interlaminar stresses.</p>
+
+<!-- ============================================================ -->
+<h2 id="residual">12. Residual stresses during curing</h2>
+<div class="def"><b>Residual (curing) stresses:</b> self-equilibrating internal stresses that remain in a composite after it is cured and cooled, with no external load applied.</div>
+<h3 class="sub">Sources</h3>
+<ol>
+  <li><b>Thermal mismatch at the micro level</b>: the matrix CTE (about 60 × 10⁻⁶/°C) is much larger than the fiber CTE (glass 5, carbon about −0.5). On cooling from the cure temperature the matrix wants to shrink more, so the matrix is left in tension and the fibers in compression.</li>
+  <li><b>Ply anisotropy at the macro level</b>: each ply has α<sub>1</sub> ≈ 0 along the fibers and α<sub>2</sub> ≈ 25–35 × 10⁻⁶/°C across them. Bonded plies at different angles restrain each other, which stresses the plies of a cross-ply laminate.</li>
+  <li><b>Chemical (cure) shrinkage</b> of the resin, about 2–7% by volume.</li>
+  <li><b>Tool–part interaction</b>: CTE mismatch with the mould and friction.</li>
+  <li><b>Through-thickness temperature and cure gradients</b> in thick parts.</li>
+  <li><b>Moisture absorption</b> later causes swelling stresses.</li>
+</ol>
+<h3 class="sub">Estimate (cross-ply)</h3>
+<p>Carbon/epoxy cured at 180 °C and cooled to 25 °C, so ΔT = −155 °C. The mismatch strain between plies is (α<sub>2</sub> − α<sub>1</sub>)ΔT ≈ 28 × 10⁻⁶ × 155 ≈ 4.3 × 10⁻³.</p>
+<p>The constrained 90° ply carries a transverse residual tension σ<sub>2</sub> of roughly 20–40 MPa. That is a large fraction of Y<sub>T</sub> (about 40–60 MPa), which is why 90° plies microcrack at low loads.</p>
+<h3 class="sub">Effects</h3>
+<ul>
+  <li><b>Warpage</b> of unsymmetric laminates: [0/90] curls into a saddle or cylinder after cure.</li>
+  <li><b>Spring-in</b> of angled or curved parts: the corner angle closes.</li>
+  <li><b>Transverse microcracking</b>, which lowers first-ply failure load, stiffness and environmental resistance.</li>
+  <li>Reduced strength, dimensional errors in assembly, and possible delamination.</li>
+</ul>
+<h3 class="sub">Reduction methods</h3>
+<ul>
+  <li>Symmetric and balanced lay-ups</li>
+  <li>Lower cure temperature or a stepped cure cycle; slow, uniform cooling</li>
+  <li>Tools with matched CTE; tool compensation for spring-in</li>
+  <li>Tougher, lower-shrinkage resins; fillers</li>
+  <li>Post-cure annealing; thinner plies</li>
+</ul>
+<p><b>Measurement</b>: warpage of unsymmetric strips, hole-drilling method, strain gauges or embedded fiber-Bragg sensors during cure, X-ray diffraction (MMC), first-ply failure shift.</p>
+
+<h2 id="thermal">13. Thermal analysis of composite laminates</h2>
+<h3 class="sub">(a) Lamina coefficients of thermal expansion</h3>
+<span class="eq">α<sub>1</sub> = (α<sub>f</sub>E<sub>f</sub>V<sub>f</sub> + α<sub>m</sub>E<sub>m</sub>V<sub>m</sub>) / (E<sub>f</sub>V<sub>f</sub> + E<sub>m</sub>V<sub>m</sub>) &nbsp; (Schapery)</span>
+<span class="eq">α<sub>2</sub> = (1 + ν<sub>f</sub>)α<sub>f</sub>V<sub>f</sub> + (1 + ν<sub>m</sub>)α<sub>m</sub>V<sub>m</sub> − α<sub>1</sub>ν<sub>12</sub></span>
+<p><b>Example</b>: glass/epoxy, E<sub>f</sub> = 72, E<sub>m</sub> = 3.5 GPa; α<sub>f</sub> = 5, α<sub>m</sub> = 60 × 10⁻⁶/°C; ν<sub>f</sub> = 0.22, ν<sub>m</sub> = 0.35; V<sub>f</sub> = 0.6.</p>
+<ul>
+  <li>α<sub>1</sub> = (216 + 84)/(43.2 + 1.4) × 10⁻⁶ = <b>6.7 × 10⁻⁶/°C</b> (fiber-dominated)</li>
+  <li>ν<sub>12</sub> = 0.272</li>
+  <li>α<sub>2</sub> = (3.66 + 32.4 − 1.83) × 10⁻⁶ = <b>34 × 10⁻⁶/°C</b> (matrix-dominated, about 5× α<sub>1</sub>)</li>
+</ul>
+<h3 class="sub">(b) Off-axis lamina CTE</h3>
+<span class="eq">α<sub>x</sub> = α<sub>1</sub>c² + α<sub>2</sub>s², &nbsp; α<sub>y</sub> = α<sub>1</sub>s² + α<sub>2</sub>c², &nbsp; α<sub>xy</sub> = 2(α<sub>1</sub> − α<sub>2</sub>)cs</span>
+<p>α<sub>xy</sub> ≠ 0 means an angle ply also <b>shears</b> when heated.</p>
+<h3 class="sub">(c) Hygro-thermal stress–strain law</h3>
+<p>Only the mechanical part of the strain causes stress:</p>
+<span class="eq">{σ}<sub>k</sub> = [Q̄]<sub>k</sub>({ε} − {α}<sub>k</sub>ΔT − {β}<sub>k</sub>ΔC)</span>
+<p>β is the coefficient of moisture expansion and ΔC the moisture change.</p>
+<h3 class="sub">(d) Thermal force and moment resultants</h3>
+<span class="eq">{N<sup>T</sup>} = ΔT Σ [Q̄]<sub>k</sub>{α}<sub>k</sub>(z<sub>k</sub> − z<sub>k−1</sub>), &nbsp; {M<sup>T</sup>} = ½ΔT Σ [Q̄]<sub>k</sub>{α}<sub>k</sub>(z<sub>k</sub>² − z<sub>k−1</sub>²)</span>
+<span class="eq">{N + N<sup>T</sup>; M + M<sup>T</sup>} = [A B; B D]{ε⁰; κ}</span>
+<h3 class="sub">Procedure</h3>
+<ol>
+  <li>Compute N<sup>T</sup> and M<sup>T</sup> and add them to the mechanical loads.</li>
+  <li>Solve for ε⁰ and κ.</li>
+  <li>Ply strain: ε = ε⁰ + zκ. Subtract the free thermal strain αΔT.</li>
+  <li>Multiply by [Q̄] to get the residual or thermal stresses.</li>
+</ol>
+<ul>
+  <li><b>Symmetric laminates</b>: M<sup>T</sup> = 0, so there is no curvature (no warping) on heating or cooling, but in-plane residual stresses remain.</li>
+  <li><b>Unsymmetric laminates</b>: M<sup>T</sup> ≠ 0, so they warp.</li>
+  <li><b>Laminate CTE</b>: α<sub>x</sub> = ε<sub>x</sub>⁰/ΔT under N = M = 0.</li>
+  <li>Some lay-ups (e.g. quasi-isotropic carbon) give near-zero CTE. This is used in satellite antennas and optical benches for dimensional stability.</li>
+</ul>
+<h3 class="sub">(e) Experimental thermal analysis techniques</h3>
+<table>
+<tr><th>Technique</th><th>Measures</th></tr>
+<tr><td>DSC (differential scanning calorimetry)</td><td>Cure exotherm, degree of cure, cure kinetics, Tg</td></tr>
+<tr><td>DMA (dynamic mechanical analysis)</td><td>Storage and loss modulus vs temperature, damping (tan δ), Tg</td></tr>
+<tr><td>TGA (thermogravimetric analysis)</td><td>Weight loss vs temperature: thermal stability, resin and fiber content</td></tr>
+<tr><td>TMA (thermomechanical analysis) / dilatometer</td><td>CTE, Tg</td></tr>
+<tr><td>Thermal conductivity (laser flash)</td><td>Thermal diffusivity and conductivity</td></tr>
+</table>
+
+<footer>
+  Have a doubt? Ask your teacher-agent (Claude) any follow-up question.<br>
+  Primary sources: Daniel &amp; Ishai, <i>Engineering Mechanics of Composite Materials</i> (Ch. 6–8, 12 testing); Kaw Ch. 2.8 (failure), 4.4 (hygrothermal); Agarwal &amp; Broutman Ch. 7–8. · ← <a href="unit-4-laminates-tooling-prepreg.html">Unit 4</a>
+</footer>
+</main>
+</body>
+</html>

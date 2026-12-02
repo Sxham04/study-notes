@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PYQ Theory Sheet</title>
+<link rel="stylesheet" href="../assets/notes.css">
+<style>
+.q{border-top:1px solid var(--line);padding-top:.6em;margin-top:1.4em}
+.q h3{margin:.2em 0 .4em;color:var(--ink);font-size:1.05rem}
+.tag{font:600 12px system-ui,sans-serif;color:var(--accent)}
+figure img{max-width:460px}
+</style>
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Composite Materials · Previous-year theory questions</div>
+  <h1>Theory Q&amp;A Sheet</h1>
+  <p class="src">Every theory question from the 5 mid-term papers plus Assignment 1, with repeats merged. Answers are brief, at exam length. Paper codes: A = ME342 2022-23, B = MEF381 2022-23 (Sem V), C = MEF381 OE 2023-24, D = MEF381 2023-24 (Sem VI), <b>E = MEN367/MEF381 2025-26 (latest)</b>, As = Assignment 1. For detail see <a href="unit-1-introduction-fibers-matrices.html">Unit 1</a>, <a href="unit-2-behaviour-treatment-matrix-composites.html">Unit 2</a>, <a href="unit-3-manufacturing-mechanics.html">Unit 3</a>. Other sheets: <a href="pyq-important-topics.html">Important topics</a> · <a href="pyq-numericals.html">Numericals</a></p>
+</header>
+
+<nav class="toc"><b>Sections</b>
+<ol>
+  <li><a href="#s1">Basics, classification, fibers, matrix (Unit 1)</a></li>
+  <li><a href="#s2">Polymers, treatment, failure, composite types (Unit 2)</a></li>
+  <li><a href="#s3">Manufacturing &amp; mechanics (Unit 3)</a></li>
+</ol></nav>
+
+<!-- =============================================== -->
+<h2 id="s1">Section 1 — Unit 1</h2>
+
+<div class="q" id="t-def">
+<span class="tag">A Q2(c) · B Q1(a) · C Q1(a) · E Q1(a)(b) · As</span>
+<h3>Q1. Define composite material. Give its properties, applications, advantages and drawbacks.</h3>
+<p><b>Composite</b>: a macroscopic combination of two or more distinct, mutually insoluble materials (a matrix plus a reinforcement) with a recognizable interface. Its properties are superior to those of the individual constituents. Examples: GFRP, concrete, wood.</p>
+<p><b>Properties</b>: high specific strength and stiffness, low density, anisotropic, good fatigue and corrosion resistance, tailorable.</p>
+<p><b>Applications</b>:</p>
+<ul>
+  <li>Aircraft: wings, fuselage, blades</li>
+  <li>Automobile: bumpers, panels, drive shafts</li>
+  <li>Defence: helmets, armour</li>
+  <li>Marine: boat hulls</li>
+  <li>Sports: rackets, bicycles</li>
+  <li>Medical: X-ray couches, prosthetics</li>
+  <li>Civil: bridge decks, pipes</li>
+</ul>
+<div class="two">
+<div><b>Advantages</b><ul><li>High strength/weight and stiffness/weight</li><li>Tailor-made properties</li><li>Corrosion resistance</li><li>Good fatigue and damping</li><li>Parts integration, complex shapes</li></ul></div>
+<div><b>Drawbacks</b><ul><li>High cost</li><li>Anisotropic, non-homogeneous, so hard to analyse</li><li>Delamination, poor impact resistance</li><li>Difficult fabrication, repair and recycling</li><li>Moisture and temperature sensitivity</li></ul></div>
+</div>
+</div>
+
+<div class="q">
+<span class="tag">A Q4(a) · D Q2(c)</span>
+<h3>Q2. Advantages of composites over metals and alloys. Are there drawbacks and limitations?</h3>
+<table>
+<tr><th>Composites over metals</th><th>Drawbacks vs metals</th></tr>
+<tr><td>Strength/weight 3–5× higher; 20–50% weight saving</td><td>Higher material and processing cost</td></tr>
+<tr><td>Do not corrode or rust</td><td>Anisotropic; weak in transverse and through-thickness directions</td></tr>
+<tr><td>Better fatigue life and vibration damping</td><td>Brittle; low impact and damage tolerance; hidden damage</td></tr>
+<tr><td>Properties tailored by fiber orientation</td><td>Lower service temperature (PMC)</td></tr>
+<tr><td>Low thermal expansion; radar transparent, non-magnetic</td><td>Absorb moisture; difficult to join and repair</td></tr>
+<tr><td>Fewer parts and fasteners (integral design)</td><td>Thermosets cannot be recycled; inspection needs NDT</td></tr>
+</table>
+</div>
+
+<div class="q">
+<span class="tag">B Q1(d)</span>
+<h3>Q3. Advantages of polymer composites</h3>
+<ul>
+  <li>Lowest density, highest specific strength and stiffness</li>
+  <li>Easy, low-temperature processing of complex shapes; low tooling cost</li>
+  <li>Excellent corrosion and chemical resistance</li>
+  <li>Good fatigue resistance, damping, and electrical insulation (GFRP)</li>
+  <li>Cheap (glass/polyester); good surface finish; properties tailorable</li>
+</ul>
+</div>
+
+<div class="q" id="t-class">
+<span class="tag">A Q5(b) · B Q2(b) · C Q2(c) · D Q1(c), Q2(a) · E Q2 (by matrix) · As</span>
+<h3>Q4. How are composites classified? Describe each type with merits, demerits and examples.</h3>
+<figure><img src="img/u1/types_s01_0.png" alt="Classification tree"><figcaption>Classification of composites.</figcaption></figure>
+<p><b>(a) By reinforcement</b></p>
+<table>
+<tr><th>Type</th><th>Description / example</th><th>Merit</th><th>Demerit</th></tr>
+<tr><td>Particulate</td><td>Particles in a matrix (random or preferred). Concrete, cermets, Al–SiC<sub>p</sub></td><td>Isotropic, cheap, easy to make</td><td>Low strength and toughness</td></tr>
+<tr><td>Fibrous, continuous</td><td>Long aligned fibers (UD or woven). CFRP, filament-wound tanks</td><td>Highest strength and stiffness</td><td>Anisotropic, costly</td></tr>
+<tr><td>Fibrous, discontinuous</td><td>Short fibers, random or preferred. Fiberglass car body, SMC</td><td>Easy moulding, near-isotropic</td><td>Lower strength</td></tr>
+<tr><td>Laminated</td><td>Stacked plies at different angles. Plywood, CFRP laminates</td><td>Tailored in many directions</td><td>Delamination</td></tr>
+<tr><td>Hybrid</td><td>Two or more fiber types. Carbon + glass/epoxy</td><td>Cost and performance balance</td><td>Complex design and manufacture</td></tr>
+<tr><td>Flake</td><td>Flat flakes (mica, glass)</td><td>2-D stiffness, barrier</td><td>Brittle, stress concentration</td></tr>
+</table>
+<p><b>(b) By matrix</b>:</p>
+<ul>
+  <li>PMC: GFRP, CFRP</li>
+  <li>MMC: Al–SiC</li>
+  <li>CMC: SiC/SiC</li>
+  <li>Carbon–carbon: C/C</li>
+</ul>
+<p><b>(c) By origin</b>: natural (wood, bone) and synthetic (concrete, GFRP).</p>
+<p><b>Random fibers</b> (D Q2a):</p>
+<ul>
+  <li>Chopped strand mat (random in 2-D)</li>
+  <li>Short fibers in moulding compounds, SMC/BMC (random in 3-D)</li>
+  <li>Sprayed chopped roving (spray-up)</li>
+  <li>Whiskers in random orientation</li>
+</ul>
+<p><b>Based on fibers</b>: continuous (UD, bidirectional or woven) vs discontinuous (random or preferred orientation); single-layer vs multi-layer (laminate, hybrid laminate).</p>
+</div>
+
+<div class="q" id="t-part">
+<span class="tag">A Q1(a) · D Q1(d)</span>
+<h3>Q5. Explain a particulate composite with a diagram and examples.</h3>
+<figure>
+<svg viewBox="0 0 300 140" role="img" aria-label="Particulate composite">
+  <rect x="10" y="10" width="280" height="110" fill="#f4e7c8" stroke="#8a6d2c"/>
+  <g fill="#0d5c63"><circle cx="40" cy="35" r="8"/><circle cx="90" cy="80" r="10"/><circle cx="140" cy="40" r="7"/><circle cx="180" cy="95" r="9"/><circle cx="230" cy="45" r="8"/><circle cx="260" cy="95" r="7"/><circle cx="60" cy="100" r="6"/><circle cx="200" cy="60" r="5"/><polygon points="120,90 132,85 128,104"/><polygon points="250,20 262,30 247,35"/></g>
+  <text x="150" y="136" font-size="12" text-anchor="middle" font-family="system-ui">particles (dark) dispersed in matrix</text>
+</svg>
+<figcaption>Particulate composite.</figcaption>
+</figure>
+<p>A composite in which the reinforcement is <b>particles</b> (roughly equal in all dimensions: spherical, irregular or flake) dispersed in a matrix, in random or preferred orientation.</p>
+<ul>
+  <li><b>Examples</b>: concrete (gravel and sand in cement), cermets (WC in Co for cutting tools), Al–SiC<sub>p</sub> (brake discs), carbon black in rubber (tyres), granite (natural).</li>
+  <li><b>Features</b>: near-isotropic and cheap. Particles improve stiffness, wear, hardness and temperature resistance more than strength. Lower fracture resistance than fibrous composites.</li>
+  <li><b>Large-particle vs dispersion-strengthened</b>: in large-particle composites the particles carry load. In dispersion-strengthened composites, fine particles (0.01–0.1 µm) block dislocations (e.g. ThO₂ in Ni).</li>
+</ul>
+</div>
+
+<div class="q" id="t-nat">
+<span class="tag">B Q1(c)</span>
+<h3>Q6. Give two examples each of natural and synthetic fibers.</h3>
+<p><b>Natural</b>: jute, sisal, coir (coconut), banana, hemp, flax. <b>Synthetic</b>: glass, carbon, Kevlar (aramid), boron, nylon.</p>
+</div>
+
+<div class="q" id="t-matrix">
+<span class="tag">B Q1(b) · C Q1(c) · C Q3(b)</span>
+<h3>Q7. What is the function of the matrix? Classify matrices with their usable temperature ranges.</h3>
+<p><b>Functions</b>:</p>
+<ol>
+  <li>Binds the fibers together and holds them in position and orientation.</li>
+  <li>Transfers and distributes load to the fibers (by shear at the interface).</li>
+  <li>Protects the fibers from abrasion, moisture and chemicals.</li>
+  <li>Separates the fibers, which stops crack propagation from fiber to fiber.</li>
+  <li>Gives shape and surface finish.</li>
+  <li>Controls transverse, shear and compressive strength, and the maximum service temperature.</li>
+</ol>
+<table>
+<tr><th>Matrix</th><th>Usable temperature</th><th>Examples</th></tr>
+<tr><td>Polymer</td><td>&lt; 260 °C</td><td>Epoxy, polyester, PEEK</td></tr>
+<tr><td>Metal</td><td>260–750 °C</td><td>Al, Ti, Mg alloys</td></tr>
+<tr><td>Glass / glass-ceramic</td><td>750–1150 °C</td><td>LAS, CAS</td></tr>
+<tr><td>Ceramic and carbon</td><td>1150–1400 °C (C–C up to ~2700 °C, inert atmosphere)</td><td>SiC, Al₂O₃, Si₃N₄, carbon</td></tr>
+</table>
+</div>
+
+<div class="q" id="t-fw">
+<span class="tag">A Q2(a) · B Q2(d) · C Q1(d) · E Q4 (with applications)</span>
+<h3>Q8. Fiber vs whisker; fillers vs whiskers</h3>
+<table>
+<tr><th>Basis</th><th>Fiber</th><th>Whisker</th><th>Filler</th></tr>
+<tr><td>Structure</td><td>Polycrystalline or amorphous</td><td>Nearly perfect single crystal</td><td>Fine particles</td></tr>
+<tr><td>Length / aspect ratio</td><td>Very long; can be continuous; L/D very high</td><td>Short (a few mm); L/D ~ 20–100</td><td>L/D ≈ 1</td></tr>
+<tr><td>Diameter</td><td>5–150 µm</td><td>0.1–10 µm</td><td>µm size</td></tr>
+<tr><td>Strength</td><td>High</td><td>Highest (near theoretical; e.g. graphite 21 GPa)</td><td>Low (little reinforcing)</td></tr>
+<tr><td>Cost</td><td>Moderate</td><td>Very high</td><td>Very cheap</td></tr>
+<tr><td>Purpose</td><td>Main load-bearing reinforcement</td><td>Reinforcement and toughening (CMC, MMC)</td><td>Reduce cost, shrinkage; add fire resistance, stiffness</td></tr>
+<tr><td>Example</td><td>Glass, carbon, Kevlar</td><td>SiC, Al₂O₃, graphite</td><td>CaCO₃, talc, clay, silica</td></tr>
+<tr><td>Applications in composites</td><td>GFRP boats and pipes; CFRP aircraft wings, sports goods; Kevlar armour</td><td>SiC<sub>w</sub>/Al₂O₃ cutting tools; SiC<sub>w</sub>/Al MMC engine parts; toughening of CMCs</td><td>SMC/BMC panels, low-cost mouldings</td></tr>
+</table>
+</div>
+
+<div class="q" id="t-fibers">
+<span class="tag">A Q5(a) · D Q4(b) · E Q3 (short note)</span>
+<h3>Q9. Which fibers are most used? Explain glass fibers and their properties in detail.</h3>
+<p><b>Glass fibers</b> are the most used (over 90% of reinforcement), because they are cheap and strong. They are mostly SiO₂ (plus Al₂O₃, CaO, B₂O₃).</p>
+<p><b>Types</b>:</p>
+<ul>
+  <li>E-glass: electrical grade, cheapest</li>
+  <li>S-glass: higher strength and stiffness</li>
+  <li>C-glass: chemical resistance</li>
+  <li>AR-glass: alkali resistant</li>
+</ul>
+<p><b>Manufacture</b>: melt sand, limestone and alumina at about 1260 °C. Draw through a platinum bushing with many holes. Water-spray quench, apply size, gather into strands and wind.</p>
+<table>
+<tr><th>Property</th><th>E-glass</th><th>S-glass</th></tr>
+<tr><td>Density (g/cm³)</td><td>2.54</td><td>2.49</td></tr>
+<tr><td>Tensile strength (MPa)</td><td>3450</td><td>4590</td></tr>
+<tr><td>Modulus (GPa)</td><td>72</td><td>86</td></tr>
+<tr><td>Elongation (%)</td><td>4.8</td><td>5.7</td></tr>
+<tr><td>CTE (10⁻⁶/°C)</td><td>5</td><td>2.9</td></tr>
+</table>
+<p><b>Other properties</b>: isotropic, non-combustible, good electrical insulation and chemical resistance.</p>
+<p><b>Limitations</b>: low modulus, high density, poor abrasion resistance, moisture-sensitive bond. Silane coupling agents are used.</p>
+<p><b>Uses</b>: boats, car panels, pipes, tanks, PCBs, wind blades.</p>
+</div>
+
+<div class="q">
+<span class="tag">D Q4(c) · E Q3 (short note)</span>
+<h3>Q10. Carbon fibers: fabrication, structure, properties, applications</h3>
+<p><b>Structure</b>: graphitic layer planes (hexagonal C atoms) aligned along the fiber axis, with weak van der Waals bonds between layers. This gives a very high axial modulus.</p>
+<ul>
+  <li>Carbon fiber: 80–95% C</li>
+  <li>Graphite fiber: more than 99% C</li>
+</ul>
+<p><b>Fabrication</b>: pyrolysis of a precursor (PAN, pitch or rayon). For PAN:</p>
+<ol>
+  <li>Spin and stretch the PAN fiber.</li>
+  <li><b>Stabilise</b> in air at 200–300 °C under tension.</li>
+  <li><b>Carbonise</b> at 1000–1500 °C in N₂.</li>
+  <li><b>Graphitise</b> at 2500–3000 °C for high modulus.</li>
+  <li>Surface treat and size.</li>
+</ol>
+<p><b>Properties</b>:</p>
+<ul>
+  <li>Density 1.7–2.1</li>
+  <li>Strength 2–6 GPa, modulus 230–900 GPa</li>
+  <li>Near-zero or negative CTE</li>
+  <li>Conducts heat and electricity</li>
+  <li>Excellent fatigue resistance</li>
+  <li>Brittle and costly</li>
+</ul>
+<p><b>Applications</b>: aircraft structures, spacecraft, F1 cars, sports goods, wind blades, satellites (pitch-based), heat shields (rayon-based).</p>
+</div>
+
+<div class="q">
+<span class="tag">A Q4(b)</span>
+<h3>Q11. Ceramic fibers: fabrication, structure, properties, applications</h3>
+<p>Fibers of <b>alumina (Al₂O₃)</b> and <b>silicon carbide (SiC)</b>. They keep strength and modulus at high temperature and do not react with metal matrices.</p>
+<p><b>Fabrication</b>:</p>
+<ul>
+  <li><b>Alumina</b>: slurry or sol-gel spinning of alumina, then firing (sintering).</li>
+  <li><b>SiC, CVD route</b>: SiC deposited on a heated W or C core, giving a thick monofilament of about 140 µm.</li>
+  <li><b>SiC, polymer pyrolysis route</b>: polycarbosilane fiber spun, cured, then pyrolysed at about 1200 °C (Nicalon, 10–20 µm).</li>
+</ul>
+<p><b>Structure</b>: polycrystalline (fine-grained α-Al₂O₃ or β-SiC); CVD fibers have a core plus a sheath.</p>
+<p><b>Properties</b>:</p>
+<ul>
+  <li>Alumina: density 3.95, E 379 GPa, strength 1.4 GPa, retains strength to about 1370 °C.</li>
+  <li>SiC (CVD): density 3.3, E 430 GPa, strength 3.5 GPa.</li>
+  <li>Both: high melting point, oxidation and corrosion resistant, brittle, costly.</li>
+</ul>
+<p><b>Applications</b>: MMC and CMC reinforcement, turbine blades and shrouds, heat shields, furnace insulation, exhaust parts.</p>
+</div>
+
+<!-- =============================================== -->
+<h2 id="s2">Section 2 — Unit 2</h2>
+
+<div class="q" id="t-tptS">
+<span class="tag">A Q1(b) · B Q2(a) · C Q2(d) · E Q8(a) · As</span>
+<h3>Q12. Compare thermoplastics and thermosets, with examples.</h3>
+<table>
+<tr><th>Basis</th><th>Thermoplastic</th><th>Thermoset</th></tr>
+<tr><td>Structure</td><td>Linear or branched chains, weak secondary bonds</td><td>3-D cross-linked network, covalent bonds</td></tr>
+<tr><td>On heating</td><td>Softens and melts; can be remoulded (reversible)</td><td>Does not melt; chars (irreversible)</td></tr>
+<tr><td>Formation</td><td>Addition polymerisation</td><td>Condensation; curing with a hardener</td></tr>
+<tr><td>Processing</td><td>High temperature and pressure, fast cycle, no cure</td><td>Low-viscosity liquid, low temperature, long cure</td></tr>
+<tr><td>Mechanical</td><td>Tough, ductile, impact resistant</td><td>Hard, rigid, brittle, creep resistant</td></tr>
+<tr><td>Recycling</td><td>Recyclable, weldable</td><td>Not recyclable</td></tr>
+<tr><td>Shelf life</td><td>Unlimited</td><td>Limited</td></tr>
+<tr><td>Examples</td><td>PE, PP, PVC, nylon, PC, PEEK</td><td>Epoxy, polyester, phenolic, vinylester</td></tr>
+</table>
+</div>
+
+<div class="q">
+<span class="tag">D Q2(b) · E Q8(a)</span>
+<h3>Q13. Explain thermoset matrix materials briefly.</h3>
+<p>Thermosets are liquid resins that cure irreversibly (with a hardener or catalyst plus heat) into a rigid cross-linked network. The cure is exothermic, gives no by-product, and causes shrinkage.</p>
+<ul>
+  <li><b>Polyester</b>: cheapest. Styrene is the cross-linker and benzoyl peroxide the initiator. Used for GFRP boats and panels.</li>
+  <li><b>Epoxy</b>: epichlorohydrin + bisphenol-A, cured with an amine hardener. Best strength, adhesion and low shrinkage. Used in aerospace.</li>
+  <li><b>Vinylester</b>: between polyester and epoxy. Chemical and water resistant (tanks, pipes).</li>
+  <li><b>Phenolic</b>: fire resistant, low smoke (aircraft interiors).</li>
+  <li><b>Polyimide / BMI</b>: high temperature, about 300 °C.</li>
+</ul>
+<p><b>Advantages</b>: easy fiber wetting, low processing temperature, thermal and chemical stability. <b>Disadvantages</b>: brittle, long cure, not recyclable.</p>
+</div>
+
+<div class="q" id="t-treat">
+<span class="tag">D Q1(a)</span>
+<h3>Q14. Why is the fiber surface treated before fabrication?</h3>
+<ul>
+  <li>To improve <b>fiber–matrix adhesion</b> and wetting, so load transfers efficiently from matrix to fiber.</li>
+  <li>To remove impurities, sizing, wax and oil; to roughen the surface for mechanical interlocking.</li>
+  <li>To add reactive groups (–OH, –COOH) for chemical bonding.</li>
+  <li>To reduce moisture absorption, since natural fibers are hydrophilic while the matrix is hydrophobic.</li>
+  <li>To protect fibers from abrasion during handling.</li>
+</ul>
+<p><b>Result</b>: higher strength, interlaminar shear strength and durability.</p>
+</div>
+
+<div class="q">
+<span class="tag">A Q1(d) · D Q5(b)</span>
+<h3>Q15. Chemical treatments of fibers. Explain alkaline treatment in detail.</h3>
+<p><b>Chemical treatments</b>:</p>
+<ul>
+  <li>Alkaline (NaOH): mercerisation</li>
+  <li>Silane coupling agents</li>
+  <li>Acetylation (acetic anhydride)</li>
+  <li>Benzoylation (benzoyl chloride)</li>
+  <li>Permanganate (KMnO₄)</li>
+  <li>Peroxide</li>
+  <li>Maleic anhydride (MAPP)</li>
+  <li>Acid or electrolytic oxidation (carbon fibers)</li>
+</ul>
+<p><b>Alkaline treatment (mercerisation)</b>:</p>
+<ol>
+  <li>Soak natural fibers in 2–10% NaOH for 1–48 h.</li>
+  <li>Wash, neutralise with dilute acetic acid, and dry at about 80 °C.</li>
+</ol>
+<p class="eq">Fiber–OH + NaOH → Fiber–O⁻Na⁺ + H₂O</p>
+<ul>
+  <li>Removes lignin, hemicellulose, wax and oil, which roughens the surface.</li>
+  <li>Splits bundles into fine fibrils, increasing the aspect ratio and contact area.</li>
+  <li>Reduces –OH groups, so the fiber absorbs less moisture.</li>
+  <li>Better wetting and bonding give higher tensile and flexural strength.</li>
+  <li>Excess concentration or time damages the fiber.</li>
+</ul>
+</div>
+
+<div class="q">
+<span class="tag">D Q4(a)</span>
+<h3>Q16. Physical treatment of fibers; ultrasound treatment</h3>
+<p><b>Physical treatments</b> change the surface structure or energy without chemicals: plasma, corona discharge, ultrasound, UV, electron-beam or γ irradiation, heat treatment, stretching and calendering.</p>
+<p><b>Ultrasound treatment</b>:</p>
+<ul>
+  <li>Fibers are immersed in water or a solvent and exposed to high-frequency ultrasonic waves (above 20 kHz).</li>
+  <li><b>Cavitation</b>: micro-bubbles form and collapse violently at the fiber surface, producing local high pressure and temperature.</li>
+  <li>This cleans off impurities and wax, roughens and fibrillates the surface, and opens pores.</li>
+  <li>The result is better resin penetration, mechanical interlocking and interfacial strength.</li>
+  <li>It is often used with chemical (alkali) treatment to shorten treatment time. It is eco-friendly and quick.</li>
+</ul>
+</div>
+
+<div class="q">
+<span class="tag">D Q5(c)</span>
+<h3>Q17. Explain the electrical discharge process in plasma treatment.</h3>
+<ul>
+  <li>The fiber passes through a chamber of gas (O₂, Ar, N₂, NH₃) at low pressure, between two electrodes.</li>
+  <li>A high voltage (DC, RF of 13.56 MHz, or microwave) causes an <b>electrical discharge</b>. Free electrons accelerate, collide with gas molecules, and ionise or excite them. This forms a <b>plasma</b> of ions, electrons, radicals and UV photons.</li>
+  <li>The gas stays near room temperature (cold, non-thermal plasma), so the fiber is not damaged.</li>
+  <li>Active species bombard the surface, causing <b>etching</b> (roughening), <b>cleaning</b>, chain scission and <b>functionalisation</b> (adding –OH, –COOH, –NH₂ groups). They can also cross-link the surface layer.</li>
+  <li>Result: higher surface energy and wettability, and better adhesion to the matrix. Only a few nm deep, so bulk strength is unaffected. Dry process with no chemical waste.</li>
+</ul>
+</div>
+
+<div class="q">
+<span class="tag">A Q3(c)</span>
+<h3>Q18. Choose a non-thermal treatment and describe why it is needed.</h3>
+<p><b>Example: cold (non-thermal) plasma treatment</b>, e.g. of carbon or UHMWPE fibers.</p>
+<p><b>Need</b>:</p>
+<ul>
+  <li>These fibers have smooth, chemically inert, low-energy surfaces, so the resin bonds poorly. Interfacial shear strength is low and fibers pull out early.</li>
+  <li>Thermal or chemical treatment would degrade them: UHMWPE melts at about 150 °C, and strong acids weaken fibers.</li>
+  <li>Non-thermal plasma works at room temperature. It etches the surface and adds polar groups, raising surface energy, wettability and bond strength.</li>
+  <li>It does not change bulk properties, and it is dry and eco-friendly.</li>
+</ul>
+<p>Corona discharge and UV or ultrasound treatment are other non-thermal options.</p>
+</div>
+
+<div class="q" id="t-fail">
+<span class="tag">A Q2(b) · D Q2(d)</span>
+<h3>Q19. Discuss the various failure modes of composites.</h3>
+<ol>
+  <li><b>Fiber breakage</b>: fibers fracture under tension (longitudinal failure).</li>
+  <li><b>Matrix cracking</b>: transverse or longitudinal cracks in the matrix.</li>
+  <li><b>Fiber–matrix debonding</b>: the interface fails and load transfer is lost.</li>
+  <li><b>Fiber pull-out</b>: broken fibers pull out of the matrix (absorbs energy).</li>
+  <li><b>Delamination</b>: plies separate (interlaminar failure), common after impact.</li>
+  <li><b>Fiber micro-buckling / kinking</b>: under compression.</li>
+  <li><b>Transverse tensile and in-plane shear failure</b>: matrix-dominated.</li>
+</ol>
+<figure><img src="img/u3/mech_s06_0.png" alt="Failure modes"><figcaption>Transverse tensile and shear failure.</figcaption></figure>
+</div>
+
+<div class="q">
+<span class="tag">D Q5(a)</span>
+<h3>Q20. Discuss impact damage in composites and how it affects performance.</h3>
+<ul>
+  <li>Low-velocity impact (tool drop, hail, runway debris) causes <b>barely visible impact damage (BVID)</b>. The surface shows a small dent, but inside there is matrix cracking, extensive <b>delamination</b> and fiber breakage. High-velocity impact causes penetration.</li>
+  <li>Composites lack plastic deformation, so they cannot absorb impact energy as metals do.</li>
+  <li><b>Effects</b>:
+    <ul>
+      <li>Compression-after-impact strength drops by up to 50–60%, because delaminated plies buckle.</li>
+      <li>Stiffness falls, fatigue life is reduced, and moisture enters.</li>
+      <li>Damage is hidden and grows under cyclic load, so ultrasonic C-scan or X-ray NDT is required.</li>
+    </ul></li>
+  <li><b>Improvement</b>: toughened epoxy or thermoplastic matrices, hybridisation with Kevlar or glass, stitching or z-pins, 3-D weaves, and thicker skins.</li>
+</ul>
+</div>
+
+<div class="q" id="t-cmc">
+<span class="tag">D Q1(b)</span>
+<h3>Q21. Difference between polymer matrix and ceramic matrix composites</h3>
+<table>
+<tr><th>Basis</th><th>PMC</th><th>CMC</th></tr>
+<tr><td>Matrix</td><td>Epoxy, polyester, PEEK</td><td>SiC, Al₂O₃, Si₃N₄, glass-ceramic</td></tr>
+<tr><td>Why reinforce</td><td>Increase strength and stiffness</td><td>Increase fracture toughness</td></tr>
+<tr><td>Service temperature</td><td>&lt; 260 °C</td><td>1000–1400 °C</td></tr>
+<tr><td>Density</td><td>1.2–2</td><td>2.5–3.5</td></tr>
+<tr><td>Failure strain</td><td>Matrix strain higher than fiber</td><td>Matrix strain lower than fiber (matrix cracks first)</td></tr>
+<tr><td>Processing</td><td>Easy, low temperature, cheap</td><td>Hot pressing, CVI, PIP; very costly</td></tr>
+<tr><td>Uses</td><td>Aircraft, cars, sports</td><td>Turbine parts, heat shields, brakes, cutting tools</td></tr>
+</table>
+</div>
+
+<div class="q">
+<span class="tag">B Q4(c) · C Q1(b)</span>
+<h3>Q22. Explain ceramic matrix and metal matrix composites with examples.</h3>
+<p><b>CMC</b>: a ceramic matrix reinforced with ceramic fibers or whiskers, mainly to overcome brittleness.</p>
+<ul>
+  <li><b>Toughening</b>: crack deflection, fiber bridging, debonding and pull-out (requires a weak BN or C interface coating).</li>
+  <li><b>Examples</b>: SiC/SiC (turbine shrouds), C/SiC (brake discs, nozzle flaps), Al₂O₃/SiC whisker (cutting tools), glass-ceramic/SiC.</li>
+  <li><b>Properties</b>: high temperature (above 1000 °C), low density, wear and corrosion resistant.</li>
+</ul>
+<p><b>MMC</b>: a metal or alloy matrix (Al, Mg, Ti, Cu) reinforced with fibers, whiskers or particles (SiC, Al₂O₃, B, graphite).</p>
+<ul>
+  <li><b>Examples</b>: Al–SiC<sub>p</sub> (pistons, brake rotors, bike frames), Al–graphite (self-lubricating bearings), Ti–SiC fiber (jet-engine parts), Cu–W (electrical contacts), WC–Co cermet (tools).</li>
+  <li><b>Made by</b>: stir casting, squeeze casting, powder metallurgy, diffusion bonding.</li>
+  <li><b>Properties</b>: higher stiffness, wear resistance and temperature capability than the base alloy.</li>
+</ul>
+</div>
+
+<div class="q">
+<span class="tag">A Q4(c)</span>
+<h3>Q23. Advantages and drawbacks of metal matrix composites over polymer composites</h3>
+<div class="two">
+<div><b>Advantages of MMC</b><ul><li>Higher service temperature (up to about 750 °C)</li><li>Higher transverse, shear and compressive strength</li><li>No moisture absorption, outgassing or flammability</li><li>Electrically and thermally conductive</li><li>Better wear, erosion and radiation resistance</li><li>Machinable and joinable like metals</li></ul></div>
+<div><b>Drawbacks of MMC</b><ul><li>Higher density (heavier)</li><li>High processing temperature, so complex and costly fabrication</li><li>Fiber–matrix reactions (e.g. Al₄C₃)</li><li>Galvanic corrosion</li><li>Limited choice of reinforcement; less mature technology</li><li>Lower ductility than the base metal</li></ul></div>
+</div>
+</div>
+
+<div class="q" id="t-hyb">
+<span class="tag">C Q2(b) · B Q3(a) · E Q7(b)</span>
+<h3>Q24. Define hybrid composites with an example. Differentiate laminated and hybrid composites.</h3>
+<p><b>Hybrid composite</b>: contains two or more types of fiber (reinforcement) in a single matrix, combining their good properties. Example: carbon + glass fibers in epoxy. The carbon gives stiffness and the glass gives toughness and lower cost. Others: Kevlar–carbon (helmets), jute–glass/polyester (panels).</p>
+<table>
+<tr><th>Laminated composite</th><th>Hybrid composite</th></tr>
+<tr><td>Stack of plies bonded together</td><td>Two or more fiber types in one matrix</td></tr>
+<tr><td>Plies may be the same material at different angles</td><td>Fiber materials differ</td></tr>
+<tr><td>Aim: directional strength and stiffness</td><td>Aim: balance properties and cost; improve impact</td></tr>
+<tr><td>Main problem: delamination</td><td>Main problem: uneven load sharing, complex design</td></tr>
+<tr><td>Example: [0/90/±45] CFRP, plywood</td><td>Example: carbon–glass/epoxy</td></tr>
+</table>
+</div>
+
+<div class="q" id="t-sand">
+<span class="tag">A Q1(c)</span>
+<h3>Q25. Which sandwich materials are used in composite construction?</h3>
+<p>A sandwich panel has two thin, stiff <b>face sheets</b> bonded to a thick, light <b>core</b>. It gives very high bending stiffness per unit weight.</p>
+<ul>
+  <li><b>Face sheets</b>: CFRP, GFRP, Kevlar laminates, aluminium, plywood.</li>
+  <li><b>Core</b>:
+    <ul>
+      <li>Honeycomb: aluminium, Nomex (aramid paper), thermoplastic</li>
+      <li>Foams: PVC, polyurethane, PMI (Rohacell), PET</li>
+      <li>Balsa wood</li>
+      <li>Corrugated core</li>
+    </ul></li>
+  <li><b>Adhesive</b>: epoxy film adhesive.</li>
+</ul>
+<p>Uses: aircraft floors and flaps, helicopter blades, boat decks, rail panels.</p>
+</div>
+
+<div class="q" id="t-rec">
+<span class="tag">A Q2(d)</span>
+<h3>Q26. Explain the methods of recycling thermoset composites.</h3>
+<ol>
+  <li><b>Mechanical</b>: shred, grind and sieve into powder and short fibers, reused as filler in SMC/BMC, concrete or asphalt. Cheap, but low value.</li>
+  <li><b>Thermal</b>:
+    <ul>
+      <li><i>Pyrolysis</i> at 450–700 °C without O₂: resin becomes oil and gas, and clean fibers are recovered (mainly carbon).</li>
+      <li><i>Fluidised bed</i>: hot air through a sand bed at about 450–550 °C burns off the resin, recovering fibers and energy.</li>
+      <li><i>Incineration / cement kiln</i>: energy recovery, with glass ash used in cement.</li>
+    </ul></li>
+  <li><b>Chemical (solvolysis)</b>: dissolve the resin in water, alcohol or acid (often supercritical) to recover long, high-quality fibers and resin monomers. Costly.</li>
+</ol>
+</div>
+
+<div class="q" id="t-strength">
+<span class="tag">C Q2(a) · E Q6(a) · As</span>
+<h3>Q27. What factors affect the strength of a composite?</h3>
+<ol>
+  <li>Properties of the fiber and matrix</li>
+  <li>Fiber volume fraction (optimum about 60–70%)</li>
+  <li>Fiber orientation relative to the load</li>
+  <li>Fiber length and aspect ratio (must exceed the critical length l<sub>c</sub>)</li>
+  <li>Fiber–matrix interfacial bond strength (surface treatment)</li>
+  <li>Fiber distribution (uniform, no clustering)</li>
+  <li>Voids and defects; manufacturing method and cure quality</li>
+  <li>Environment: temperature, moisture; residual stresses</li>
+</ol>
+</div>
+
+<div class="q" id="t-shortlong">
+<span class="tag">E Q5 · As</span>
+<h3>Q28. Short vs long fiber composites: effect on strength and mechanical behaviour</h3>
+<ul>
+  <li>Load enters a fiber only through <b>interfacial shear</b>. Fiber stress is zero at the ends and builds up over a length of l<sub>c</sub>/2 from each end.</li>
+  <li><b>Critical length</b> l<sub>c</sub> = σ<sub>fu</sub>d/2τ.</li>
+  <li><b>Short fibers</b> (l &lt; l<sub>c</sub>) never reach their fracture stress and pull out. Strength is low: σ<sub>c</sub> = (lτ/d)V<sub>f</sub> + σ′<sub>m</sub>V<sub>m</sub>. Such composites are near-isotropic, easy to mould and cheap.</li>
+  <li><b>Long fibers</b> (l ≫ l<sub>c</sub>, about 15 l<sub>c</sub> or more) are fully loaded and act as continuous fibers. Strength approaches the rule of mixtures: σ<sub>c</sub> = σ<sub>fu</sub>V<sub>f</sub>(1 − l<sub>c</sub>/2l) + σ′<sub>m</sub>V<sub>m</sub>. They also give better stiffness, fatigue and creep resistance, but are anisotropic and costlier.</li>
+</ul>
+<table>
+<tr><th>Mechanical behaviour</th><th>Short fiber</th><th>Long fiber</th></tr>
+<tr><td>Fiber length</td><td>&lt; l<sub>c</sub> or a few mm</td><td>≫ l<sub>c</sub>, continuous</td></tr>
+<tr><td>Load transfer</td><td>Inefficient: fiber ends under-stressed</td><td>Efficient: fibers fully loaded</td></tr>
+<tr><td>Strength and stiffness</td><td>Moderate</td><td>High (rule of mixtures)</td></tr>
+<tr><td>Directionality</td><td>Near-isotropic (random fibers)</td><td>Anisotropic (strong only along the fibers)</td></tr>
+<tr><td>Failure</td><td>Fiber pull-out, matrix cracking</td><td>Fiber breakage, delamination</td></tr>
+<tr><td>Impact</td><td>Good</td><td>Lower (brittle, delamination)</td></tr>
+<tr><td>Fatigue and creep</td><td>Poorer</td><td>Superior</td></tr>
+<tr><td>Example</td><td>Chopped glass/PP (injection moulded)</td><td>Continuous carbon/epoxy</td></tr>
+</table>
+</div>
+
+<div class="q" id="t-mil">
+<span class="tag">A Q5(c)</span>
+<h3>Q29. Composites in military aircraft; five primary material-selection parameters</h3>
+<p><b>Applications</b>: modern fighters (F-22, F-35, Eurofighter, Rafale, Tejas LCA) use 25–40% composites by weight.</p>
+<ul>
+  <li><b>CFRP</b>: wing skins, fins, rudders, control surfaces, fuselage panels, doors</li>
+  <li><b>GFRP / quartz</b>: radomes (radar transparent)</li>
+  <li><b>Kevlar</b>: armour panels and helicopter blades</li>
+  <li><b>Radar-absorbing composites</b>: stealth</li>
+  <li><b>C–C and CMC</b>: brakes and engine exhaust</li>
+  <li><b>Sandwich honeycomb</b>: floors</li>
+</ul>
+<p>Benefits: weight reduction gives more range, payload and agility. Composites also give low radar signature, corrosion resistance and fatigue life.</p>
+<p><b>Five primary selection parameters</b>:</p>
+<ol>
+  <li>Specific strength and specific stiffness (strength/density, E/density)</li>
+  <li>Service temperature capability</li>
+  <li>Fatigue resistance and damage tolerance (impact, fracture toughness)</li>
+  <li>Environmental resistance: moisture, corrosion, UV, chemicals</li>
+  <li>Cost, manufacturability and repairability</li>
+</ol>
+<p>Also relevant: radar and electrical properties (stealth, lightning protection) and availability.</p>
+</div>
+
+<!-- =============================================== -->
+<h2 id="s3">Section 3 — Unit 3</h2>
+
+<div class="q" id="t-param">
+<span class="tag">B Q2(c)</span>
+<h3>Q30. Important controlling parameters in the fabrication of composites</h3>
+<ul>
+  <li><b>Temperature</b>: governs resin viscosity and cure rate; heating and cooling rates affect properties and residual stress.</li>
+  <li><b>Pressure</b>: consolidates the layers, removes voids and excess resin, and gives the desired V<sub>f</sub>.</li>
+  <li><b>Time</b>: cure, dwell and cooling time; also resin gel time and pot life.</li>
+  <li>Others: resin viscosity, fiber/resin ratio, fiber orientation and placement, mould material, compression or injection rate, vacuum level.</li>
+</ul>
+<figure><img src="img/u3/ptt_triangle.png" alt="P-T-t triangle"><figcaption>Time–temperature–pressure triangle.</figcaption></figure>
+</div>
+
+<div class="q" id="t-comp">
+<span class="tag">A Q3(b) · B Q3(b) · C Q4(a) · D Q3(c) · E Q8(c) — asked in every paper</span>
+<h3>Q31. Explain compression moulding with a neat sketch (four main steps).</h3>
+<figure><img src="img/u3/compression.png" alt="Compression moulding"><figcaption>Compression moulding: hydraulic press, upper and lower heated mould halves, guide pins, charge.</figcaption></figure>
+<p><b>Principle</b>: a measured charge (SMC, BMC or prepreg) placed in a heated, matched metal mould is pressed by a hydraulic press, so it flows, fills the cavity and cures.</p>
+<ol>
+  <li><b>Mould preparation</b>: a two-part matched steel mould is made, fixed in a hydraulic press, heated to 130–160 °C, and coated with release agent.</li>
+  <li><b>Charging / preforming</b>: a weighed charge is preformed to near shape and placed in the lower half.</li>
+  <li><b>Compression and curing</b>: the upper half closes. Pressure of about 800–2000 psi (5–14 MPa) makes the charge flow into all parts of the cavity. Heat cures it over a set time (1–5 min).</li>
+  <li><b>Ejection and finishing</b>: open the mould, eject the part with ejector pins, and trim the flash.</li>
+</ol>
+<p><b>Parameters</b>: temperature, pressure, time; heating and cooling rate; closing rate.</p>
+<p><b>Advantages</b>: fast, high volume, good finish on both faces, little waste, inserts possible. <b>Disadvantages</b>: costly press and dies, flash, limited depth, uneconomic for small runs.</p>
+<p><b>Uses</b>: car hoods, bumpers, battery trays, electrical housings.</p>
+</div>
+
+<div class="q" id="t-hand">
+<span class="tag">C Q4(c) · B Q4(b) · E Q8(b)</span>
+<h3>Q32. Hand lay-up process: diagram, advantages, disadvantages</h3>
+<figure><img src="img/u3/handlayup.png" alt="Hand lay-up"><figcaption>Hand lay-up.</figcaption></figure>
+<ol>
+  <li>Clean the open mould; apply release gel (and gel coat).</li>
+  <li>Brush on catalysed resin.</li>
+  <li>Place a fiber mat; roll it to wet the fibers and remove air.</li>
+  <li>Repeat to the required thickness.</li>
+  <li>Cure at room temperature; demould and trim.</li>
+</ol>
+<div class="two">
+<div><b>Advantages</b><ul><li>Simplest and cheapest tooling</li><li>Any size or shape</li><li>Little equipment needed</li></ul></div>
+<div><b>Disadvantages</b><ul><li>Labour-intensive and slow</li><li>Quality depends on operator; voids</li><li>Only one good surface</li><li>Styrene fumes</li></ul></div>
+</div>
+<p><b>Uses</b>: boat hulls, tanks, car parts, prototypes.</p>
+</div>
+
+<div class="q" id="t-spray">
+<span class="tag">C Q5(a) · B Q5(b)</span>
+<h3>Q33. Spray lay-up process: diagram, advantages, disadvantages</h3>
+<figure><img src="img/u3/sprayup.png" alt="Spray lay-up"><figcaption>Spray lay-up.</figcaption></figure>
+<ol>
+  <li>Apply release gel to the open mould.</li>
+  <li>A chopper gun cuts roving into 25–50 mm lengths and sprays them with catalysed resin onto the mould.</li>
+  <li>Roll to consolidate and remove air.</li>
+  <li>Cure at room temperature, then demould.</li>
+</ol>
+<div class="two">
+<div><b>Advantages</b><ul><li>Faster than hand lay-up</li><li>Cheap roving and cheap tooling</li><li>Large parts possible; can be automated</li></ul></div>
+<div><b>Disadvantages</b><ul><li>Short random fibers, so low strength</li><li>Thickness and V<sub>f</sub> hard to control</li><li>Resin-rich; operator dependent</li><li>Styrene emission</li></ul></div>
+</div>
+<p><b>Uses</b>: small boats, bathtubs, truck fairings, tanks.</p>
+</div>
+
+<div class="q" id="t-inj">
+<span class="tag">C Q3(a)</span>
+<h3>Q34. Injection moulding process with a neat diagram</h3>
+<figure><img src="img/u3/injection.png" alt="Injection moulding"><figcaption>Injection moulding machine.</figcaption></figure>
+<ol>
+  <li>Thermoplastic pellets and short chopped fibers are fed into the hopper.</li>
+  <li>A rotating screw carries them through the heated barrel, where they melt and mix.</li>
+  <li>The screw rams the melt through the nozzle into a closed, cooled two-part mould at high pressure.</li>
+  <li>The part cools, the mould opens, and the part is ejected.</li>
+</ol>
+<p><b>Advantages</b>: very fast, automated, complex precise parts, good finish. <b>Disadvantages</b>: only short fibers (low strength), costly moulds, fiber damage.</p>
+<p><b>Uses</b>: automotive interior parts, housings, gears.</p>
+</div>
+
+<div class="q" id="t-bag">
+<span class="tag">D Q3(a)</span>
+<h3>Q35. Bagging for composite fabrication, with a neat sketch</h3>
+<figure><img src="img/u3/vacbagging.png" alt="Vacuum bagging"><figcaption>Vacuum bagging arrangement.</figcaption></figure>
+<p>After an open-mould lay-up, a flexible bag is sealed over the part. Vacuum (or air pressure, in pressure-bag moulding) consolidates it and removes air and excess resin.</p>
+<p><b>Layers from the mould upward</b>:</p>
+<ol>
+  <li>Release-coated mould</li>
+  <li>Laminate</li>
+  <li><b>Peel ply</b>: removable; leaves a clean bonding surface</li>
+  <li><b>Perforated release film</b></li>
+  <li><b>Bleeder</b>: absorbs excess resin</li>
+  <li><b>Breather</b>: spreads the vacuum</li>
+  <li><b>Vacuum bag</b>, sealed with <b>sealant tape</b>; vacuum port and gauge to the pump</li>
+</ol>
+<p><b>Advantages</b>: fewer voids, higher V<sub>f</sub>, better bonding, less emission. <b>Disadvantages</b>: consumables are thrown away; pressure limited to 1 atm (autoclave gives more).</p>
+</div>
+
+<div class="q" id="t-fwind">
+<span class="tag">A Q3(a)</span>
+<h3>Q36. Filament winding with a neat sketch</h3>
+<figure><img src="img/u3/filament.png" alt="Filament winding"><figcaption>Filament winding: creel, resin bath, carriage, rotating mandrel.</figcaption></figure>
+<ol>
+  <li>Continuous rovings from the creel are tensioned and pass through a resin bath.</li>
+  <li>The wet fibers are wound under tension on a rotating mandrel. A traversing carriage sets the pattern (hoop, helical or polar) and the winding angle.</li>
+  <li>Once the thickness is built up, cure (room temperature or oven) and extract the mandrel.</li>
+</ol>
+<p><b>Advantages</b>: high V<sub>f</sub>, continuous fibers in the load direction, automated, repeatable, large parts. <b>Disadvantages</b>: only shapes of revolution, no concave shapes, costly mandrel, rough outer surface.</p>
+<p><b>Uses</b>: pressure vessels, pipes, tanks, rocket casings, drive shafts.</p>
+</div>
+
+<div class="q" id="t-ud">
+<span class="tag">D Q3(b)</span>
+<h3>Q37. How are unidirectional composites classified? Merits and demerits.</h3>
+<p><b>Unidirectional (UD) composite</b>: all fibers are aligned parallel in one direction (axis 1). It is transversely isotropic.</p>
+<p><b>Classification</b>:</p>
+<ul>
+  <li>By fiber length:
+    <ul>
+      <li><b>Continuous UD</b>: prepreg tape, pultruded rods</li>
+      <li><b>Aligned discontinuous (short) UD</b>: aligned chopped fibers</li>
+    </ul></li>
+  <li>By number of layers: <b>single lamina</b>, or <b>UD laminate</b> (all plies at 0°)</li>
+  <li>By matrix: PMC, MMC or CMC UD composites</li>
+</ul>
+<div class="two">
+<div><b>Merits</b><ul><li>Maximum strength and stiffness along the fibers (E<sub>L</sub> = E<sub>f</sub>V<sub>f</sub> + E<sub>m</sub>V<sub>m</sub>)</li><li>Highest V<sub>f</sub> possible</li><li>Ideal for uniaxial loads (rods, beams, springs)</li><li>Simple to analyse</li></ul></div>
+<div><b>Demerits</b><ul><li>Very weak transverse and shear properties (matrix-dominated)</li><li>Splits along the fibers</li><li>Unsuitable for multi-axial loads, so cross-plied laminates are needed</li><li>High anisotropy</li></ul></div>
+</div>
+</div>
+
+<footer>Have a doubt? Ask your teacher-agent (Claude) any follow-up question. · <a href="pyq-numericals.html">Numericals sheet</a> · <a href="pyq-important-topics.html">Important topics</a></footer>
+</main>
+</body>
+</html>

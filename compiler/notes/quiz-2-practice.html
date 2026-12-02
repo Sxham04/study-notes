@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz 2 Practice — Compiler Design</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<nav class="course" aria-label="Course pages"><b>Mid-term:</b> <a href="unit-1-introduction-lexical-grammars.html">Unit 1</a> <a href="unit-2-parsing-techniques.html">Unit 2</a> <a href="pyq-mid-questions.html">Mid-term PYQs</a> <b>Quiz 2:</b> <a href="unit-3-semantic-analysis-icg.html">Unit 3</a> <a href="unit-4-symbol-table-runtime.html">Unit 4</a> <a href="quiz-2-practice.html" aria-current="page">Quiz 2 practice</a></nav>
+<header class="unit">
+  <div class="kicker">Compiler Design · CSN401 · Quiz 2 (23–27 Nov 2026) · Units 3 &amp; 4</div>
+  <h1>Quiz 2 Practice: Questions in Every Format</h1>
+  <p class="src">Seven formats: MCQ (click to check), true/false, fill in the blank, match the following, assertion–reason, short answer and numericals. Question style is based on the Unit 3/4 questions in the end-term papers in <code>pyq/</code>. Notes: <a href="unit-3-semantic-analysis-icg.html">Unit 3</a> · <a href="unit-4-symbol-table-runtime.html">Unit 4</a></p>
+</header>
+
+<nav class="toc"><b>Sections</b>
+<ol>
+  <li><a href="#mcq">MCQs (30)</a></li>
+  <li><a href="#tf">True / false (12)</a></li>
+  <li><a href="#fib">Fill in the blank (12)</a></li>
+  <li><a href="#match">Match the following (3)</a></li>
+  <li><a href="#ar">Assertion–reason (4)</a></li>
+  <li><a href="#short">Short answer (8)</a></li>
+  <li><a href="#num">Numericals (11)</a></li>
+</ol></nav>
+<div class="tip">Answer each question <i>before</i> opening its answer. Mark the ones you got wrong and redo only those tomorrow: retrieving from memory is what makes it stick.</div>
+
+<!-- ============================================================ -->
+<h2 id="mcq">1. Multiple-choice questions</h2>
+<div class="scorebar">Score: <span id="score">0</span> / <span id="total">30</span> &nbsp;·&nbsp; click one option per question</div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M1</span>An attribute whose value at a node is computed only from the attributes of its children is:</p>
+<ol type="a"><li>Inherited attribute</li><li>Synthesized attribute</li><li>Lexical attribute</li><li>Static attribute</li></ol>
+<div class="why">Synthesized = from children (flows up). Inherited = from parent or siblings.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M2</span>An S-attributed definition uses:</p>
+<ol type="a"><li>only inherited attributes</li><li>inherited attributes from right siblings</li><li>only synthesized attributes</li><li>no attributes at all</li></ol>
+<div class="why">S-attributed = synthesized only, evaluated bottom-up during LR parsing.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M3</span>Which statement is true?</p>
+<ol type="a"><li>Every S-attributed SDD is L-attributed</li><li>Every L-attributed SDD is S-attributed</li><li>No SDD is both S- and L-attributed</li><li>L-attributed SDDs cannot have synthesized attributes</li></ol>
+<div class="why">S-attributed has no inherited attributes, so the L-attributed restriction on inherited attributes holds trivially.</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M4</span>In an L-attributed SDD, an inherited attribute of X<sub>i</sub> in A → X<sub>1</sub>…X<sub>n</sub> may depend on:</p>
+<ol type="a"><li>attributes of siblings to its right</li><li>the synthesized attribute of A</li><li>any attribute anywhere in the tree</li><li>A's inherited and left siblings' attributes</li></ol>
+<div class="why">Only the parent's inherited attributes and attributes of X<sub>1</sub>…X<sub>i−1</sub> (and X<sub>i</sub>'s own, without cycles).</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M5</span>If the dependency graph of an annotated parse tree contains a cycle, then:</p>
+<ol type="a"><li>the SDD is S-attributed</li><li>no evaluation order exists</li><li>the grammar is ambiguous</li><li>evaluate it right to left</li></ol>
+<div class="why">Attributes are evaluated in a topological order of the dependency graph; a cycle has none.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M6</span>With E → E + T {print('+')}, E → T, T → T * F {print('*')}, T → F, F → id {print(id.name)}, the input a + b * c prints:</p>
+<ol type="a"><li>a b c * +</li><li>a b + c *</li><li>+ a * b c</li><li>a + b c *</li></ol>
+<div class="why">Actions at the end of each body print operators after operands: postfix.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M7</span>A quadruple has how many fields?</p>
+<ol type="a"><li>Two</li><li>Three</li><li>Four</li><li>Five</li></ol>
+<div class="why">op, arg1, arg2, result.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M8</span>In the triple representation, the result of an instruction is referred to by:</p>
+<ol type="a"><li>a temporary name</li><li>its position number</li><li>a machine register</li><li>a jump label</li></ol>
+<div class="why">Triples have no result field; later triples write (i) to mean "the value of triple i".</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M9</span>Which representation lets an optimizer reorder statements by changing only a list of pointers?</p>
+<ol type="a"><li>Triples</li><li>Postfix notation</li><li>Parse tree</li><li>Indirect triples</li></ol>
+<div class="why">Indirect triples keep a separate list of pointers to triples; reordering that list moves code without renumbering triples.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M10</span>Moving an instruction is hardest in:</p>
+<ol type="a"><li>Quadruples</li><li>Indirect triples</li><li>Triples</li><li>Three-address code with named temporaries</li></ol>
+<div class="why">Moving triple (i) changes its position, so every (i) reference must be updated.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M11</span>The main use of a DAG for an expression or basic block is to:</p>
+<ol type="a"><li>remove left recursion</li><li>detect common subexpressions</li><li>compute FOLLOW sets</li><li>build the symbol table</li></ol>
+<div class="why">A shared node is created for a repeated subexpression, so it is computed once.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M12</span>The postfix form of (a + b) * (c − d) is:</p>
+<ol type="a"><li>a b + c d − *</li><li>+ a b − c d *</li><li>a b + * c d −</li><li>a b c d + − *</li></ol>
+<div class="why">Each operator follows its two operands.</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M13</span>Which is <b>not</b> a valid three-address instruction?</p>
+<ol type="a"><li>x = y op z</li><li>if x &lt; y goto L</li><li>param x</li><li>x = y + z * w</li></ol>
+<div class="why">x = y + z * w has two operators on the right; TAC allows at most one.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M14</span>int A[10][20] stored row-major, base 2000, element width 2. Address of A[4][5]?</p>
+<ol type="a"><li>2108</li><li>2085</li><li>2170</li><li>2340</li></ol>
+<div class="why">2000 + (4×20 + 5)×2 = 2000 + 170 = 2170. (2108 is the column-major answer.)</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M15</span>For an array A[n1][n2] in column-major order (lower bounds 0), A[i][j] is at:</p>
+<ol type="a"><li>base + (j × n1 + i) × w</li><li>base + (i × n2 + j) × w</li><li>base + (i × n1 + j) × w</li><li>base + (j × n2 + i) × w</li></ol>
+<div class="why">Column-major stores whole columns; each column has n1 elements.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M16</span>Implicit type conversion performed automatically by the compiler is called:</p>
+<ol type="a"><li>casting</li><li>coercion</li><li>overloading</li><li>inference</li></ol>
+<div class="why">Explicit conversion by the programmer is a cast; implicit is coercion.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M17</span>Type checking done while the program runs is:</p>
+<ol type="a"><li>static type checking</li><li>structural type checking</li><li>dynamic type checking</li><li>name type checking</li></ol>
+<div class="why">Dynamic = run time (Python); static = compile time (C).</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M18</span><code>typedef int A[5]; typedef int B[5]; A x; B y;</code> Under <b>name</b> equivalence, x and y are:</p>
+<ol type="a"><li>equivalent</li><li>not equivalent</li><li>equivalent if sizes match</li><li>a syntax error</li></ol>
+<div class="why">Different type names → different types under name equivalence. (They would be structurally equivalent.)</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M19</span>The type expression for <code>int *a[10]</code> is:</p>
+<ol type="a"><li>pointer(array(0..9, integer))</li><li>array(pointer(0..9), integer)</li><li>pointer(integer) × array(0..9)</li><li>array(0..9, pointer(integer))</li></ol>
+<div class="why">[] binds tighter than *: an array of 10 pointers to int.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M20</span>The field of an activation record that points to the <b>caller's</b> activation record is the:</p>
+<ol type="a"><li>access link</li><li>control link</li><li>returned value</li><li>saved status</li></ol>
+<div class="why">Control (dynamic) link = caller. Access (static) link = lexically enclosing procedure.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M21</span>The access link (static link) is used to:</p>
+<ol type="a"><li>reach non-local data of enclosing procedures</li><li>return to the caller's next instruction</li><li>store the function's return value</li><li>point to the next free heap block</li></ol>
+<div class="why">It points to the record of the procedure that lexically encloses this one.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M22</span>Which storage allocation strategy cannot support recursion?</p>
+<ol type="a"><li>Stack allocation</li><li>Heap allocation</li><li>Static allocation</li><li>Dynamic allocation</li></ol>
+<div class="why">Static allocation gives each local one fixed location, so two live calls would overwrite each other.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M23</span>Memory returned by <code>malloc()</code> comes from the:</p>
+<ol type="a"><li>stack</li><li>heap</li><li>static area</li><li>code area</li></ol>
+<div class="why">Heap = run-time, programmer-controlled allocation.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M24</span>main calls fact(4), which is recursive down to fact(1). Most activation records on the stack at one time (including main)?</p>
+<ol type="a"><li>4</li><li>5</li><li>6</li><li>8</li></ol>
+<div class="why">main, fact(4), fact(3), fact(2), fact(1) = 5.</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M25</span>Which symbol-table structure gives O(1) average-time lookup?</p>
+<ol type="a"><li>Linear list</li><li>Sorted list</li><li>Binary search tree</li><li>Hash table</li></ol>
+<div class="why">Hashing: O(1) average (O(n) worst if everything collides).</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M26</span>Lookup in a sorted (ordered) list symbol table with n entries takes:</p>
+<ol type="a"><li>O(1)</li><li>O(n)</li><li>O(log n)</li><li>O(n log n)</li></ol>
+<div class="why">Binary search. (Insertion is O(n) because entries must be shifted.)</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M27</span>In a scoped symbol table, the operation performed when a block ends is:</p>
+<ol type="a"><li>reset (exit scope)</li><li>insert</li><li>lookup</li><li>set (enter scope)</li></ol>
+<div class="why">Set at block entry; reset removes or hides that block's names at exit.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M28</span>Which phase normally inserts an identifier into the symbol table first?</p>
+<ol type="a"><li>Code generator</li><li>Code optimizer</li><li>Lexical analyzer</li><li>Loader</li></ol>
+<div class="why">The lexer enters a name the first time it sees it and returns &lt;id, pointer&gt;.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M29</span>Backpatching is used to:</p>
+<ol type="a"><li>fill in jump targets once known</li><li>remove dead code from a block</li><li>resolve hash table collisions</li><li>fold constant expressions early</li></ol>
+<div class="why">Jumps are generated with blank targets kept on lists (truelist, falselist) and filled in later.</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M30</span>Translating <code>a = b * -c + b * -c</code> straight from its syntax tree (no sharing) gives how many TAC instructions?</p>
+<ol type="a"><li>3</li><li>4</li><li>5</li><li>6</li></ol>
+<div class="why">t1 = minus c; t2 = b*t1; t3 = minus c; t4 = b*t3; t5 = t2+t4; a = t5. From the DAG it is 4.</div></div>
+
+<!-- ============================================================ -->
+<h2 id="tf">2. True or false</h2>
+<ol>
+<li>Every L-attributed definition is S-attributed.<details class="ans"><summary>Answer</summary><b>False.</b> The reverse is true.</details></li>
+<li>In quadruples, temporaries are usually entered into the symbol table.<details class="ans"><summary>Answer</summary><b>True.</b> Results are named temporaries t1, t2 … that need entries.</details></li>
+<li>Static allocation supports recursive procedures.<details class="ans"><summary>Answer</summary><b>False.</b> One fixed location per local cannot hold several live activations.</details></li>
+<li>In the usual run-time layout, the heap and the stack grow toward each other.<details class="ans"><summary>Answer</summary><b>True.</b> Heap toward higher addresses, stack toward lower, free memory between.</details></li>
+<li>Name equivalence is stricter than structural equivalence.<details class="ans"><summary>Answer</summary><b>True.</b> Name-equivalent types are always structurally equivalent, not vice versa.</details></li>
+<li>Synthesized attributes can all be evaluated in one bottom-up pass.<details class="ans"><summary>Answer</summary><b>True.</b> Post-order traversal, or during LR reductions.</details></li>
+<li>Worst-case lookup in a hash-table symbol table is O(1).<details class="ans"><summary>Answer</summary><b>False.</b> O(1) average; O(n) if all names land in one bucket.</details></li>
+<li>The control link and the access link of an activation record always point to the same record.<details class="ans"><summary>Answer</summary><b>False.</b> Control link = caller; access link = lexically enclosing procedure. They differ, e.g. in recursion inside nested procedures.</details></li>
+<li>A node in a DAG can have more than one parent.<details class="ans"><summary>Answer</summary><b>True.</b> That is how a common subexpression is shared.</details></li>
+<li>Terminals can have inherited attributes.<details class="ans"><summary>Answer</summary><b>False.</b> Terminals have only synthesized attributes supplied by the lexer.</details></li>
+<li>Intermediate code makes it easier to retarget a compiler to a new machine.<details class="ans"><summary>Answer</summary><b>True.</b> Only the back end changes.</details></li>
+<li>Call by value changes the caller's actual parameter.<details class="ans"><summary>Answer</summary><b>False.</b> The callee works on a copy. Call by reference changes it.</details></li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="fib">3. Fill in the blank</h2>
+<ol>
+<li>__________ attributes get their values from the parent and/or siblings.<details class="ans"><summary>Answer</summary>Inherited</details></li>
+<li>The representation of TAC with fields (op, arg1, arg2, result) is called __________.<details class="ans"><summary>Answer</summary>Quadruples</details></li>
+<li>Automatic conversion of an int operand to float is called __________ (or widening).<details class="ans"><summary>Answer</summary>Coercion</details></li>
+<li>addr(A[i]) = base + __________ × w.<details class="ans"><summary>Answer</summary>(i − low)</details></li>
+<li>The __________ link points to the activation record of the caller.<details class="ans"><summary>Answer</summary>Control (dynamic)</details></li>
+<li>Local variables of a function call are stored in the __________.<details class="ans"><summary>Answer</summary>Stack (in its activation record)</details></li>
+<li>Filling in jump targets after they become known is called __________.<details class="ans"><summary>Answer</summary>Backpatching</details></li>
+<li>The type expression for <code>int f(char, float)</code> is __________.<details class="ans"><summary>Answer</summary>char × float → integer</details></li>
+<li>Attributes are evaluated in a __________ order of the dependency graph.<details class="ans"><summary>Answer</summary>Topological</details></li>
+<li>The tree whose nodes are procedure activations, rooted at main, is the __________ tree.<details class="ans"><summary>Answer</summary>Activation</details></li>
+<li>In a hash symbol table, names with the same hash value are kept in a linked list; this is called __________.<details class="ans"><summary>Answer</summary>Separate chaining</details></li>
+<li>Passing a parameter by copying the value in and copying the final value back out is called __________.<details class="ans"><summary>Answer</summary>Copy-restore (call by value-result)</details></li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="match">4. Match the following</h2>
+<div class="two">
+<table><tr><th>Column A</th><th>Column B</th></tr>
+<tr><td>1. Quadruple</td><td>p. List of pointers to triples</td></tr>
+<tr><td>2. Triple</td><td>q. Operator written after its operands</td></tr>
+<tr><td>3. Indirect triple</td><td>r. (op, arg1, arg2, result)</td></tr>
+<tr><td>4. Postfix notation</td><td>s. (op, arg1, arg2), results referenced by position</td></tr></table>
+<table><tr><th>Column A</th><th>Column B</th></tr>
+<tr><td>1. Static area</td><td>p. Activation records</td></tr>
+<tr><td>2. Stack</td><td>q. Global variables</td></tr>
+<tr><td>3. Heap</td><td>r. Target instructions</td></tr>
+<tr><td>4. Code area</td><td>s. Memory from malloc / new</td></tr></table>
+</div>
+<details class="ans"><summary>Answers</summary>Set 1: 1–r, 2–s, 3–p, 4–q. &nbsp; Set 2: 1–q, 2–p, 3–s, 4–r.</details>
+<table><tr><th>Symbol-table structure</th><th>Lookup cost</th></tr>
+<tr><td>1. Linear list</td><td>p. O(1) average</td></tr>
+<tr><td>2. Sorted list</td><td>q. O(log n) average, O(n) worst</td></tr>
+<tr><td>3. Binary search tree</td><td>r. O(n)</td></tr>
+<tr><td>4. Hash table</td><td>s. O(log n) always (binary search)</td></tr></table>
+<details class="ans"><summary>Answer</summary>1–r, 2–s, 3–q, 4–p.</details>
+
+<!-- ============================================================ -->
+<h2 id="ar">5. Assertion–reason</h2>
+<p>Options: <b>(A)</b> both true, R explains A · <b>(B)</b> both true, R does not explain A · <b>(C)</b> A true, R false · <b>(D)</b> A false, R true.</p>
+<ol>
+<li><b>A:</b> Static allocation cannot handle recursive calls. <b>R:</b> Static allocation binds each name to one storage location at compile time.<details class="ans"><summary>Answer</summary><b>(A).</b> One location per name is exactly why recursive activations would clash.</details></li>
+<li><b>A:</b> Code motion is difficult with triples. <b>R:</b> In triples, results are referenced by their position.<details class="ans"><summary>Answer</summary><b>(A).</b></details></li>
+<li><b>A:</b> S-attributed definitions are best suited to LL (top-down) parsers. <b>R:</b> S-attributed definitions use only synthesized attributes.<details class="ans"><summary>Answer</summary><b>(D).</b> They suit LR (bottom-up) parsers, which evaluate on each reduction. R is true.</details></li>
+<li><b>A:</b> Hash tables are the most common symbol-table structure. <b>R:</b> Hash tables keep names in sorted order.<details class="ans"><summary>Answer</summary><b>(C).</b> A is true (O(1) average). R is false: hashing does not keep order.</details></li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="short">6. Short answer</h2>
+<ol>
+<li>Differentiate SDD and SDT.<details class="ans"><summary>Answer</summary>SDD = grammar + attributes + semantic rules; says <i>what</i> to compute, no order. SDT = grammar with semantic actions embedded in production bodies; the action's position fixes <i>when</i> it runs. SDD is a specification, SDT an implementation.</details></li>
+<li>Differentiate synthesized and inherited attributes with one example each.<details class="ans"><summary>Answer</summary>Synthesized: from children, flows up, e.g. E.val in E → E1 + T {E.val = E1.val + T.val}. Inherited: from parent/siblings, flows down, e.g. L.in in D → T L {L.in = T.type}.</details></li>
+<li>Static vs dynamic type checking (any 3 points).<details class="ans"><summary>Answer</summary>Compile time vs run time; no run-time cost vs slows execution; errors found before running vs only when executed. C/Java vs Python/JavaScript.</details></li>
+<li>Structural vs name equivalence, with an example.<details class="ans"><summary>Answer</summary>Structural: same structure ⇒ same type. Name: same name ⇒ same type. typedef int A[5]; typedef int B[5]; A x; B y; → x, y structurally equivalent, not name-equivalent.</details></li>
+<li>Compare quadruples, triples and indirect triples.<details class="ans"><summary>Answer</summary>Quadruples: 4 fields, named temporaries, easy code motion, more space. Triples: 3 fields, refer by position, no temporaries, hard code motion, least space. Indirect triples: triples + pointer list, easy reordering, medium space.</details></li>
+<li>List the fields of an activation record and the purpose of each.<details class="ans"><summary>Answer</summary>Actual parameters; returned value; control link (caller's record); access link (non-local data of enclosing procedure); saved machine status (return address, registers); local data; temporaries.</details></li>
+<li>What information is stored in a symbol table? Name its operations.<details class="ans"><summary>Answer</summary>Name, kind, type, size, scope/level, address/offset, array dimensions, function parameters and return type, line numbers. Operations: insert, lookup, delete, set/get attribute, allocate/free, set/reset (enter/exit scope).</details></li>
+<li>Why do compilers generate intermediate code? Name its forms.<details class="ans"><summary>Answer</summary>Machine independence, easy retargeting, machine-independent optimization, simpler translation. Forms: postfix notation, syntax tree, DAG, three-address code (quadruples / triples / indirect triples).</details></li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="num">7. Numericals</h2>
+
+<div class="q"><p><span class="qnum">N1</span><b>Write quadruples, triples and indirect triples for <code>a = b * -c + b * -c</code>.</b></p>
+<details class="ans"><summary>Solution</summary>
+<div class="two">
+<table class="mono"><tr><th>#</th><th>op</th><th>arg1</th><th>arg2</th><th>result</th></tr>
+<tr><td>(0)</td><td>minus</td><td>c</td><td></td><td>t1</td></tr><tr><td>(1)</td><td>*</td><td>b</td><td>t1</td><td>t2</td></tr>
+<tr><td>(2)</td><td>minus</td><td>c</td><td></td><td>t3</td></tr><tr><td>(3)</td><td>*</td><td>b</td><td>t3</td><td>t4</td></tr>
+<tr><td>(4)</td><td>+</td><td>t2</td><td>t4</td><td>t5</td></tr><tr><td>(5)</td><td>=</td><td>t5</td><td></td><td>a</td></tr></table>
+<table class="mono"><tr><th>#</th><th>op</th><th>arg1</th><th>arg2</th></tr>
+<tr><td>(0)</td><td>minus</td><td>c</td><td></td></tr><tr><td>(1)</td><td>*</td><td>b</td><td>(0)</td></tr>
+<tr><td>(2)</td><td>minus</td><td>c</td><td></td></tr><tr><td>(3)</td><td>*</td><td>b</td><td>(2)</td></tr>
+<tr><td>(4)</td><td>+</td><td>(1)</td><td>(3)</td></tr><tr><td>(5)</td><td>=</td><td>a</td><td>(4)</td></tr></table>
+</div>
+<p>Indirect triples: same triples, plus statement list 35 → (0), 36 → (1), 37 → (2), 38 → (3), 39 → (4), 40 → (5).</p>
+</details></div>
+
+<div class="q"><p><span class="qnum">N2</span><b>Draw the DAG and write optimized TAC for <code>a = (b + c) * (b + c) * 2</code>.</b></p>
+<details class="ans"><summary>Solution</summary>
+<p>DAG: one + node over b and c; a * node with <b>both</b> children pointing to that same + node; a second * node over (that *, 2); = node labelled a.</p>
+<pre>t1 = b + c
+t2 = t1 * t1
+t3 = t2 * 2
+a  = t3</pre>
+<p>b + c is computed once instead of twice.</p></details></div>
+
+<div class="q"><p><span class="qnum">N3</span><b>Generate TAC (end-term 2022-23):</b></p>
+<pre>while (A &lt; C and B &gt; D) do
+    if A = 1 then C = C + 1
+    else while A &lt;= D do A = A + B</pre>
+<details class="ans"><summary>Solution</summary>
+<pre>(1)  if A &lt; C goto (3)
+(2)  goto (15)
+(3)  if B &gt; D goto (5)
+(4)  goto (15)
+(5)  if A = 1 goto (7)
+(6)  goto (10)
+(7)  t1 = C + 1
+(8)  C = t1
+(9)  goto (1)
+(10) if A &lt;= D goto (12)
+(11) goto (1)
+(12) t2 = A + B
+(13) A = t2
+(14) goto (10)
+(15) …next…</pre>
+<p>Both branches of the if return to the outer loop test (1). The inner while loops back to its own test (10).</p></details></div>
+
+<div class="q"><p><span class="qnum">N4</span><b>char A[20][30], base 500. Find the address of A[12][7] in row-major and column-major order. Then write TAC for <code>x = B[i][j]</code> where <code>int B[20][30]</code>.</b></p>
+<details class="ans"><summary>Solution</summary>
+<p>w = 1. Row-major: 500 + (12×30 + 7)×1 = <b>867</b>. Column-major: 500 + (7×20 + 12)×1 = <b>652</b>.</p>
+<pre>t1 = i * 30
+t2 = t1 + j
+t3 = t2 * 4
+t4 = B[t3]
+x  = t4</pre></details></div>
+
+<div class="q"><p><span class="qnum">N5</span><b>Using the fraction SDD (S → L.L, L → LB | B, B → 0 | 1), find S.val for <code>110.11</code> and show the attribute values.</b></p>
+<details class="ans"><summary>Solution</summary>
+<p>Integer part 110: L.val 1 → 3 → 6 (len 3). Fraction part 11: L.val 1 → 3, len 2. S.val = 6 + 3 / 2² = 6 + 0.75 = <b>6.75</b>.</p>
+<p>Rules used: L → L1 B {L.val = 2·L1.val + B.val; L.len = L1.len + 1}; S → L1 . L2 {S.val = L1.val + L2.val / 2<sup>L2.len</sup>}.</p></details></div>
+
+<div class="q"><p><span class="qnum">N6</span><b>Translate <code>(a + b) * c − d / e</code> into postfix and prefix notation.</b></p>
+<details class="ans"><summary>Solution</summary><p>Postfix: <code>a b + c * d e / −</code>. Prefix: <code>− * + a b c / d e</code>.</p></details></div>
+
+<div class="q"><p><span class="qnum">N7</span><b>Production A → B C D. Each symbol has synthesized s and inherited i. Classify each rule set (S-attributed? L-attributed? any evaluation order?).</b></p>
+<p>(a) C.i = B.s ; D.i = C.s ; A.s = D.s &nbsp;&nbsp; (b) B.i = C.s ; A.s = B.s &nbsp;&nbsp; (c) A.s = B.s + C.s + D.s</p>
+<details class="ans"><summary>Solution</summary>
+<table><tr><th>Set</th><th>S-attr.</th><th>L-attr.</th><th>Order exists</th></tr>
+<tr><td>(a)</td><td>No</td><td>Yes (inherited from left siblings only)</td><td>Yes</td></tr>
+<tr><td>(b)</td><td>No</td><td>No (B.i uses C, to its right)</td><td>Yes (C.s → B.i → B.s → A.s)</td></tr>
+<tr><td>(c)</td><td>Yes</td><td>Yes</td><td>Yes</td></tr></table></details></div>
+
+<div class="q"><p><span class="qnum">N8</span><b>fib(n) = n if n ≤ 1, else fib(n−1) + fib(n−2). main calls fib(3). Draw the activation tree; how many calls to fib are made, and what is the maximum stack depth (including main)?</b></p>
+<details class="ans"><summary>Solution</summary>
+<figure class="ptree" data-box data-tree='main[ fib(3)[ fib(2)[ fib(1) fib(0) ] fib(1) ] ]'><figcaption>Activation tree for fib(3).</figcaption></figure>
+<p>Calls to fib: <b>5</b>. Maximum depth: main → fib(3) → fib(2) → fib(1) = <b>4</b> records. fib(3) returns 2.</p></details></div>
+
+<div class="q"><p><span class="qnum">N9</span><b>Hash symbol table with 5 buckets, h(name) = (sum of letter positions, a = 1 … z = 26) mod 5, separate chaining. Insert ab, ba, cd, e, bad in that order.</b></p>
+<details class="ans"><summary>Solution</summary>
+<p>ab = 1+2 = 3 → 3 · ba = 3 → 3 · cd = 3+4 = 7 → 2 · e = 5 → 0 · bad = 2+1+4 = 7 → 2.</p>
+<table class="mono"><tr><th>Bucket</th><th>Chain (newest first)</th></tr>
+<tr><td>0</td><td>e</td></tr><tr><td>1</td><td>—</td></tr><tr><td>2</td><td>bad → cd</td></tr><tr><td>3</td><td>ba → ab</td></tr><tr><td>4</td><td>—</td></tr></table></details></div>
+
+<div class="q"><p><span class="qnum">N10</span><b>Write type expressions: (a) <code>int *p[5]</code> (b) <code>float f(int, char)</code> (c) <code>struct { int a; float b; } s</code> (d) <code>int m[3][4]</code></b></p>
+<details class="ans"><summary>Solution</summary>
+<p>(a) array(0..4, pointer(integer)) · (b) integer × char → float · (c) record((a × integer) × (b × float)) · (d) array(0..2, array(0..3, integer))</p></details></div>
+
+<div class="q"><p><span class="qnum">N11</span><b>Generate TAC for <code>for (i = 1; i &lt;= 10; i++) a[i] = 0;</code> (int = 4 bytes) and for <code>switch (x) { case 1: y = 5; break; case 2: y = 7; break; default: y = 0; }</code></b></p>
+<details class="ans"><summary>Solution</summary>
+<div class="two">
+<pre>(1) i = 1
+(2) if i &lt;= 10 goto (4)
+(3) goto (9)
+(4) t1 = i * 4
+(5) a[t1] = 0
+(6) t2 = i + 1
+(7) i = t2
+(8) goto (2)
+(9) …next…</pre>
+<pre>(1) if x = 1 goto (4)
+(2) if x = 2 goto (6)
+(3) goto (8)
+(4) y = 5
+(5) goto (9)
+(6) y = 7
+(7) goto (9)
+(8) y = 0
+(9) …next…</pre>
+</div></details></div>
+
+<footer>
+Want a fresh set? Ask Claude: "give me 10 new MCQs on Unit 4", or "check my TAC for this loop". The notes for each topic: <a href="unit-3-semantic-analysis-icg.html">Unit 3</a> · <a href="unit-4-symbol-table-runtime.html">Unit 4</a>.
+</footer>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/diagrams.js"></script>
+</body>
+</html>

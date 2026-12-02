@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 2 Notes — Composites</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Composite Materials · MEN367 / MEF381 · Unit 2</div>
+  <h1>Mechanical Behaviour, Fiber Treatment, Matrices &amp; Composite Types</h1>
+  <p class="src">Sources: course slides (ppt3 Matrix, Lec 8–9, Lec 4–6, Stress deck), lecture notes on hybrid/laminated composites, past papers, plus standard texts (Agarwal &amp; Broutman; Chawla, <i>Composite Materials</i>). ← <a href="unit-1-introduction-fibers-matrices.html">Unit 1</a> · <a href="unit-3-manufacturing-mechanics.html">Unit 3</a> →</p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#behaviour">Mechanical behaviour</a></li>
+  <li><a href="#failure">Failure modes &amp; impact damage</a></li>
+  <li><a href="#treat">Surface treatment of fibers</a></li>
+  <li><a href="#thermosets">Thermoset matrices</a></li>
+  <li><a href="#thermoplastics">Thermoplastic &amp; other matrices</a></li>
+  <li><a href="#tvt">Thermoplastic vs thermoset</a></li>
+  <li><a href="#fiberprops">Mechanical properties of fibers</a></li>
+  <li><a href="#omc">Organic matrix composites</a></li>
+  <li><a href="#pmc">PMC</a></li>
+  <li><a href="#cc">Carbon–carbon composites</a></li>
+  <li><a href="#mmc">MMC</a></li>
+  <li><a href="#cmc">CMC</a></li>
+  <li><a href="#hybrid">Hybrid, laminated &amp; sandwich</a></li>
+  <li><a href="#recycle">Recycling thermoset composites</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="behaviour">1. Mechanical behaviour of composites</h2>
+<p>Composites behave differently from metals because they are <b>heterogeneous</b> (properties vary from point to point) and <b>anisotropic</b> (properties vary with direction).</p>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td><b>Isotropic</b></td><td>Same properties in all directions (metals, particulate and random short-fiber composites).</td></tr>
+<tr><td><b>Anisotropic</b></td><td>Properties differ in every direction.</td></tr>
+<tr><td><b>Orthotropic</b></td><td>Three mutually perpendicular planes of material symmetry (woven or cross-ply lamina).</td></tr>
+<tr><td><b>Transversely isotropic</b></td><td>Isotropic in the plane normal to the fibers (unidirectional lamina, plane 2–3).</td></tr>
+</table>
+<ul>
+  <li><b>Along the fibers</b> (longitudinal), properties are fiber-dominated: very high strength and modulus.</li>
+  <li><b>Across the fibers</b> (transverse) and in <b>shear</b>, properties are matrix-dominated: low.</li>
+  <li>The material behaves elastically until the fibers break, so failure is often brittle.</li>
+  <li><b>Coupling</b>: in anisotropic materials a normal stress can cause shear strain (and vice versa) when loaded off-axis. This does not happen in isotropic metals.</li>
+</ul>
+<figure><img src="img/u3/mech_s05_0.png" alt="Strength anisotropy of a UD composite"><figcaption>Loading along the fibers gives superior properties; loading in either transverse direction gives poor properties.</figcaption></figure>
+
+<h3>Factors affecting the strength of a composite</h3>
+<ul>
+  <li>Fiber and matrix properties (strength, modulus, ductility)</li>
+  <li><b>Fiber volume fraction</b> V<sub>f</sub> (strength rises with V<sub>f</sub> up to about 60–70%)</li>
+  <li><b>Fiber orientation</b> relative to the load</li>
+  <li><b>Fiber length / aspect ratio</b>: must exceed the critical length l<sub>c</sub> (see <a href="unit-3-manufacturing-mechanics.html#short">Unit 3</a>)</li>
+  <li><b>Fiber–matrix interface bond</b> (load transfer)</li>
+  <li>Voids, defects, and fiber distribution (clustering)</li>
+  <li>Processing method; residual stresses; temperature and moisture</li>
+</ul>
+
+<h2 id="failure">2. Failure modes &amp; impact damage</h2>
+<figure>
+<svg viewBox="0 0 640 170" role="img" aria-label="Micro failure modes of fiber composites">
+  <style>.t{font:12px system-ui,sans-serif;fill:#222}</style>
+  <g fill="#f4e7c8" stroke="#8a6d2c">
+    <rect x="10" y="20" width="140" height="100"/><rect x="170" y="20" width="140" height="100"/><rect x="330" y="20" width="140" height="100"/><rect x="490" y="20" width="140" height="100"/>
+  </g>
+  <g stroke="#0d5c63" stroke-width="5">
+    <line x1="10" y1="45" x2="70" y2="45"/><line x1="80" y1="45" x2="150" y2="45"/><line x1="10" y1="70" x2="150" y2="70"/><line x1="10" y1="95" x2="150" y2="95"/>
+    <line x1="170" y1="45" x2="310" y2="45"/><line x1="170" y1="70" x2="310" y2="70"/><line x1="170" y1="95" x2="310" y2="95"/>
+    <line x1="330" y1="45" x2="470" y2="45"/><line x1="330" y1="70" x2="430" y2="70"/><line x1="330" y1="95" x2="470" y2="95"/>
+    <line x1="490" y1="45" x2="630" y2="45"/><line x1="490" y1="95" x2="630" y2="95"/>
+  </g>
+  <path d="M240 20 l-6 20 l8 15 l-8 20 l8 15 l-6 30" stroke="#b3261e" stroke-width="2" fill="none"/>
+  <line x1="330" y1="76" x2="430" y2="76" stroke="#b3261e" stroke-width="2"/>
+  <line x1="430" y1="70" x2="445" y2="70" stroke="#0d5c63" stroke-width="5" opacity=".4"/>
+  <line x1="490" y1="70" x2="630" y2="70" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 4"/>
+  <line x1="70" y1="38" x2="80" y2="52" stroke="#b3261e" stroke-width="2"/>
+  <text class="t" x="80" y="140" text-anchor="middle">Fiber breakage</text>
+  <text class="t" x="240" y="140" text-anchor="middle">Matrix cracking</text>
+  <text class="t" x="400" y="140" text-anchor="middle">Debonding / pull-out</text>
+  <text class="t" x="560" y="140" text-anchor="middle">Delamination</text>
+</svg>
+<figcaption>Main failure modes (schematic). Red marks the crack.</figcaption>
+</figure>
+<table>
+<tr><th>Mode</th><th>Description</th></tr>
+<tr><td>Fiber breakage</td><td>Fibers fracture under longitudinal tension (fiber-dominated failure).</td></tr>
+<tr><td>Matrix cracking</td><td>Cracks in the matrix, often transverse to the load or parallel to the fibers.</td></tr>
+<tr><td>Fiber–matrix debonding</td><td>The interface separates, so load transfer is lost.</td></tr>
+<tr><td>Fiber pull-out</td><td>Broken fibers slide out of the matrix. This absorbs energy and gives toughness.</td></tr>
+<tr><td>Delamination</td><td>Adjacent plies separate (interlaminar failure). Typical after impact.</td></tr>
+<tr><td>Fiber micro-buckling / kinking</td><td>Compression failure of the fibers.</td></tr>
+<tr><td>Transverse tensile / shear failure</td><td>Crack runs through the matrix parallel to the fibers, or layers slide past each other.</td></tr>
+</table>
+<figure><img src="img/u3/mech_s06_0.png" alt="Transverse tensile and shear failure"><figcaption>Transverse tensile failure and shear failure of long-fiber composites (slides).</figcaption></figure>
+<h3>Impact damage</h3>
+<p>A low-velocity impact (dropped tool, hail, bird strike) often leaves <b>barely visible impact damage (BVID)</b>: little surface mark, but internal matrix cracks, delamination and fiber breakage.</p>
+<ul>
+  <li>Delamination sharply reduces <b>compression-after-impact (CAI)</b> strength, sometimes by 50–60%, because the separated plies buckle.</li>
+  <li>It also reduces stiffness and fatigue life, and lets moisture in.</li>
+  <li>It is hard to detect, so ultrasonic (C-scan) or X-ray NDT is needed.</li>
+  <li>It can be reduced with tougher matrices (thermoplastics, toughened epoxy), hybrid fibers (Kevlar, glass), through-thickness stitching or z-pins.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="treat">3. Surface treatment of fibers</h2>
+<div class="def"><b>Why treat the fiber surface?</b> To improve the <b>fiber–matrix interfacial bond</b>, so that load transfers efficiently from matrix to fiber. Treatment also improves wetting, protects the fiber from abrasion and moisture, and removes impurities. For natural fibers it also reduces water absorption.</div>
+<p>Untreated fibers are often smooth, chemically inert (carbon), contaminated, or hydrophilic while the matrix is hydrophobic (natural fibers vs polymer). This gives a weak interface, debonding and low strength.</p>
+
+<h3>(a) Sizes and coupling agents (glass fibers)</h3>
+<ul>
+  <li><b>Temporary size</b> (starch, gelatin, PVA, oils): applied at drawing to protect against abrasion. It inhibits resin adhesion, so it is burnt off before use (340 °C for 15–20 h).</li>
+  <li><b>Compatible size / coupling agent (finish)</b>: an organo-functional <b>silane</b> (R–Si(OR′)₃). One end bonds to the glass (–Si–O–), the other reacts with the resin. Improves adhesion and humidity resistance.</li>
+</ul>
+
+<h3>(b) Physical treatments</h3>
+<p>These change the surface structure or energy without chemical reagents.</p>
+<ul>
+  <li><b>Plasma treatment</b>: see below.</li>
+  <li><b>Corona discharge</b>: a high-voltage discharge in air at atmospheric pressure oxidises the surface and raises its surface energy. Cheap, but less uniform than plasma.</li>
+  <li><b>Ultrasound (ultrasonic) treatment</b>: the fiber is immersed in a liquid and exposed to high-frequency sound (above 20 kHz). <b>Cavitation</b> bubbles collapse at the surface, which cleans off impurities and wax, roughens the surface, and improves resin wetting and mechanical interlocking. Often combined with chemical treatment to speed it up.</li>
+  <li><b>UV / electron-beam / gamma irradiation</b>: activates the surface by creating free radicals.</li>
+  <li><b>Heat treatment</b>: removes moisture and volatiles (used on natural fibers).</li>
+  <li><b>Stretching, calendering</b>: mechanical change of the fiber structure.</li>
+</ul>
+<h3>Plasma treatment (electrical discharge process)</h3>
+<figure>
+<svg viewBox="0 0 560 190" role="img" aria-label="Plasma treatment chamber">
+  <style>.t{font:12px system-ui,sans-serif;fill:#222}</style>
+  <rect x="80" y="20" width="400" height="140" rx="10" fill="#eef4f5" stroke="#333"/>
+  <rect x="120" y="35" width="320" height="12" fill="#888"/><text class="t" x="280" y="30" text-anchor="middle">Electrode (RF / DC high voltage)</text>
+  <rect x="120" y="135" width="320" height="12" fill="#888"/><text class="t" x="280" y="174" text-anchor="middle">Grounded electrode</text>
+  <g fill="#c79bd9" opacity=".7"><circle cx="160" cy="70" r="4"/><circle cx="200" cy="95" r="3"/><circle cx="250" cy="65" r="4"/><circle cx="300" cy="105" r="3"/><circle cx="350" cy="72" r="4"/><circle cx="400" cy="100" r="3"/><circle cx="180" cy="115" r="3"/><circle cx="330" cy="120" r="3"/></g>
+  <line x1="20" y1="90" x2="540" y2="90" stroke="#0d5c63" stroke-width="5"/>
+  <text class="t" x="20" y="80">fiber in</text><text class="t" x="490" y="80">treated</text>
+  <text class="t" x="230" y="125">plasma: ions, electrons, radicals</text>
+  <path d="M30 20 v-10 h40" stroke="#333" fill="none"/><text class="t" x="5" y="14">gas (O₂, Ar, N₂, NH₃)</text>
+</svg>
+<figcaption>Low-pressure plasma treatment of a fiber (schematic). More: <a href="https://en.wikipedia.org/wiki/Plasma_activation">Wikipedia: Plasma activation</a>.</figcaption>
+</figure>
+<ul>
+  <li>A gas (O₂, Ar, N₂, NH₃, air) at low pressure is subjected to a high-voltage <b>electrical discharge</b> (DC, RF or microwave) between electrodes.</li>
+  <li>Free electrons accelerate and collide with gas molecules, ionising them. This produces a <b>plasma</b> of ions, electrons, excited molecules, radicals and UV photons.</li>
+  <li>The gas stays near room temperature (it is a <b>non-thermal / cold plasma</b>), so the fiber is not damaged.</li>
+  <li>These species bombard the fiber surface. They <b>etch and roughen</b> it, remove contaminants, break bonds, and graft polar groups (–OH, –COOH, –NH₂). Surface energy and wettability increase.</li>
+  <li>Result: better mechanical interlocking and chemical bonding with the matrix, with no chemical waste. It affects only the top few nanometres, so bulk properties are retained.</li>
+</ul>
+<div class="tip">"Example of a non-thermal treatment and its need": answer with <b>cold-plasma (or corona) treatment</b>. Fibers like carbon, UHMWPE and natural fibers have inert or low-energy surfaces. Plasma activates them at room temperature without degrading the fiber.</div>
+
+<h3>(c) Chemical treatments</h3>
+<table>
+<tr><th>Treatment</th><th>Reagent / action</th><th>Effect</th></tr>
+<tr><td><b>Alkaline (mercerisation)</b></td><td>Soak in NaOH solution</td><td>Removes lignin, wax, oils and hemicellulose; rougher surface; less hydrophilic</td></tr>
+<tr><td><b>Silane treatment</b></td><td>Silane coupling agent (e.g. aminopropyl-triethoxysilane)</td><td>Forms a chemical bridge between fiber and matrix; fewer –OH groups</td></tr>
+<tr><td><b>Acetylation</b></td><td>Acetic anhydride (esterification)</td><td>Replaces –OH with acetyl groups; less moisture uptake</td></tr>
+<tr><td><b>Benzoylation</b></td><td>Benzoyl chloride after NaOH</td><td>Hydrophobic surface; better compatibility</td></tr>
+<tr><td><b>Permanganate</b></td><td>KMnO₄ in acetone</td><td>Oxidises the surface; better adhesion</td></tr>
+<tr><td><b>Peroxide</b></td><td>Benzoyl / dicumyl peroxide</td><td>Radicals graft the fiber to the polymer</td></tr>
+<tr><td><b>Maleated coupling</b></td><td>MAPP (maleic anhydride-grafted PP)</td><td>Bonds hydrophilic fiber to PP matrix</td></tr>
+<tr><td><b>Oxidation of carbon fibers</b></td><td>Wet (HNO₃, anodic electrolytic) or dry (air, O₃)</td><td>Adds –COOH/–OH groups and roughens; better shear strength</td></tr>
+</table>
+<h3>Alkaline treatment in detail (mercerisation)</h3>
+<ol>
+  <li>Immerse natural fibers (jute, sisal, coir) in a 2–10% NaOH solution for 1–48 h at room temperature.</li>
+  <li>Wash with water (a few drops of dilute acetic acid neutralise leftover NaOH), then dry at about 70–100 °C.</li>
+</ol>
+<p class="eq">Fiber–OH + NaOH → Fiber–O⁻Na⁺ + H₂O</p>
+<ul>
+  <li>Removes hemicellulose, lignin, wax and oils, so the surface becomes <b>rough</b> (better mechanical interlocking).</li>
+  <li>Breaks fiber bundles into finer fibrils (higher aspect ratio, more contact area).</li>
+  <li>Reduces hydroxyl groups, so the fiber is less hydrophilic.</li>
+  <li>Result: better wetting and interfacial strength, giving higher tensile and flexural strength.</li>
+  <li><b>Caution</b>: too high a concentration or too long a soak weakens the fiber.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="thermosets">4. Thermoset matrix materials</h2>
+<div class="def"><b>Thermoset:</b> a polymer that cures by an irreversible chemical cross-linking reaction into a rigid 3-D network. It cannot be remelted; on heating it decomposes.</div>
+<ul>
+  <li>Supplied as low-viscosity liquid resins, which wet fibers easily. Cured with a <b>curing agent / hardener</b> plus heat.</li>
+  <li>The curing reaction is <b>exothermic</b>, gives no by-products (polyester, epoxy), and causes <b>shrinkage</b>.</li>
+  <li>Amorphous. They have a Tg but no melting point. Maximum use temperature is set by Tg.</li>
+</ul>
+<table>
+<tr><th>Resin</th><th>Key facts</th><th>SG</th><th>E (GPa)</th><th>UTS (MPa)</th></tr>
+<tr><td><b>Polyester</b> (unsaturated)</td><td>Cheapest and most used (GFRP). Dissolved in <b>styrene</b> (the cross-linker, which also lowers viscosity). Initiator: <b>benzoyl peroxide</b>. Room-temperature cure. Poor UV resistance, high shrinkage.</td><td>1.1–1.4</td><td>2.0–4.4</td><td>33–104</td></tr>
+<tr><td><b>Epoxy</b></td><td>Epichlorohydrin + bisphenol-A, cured with a hardener (diethylene triamine). Best strength, adhesion, chemical resistance and low shrinkage. One-part (cold-stored) or two-part. Used in aerospace CFRP.</td><td>1.2–1.3</td><td>2.5–4.5</td><td>50–150</td></tr>
+<tr><td><b>Vinylester</b></td><td>Between polyester and epoxy in performance. Low viscosity, fast cure, good UV, chemical and water resistance. Used for chemical tanks and pipes.</td><td>1.1–1.3</td><td>3.0–3.7</td><td>70–81</td></tr>
+<tr><td><b>Polyimide / BMI</b></td><td>High service temperature (about 300 °C), strong and stiff, solvent resistant. Brittle, so blended with thermoplastics.</td><td>1.4–1.5</td><td>3.5–5.0</td><td>~120</td></tr>
+<tr><td><b>Phenolic</b></td><td>Very low flammability and smoke, dimensionally stable. Used in aircraft interiors and train panels.</td><td>1.30</td><td>2.7–4.2</td><td>50–60</td></tr>
+</table>
+<p><b>Advantages</b>: low viscosity (easy fiber wetting), low processing temperature, good thermal stability, chemical resistance, creep resistance. <b>Disadvantages</b>: brittle, long cure cycles, limited shelf life, cannot be reshaped, welded or recycled easily.</p>
+
+<h2 id="thermoplastics">5. Thermoplastic &amp; other matrices</h2>
+<div class="def"><b>Thermoplastic:</b> a linear or branched polymer held together by weak secondary bonds between chains. It softens on heating and hardens on cooling, reversibly, so it can be remelted and reshaped.</div>
+<ul>
+  <li>Can be amorphous (PS, PC, PMMA: use temperature limited by Tg) or semi-crystalline (PE, PP, PEEK, PET: use temperature limited by Tm).</li>
+  <li>Used mainly with <b>short fibers</b> in <b>injection moulding</b> for mass production.</li>
+  <li><b>High-performance thermoplastics</b> (PEEK up to 310 °C, PPS, PEI) are used in aerospace for toughness.</li>
+</ul>
+<table>
+<tr><th>Property</th><th>PEEK</th><th>Polyamide</th><th>PPS</th><th>PP</th><th>ABS</th></tr>
+<tr><td>SG</td><td>1.30</td><td>1.38</td><td>1.30</td><td>0.91</td><td>1.06</td></tr>
+<tr><td>E (MPa)</td><td>3300</td><td>2800</td><td>3300</td><td>1100</td><td>2300–2900</td></tr>
+<tr><td>UTS (MPa)</td><td>92</td><td>95</td><td>71</td><td>33</td><td>41–60</td></tr>
+<tr><td>Max use temperature (°C)</td><td>310</td><td>190</td><td>260</td><td>75</td><td>80–85</td></tr>
+</table>
+<p><b>Elastomers</b> (rubbers) are lightly cross-linked polymers with 100–2000% elongation. Reinforced with steel or textile cords, they make tyres and belts.</p>
+<p><b>Other matrices</b> (metal, ceramic, carbon, glass) are covered under <a href="#mmc">MMC</a>, <a href="#cmc">CMC</a> and <a href="#cc">C–C</a> below.</p>
+
+<h2 id="tvt">6. Thermoplastic vs thermoset</h2>
+<figure>
+<svg viewBox="0 0 560 150" role="img" aria-label="Linear vs cross-linked polymer chains">
+  <style>.t{font:13px system-ui,sans-serif;fill:#222}</style>
+  <g stroke="#0d5c63" stroke-width="2.5" fill="none">
+    <path d="M20 30 q30 -15 60 0 t60 0 t60 0 t40 0"/><path d="M20 60 q30 15 60 0 t60 0 t60 0 t40 0"/><path d="M20 90 q30 -15 60 0 t60 0 t60 0 t40 0"/>
+  </g>
+  <g stroke="#8a3b12" stroke-width="2.5" fill="none">
+    <path d="M320 30 q30 -15 60 0 t60 0 t60 0 t30 0"/><path d="M320 60 q30 15 60 0 t60 0 t60 0 t30 0"/><path d="M320 90 q30 -15 60 0 t60 0 t60 0 t30 0"/>
+  </g>
+  <g stroke="#b3261e" stroke-width="3"><line x1="350" y1="25" x2="350" y2="66"/><line x1="410" y1="32" x2="410" y2="60"/><line x1="470" y1="25" x2="470" y2="66"/><line x1="380" y1="60" x2="380" y2="90"/><line x1="440" y1="60" x2="440" y2="90"/><line x1="500" y1="60" x2="500" y2="90"/></g>
+  <text class="t" x="130" y="130" text-anchor="middle">Thermoplastic: separate chains (weak bonds)</text>
+  <text class="t" x="420" y="130" text-anchor="middle">Thermoset: covalent cross-links (red)</text>
+</svg>
+<figcaption>Structure: linear chains vs a 3-D cross-linked network.</figcaption>
+</figure>
+<table>
+<tr><th>Basis</th><th>Thermoplastic</th><th>Thermoset</th></tr>
+<tr><td>Structure</td><td>Linear or branched chains, secondary bonds</td><td>3-D cross-linked network, covalent bonds</td></tr>
+<tr><td>Polymerisation</td><td>Mostly addition</td><td>Mostly condensation (curing)</td></tr>
+<tr><td>Effect of heat</td><td>Softens and melts; reversible, can be remoulded</td><td>Does not melt; chars or decomposes; irreversible</td></tr>
+<tr><td>Recyclability</td><td>Recyclable, weldable</td><td>Not recyclable (hard to)</td></tr>
+<tr><td>Processing</td><td>High viscosity melt, high temperature and pressure, short cycle (no cure)</td><td>Low-viscosity liquid, low temperature, long cure</td></tr>
+<tr><td>Mechanical</td><td>Tough, ductile, high impact resistance</td><td>Hard, rigid, brittle; better creep resistance</td></tr>
+<tr><td>Solvent / heat resistance</td><td>Lower</td><td>Higher</td></tr>
+<tr><td>Storage</td><td>Unlimited shelf life</td><td>Limited shelf life (prepregs refrigerated)</td></tr>
+<tr><td>Examples</td><td>PE, PP, PVC, PS, nylon, PC, PEEK, ABS</td><td>Epoxy, polyester, phenolic, vinylester, polyimide, urea-formaldehyde</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="fiberprops">7. Mechanical properties of fibers (comparison)</h2>
+<table>
+<tr><th>Fiber</th><th>SG</th><th>E (GPa)</th><th>UTS (GPa)</th><th>Elongation (%)</th><th>Specific strength UTS/SG</th></tr>
+<tr><td>E-glass</td><td>2.54</td><td>72</td><td>3.45</td><td>4.8</td><td>1.36</td></tr>
+<tr><td>S-glass</td><td>2.49</td><td>86</td><td>4.59</td><td>5.7</td><td>1.84</td></tr>
+<tr><td>Carbon (PAN, HS)</td><td>1.8</td><td>230</td><td>3.5</td><td>1.4</td><td>1.94</td></tr>
+<tr><td>Carbon (pitch, HM)</td><td>2.1</td><td>~ 700</td><td>2.5</td><td>0.4</td><td>1.19</td></tr>
+<tr><td>Kevlar 49</td><td>1.45</td><td>124</td><td>3.62</td><td>2.8</td><td>2.50</td></tr>
+<tr><td>Boron</td><td>2.6</td><td>400</td><td>3.45</td><td>0.8</td><td>1.33</td></tr>
+<tr><td>SiC (CVD)</td><td>3.3</td><td>430</td><td>3.5</td><td>0.8</td><td>1.06</td></tr>
+<tr><td>Alumina</td><td>3.95</td><td>379</td><td>1.38</td><td>0.4</td><td>0.35</td></tr>
+<tr><td>HPPE</td><td>0.97</td><td>62–120</td><td>2.2–3.6</td><td>2.8–4.4</td><td>~ 3.0</td></tr>
+<tr><td><i>Steel (for comparison)</i></td><td>7.8</td><td>210</td><td>~ 1–2</td><td>—</td><td>~ 0.2</td></tr>
+</table>
+<p class="src">Elongation for glass, carbon (HS), boron and SiC is from standard data; the other values are from the slides.</p>
+<ul>
+  <li><b>Highest modulus</b>: pitch carbon and SiC/boron. <b>Highest specific strength</b>: HPPE, then Kevlar.</li>
+  <li><b>Cheapest</b>: glass. <b>Best at high temperature</b>: ceramic (alumina, SiC).</li>
+  <li>All fibers are linear-elastic to brittle fracture (low elongation).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="omc">8. Organic matrix composites (OMC)</h2>
+<div class="def"><b>Organic matrix composite:</b> a composite whose matrix is organic (carbon-based). It covers <b>polymer matrix composites</b> (thermoset or thermoplastic matrix) and <b>carbon–carbon composites</b> (carbon matrix, usually made from an organic precursor).</div>
+
+<h2 id="pmc">9. Polymer matrix composites (PMC)</h2>
+<p>A polymer resin reinforced with fibers (glass, carbon, aramid, natural). These are the most widely used composites: GFRP, CFRP, KFRP.</p>
+<div class="two">
+<div><h3 class="sub">Advantages</h3><ul><li>Low density, high specific strength and stiffness</li><li>Easy, low-temperature fabrication of complex shapes</li><li>Corrosion and chemical resistance</li><li>Low cost (GFRP), good fatigue and damping</li></ul></div>
+<div><h3 class="sub">Limitations</h3><ul><li>Low service temperature (below about 260 °C)</li><li>Moisture absorption, UV degradation</li><li>Low transverse and interlaminar strength</li><li>Flammable; thermosets hard to recycle</li></ul></div>
+</div>
+<p><b>Applications</b>: aircraft structures (B787 is about 50% composite by weight), car panels, boats, sports goods, pipes and tanks, wind blades.</p>
+
+<h2 id="cc">10. Carbon–carbon composites (CCC)</h2>
+<p>Carbon or graphite fibers in a carbon matrix. They keep their strength up to about 2700 °C in an inert atmosphere and even get stronger with temperature.</p>
+<h3 class="sub">Manufacture</h3>
+<ol>
+  <li>Make a carbon fiber preform (woven, 3-D).</li>
+  <li>Densify it by one of two routes:
+    <ul><li><b>Liquid impregnation</b>: impregnate with pitch or phenolic resin, then <b>carbonise</b> at about 1000 °C in an inert atmosphere. Repeat impregnation and carbonisation (re-densification) several times to fill the pores.</li>
+        <li><b>CVI (chemical vapour infiltration)</b>: hydrocarbon gas (CH₄) decomposes at about 1100 °C and deposits pyrolytic carbon inside the preform.</li></ul></li>
+  <li>Optionally <b>graphitise</b> at 2500–3000 °C.</li>
+  <li>Apply an <b>anti-oxidation coating</b> (SiC). Carbon oxidises in air above about 450 °C.</li>
+</ol>
+<p><b>Properties</b>: low density (1.6–2.0), high thermal shock resistance, high thermal conductivity, low CTE, high friction stability. <b>Drawbacks</b>: oxidation in air, very expensive, long process (months).</p>
+<p><b>Applications</b>: re-entry nose cones and Space Shuttle leading edges, rocket nozzles, aircraft and F1 <b>brake discs</b>, furnace fixtures.</p>
+
+<h2 id="mmc">11. Metal matrix composites (MMC)</h2>
+<p>A metal or alloy matrix (Al, Mg, Ti, Cu, superalloys) reinforced with continuous fibers, short fibers or whiskers, or particles (SiC, Al₂O₃, B, graphite, B₄C).</p>
+<p>Examples: Al–SiC<sub>p</sub> (brake rotors, pistons), Al–graphite (bearings), Ti–SiC fiber (aero-engines), Cu–W (electrical contacts).</p>
+<h3 class="sub">Manufacturing routes</h3>
+<ul>
+  <li><b>Liquid state</b>: <b>stir casting</b> (particles stirred into molten metal, then cast; cheapest), squeeze casting, infiltration.</li>
+  <li><b>Solid state</b>: powder metallurgy (blend, compact, sinter), diffusion bonding of foils and fibers.</li>
+  <li><b>In-situ</b>: the reinforcement forms by reaction inside the melt.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 420 200" role="img" aria-label="Stir casting">
+  <style>.t{font:12px system-ui,sans-serif;fill:#222}</style>
+  <path d="M120 60 v110 h160 v-110" fill="#fbe3b5" stroke="#333" stroke-width="2"/>
+  <rect x="120" y="80" width="160" height="90" fill="#f4b183" opacity=".6"/>
+  <line x1="200" y1="10" x2="200" y2="140" stroke="#333" stroke-width="3"/>
+  <path d="M175 140 h50" stroke="#333" stroke-width="5"/>
+  <path d="M110 70 v110 h180 v-110" fill="none" stroke="#b3261e" stroke-dasharray="4 4"/>
+  <g fill="#555"><circle cx="150" cy="110" r="3"/><circle cx="240" cy="120" r="3"/><circle cx="170" cy="150" r="3"/><circle cx="255" cy="95" r="3"/><circle cx="215" cy="160" r="3"/></g>
+  <path d="M320 20 l-60 50" stroke="#333" marker-end="url(#ar)"/>
+  <text class="t" x="300" y="16">SiC particles fed</text>
+  <text class="t" x="210" y="30">stirrer (motor)</text>
+  <text class="t" x="300" y="130">molten Al</text>
+  <text class="t" x="300" y="185" fill="#b3261e">furnace heating</text>
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker></defs>
+</svg>
+<figcaption>Stir casting of a particulate MMC. Ref: <a href="https://en.wikipedia.org/wiki/Metal_matrix_composite">Wikipedia: Metal matrix composite</a>.</figcaption>
+</figure>
+<h3 class="sub">MMC vs PMC</h3>
+<table>
+<tr><th>Advantages of MMC over PMC</th><th>Drawbacks of MMC vs PMC</th></tr>
+<tr><td>Higher service temperature (260–750 °C)</td><td>Higher density (heavier)</td></tr>
+<tr><td>Higher transverse strength and stiffness, higher shear and compressive strength</td><td>High processing temperature, so complex and costly fabrication</td></tr>
+<tr><td>No moisture absorption, no outgassing, non-flammable</td><td>Fiber–matrix chemical reaction at the interface (e.g. Al₄C₃)</td></tr>
+<tr><td>Higher electrical and thermal conductivity</td><td>Galvanic corrosion risk</td></tr>
+<tr><td>Better radiation, wear and erosion resistance; can be machined and joined like metals</td><td>Expensive, limited reinforcement choice; lower ductility than the base metal</td></tr>
+</table>
+
+<h2 id="cmc">12. Ceramic matrix composites (CMC)</h2>
+<p>Monolithic ceramics are strong and heat-resistant but brittle (low fracture toughness). In a CMC, fibers or whiskers (SiC, C, Al₂O₃) are added mainly to <b>increase toughness</b>, not strength.</p>
+<p>Examples: SiC/SiC, C/SiC, Al₂O₃/SiC<sub>w</sub> (cutting tools), glass-ceramic (LAS, CAS)/SiC.</p>
+<h3 class="sub">Toughening mechanisms</h3>
+<p><b>Crack deflection</b> at a weak interface, <b>fiber bridging</b> of the crack, <b>fiber pull-out</b> (energy absorbed by friction), and <b>debonding</b>. A deliberately weak interface (a carbon or BN coating on the fiber) is needed for these to work.</p>
+<h3 class="sub">Manufacturing</h3>
+<p>Slurry infiltration plus hot pressing; CVI (SiC deposited into a preform); polymer infiltration and pyrolysis (PIP); reaction bonding / melt infiltration (liquid Si into a C preform gives SiC).</p>
+<p><b>Advantages</b>: very high service temperature (1000–1400 °C), low density (vs superalloys), wear, oxidation and corrosion resistance, non-catastrophic failure. <b>Drawbacks</b>: very expensive, complex processing, porosity, low matrix cracking strain.</p>
+<p><b>Applications</b>: gas-turbine shrouds and combustor liners, nozzle flaps, heat shields, brake discs (C/SiC), cutting tools, nuclear components.</p>
+<h3 class="sub">PMC vs CMC</h3>
+<table>
+<tr><th>Basis</th><th>PMC</th><th>CMC</th></tr>
+<tr><td>Matrix</td><td>Polymer (epoxy, PEEK)</td><td>Ceramic (SiC, Al₂O₃, Si₃N₄)</td></tr>
+<tr><td>Purpose of reinforcement</td><td>Increase strength and stiffness</td><td>Increase fracture toughness</td></tr>
+<tr><td>Service temperature</td><td>&lt; 260 °C</td><td>1000–1400 °C</td></tr>
+<tr><td>Density</td><td>Lowest (1.2–2)</td><td>2.5–3.5</td></tr>
+<tr><td>Matrix failure strain</td><td>Higher than fiber</td><td>Lower than fiber</td></tr>
+<tr><td>Processing</td><td>Easy, low temperature</td><td>Difficult, very high temperature</td></tr>
+<tr><td>Cost</td><td>Low to moderate</td><td>Very high</td></tr>
+<tr><td>Uses</td><td>Aircraft, cars, sports</td><td>Turbines, heat shields, brakes</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="hybrid">13. Hybrid, laminated &amp; sandwich composites</h2>
+<h3>Hybrid composite</h3>
+<div class="def"><b>Hybrid composite:</b> two or more types of fiber in one matrix, combining their best properties and reducing their limitations. Example: carbon–glass/epoxy.</div>
+<ul>
+  <li><b>Types</b>: interply (alternate layers of different fibers), intraply (mixed in one layer), intimately mixed.</li>
+  <li><b>Objectives</b>: balance cost and performance (replace part of the costly carbon with glass), improve impact, damage tolerance and fatigue.</li>
+  <li><b>Examples</b>: glass–carbon/epoxy (car panels, UAV wings); Kevlar–carbon/epoxy (helmets, fuselage); jute–glass/polyester (low-cost panels).</li>
+  <li><b>Limitations</b>: complex manufacture, behaviour hard to predict, uneven load sharing, fiber–matrix compatibility issues.</li>
+</ul>
+<h3>Laminated composite</h3>
+<div class="def"><b>Laminate:</b> a stack of plies (laminae) bonded together, each ply possibly with a different fiber orientation, to give the required properties in several directions.</div>
+<ul>
+  <li><b>Lay-up / stacking sequence</b>: written as [0/90/±45]. 0° is longitudinal, 90° is transverse, ±45° handles shear.</li>
+  <li><b>Cross-ply</b>: only 0° and 90° plies. <b>Angle-ply</b>: equal numbers of +θ and −θ plies.</li>
+  <li>Properties depend on fiber orientation, stacking sequence, materials and ply thickness.</li>
+  <li><b>Failure</b>: matrix cracking, fiber breakage, <b>delamination</b>, interfacial failure, buckling.</li>
+</ul>
+<figure><img src="img/u1/types_s03_0.png" alt="Angle-ply and cross-ply laminates"><figcaption>(a) Angle-ply and (b) cross-ply laminates.</figcaption></figure>
+<h3 class="sub">Laminated vs hybrid</h3>
+<table>
+<tr><th>Laminated</th><th>Hybrid</th></tr>
+<tr><td>Made of stacked layers (plies)</td><td>Made of two or more fiber types</td></tr>
+<tr><td>Layers can be the same material, oriented differently</td><td>The fiber materials themselves differ</td></tr>
+<tr><td>Aim: directional tailoring</td><td>Aim: combine properties and reduce cost</td></tr>
+<tr><td>Example: [0/90]<sub>s</sub> CFRP</td><td>Example: carbon + glass/epoxy</td></tr>
+</table>
+<p>A <b>hybrid laminate</b> is both: different fibers in different layers.</p>
+
+<h3>Sandwich composite</h3>
+<div class="def"><b>Sandwich panel:</b> two thin, stiff, strong <b>face sheets</b> bonded to a thick, lightweight <b>core</b>. Gives very high bending stiffness for very little weight (an I-beam principle).</div>
+<figure>
+<svg viewBox="0 0 520 150" role="img" aria-label="Sandwich panel">
+  <style>.t{font:12px system-ui,sans-serif;fill:#222}</style>
+  <rect x="40" y="20" width="360" height="12" fill="#0d5c63"/><rect x="40" y="108" width="360" height="12" fill="#0d5c63"/>
+  <rect x="40" y="32" width="360" height="76" fill="#fbe3b5"/>
+  <g stroke="#8a6d2c" fill="none">
+    <path d="M40 70 l15 -38 h30 l15 38 l-15 38 h-30z"/><path d="M100 70 h30 l15 -38 h30 l15 38 l-15 38 h-30 l-15 -38"/><path d="M190 70 h30 l15 -38 h30 l15 38 l-15 38 h-30 l-15 -38"/><path d="M280 70 h30 l15 -38 h30 l15 38 l-15 38 h-30 l-15 -38"/>
+  </g>
+  <text class="t" x="410" y="30">Face sheet (CFRP / GFRP / Al)</text>
+  <text class="t" x="410" y="75">Core (honeycomb / foam / balsa)</text>
+  <text class="t" x="410" y="120">Face sheet</text>
+  <text class="t" x="410" y="100">adhesive bond</text>
+</svg>
+<figcaption>Sandwich construction. Faces carry bending (tension and compression); the core carries shear and keeps the faces apart.</figcaption>
+</figure>
+<ul>
+  <li><b>Face materials</b>: CFRP, GFRP, aluminium sheet, plywood.</li>
+  <li><b>Core materials</b>: <b>honeycomb</b> (aluminium, Nomex/aramid paper, thermoplastic), <b>foams</b> (PVC, PU, PMI, PET), <b>balsa wood</b>, corrugated core.</li>
+  <li><b>Uses</b>: aircraft floors and control surfaces, helicopter blades, boat hulls, rail panels, satellite panels, H-IIA rocket sections.</li>
+</ul>
+
+<h2 id="recycle">14. Recycling of thermoset composites</h2>
+<p>Thermosets cannot be remelted, so recycling is difficult. Three routes exist:</p>
+<table>
+<tr><th>Method</th><th>Process</th><th>Output / notes</th></tr>
+<tr><td><b>Mechanical</b></td><td>Shred, grind and sieve the composite</td><td>Powder or short-fiber filler for new SMC/BMC or concrete. Cheap, but low-value product (fibers shortened).</td></tr>
+<tr><td><b>Thermal: pyrolysis</b></td><td>Heat to 450–700 °C without oxygen; the resin decomposes</td><td>Recovered clean fibers (carbon) + oil and gas fuel. Some fiber strength lost.</td></tr>
+<tr><td><b>Thermal: fluidised bed</b></td><td>Hot air in a sand bed at about 450–550 °C burns off the resin</td><td>Clean short fibers (glass, carbon); resin recovered as energy.</td></tr>
+<tr><td><b>Thermal: incineration / cement kiln</b></td><td>Burn for energy; glass ash becomes cement raw material</td><td>Energy recovery only.</td></tr>
+<tr><td><b>Chemical: solvolysis</b></td><td>Dissolve the resin with solvents (water, alcohols, acids), often supercritical</td><td>High-quality long fibers + resin monomers. Costly, uses chemicals.</td></tr>
+</table>
+
+<footer>
+  Have a doubt? Ask your teacher-agent (Claude) any follow-up question.<br>
+  Primary source: K.K. Chawla, <i>Composite Materials: Science and Engineering</i> (Ch. 2 fibers, Ch. 4 interfaces, Ch. 5–9 PMC/MMC/CMC/C–C). · ← <a href="unit-1-introduction-fibers-matrices.html">Unit 1</a> · <a href="unit-3-manufacturing-mechanics.html">Unit 3</a> →
+</footer>
+</main>
+</body>
+</html>

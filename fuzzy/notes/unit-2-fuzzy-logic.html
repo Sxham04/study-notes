@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 2 Notes — Fuzzy Logic &amp; Neural Network</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Fuzzy Logic &amp; Neural Network · CSN441 · Unit 2 (Mid-term syllabus)</div>
+  <h1>Fuzzy Logic: Sets, Relations, Implication &amp; Defuzzification</h1>
+  <p class="src">Sources: course slides <i>Unit 2 Fuzzy.pptx</i> (adapted from Prof. D. Samanta's IIT Kharagpur deck), Klir &amp; Yuan for the syllabus topics the slides skip. Every worked example was recomputed; slide mistakes are marked in red boxes. Back: <a href="unit-1-soft-computing.html">Unit 1</a> · Next: <a href="unit-3-neural-networks.html">Unit 3</a> · Practice: <a href="pyq-mid-questions.html">PYQ sheet</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#what">What is fuzzy logic</a></li>
+  <li><a href="#sets">Crisp sets vs fuzzy sets</a></li>
+  <li><a href="#mf">Membership function</a></li>
+  <li><a href="#terms">Fuzzy terminologies</a></li>
+  <li><a href="#prob">Fuzzy vs probability</a></li>
+  <li><a href="#mfs">MF shapes &amp; formulas</a></li>
+  <li><a href="#ops">Fuzzy set operations</a></li>
+  <li><a href="#props">Properties of fuzzy sets</a></li>
+  <li><a href="#agg">General aggregation operations</a></li>
+  <li><a href="#rel">Fuzzy relations &amp; composition</a></li>
+  <li><a href="#prop">Fuzzy logic &amp; fuzzy propositions</a></li>
+  <li><a href="#impl">Fuzzy implication (rules)</a></li>
+  <li><a href="#defuzz">Defuzzification</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="what">1. What is fuzzy logic</h2>
+<div class="def"><b>Fuzzy logic:</b> a mathematical language (with grammar, syntax and semantics) for reasoning with <b>degrees of truth</b> in [0, 1] instead of only true/false. It deals with <b>fuzzy sets</b>. Other mathematical languages: relational algebra (sets), Boolean algebra (Boolean variables), predicate logic (well-formed formulae).</div>
+<ul>
+  <li>Introduced by <b>Lotfi A. Zadeh</b>, University of California, Berkeley, in <b>1965</b>.</li>
+  <li>Dictionary meaning of <i>fuzzy</i>: not clear, noisy, vague. Antonym: <b>crisp</b>.</li>
+</ul>
+<div class="two">
+<figure><img src="../assets/img/u2/image5.png" alt="Crisp answer: yes or no" class="slideimg"><figcaption>Crisp question → crisp answer: Yes/No, True/False ("Is the liquid colorless?").</figcaption></figure>
+<figure><img src="../assets/img/u2/image7.png" alt="Fuzzy answer: is the person honest" class="slideimg"><figcaption>Fuzzy question → graded answer ("Is the person honest?": extremely honest 99, very honest 75, honest at times 55, extremely dishonest 35).</figcaption></figure>
+</div>
+<figure><img src="../assets/img/u2/image8.png" alt="Fuzzy element to fuzzy set to fuzzy rule to fuzzy implication to fuzzy system" class="slideimg"><figcaption>Building blocks of a fuzzy system: fuzzy elements → fuzzy sets → fuzzy rules → fuzzy implications (inferences) → fuzzy system. This unit follows the same order.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="sets">2. Crisp sets vs fuzzy sets</h2>
+<div class="def"><b>Crisp (classical) set:</b> a well-defined collection of elements; each element of the universe either belongs (1) or does not belong (0). Ex: X = population of India, H = all Hindus = {h1, …, hL}, M = all Muslims = {m1, …, mN}.</div>
+<div class="def"><b>Fuzzy set:</b> a set of ordered pairs (element, degree of membership). Ex: X = all students in IT, S = good students = {(Rajat, 0.8), (Kabita, 0.7), (Salman, 0.1), (Ankit, 0.9)}.</div>
+<table>
+<tr><th>#</th><th>Crisp set</th><th>Fuzzy set</th></tr>
+<tr><td>1</td><td>A = {a | a ∈ X}</td><td>F = {(a, µ(a)) | a ∈ X}, µ(a) = degree of membership</td></tr>
+<tr><td>2</td><td>Collection of elements</td><td>Collection of ordered pairs</td></tr>
+<tr><td>3</td><td>Inclusion is crisp: strict boundary, yes or no</td><td>Inclusion is fuzzy: present with a degree of membership</td></tr>
+<tr><td>4</td><td>Membership ∈ {0, 1}</td><td>Membership ∈ [0, 1]</td></tr>
+</table>
+<div class="tip">A crisp set is a special fuzzy set (all degrees are 0 or 1), but a fuzzy set is not necessarily crisp. Ex: H = {(h1,1), (h2,1), …, (hL,1)}.</div>
+<p><b>Examples of fuzzy sets:</b> high temperature, low pressure, colour of apple, sweetness of orange, weight of mango, city of comfort.</p>
+<h3>Course evaluation: crisp vs fuzzy</h3>
+<p>Crisp grading: EX ≥ 90, A 80–90, B 70–80, C 60–70, D 50–60, P 35–50, F &lt; 35. A student with 79.9 gets B, one with 80 gets A — a hard jump. Fuzzy grading lets 79.9 be partly B and partly A.</p>
+<div class="two">
+<figure><img src="../assets/img/u2/image11.png" alt="Crisp grades as rectangles" class="slideimg"><figcaption>Crisp way: rectangular membership, sharp edges.</figcaption></figure>
+<figure><img src="../assets/img/u2/image12.png" alt="Fuzzy grades as overlapping trapezoids" class="slideimg"><figcaption>Fuzzy way: overlapping ramps, gradual change.</figcaption></figure>
+</div>
+<h3 class="sub">Classical set operations (asked in PYQs)</h3>
+<p>A = {10, 11, 12, 13, 17}, B = {12, 15, 18, 19}: A ∩ B = {12}; A ∪ B = {10, 11, 12, 13, 15, 17, 18, 19}. Complement A<sup>c</sup> = X − A; difference A − B = {10, 11, 13, 17}.</p>
+<p><b>Terms:</b> <i>cardinality</i> |A| = number of elements (fuzzy: |A| = Σµ<sub>A</sub>(x), the sigma-count); <i>null set</i> ∅ has no element (fuzzy: µ = 0 everywhere); <i>whole set</i> = universe X (µ = 1 everywhere); <i>subset</i> A ⊆ B iff every element of A is in B (fuzzy: µ<sub>A</sub>(x) ≤ µ<sub>B</sub>(x) ∀x); <i>power set</i> P(A) = set of all subsets, |P(A)| = 2<sup>|A|</sup>.</p>
+
+<!-- ============================================================ -->
+<h2 id="mf">3. Membership function</h2>
+<div class="def"><b>Membership function (MF) and fuzzy set:</b> if X is a universe of discourse and x ∈ X, a fuzzy set A in X is the set of ordered pairs <span class="eq">A = {(x, µ<sub>A</sub>(x)) | x ∈ X}</span> where µ<sub>A</sub> : X → [0, 1] is the membership function. It maps each element to a membership grade between 0 and 1 (both inclusive). A fuzzy set is <b>completely characterized by its MF</b>.</div>
+<p>Who decides µ<sub>A</sub>(x)? The designer/expert, from experience, data or intuition — it is subjective. Ex: X = cities in India, A = city of comfort = {(New Delhi, 0.7), (Bangalore, 0.9), (Chennai, 0.8), (Hyderabad, 0.6), (Kolkata, 0.3), (Kharagpur, 0)}.</p>
+<p>An MF can be on a <b>discrete</b> or a <b>continuous</b> universe:</p>
+<div class="two">
+<figure><img src="../assets/img/u2/image14.png" alt="Happy family discrete MF" class="slideimg"><figcaption>Discrete: A = "happy family", X = number of children: {(0, 0.1), (1, 0.3), (2, 0.78), …, (10, 0.1)}.</figcaption></figure>
+<figure><img src="../assets/img/u2/image15.png" alt="Middle aged continuous MF" class="slideimg"><figcaption>Continuous: B = "middle aged", µ<sub>B</sub>(x) = 1 / (1 + ((x − 50)/10)<sup>4</sup>). (By the formula, µ = 0.5 at 40 and 60; the drawing is wider.)</figcaption></figure>
+</div>
+<p><b>Representations asked in PYQs:</b> <i>discrete</i> (list of pairs, or Zadeh's notation A = 0.2/3 + 0.5/4 + 0.8/5, where "/" pairs a grade with an element and "+" means union, not addition), <i>continuous</i> (formula/curve, A = ∫ µ<sub>A</sub>(x)/x), <i>convex</i> and <i>non-convex</i> (see §4).</p>
+<figure><img src="../assets/img/u2/image25.png" alt="Gallery of membership function shapes" class="slideimg"><figcaption>Typical MF shapes: triangular, trapezoidal, curve (bell), non-uniform.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="terms">4. Fuzzy terminologies</h2>
+<table>
+<tr><th>Term</th><th>Definition</th></tr>
+<tr><td><b>Support</b></td><td>Support(A) = {x ∈ X | µ<sub>A</sub>(x) &gt; 0}</td></tr>
+<tr><td><b>Core</b></td><td>Core(A) = {x ∈ X | µ<sub>A</sub>(x) = 1}</td></tr>
+<tr><td><b>Boundary</b></td><td>Boundary(A) = {x | 0 &lt; µ<sub>A</sub>(x) &lt; 1} — support minus core (PYQ term, not on slides)</td></tr>
+<tr><td><b>Height</b></td><td>h(A) = max<sub>x</sub> µ<sub>A</sub>(x)</td></tr>
+<tr><td><b>Normality</b></td><td>A is normal if its core is non-empty, i.e. some x has µ<sub>A</sub>(x) = 1 (height = 1)</td></tr>
+<tr><td><b>Crossover point</b></td><td>x with µ<sub>A</sub>(x) = 0.5; Crossover(A) = {x | µ<sub>A</sub>(x) = 0.5}</td></tr>
+<tr><td><b>Fuzzy singleton</b></td><td>A fuzzy set whose support is a single point x<sub>0</sub> with µ<sub>A</sub>(x<sub>0</sub>) = 1</td></tr>
+<tr><td><b>α-cut</b></td><td>A<sub>α</sub> = {x | µ<sub>A</sub>(x) ≥ α} (a crisp set)</td></tr>
+<tr><td><b>Strong α-cut</b></td><td>A<sub>α</sub>′ = {x | µ<sub>A</sub>(x) &gt; α}. Note: Support(A) = A<sub>0</sub>′ and Core(A) = A<sub>1</sub></td></tr>
+<tr><td><b>Convexity</b></td><td>A is convex iff µ<sub>A</sub>(λx<sub>1</sub> + (1−λ)x<sub>2</sub>) ≥ min(µ<sub>A</sub>(x<sub>1</sub>), µ<sub>A</sub>(x<sub>2</sub>)) for all x<sub>1</sub>, x<sub>2</sub> ∈ X, λ ∈ [0,1]. Equivalently, every α-cut is a single interval</td></tr>
+<tr><td><b>Bandwidth</b></td><td>For a normal convex set: |x<sub>1</sub> − x<sub>2</sub>| where µ<sub>A</sub>(x<sub>1</sub>) = µ<sub>A</sub>(x<sub>2</sub>) = 0.5 (distance between the two crossover points)</td></tr>
+<tr><td><b>Symmetry</b></td><td>A is symmetric about x = c if µ<sub>A</sub>(c + x) = µ<sub>A</sub>(c − x) for all x</td></tr>
+<tr><td><b>Open left</b></td><td>lim<sub>x→−∞</sub> µ<sub>A</sub>(x) = 1 and lim<sub>x→+∞</sub> µ<sub>A</sub>(x) = 0</td></tr>
+<tr><td><b>Open right</b></td><td>lim<sub>x→−∞</sub> µ<sub>A</sub>(x) = 0 and lim<sub>x→+∞</sub> µ<sub>A</sub>(x) = 1</td></tr>
+<tr><td><b>Closed</b></td><td>lim<sub>x→−∞</sub> µ<sub>A</sub>(x) = lim<sub>x→+∞</sub> µ<sub>A</sub>(x) = 0</td></tr>
+</table>
+<div class="two">
+<figure><img src="../assets/img/u2/image16.png" alt="Support" class="slideimg"><figcaption>Support: everywhere µ &gt; 0.</figcaption></figure>
+<figure><img src="../assets/img/u2/image17.png" alt="Core" class="slideimg"><figcaption>Core: the flat top where µ = 1.</figcaption></figure>
+<figure><img src="../assets/img/u2/image18.png" alt="Non-normal set" class="slideimg"><figcaption>Not normal: height &lt; 1, core empty.</figcaption></figure>
+<figure><img src="../assets/img/u2/image19.png" alt="Crossover points" class="slideimg"><figcaption>Crossover points at µ = 0.5.</figcaption></figure>
+</div>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,1],"xl":"x","yl":"µ","xt":[0,2,4,6,8,10],"yt":[0,0.5,1],"s":[{"pts":[[1,0],[2.5,1],[4,1],[5.5,0]],"c":"b","l":"convex (trapezoid): every α-cut is one interval"},{"pts":[[5,0],[6.2,0.9],[7,0.35],[8,1],[9.5,0]],"c":"a","l":"non-convex: dip between two peaks","dash":1}]}'><figcaption>Convex vs non-convex. Core of the trapezoid = [2.5, 4], support = (1, 5.5), boundary = support − core.</figcaption></figure>
+<div class="warn">Slide 28's left figure (two humps with a deep valley) is labelled "convex", but it is <b>non-convex</b>. Slide 26's singleton figure has many points with µ &gt; 0, so it is not a singleton (only its core is one point). Use the definitions above.</div>
+<figure><img src="../assets/img/u2/image23.png" alt="Open left, closed, open right" class="slideimg"><figcaption>Open left, closed and open right fuzzy sets.</figcaption></figure>
+<h3 class="sub">Worked example — core, support, boundary, α-cut</h3>
+<p>A = {(x1, 0.9), (x2, 0.7), (x3, 0.4), (x4, 0.1), (x5, 0.0)}:</p>
+<div class="ans">Core = ∅ (no µ = 1, so A is <b>not normal</b>); Support = {x1, x2, x3, x4}; Boundary = {x1, x2, x3, x4}; Height = 0.9; A<sub>0.4</sub> = {x1, x2, x3}; strong A<sub>0.4</sub>′ = {x1, x2}.</div>
+
+<!-- ============================================================ -->
+<h2 id="prob">5. Fuzzy vs probability</h2>
+<table>
+<tr><th>Fuzzy</th><th>Probability</th></tr>
+<tr><td>About the <b>degree of certainty/truth</b> of a thing that has happened or exists</td><td>About the <b>chance of an event</b> occurring</td></tr>
+<tr><td>Doctor is 60% certain the patient has flu → cured with certainty 60%, uncertainty 40%; other diseases may hold with other certainties</td><td>"India wins the T20 with 60% chance" → out of 100 matches, India wins 60</td></tr>
+<tr><td>Vagueness of the concept (how much)</td><td>Randomness of the outcome (whether)</td></tr>
+<tr><td>Analogous to <b>prediction</b>: best guess from experience</td><td>Analogous to <b>forecasting</b>: based on data recorded from previous jobs</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="mfs">6. MF shapes and formulas (continuous universe)</h2>
+<table>
+<tr><th>MF</th><th>Parameters</th><th>Formula</th></tr>
+<tr><td><b>Triangular</b></td><td>{a, b, c}, a &lt; b &lt; c</td><td>0 if x ≤ a; (x−a)/(b−a) if a ≤ x ≤ b; (c−x)/(c−b) if b ≤ x ≤ c; 0 if x ≥ c<br>Compact: max(min((x−a)/(b−a), (c−x)/(c−b)), 0)</td></tr>
+<tr><td><b>Trapezoidal</b></td><td>{a, b, c, d}</td><td>0 if x ≤ a; (x−a)/(b−a) if a ≤ x ≤ b; 1 if b ≤ x ≤ c; (d−x)/(d−c) if c ≤ x ≤ d; 0 if x ≥ d<br>Compact: max(min((x−a)/(b−a), 1, (d−x)/(d−c)), 0)</td></tr>
+<tr><td><b>Gaussian</b></td><td>{c, σ}: centre, width</td><td>µ(x) = e<sup>−½((x−c)/σ)²</sup> — peak 1 at c; µ(c ± σ) = 0.607</td></tr>
+<tr><td><b>Generalized bell</b> (Cauchy)</td><td>{a, b, c}: a = half-width, b = slope/shape, c = centre</td><td>µ(x) = 1 / (1 + |(x−c)/a|<sup>2b</sup>) — µ = 0.5 at x = c ± a; slope there = ∓b/(2a)</td></tr>
+<tr><td><b>Sigmoidal</b></td><td>{a, c}: c = crossover, a = slope</td><td>µ(x) = 1 / (1 + e<sup>−a(x−c)</sup>) — µ(c) = 0.5; a &gt; 0 open right, a &lt; 0 open left</td></tr>
+</table>
+<div class="two">
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,1],"w":360,"h":180,"xt":[0,2,5,8,10],"yt":[0,0.5,1],"s":[{"pts":[[0,0],[2,0],[5,1],[8,0],[10,0]],"c":"a","l":"triangle(x; 2, 5, 8)"}]}'><figcaption>Triangular: feet at a, c; peak at b.</figcaption></figure>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,1],"w":360,"h":180,"xt":[0,1,4,6,9,10],"yt":[0,0.5,1],"s":[{"pts":[[0,0],[1,0],[4,1],[6,1],[9,0],[10,0]],"c":"b","l":"trapezoid(x; 1, 4, 6, 9)"}]}'><figcaption>Trapezoidal: flat top (core) from b to c.</figcaption></figure>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,1],"w":360,"h":180,"xt":[0,3,5,7,10],"yt":[0,0.5,0.61,1],"s":[{"f":"Math.exp(-0.5*Math.pow((x-5)/2,2))","c":"c","l":"gaussian(x; c=5, σ=2)"}]}'><figcaption>Gaussian: µ = 0.607 at c ± σ.</figcaption></figure>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,1],"w":360,"h":180,"xt":[0,3,5,7,10],"yt":[0,0.5,1],"s":[{"f":"1/(1+Math.pow(Math.abs((x-5)/2),2*1))","c":"d","l":"bell(a=2, b=1, c=5)"},{"f":"1/(1+Math.pow(Math.abs((x-5)/2),2*4))","c":"b","l":"bell(a=2, b=4, c=5)","dash":1}]}'><figcaption>Bell: crossovers at c ± a = 3, 7; larger b = steeper sides.</figcaption></figure>
+</div>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,1],"xt":[0,2,5,8,10],"yt":[0,0.5,1],"s":[{"f":"1/(1+Math.exp(-2*(x-5)))","c":"a","l":"sig(x; a=2, c=5) — open right"},{"f":"1/(1+Math.exp(2*(x-5)))","c":"b","l":"sig(x; a=−2, c=5) — open left","dash":1}]}'><figcaption>Sigmoidal MFs cross 0.5 at x = c.</figcaption></figure>
+<div class="two">
+<figure><img src="../assets/img/u2/image29.png" alt="Generalized bell parameters" class="slideimg"><figcaption>Bell parameters (slide). The arrow between c−a and c+a is width <b>2a</b>, not "b".</figcaption></figure>
+<figure><img src="../assets/img/u2/image31.png" alt="Bell shapes when parameters change" class="slideimg"><figcaption>Changing a (width), b (steepness), c (centre — panel mislabelled "a" on the slide), a and b together.</figcaption></figure>
+</div>
+<div class="warn">Slide 38's Gaussian figure labels the peak "0.1" — the peak is <b>1</b>. Slide 42 says the sigmoid's slope at c is "a"; strictly it is a/4 (a only sets steepness).</div>
+<h3 class="sub">Worked example — MF values</h3>
+<p>Trapezoid(x; 2, 4, 6, 8), find µ at x = 1, 3, 4, 5, 7:</p>
+<div class="ans">x=1: 0 (x ≤ a) · x=3: (3−2)/(4−2) = 0.5 · x=4: 1 · x=5: 1 · x=7: (8−7)/(8−6) = 0.5.</div>
+<p>Grading example (slides 43–44): Excellent ≥ 90, Very good 75–90, Good 60–75, Average 50–60, Poor 35–50, Bad ≤ 35 — choose one standard MF per grade.</p>
+<figure><img src="../assets/img/u2/image33.png" alt="Fuzzy grading system" class="slideimg"><figcaption>Fuzzy grading system (slide 44). Slide 43 prints "Excellent = Marks ≤ 90"; it should be ≥ 90.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="ops">7. Fuzzy set operations</h2>
+<p>Running example: A = {(x1, 0.5), (x2, 0.1), (x3, 0.4)}, B = {(x1, 0.2), (x2, 0.3), (x3, 0.5)}.</p>
+<table>
+<tr><th>Operation</th><th>Membership function</th><th>Result for A, B</th></tr>
+<tr><td>Union A ∪ B</td><td>max(µ<sub>A</sub>(x), µ<sub>B</sub>(x))</td><td>{(x1, 0.5), (x2, 0.3), (x3, 0.5)}</td></tr>
+<tr><td>Intersection A ∩ B</td><td>min(µ<sub>A</sub>(x), µ<sub>B</sub>(x))</td><td>{(x1, 0.2), (x2, 0.1), (x3, 0.4)}</td></tr>
+<tr><td>Complement A<sup>c</sup></td><td>1 − µ<sub>A</sub>(x)</td><td>{(x1, 0.5), (x2, 0.9), (x3, 0.6)}</td></tr>
+<tr><td>Algebraic (vector) product A•B</td><td>µ<sub>A</sub>(x) · µ<sub>B</sub>(x)</td><td>{(x1, 0.10), (x2, 0.03), (x3, 0.20)}</td></tr>
+<tr><td>Scalar product α×A</td><td>α · µ<sub>A</sub>(x)</td><td>α = 0.5: {(x1, 0.25), (x2, 0.05), (x3, 0.2)}</td></tr>
+<tr><td>Algebraic sum A + B</td><td>µ<sub>A</sub> + µ<sub>B</sub> − µ<sub>A</sub>µ<sub>B</sub></td><td>{(x1, 0.6), (x2, 0.37), (x3, 0.7)}</td></tr>
+<tr><td>Difference A − B</td><td>A ∩ B<sup>c</sup> = min(µ<sub>A</sub>, 1 − µ<sub>B</sub>)</td><td>{(x1, 0.5), (x2, 0.1), (x3, 0.4)}</td></tr>
+<tr><td>Disjunctive sum A ⊕ B</td><td>(A<sup>c</sup> ∩ B) ∪ (A ∩ B<sup>c</sup>)</td><td>{(x1, 0.5), (x2, 0.3), (x3, 0.5)}</td></tr>
+<tr><td>Bounded sum</td><td>min{1, µ<sub>A</sub> + µ<sub>B</sub>}</td><td>{(x1, 0.7), (x2, 0.4), (x3, 0.9)}</td></tr>
+<tr><td>Bounded difference</td><td>slide: max{0, µ<sub>A</sub> + µ<sub>B</sub> − 1}</td><td>{(x1, 0), (x2, 0), (x3, 0)}</td></tr>
+<tr><td>Equality A = B</td><td>µ<sub>A</sub>(x) = µ<sub>B</sub>(x) ∀x</td><td>not equal</td></tr>
+<tr><td>Power A<sup>α</sup></td><td>(µ<sub>A</sub>(x))<sup>α</sup>; α &lt; 1 <b>dilation</b>, α &gt; 1 <b>concentration</b></td><td>A<sup>2</sup> ("very A"): {(x1, 0.25), (x2, 0.01), (x3, 0.16)}</td></tr>
+<tr><td>Cartesian product A × B</td><td>µ<sub>A×B</sub>(x, y) = min{µ<sub>A</sub>(x), µ<sub>B</sub>(y)}</td><td>see below</td></tr>
+</table>
+<div class="warn">The slide's "bounded difference" max{0, µ<sub>A</sub> + µ<sub>B</sub> − 1} is the formula usually called <i>bounded product</i>. Textbooks define bounded difference as max{0, µ<sub>A</sub> − µ<sub>B</sub>}. Write the slide version, and mention the other in one line.</div>
+<div class="two">
+<figure><img src="../assets/img/u2/image34.png" alt="Union graph" class="slideimg"><figcaption>Union = upper envelope (max).</figcaption></figure>
+<figure><img src="../assets/img/u2/image37.png" alt="Intersection graph" class="slideimg"><figcaption>Intersection = lower envelope (min).</figcaption></figure>
+</div>
+<figure><img src="../assets/img/u2/image39.png" alt="Complement graph" class="slideimg"><figcaption>Complement = mirror about µ = 0.5.</figcaption></figure>
+<h3 class="sub">Cartesian product — example</h3>
+<p>A = {(x1, 0.2), (x2, 0.3), (x3, 0.5), (x4, 0.6)}, B = {(y1, 0.8), (y2, 0.6), (y3, 0.3)}. Each cell = min(row grade, column grade):</p>
+<table class="mono" style="width:auto"><tr><th></th><th class="c">y1</th><th class="c">y2</th><th class="c">y3</th></tr>
+<tr><th>x1</th><td class="c">0.2</td><td class="c">0.2</td><td class="c">0.2</td></tr>
+<tr><th>x2</th><td class="c">0.3</td><td class="c">0.3</td><td class="c">0.3</td></tr>
+<tr><th>x3</th><td class="c">0.5</td><td class="c">0.5</td><td class="c">0.3</td></tr>
+<tr><th>x4</th><td class="c">0.6</td><td class="c">0.6</td><td class="c">0.3</td></tr></table>
+<p>Crisp Cartesian product (PYQ): M = {a, b, c, d}, N = {0, 1, 2} → M × N = {(a,0), (a,1), (a,2), (b,0), …, (d,2)}, 4 × 3 = 12 pairs, each with membership 1.</p>
+<h3 class="sub">Graphical example — climate (slides 59–61)</h3>
+<p>A = cold climate, B = hot climate over temperature. Not cold = A<sup>c</sup>; not hot = B<sup>c</sup>; <b>extreme climate = A ∪ B</b>; <b>pleasant climate = A ∩ B</b>. Here "not cold" = "hot" and vice versa.</p>
+<div class="two">
+<figure><img src="../assets/img/u2/image55.png" alt="Cold and hot climate MFs" class="slideimg"><figcaption>Cold (red) and hot (blue); they cross at 15 °C, µ = 0.5.</figcaption></figure>
+<figure><img src="../assets/img/u2/image56.png" alt="Extreme and pleasant climate" class="slideimg"><figcaption>Extreme (A ∪ B, V-shape, min 0.5 at 15) and pleasant (A ∩ B, peak 0.5 at 15).</figcaption></figure>
+</div>
+<figure><img src="../assets/img/u2/image51.png" alt="Example 1 union and intersection" class="slideimg"><figcaption>Example 1 (slide 56): union and intersection of two piecewise MFs drawn on the same axis. Method: draw both curves on one graph, take the upper envelope (∪) and lower envelope (∩).</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="props">8. Properties of fuzzy sets</h2>
+<table>
+<tr><th>Law</th><th>Statement</th></tr>
+<tr><td>Commutativity</td><td>A ∪ B = B ∪ A; A ∩ B = B ∩ A</td></tr>
+<tr><td>Associativity</td><td>A ∪ (B ∪ C) = (A ∪ B) ∪ C; A ∩ (B ∩ C) = (A ∩ B) ∩ C</td></tr>
+<tr><td>Distributivity</td><td>A ∪ (B ∩ C) = (A ∪ B) ∩ (A ∪ C); A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C)</td></tr>
+<tr><td>Idempotence</td><td>A ∪ A = A; A ∩ A = A</td></tr>
+<tr><td>Identity</td><td>A ∪ ∅ = A; A ∩ ∅ = ∅; A ∪ X = X; A ∩ X = A</td></tr>
+<tr><td>Transitivity</td><td>A ⊆ B and B ⊆ C ⇒ A ⊆ C</td></tr>
+<tr><td>Involution</td><td>(A<sup>c</sup>)<sup>c</sup> = A</td></tr>
+<tr><td>De Morgan</td><td>(A ∩ B)<sup>c</sup> = A<sup>c</sup> ∪ B<sup>c</sup>; (A ∪ B)<sup>c</sup> = A<sup>c</sup> ∩ B<sup>c</sup></td></tr>
+</table>
+<div class="warn">Slide 53 writes "A ∩ A = ∅" under idempotence; it is A ∩ A = A.</div>
+<div class="tip">Key difference from crisp sets: fuzzy sets <b>break</b> the law of excluded middle (A ∪ A<sup>c</sup> ≠ X) and the law of contradiction (A ∩ A<sup>c</sup> ≠ ∅). Ex: µ<sub>A</sub>(x) = 0.4 → max(0.4, 0.6) = 0.6 ≠ 1, min = 0.4 ≠ 0.</div>
+
+<!-- ============================================================ -->
+<h2 id="agg">9. General aggregation operations</h2>
+<p class="src">In the syllabus, not on the slides. Source: Klir &amp; Yuan, <i>Fuzzy Sets and Fuzzy Logic</i>, §3.6.</p>
+<div class="def"><b>Aggregation operation:</b> a function h : [0,1]<sup>n</sup> → [0,1] that combines several fuzzy sets into one: µ<sub>A</sub>(x) = h(µ<sub>A1</sub>(x), …, µ<sub>An</sub>(x)).</div>
+<p>Axioms: (1) boundary conditions h(0, …, 0) = 0 and h(1, …, 1) = 1; (2) monotonic non-decreasing in every argument; (3) continuous. Usually also symmetric (order of arguments does not matter) and idempotent (h(a, …, a) = a).</p>
+<p>Examples: min (intersection, the largest t-norm), max (union, the smallest t-conorm), and <b>averaging operations</b> between them — arithmetic mean, geometric mean, generalized mean h<sub>α</sub> = ((a<sub>1</sub><sup>α</sup> + … + a<sub>n</sub><sup>α</sup>)/n)<sup>1/α</sup>, OWA. So: min ≤ any averaging operation ≤ max.</p>
+
+<!-- ============================================================ -->
+<h2 id="rel">10. Fuzzy relations and composition</h2>
+<div class="def"><b>Fuzzy relation:</b> a fuzzy set defined on the Cartesian product of crisp sets X<sub>1</sub> × X<sub>2</sub> × … × X<sub>n</sub>. Each n-tuple (x<sub>1</sub>, …, x<sub>n</sub>) has a membership grade that gives the <b>strength of the relation</b>. A binary relation R on X × Y is written as a matrix.</div>
+<p>Ex: X = {typhoid, viral, cold}, Y = {running nose, high temp, shivering}:</p>
+<table class="mono" style="width:auto"><tr><th></th><th class="c">running nose</th><th class="c">high temp</th><th class="c">shivering</th></tr>
+<tr><th>typhoid</th><td class="c">0.1</td><td class="c">0.9</td><td class="c">0.8</td></tr>
+<tr><th>viral</th><td class="c">0.2</td><td class="c">0.9</td><td class="c">0.7</td></tr>
+<tr><th>cold</th><td class="c">0.9</td><td class="c">0.4</td><td class="c">0.6</td></tr></table>
+<p><b>Fuzzy Cartesian product as a relation:</b> R = A × B ⊂ X × Y with µ<sub>R</sub>(x, y) = min{µ<sub>A</sub>(x), µ<sub>B</sub>(y)}. Ex: A = {(a1, 0.2), (a2, 0.7), (a3, 0.4)}, B = {(b1, 0.5), (b2, 0.6)} → R = [a1: 0.2, 0.2; a2: 0.5, 0.6; a3: 0.4, 0.4].</p>
+<h3>Operations on fuzzy relations (R, S on A × B)</h3>
+<table>
+<tr><th>Operation</th><th>Formula</th></tr>
+<tr><td>Union</td><td>µ<sub>R∪S</sub>(a, b) = max{µ<sub>R</sub>(a, b), µ<sub>S</sub>(a, b)}</td></tr>
+<tr><td>Intersection</td><td>µ<sub>R∩S</sub>(a, b) = min{µ<sub>R</sub>(a, b), µ<sub>S</sub>(a, b)}</td></tr>
+<tr><td>Complement</td><td>µ<sub>R̄</sub>(a, b) = 1 − µ<sub>R</sub>(a, b)</td></tr>
+<tr><td><b>Max-min composition</b> T = R ∘ S</td><td>µ<sub>R∘S</sub>(x, z) = max<sub>y∈Y</sub> { min(µ<sub>R</sub>(x, y), µ<sub>S</sub>(y, z)) }</td></tr>
+<tr><td>Max-product composition</td><td>µ<sub>R∘S</sub>(x, z) = max<sub>y</sub> { µ<sub>R</sub>(x, y) · µ<sub>S</sub>(y, z) } (the other common method)</td></tr>
+</table>
+<div class="tip">Composition works like matrix multiplication: row of R against column of S, but replace × with <b>min</b> and + with <b>max</b>. R is X×Y, S is Y×Z → R ∘ S is X×Z.</div>
+<h3 class="sub">Worked example 1 (slide 65)</h3>
+<div class="two">
+<table class="mono" style="width:auto"><tr><th>R</th><th class="c">y1</th><th class="c">y2</th></tr><tr><th>x1</th><td class="c">0.5</td><td class="c">0.1</td></tr><tr><th>x2</th><td class="c">0.2</td><td class="c">0.9</td></tr><tr><th>x3</th><td class="c">0.8</td><td class="c">0.6</td></tr></table>
+<table class="mono" style="width:auto"><tr><th>S</th><th class="c">z1</th><th class="c">z2</th><th class="c">z3</th></tr><tr><th>y1</th><td class="c">0.6</td><td class="c">0.4</td><td class="c">0.7</td></tr><tr><th>y2</th><td class="c">0.5</td><td class="c">0.8</td><td class="c">0.9</td></tr></table>
+</div>
+<pre>µ(x1,z1) = max{min(0.5,0.6), min(0.1,0.5)} = max{0.5, 0.1} = 0.5
+µ(x1,z2) = max{min(0.5,0.4), min(0.1,0.8)} = max{0.4, 0.1} = 0.4
+µ(x2,z3) = max{min(0.2,0.7), min(0.9,0.9)} = max{0.2, 0.9} = 0.9
+µ(x3,z1) = max{min(0.8,0.6), min(0.6,0.5)} = max{0.6, 0.5} = 0.6</pre>
+<table class="mono" style="width:auto"><tr><th>R∘S</th><th class="c">z1</th><th class="c">z2</th><th class="c">z3</th></tr><tr><th>x1</th><td class="c">0.5</td><td class="c">0.4</td><td class="c">0.5</td></tr><tr><th>x2</th><td class="c">0.5</td><td class="c">0.8</td><td class="c">0.9</td></tr><tr><th>x3</th><td class="c">0.6</td><td class="c">0.6</td><td class="c">0.7</td></tr></table>
+<div class="warn">Slide 65's worked line is labelled µ(x1, y1); it is µ<sub>R∘S</sub>(x1, z1). Numbers are correct.</div>
+<h3 class="sub">Worked example 2 — "x is relevant to y", "y is relevant to z" (slides 68–69)</h3>
+<p>X = {1, 2, 3}, Y = {α, β, γ, δ}, Z = {a, b}. R rows: 1 = (0.1, 0.3, 0.5, 0.7), 2 = (0.4, 0.2, 0.8, 0.9), 3 = (0.6, 0.8, 0.3, 0.2). S rows: α = (0.9, 0.1), β = (0.2, 0.3), γ = (0.5, 0.6), δ = (0.7, 0.2).</p>
+<pre>µ(2,a) = max{(0.4∧0.9), (0.2∧0.2), (0.8∧0.5), (0.9∧0.7)} = max{0.4, 0.2, 0.5, 0.7} = 0.7</pre>
+<p>Full R ∘ S (not on slides): 1 → (0.7, 0.5); 2 → (0.7, 0.6); 3 → (0.6, 0.3).</p>
+<figure><img src="../assets/img/u2/image72.png" alt="Composition paths diagram" class="slideimg"><figcaption>Every path x → y → z: take the min along the path, then the max over all y.</figcaption></figure>
+<h3 class="sub">Worked example 3 — paddy plants (slides 66–67)</h3>
+<p>P = 4 paddy varieties, D = 4 diseases, S = 4 symptoms. R on P × D (susceptibility), T on D × S (symptoms of disease). Plant–symptom association = R ∘ T by max-min:</p>
+<div class="two">
+<table class="mono" style="width:auto"><tr><th>R</th><th class="c">D1</th><th class="c">D2</th><th class="c">D3</th><th class="c">D4</th></tr><tr><th>P1</th><td class="c">0.6</td><td class="c">0.6</td><td class="c">0.9</td><td class="c">0.8</td></tr><tr><th>P2</th><td class="c">0.1</td><td class="c">0.2</td><td class="c">0.9</td><td class="c">0.8</td></tr><tr><th>P3</th><td class="c">0.9</td><td class="c">0.3</td><td class="c">0.4</td><td class="c">0.8</td></tr><tr><th>P4</th><td class="c">0.9</td><td class="c">0.8</td><td class="c">0.4</td><td class="c">0.2</td></tr></table>
+<table class="mono" style="width:auto"><tr><th>T</th><th class="c">S1</th><th class="c">S2</th><th class="c">S3</th><th class="c">S4</th></tr><tr><th>D1</th><td class="c">0.1</td><td class="c">0.2</td><td class="c">0.7</td><td class="c">0.9</td></tr><tr><th>D2</th><td class="c">1.0</td><td class="c">1.0</td><td class="c">0.4</td><td class="c">0.6</td></tr><tr><th>D3</th><td class="c">0.0</td><td class="c">0.0</td><td class="c">0.5</td><td class="c">0.9</td></tr><tr><th>D4</th><td class="c">0.9</td><td class="c">1.0</td><td class="c">0.8</td><td class="c">0.2</td></tr></table>
+</div>
+<table class="mono" style="width:auto"><tr><th>R∘T</th><th class="c">S1</th><th class="c">S2</th><th class="c">S3</th><th class="c">S4</th></tr><tr><th>P1</th><td class="c">0.8</td><td class="c">0.8</td><td class="c">0.8</td><td class="c">0.9</td></tr><tr><th>P2</th><td class="c">0.8</td><td class="c">0.8</td><td class="c">0.8</td><td class="c">0.9</td></tr><tr><th>P3</th><td class="c">0.8</td><td class="c">0.8</td><td class="c">0.8</td><td class="c">0.9</td></tr><tr><th>P4</th><td class="c">0.8</td><td class="c">0.8</td><td class="c">0.7</td><td class="c">0.9</td></tr></table>
+<p class="src">Check P4–S3: max{min(0.9,0.7), min(0.8,0.4), min(0.4,0.5), min(0.2,0.8)} = max{0.7, 0.4, 0.4, 0.2} = 0.7. The slide labels T as "S" and the answer "R∘S".</p>
+<h3>Crisp relations, sagittal diagram, compatibility relation</h3>
+<p><b>Crisp relation:</b> a subset of A × B (membership 1 or 0). PYQ: A = {1, 2, 3, 4, 5}, B = {2, 5, 7, 9}, R = {(a, b) | b = a + 3} = <b>{(2, 5), (4, 7)}</b>; as a matrix, 1 at (2,5) and (4,7), 0 elsewhere.</p>
+<p><b>Sagittal diagram:</b> a picture of a relation: elements of X in one oval, elements of Y in another, and an arrow x → y for each pair in R (labelled with µ for a fuzzy relation). The composition-paths figure above is a sagittal diagram of R and S.</p>
+<p><b>Crisp max-min composition</b> (end-term PYQ): R = {(x1,y1), (x1,y3), (x2,y4), (x3,y5)}, S = {(y1,z2), (y3,z2), (y4,z3)} → R ∘ S = {(x1, z2), (x2, z3)} (a pair exists if some y links x to z; x3 → y5 has no onward link).</p>
+<div class="def"><b>Compatibility (tolerance) relation:</b> a fuzzy relation R on X × X that is <b>reflexive</b> (µ<sub>R</sub>(x, x) = 1) and <b>symmetric</b> (µ<sub>R</sub>(x, y) = µ<sub>R</sub>(y, x)). Adding <b>max-min transitivity</b> (µ<sub>R</sub>(x, z) ≥ max<sub>y</sub> min(µ<sub>R</sub>(x, y), µ<sub>R</sub>(y, z))) makes it a <b>similarity (fuzzy equivalence) relation</b>. Ex: "x looks like y" — reflexive and symmetric, but not transitive. (Klir &amp; Yuan §5.)</div>
+
+<!-- ============================================================ -->
+<h2 id="prop">11. Fuzzy logic and fuzzy propositions</h2>
+<h3>Two-valued vs multi-valued logic</h3>
+<p>Crisp logic assumes every proposition is either TRUE or FALSE. This extends to <b>multi-valued logic</b>; e.g. three-valued logic: true (1), false (0), indeterminate (½). Fuzzy logic is the limit: any truth value in [0, 1].</p>
+<table>
+<tr><th>Connective</th><th>Usage</th><th>Truth value</th></tr>
+<tr><td>NOT (¬)</td><td>¬P</td><td>1 − T(P)</td></tr>
+<tr><td>OR (∨)</td><td>P ∨ Q</td><td>max{T(P), T(Q)}</td></tr>
+<tr><td>AND (∧)</td><td>P ∧ Q</td><td>min{T(P), T(Q)}</td></tr>
+<tr><td>IMPLICATION (⇒)</td><td>P ⇒ Q ≡ ¬P ∨ Q</td><td>max{1 − T(P), T(Q)}</td></tr>
+<tr><td>EQUALITY (=)</td><td>P = Q ≡ (P ⇒ Q) ∧ (Q ⇒ P)</td><td>1 − |T(P) − T(Q)|</td></tr>
+</table>
+<table class="mono" style="width:auto">
+<tr><th class="c">a</th><th class="c">b</th><th class="c">a∧b</th><th class="c">a∨b</th><th class="c">¬a</th><th class="c">a⇒b</th><th class="c">a=b</th></tr>
+<tr><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">1</td><td class="c">1</td><td class="c">1</td></tr>
+<tr><td class="c">0</td><td class="c">½</td><td class="c">0</td><td class="c">½</td><td class="c">1</td><td class="c">1</td><td class="c">½</td></tr>
+<tr><td class="c">0</td><td class="c">1</td><td class="c">0</td><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">0</td></tr>
+<tr><td class="c">½</td><td class="c">0</td><td class="c">0</td><td class="c">½</td><td class="c">½</td><td class="c">½</td><td class="c">½</td></tr>
+<tr><td class="c">½</td><td class="c">½</td><td class="c">½</td><td class="c">½</td><td class="c">½</td><td class="c">½</td><td class="c">1</td></tr>
+<tr><td class="c">½</td><td class="c">1</td><td class="c">½</td><td class="c">1</td><td class="c">½</td><td class="c">1</td><td class="c">½</td></tr>
+<tr><td class="c">1</td><td class="c">0</td><td class="c">0</td><td class="c">1</td><td class="c">0</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><td class="c">1</td><td class="c">½</td><td class="c">½</td><td class="c">1</td><td class="c">0</td><td class="c">½</td><td class="c">½</td></tr>
+<tr><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">0</td><td class="c">1</td><td class="c">1</td></tr>
+</table>
+<p class="src">Three-valued logic truth table (slide 71).</p>
+<h3>Fuzzy proposition</h3>
+<div class="def"><b>Fuzzy proposition:</b> a statement whose truth value T(P) is a degree in [0, 1] (both inclusive), not just true or false. That range of truth values is the fundamental difference from a crisp proposition.</div>
+<p>P: "Ram is honest" — T(P) = 0.0 absolutely false · 0.2 partially false · 0.4 may be false or not false · 0.6 may be true or not true · 0.8 partially true · 1.0 absolutely true.</p>
+<h3 class="sub">Worked example (slide 74)</h3>
+<p>P: Mary is efficient, T(P) = 0.8; Q: Ram is efficient, T(Q) = 0.6.</p>
+<pre>Mary is not efficient          T(¬P)    = 1 − 0.8           = 0.2
+Mary is efficient and so is Ram T(P ∧ Q) = min{0.8, 0.6}     = 0.6
+Either Mary or Ram is efficient T(P ∨ Q) = max{0.8, 0.6}     = 0.8
+If Mary is efficient then Ram   T(P ⇒ Q) = max{1−0.8, 0.6}   = 0.6</pre>
+<h3>Canonical form</h3>
+<div class="def"><b>Canonical form:</b> P : v is F, where v is a variable taking values from a universal set V and F is a fuzzy set on V representing a fuzzy predicate. Truth: <b>T(P) = µ<sub>F</sub>(v)</b>.</div>
+<p>Ex: Intelligent = {(x1, 0.3), (x2, 0.4), (x3, 0.1), (x4, 0.6), (x5, 0.9)}; "x4 is intelligent" has T = 0.6.</p>
+<figure><img src="../assets/img/u2/image76.png" alt="T(P) equals mu F of v" class="slideimg"><figcaption>Graphical interpretation: read T(P) off the MF at the given v.</figcaption></figure>
+<h3 class="sub">Fuzzy quantifiers (PYQ extra)</h3>
+<p>Universal ∀x P(x) = <b>min</b> over x; existential ∃x P(x) = <b>max</b> over x. Ex: P(x1) = 0.8, P(x2) = 0.6, P(x3) = 0.3 → ∀x P(x) = 0.3, ∃x P(x) = 0.8.</p>
+<h3>Crisp logic vs fuzzy logic</h3>
+<table>
+<tr><th>Crisp (classical) logic</th><th>Fuzzy logic</th></tr>
+<tr><td>Truth values {0, 1}</td><td>Truth values in [0, 1]</td></tr>
+<tr><td>Law of excluded middle holds</td><td>P ∨ ¬P need not be 1</td></tr>
+<tr><td>Sharp boundaries ("temp ≥ 30 is hot")</td><td>Gradual boundaries ("35 °C is hot to degree 0.8")</td></tr>
+<tr><td>Exact reasoning</td><td>Approximate reasoning, linguistic variables</td></tr>
+<tr><td>Ex: switch ON/OFF</td><td>Ex: fan speed slow/medium/fast</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="impl">12. Fuzzy implication (fuzzy rules)</h2>
+<div class="def"><b>Fuzzy implication</b> (fuzzy IF-THEN rule, fuzzy rule, fuzzy conditional statement): <span class="eq">If x is A then y is B</span> where A, B are linguistic values defined by fuzzy sets on X and Y. "x is A" = <b>antecedent / premise</b>; "y is B" = <b>consequence / conclusion</b>. Denoted R : A → B; it is a binary fuzzy relation R on X × Y.</div>
+<p>Examples: If pressure is High then temperature is Low · If mango is Yellow then mango is Sweet else mango is Sour · If road is Good then driving is Smooth else traffic is High.</p>
+<h3 class="sub">Example (slides 80–81)</h3>
+<p>T = {10, …, 50}, P = {1, 2, 3, 4}; HIGH temperature = {(20, 0.2), (25, 0.4), (30, 0.6), (35, 0.6), (40, 0.7), (45, 0.8), (50, 0.8)}; LOW pressure = {(1, 0.8), (2, 0.8), (3, 0.6), (4, 0.4)}. "If temperature is High then pressure is Low" with R = min:</p>
+<table class="mono" style="width:auto"><tr><th>T \ P</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th></tr>
+<tr><th>20</th><td class="c">0.2</td><td class="c">0.2</td><td class="c">0.2</td><td class="c">0.2</td></tr>
+<tr><th>25</th><td class="c">0.4</td><td class="c">0.4</td><td class="c">0.4</td><td class="c">0.4</td></tr>
+<tr><th>30</th><td class="c">0.6</td><td class="c">0.6</td><td class="c">0.6</td><td class="c">0.4</td></tr>
+<tr><th>35</th><td class="c">0.6</td><td class="c">0.6</td><td class="c">0.6</td><td class="c">0.4</td></tr>
+<tr><th>40</th><td class="c">0.7</td><td class="c">0.7</td><td class="c">0.6</td><td class="c">0.4</td></tr>
+<tr><th>45</th><td class="c">0.8</td><td class="c">0.8</td><td class="c">0.6</td><td class="c">0.4</td></tr>
+<tr><th>50</th><td class="c">0.8</td><td class="c">0.8</td><td class="c">0.6</td><td class="c">0.4</td></tr></table>
+<p>"If temperature is 40, what about low pressure?" → read row 40: {(1, 0.7), (2, 0.7), (3, 0.6), (4, 0.4)}.</p>
+<h3>Two interpretations of A → B</h3>
+<p><b>(i) A coupled with B</b> — R = A × B with a <b>T-norm</b> ∗: µ<sub>R</sub>(x, y) = µ<sub>A</sub>(x) ∗ µ<sub>B</sub>(y). Write a = µ<sub>A</sub>(x), b = µ<sub>B</sub>(y).</p>
+<table>
+<tr><th>T-norm</th><th>f(a, b)</th><th>Rule name</th></tr>
+<tr><td>Minimum</td><td>a ∧ b = min(a, b)</td><td><b>Mamdani</b> rule</td></tr>
+<tr><td>Algebraic product</td><td>a · b</td><td><b>Larsen</b> rule</td></tr>
+<tr><td>Bounded product</td><td>0 ∨ (a + b − 1)</td><td></td></tr>
+<tr><td>Drastic product</td><td>a if b = 1; b if a = 1; 0 otherwise</td><td></td></tr>
+</table>
+<p><b>(ii) A entails B</b> — implication in the logical sense:</p>
+<table>
+<tr><th>Name</th><th>R : A → B</th><th>f(a, b)</th></tr>
+<tr><td>Material implication</td><td>Ā ∪ B</td><td></td></tr>
+<tr><td>Propositional calculus</td><td>Ā ∪ (A ∩ B)</td><td></td></tr>
+<tr><td>Extended propositional calculus</td><td>(Ā ∩ B̄) ∪ B</td><td></td></tr>
+<tr><td><b>Zadeh's arithmetic rule</b></td><td>Ā ∪ B (bounded sum)</td><td>1 ∧ (1 − a + b)</td></tr>
+<tr><td><b>Zadeh's max-min rule</b></td><td>Ā ∪ (A ∩ B)</td><td>(1 − a) ∨ (a ∧ b)</td></tr>
+<tr><td>Boolean fuzzy rule</td><td>Ā ∪ B</td><td>(1 − a) ∨ b</td></tr>
+<tr><td>Goguen's fuzzy rule</td><td></td><td>1 if a ≤ b; b/a if a &gt; b</td></tr>
+</table>
+<h3 class="sub">Example 3 — Zadeh's max-min rule (slides 90–94)</h3>
+<p>X = {a, b, c, d}, Y = {1, 2, 3, 4}; A = {(a, 0.0), (b, 0.8), (c, 0.6), (d, 1.0)}, B = {(1, 0.2), (2, 1.0), (3, 0.8), (4, 0.0)}. Equivalent form: <b>R<sub>mm</sub> = (A × B) ∪ (Ā × Y)</b>, with µ<sub>Y</sub>(y) = 1 for all y.</p>
+<div class="two">
+<table class="mono" style="width:auto"><tr><th>A×B</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th></tr><tr><th>a</th><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">0</td></tr><tr><th>b</th><td class="c">0.2</td><td class="c">0.8</td><td class="c">0.8</td><td class="c">0</td></tr><tr><th>c</th><td class="c">0.2</td><td class="c">0.6</td><td class="c">0.6</td><td class="c">0</td></tr><tr><th>d</th><td class="c">0.2</td><td class="c">1.0</td><td class="c">0.8</td><td class="c">0</td></tr></table>
+<table class="mono" style="width:auto"><tr><th>Ā×Y</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th></tr><tr><th>a</th><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">1</td></tr><tr><th>b</th><td class="c">0.2</td><td class="c">0.2</td><td class="c">0.2</td><td class="c">0.2</td></tr><tr><th>c</th><td class="c">0.4</td><td class="c">0.4</td><td class="c">0.4</td><td class="c">0.4</td></tr><tr><th>d</th><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">0</td></tr></table>
+</div>
+<table class="mono" style="width:auto"><tr><th>R<sub>mm</sub></th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th></tr><tr><th>a</th><td class="c">1</td><td class="c">1</td><td class="c">1</td><td class="c">1</td></tr><tr><th>b</th><td class="c">0.2</td><td class="c">0.8</td><td class="c">0.8</td><td class="c">0.2</td></tr><tr><th>c</th><td class="c">0.4</td><td class="c">0.6</td><td class="c">0.6</td><td class="c">0.4</td></tr><tr><th>d</th><td class="c">0.2</td><td class="c">1.0</td><td class="c">0.8</td><td class="c">0</td></tr></table>
+<p class="src">Cell check (b, 1): max(min(0.8, 0.2), 1 − 0.8) = max(0.2, 0.2) = 0.2. Slides 91–92 title this "min-max rule"; it is the max-min rule.</p>
+<h3 class="sub">Example 4 — If x is A then y is B else y is C (slides 95–97)</h3>
+<p><b>R = (A × B) ∪ (Ā × C)</b>, µ<sub>R</sub>(x, y) = max[min{µ<sub>A</sub>(x), µ<sub>B</sub>(y)}, min{1 − µ<sub>A</sub>(x), µ<sub>C</sub>(y)}]. Same A, B; C = {(1, 0), (2, 0.4), (3, 1.0), (4, 0.8)}.</p>
+<div class="two">
+<table class="mono" style="width:auto"><tr><th>Ā×C</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th></tr><tr><th>a</th><td class="c">0</td><td class="c">0.4</td><td class="c">1.0</td><td class="c">0.8</td></tr><tr><th>b</th><td class="c">0</td><td class="c">0.2</td><td class="c">0.2</td><td class="c">0.2</td></tr><tr><th>c</th><td class="c">0</td><td class="c">0.4</td><td class="c">0.4</td><td class="c">0.4</td></tr><tr><th>d</th><td class="c">0</td><td class="c">0</td><td class="c">0</td><td class="c">0</td></tr></table>
+<table class="mono" style="width:auto"><tr><th>R</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th></tr><tr><th>a</th><td class="c">0</td><td class="c">0.4</td><td class="c">1.0</td><td class="c">0.8</td></tr><tr><th>b</th><td class="c">0.2</td><td class="c">0.8</td><td class="c">0.8</td><td class="c">0.2</td></tr><tr><th>c</th><td class="c">0.2</td><td class="c">0.6</td><td class="c">0.6</td><td class="c">0.4</td></tr><tr><th>d</th><td class="c">0.2</td><td class="c">1.0</td><td class="c">0.8</td><td class="c">0</td></tr></table>
+</div>
+<div class="two">
+<figure><img src="../assets/img/u2/image100.png" alt="If x is A then y is B" class="slideimg"><figcaption>If x is A then y is B: interval A projected through relation R onto B.</figcaption></figure>
+<figure><img src="../assets/img/u2/image101.png" alt="If x is A then y is B else y is C" class="slideimg"><figcaption>…else y is C: outside A (Ā), the output is C.</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="defuzz">13. Defuzzification</h2>
+<div class="def"><b>Defuzzification:</b> conversion of a fuzzy quantity (the fuzzy output of inference) into a single <b>crisp</b> value.</div>
+<p><b>Why:</b> fuzzy results cannot be used directly where the decision must be crisp. Ex: "If T is HIGH then rotate R FIRST" — input T(HIGH) may be fuzzy, but the motor needs a crisp rotation value.</p>
+<h3>Generic structure of a fuzzy system (fuzzy inference system)</h3>
+<figure><img src="../assets/img/u2/image104.png" alt="Fuzzifier, inference mechanism with rule base, defuzzifier" class="slideimg"><figcaption>Crisp input → <b>Fuzzifier</b> → <b>Inference mechanism</b> (uses the <b>fuzzy rule base</b>) → <b>Defuzzifier</b> → crisp output.</figcaption></figure>
+<table>
+<tr><th>Block</th><th>Job</th></tr>
+<tr><td>Fuzzifier (fuzzification)</td><td>Converts crisp input into membership grades of linguistic terms (e.g. 35 °C → hot 0.8, warm 0.5)</td></tr>
+<tr><td>Rule base (knowledge base)</td><td>Expert IF-THEN rules + MF definitions (data base)</td></tr>
+<tr><td>Inference mechanism</td><td>Fires each rule to the degree its antecedent holds, clips/scales the consequents (Mamdani: min) and aggregates them (max)</td></tr>
+<tr><td>Defuzzifier</td><td>Converts the aggregated fuzzy output into one crisp value (CoG, MoM, …)</td></tr>
+</table>
+<figure><img src="../assets/img/u2/image103.png" alt="Two rules clipped and aggregated" class="slideimg"><figcaption>R1: If x is A then y is C; R2: If x is B then y is D. Input x′ cuts A and B; C and D are clipped at those levels; their union (shaded) is the fuzzy output to defuzzify.</figcaption></figure>
+<p><b>Methods:</b> (1) Lambda-cut, (2) Weighted average, (3) Maxima methods — height, first of maxima (FoM), last of maxima (LoM), mean of maxima (MoM), (4) Centroid methods — centre of gravity (CoG), centre of sum (CoS), centre of largest area (CoA).</p>
+
+<h3>13.1 Lambda-cut (alpha-cut) method</h3>
+<p>Turns a fuzzy set A into a crisp set for a chosen λ (0 ≤ λ ≤ 1): <span class="eq">A<sub>λ</sub> = {x | µ<sub>A</sub>(x) ≥ λ}</span> Elements with µ ≥ λ get 1, others 0. Also called alpha-cut. Works for fuzzy sets and fuzzy relations.</p>
+<pre>A1 = {(x1,0.9),(x2,0.5),(x3,0.2),(x4,0.3)}  →  A1(0.6) = {x1}
+A2 = {(x1,0.1),(x2,0.5),(x3,0.8),(x4,0.7)}  →  A2(0.2) = {x2, x3, x4}</pre>
+<p><b>Exercise (slide 108, solved):</b> P = (0.1, 0.2, 0.7, 0.5, 0.4), Q = (0.9, 0.6, 0.3, 0.2, 0.8) on x1…x5.</p>
+<div class="ans">P<sub>0.2</sub> = {x2, x3, x4, x5}; Q<sub>0.3</sub> = {x1, x2, x3, x5}<br>P ∪ Q = (0.9, 0.6, 0.7, 0.5, 0.8) → (P ∪ Q)<sub>0.6</sub> = {x1, x2, x3, x5}<br>P̄ = (0.9, 0.8, 0.3, 0.5, 0.6), P ∪ P̄ = (0.9, 0.8, 0.7, 0.5, 0.6) → (P ∪ P̄)<sub>0.8</sub> = {x1, x2}<br>P ∩ Q = (0.1, 0.2, 0.3, 0.2, 0.4) → (P ∩ Q)<sub>0.4</sub> = {x5}</div>
+<p><b>λ-cut of a relation</b> R = [[1, 0.2, 0.3], [0.5, 0.9, 0.6], [0.4, 0.8, 0.7]]:</p>
+<pre>R(0)   = R(0.2) = [[1,1,1],[1,1,1],[1,1,1]]
+R(0.5) = [[1,0,0],[1,1,1],[0,1,1]]
+R(0.9) = [[1,0,0],[0,1,0],[0,0,0]]</pre>
+<p><b>Properties:</b> (A ∪ B)<sub>λ</sub> = A<sub>λ</sub> ∪ B<sub>λ</sub>; (A ∩ B)<sub>λ</sub> = A<sub>λ</sub> ∩ B<sub>λ</sub>; (Ā)<sub>λ</sub> ≠ (A<sub>λ</sub>)‾ except at λ = 0.5; for λ ≤ α: A<sub>α</sub> ⊆ A<sub>λ</sub> (A<sub>0</sub> = universe). The same hold for relations R, S.</p>
+
+<h3>13.2 Maxima methods</h3>
+<table>
+<tr><th>Method</th><th>Crisp value x*</th></tr>
+<tr><td><b>Height</b> (max-membership principle)</td><td>µ<sub>C</sub>(x*) ≥ µ<sub>C</sub>(x) ∀x — the peak. Only when the height is at a unique point</td></tr>
+<tr><td><b>First of maxima (FoM)</b></td><td>x* = min{x | µ<sub>C</sub>(x) = max<sub>w</sub> µ<sub>C</sub>(w)} — left end of the top plateau</td></tr>
+<tr><td><b>Last of maxima (LoM)</b></td><td>x* = max{x | µ<sub>C</sub>(x) = max<sub>w</sub> µ<sub>C</sub>(w)} — right end</td></tr>
+<tr><td><b>Mean of maxima (MoM)</b></td><td>x* = Σ<sub>x<sub>i</sub>∈M</sub> x<sub>i</sub> / |M|, M = {x<sub>i</sub> | µ(x<sub>i</sub>) = h(C)}; continuous plateau [a, b] → x* = (a + b)/2. Also called middle of maxima; general form of the height method</td></tr>
+</table>
+<div class="two">
+<figure><img src="../assets/img/u2/image111.png" alt="Height method" class="slideimg"><figcaption>Height method.</figcaption></figure>
+<figure><img src="../assets/img/u2/image116.png" alt="Mean of maxima" class="slideimg"><figcaption>MoM: x* = (a + b)/2.</figcaption></figure>
+<figure><img src="../assets/img/u2/image112.png" alt="First of maxima" class="slideimg"><figcaption>FoM: left end of the highest plateau.</figcaption></figure>
+<figure><img src="../assets/img/u2/image113.png" alt="Last of maxima" class="slideimg"><figcaption>LoM: right end.</figcaption></figure>
+</div>
+<div class="ans">MoM example: Young = {(15, 0.5), (20, 0.8), (25, 0.8), (30, 0.5), (35, 0.3)}. Height 0.8 at M = {20, 25} → x* = (20 + 25)/2 = <b>22.5</b> — a 22.5-year-old is "young". FoM = 20, LoM = 25.</div>
+
+<h3>13.3 Centre of gravity (CoG, centroid)</h3>
+<p>Finds x* where a vertical line would cut the aggregate area into two equal masses.</p>
+<div class="eq">x* = ∫ x·µ<sub>C</sub>(x) dx / ∫ µ<sub>C</sub>(x) dx &nbsp;&nbsp;&nbsp; discrete: x* = Σ x<sub>i</sub>·µ<sub>C</sub>(x<sub>i</sub>) / Σ µ<sub>C</sub>(x<sub>i</sub>)</div>
+<div class="two">
+<figure><img src="../assets/img/u2/image118.png" alt="Centre of gravity" class="slideimg"><figcaption>CoG of the aggregated output.</figcaption></figure>
+<figure><img src="../assets/img/u2/image120.png" alt="Geometric CoG" class="slideimg"><figcaption>Geometric method: split into simple shapes, x* = Σ A<sub>i</sub>x<sub>i</sub> / Σ A<sub>i</sub>.</figcaption></figure>
+</div>
+<p><b>Geometric method steps:</b> (1) divide the region into regular shapes (triangles, rectangles, trapezoids); (2) find each area A<sub>i</sub> and centroid x<sub>i</sub> (triangle: ⅓ from the vertical side; rectangle: middle); (3) x* = Σ A<sub>i</sub>x<sub>i</sub> / Σ A<sub>i</sub>.</p>
+<div class="ans">Discrete CoG (PYQ): µ(1..5) = 0.2, 0.4, 0.7, 1.0, 0.6 → x* = (0.2 + 0.8 + 2.1 + 4.0 + 3.0)/(0.2 + 0.4 + 0.7 + 1.0 + 0.6) = 10.1/2.9 = <b>3.48</b>.</div>
+<h3 class="sub">Integral example (slides 122–124)</h3>
+<figure><img src="../assets/img/u2/image122.png" alt="CoG integral example" class="slideimg"><figcaption>C1 (trapezoid, height 0.7) ∪ C2 (trapezoid, height 1) with corner points a…f.</figcaption></figure>
+<pre>µC(x) = 0.35x      0 ≤ x &lt; 2
+        0.7        2 ≤ x &lt; 2.7
+        x − 2      2.7 ≤ x &lt; 3
+        1          3 ≤ x &lt; 4
+        −0.5x + 3  4 ≤ x ≤ 6
+
+N = ∫₀² 0.35x² + ∫₂^2.7 0.7x + ∫₂.₇³ (x² − 2x) + ∫₃⁴ x + ∫₄⁶ (−0.5x² + 3x)
+  = 0.933 + 1.152 + 0.729 + 3.5 + 4.667 = 10.98
+D = ∫₀² 0.35x + ∫₂^2.7 0.7 + ∫₂.₇³ (x − 2) + ∫₃⁴ 1 + ∫₄⁶ (−0.5x + 3)
+  = 0.7 + 0.49 + 0.255 + 1 + 1 = 3.445
+x* = 10.98 / 3.445 = 3.187</pre>
+<div class="warn">Slide 124 prints the second integrands as 0.7x² (in N) and 0.7x (in D); they are 0.7x and 0.7. The final answer 3.187 is right. (Strictly, the true max of C1 and C2 bends at x = 2.1, not 2.7, giving 3.17 — learn the slide's version.)</div>
+
+<h3>13.4 Centre of sum (CoS)</h3>
+<p>If C = C<sub>1</sub> ∪ C<sub>2</sub> ∪ … ∪ C<sub>n</sub>, use each set's own area and centre:</p>
+<div class="eq">x* = Σ x<sub>i</sub>·A<sub>C<sub>i</sub></sub> / Σ A<sub>C<sub>i</sub></sub></div>
+<p>A<sub>C<sub>i</sub></sub> = area of C<sub>i</sub>, x<sub>i</sub> = its geometric centre. Unlike CoG, <b>overlapping areas are counted twice</b>; it uses the centre of area, hence the name. Faster than CoG (no union needed).</p>
+<div class="two">
+<figure><img src="../assets/img/u2/image127.png" alt="CoS schematic" class="slideimg"><figcaption>CoS: each output set's area and centre.</figcaption></figure>
+<figure><img src="../assets/img/u2/image128.png" alt="CoS example sets" class="slideimg"><figcaption>Example output sets C1, C2, C3.</figcaption></figure>
+</div>
+<pre>A1 = ½ × 0.3 × (3 + 5) = 1.2   x1 = 2.5
+A2 = ½ × 0.5 × (4 + 2) = 1.5   x2 = 5
+A3 = ½ × 1.0 × (3 + 1) = 2.0   x3 = 6.5
+x* = (1.2×2.5 + 1.5×5 + 2.0×6.5) / (1.2 + 1.5 + 2.0) = 23.5 / 4.7 = 5.0</pre>
+<p class="src">For the same C, CoG gives 4.9. Trapezoid area = ½ × height × (sum of parallel sides).</p>
+
+<h3>13.5 Centre of largest area</h3>
+<p>If the output has several sub-regions, take the CoG of the sub-region C<sub>m</sub> with the largest area: x* = ∫ x·µ<sub>C<sub>m</sub></sub>(x) dx / ∫ µ<sub>C<sub>m</sub></sub>(x) dx.</p>
+<figure><img src="../assets/img/u2/image131.png" alt="Centre of largest area" class="slideimg"><figcaption>Largest region is C3 → x* = centroid of C3.</figcaption></figure>
+
+<h3>13.6 Weighted average (Sugeno defuzzification)</h3>
+<p>Only for <b>symmetrical</b> output MFs. Weight each set's centre by its height:</p>
+<div class="eq">x* = Σ µ<sub>C<sub>i</sub></sub>(x<sub>i</sub>)·x<sub>i</sub> / Σ µ<sub>C<sub>i</sub></sub>(x<sub>i</sub>)</div>
+<p>x<sub>i</sub> = centre (middle) of C<sub>i</sub>. Ex: heights 0.5, 0.8, 1.0 at centres 2, 5, 8 → x* = (1 + 4 + 8)/2.3 = 5.65.</p>
+<figure><img src="../assets/img/u2/image133.png" alt="Weighted average" class="slideimg"><figcaption>Heights k at centres x<sub>i</sub>. (On the slide, k1 sits on C3 and k2 on C1 — labels out of order.)</figcaption></figure>
+<h3>Comparison (end-term PYQ: CoG vs MoM)</h3>
+<table>
+<tr><th>Method</th><th>Speed</th><th>Accuracy / smoothness</th><th>Note</th></tr>
+<tr><td>CoG</td><td>Slow (integration over the union)</td><td>Most accurate, smooth output, uses the whole shape</td><td>Most widely used</td></tr>
+<tr><td>CoS</td><td>Faster than CoG</td><td>Close to CoG; overlap counted twice</td><td></td></tr>
+<tr><td>MoM / FoM / LoM</td><td>Fastest</td><td>Ignores shape; jumps between plateaus, less precise</td><td>Good for on/off-like decisions</td></tr>
+<tr><td>Weighted average</td><td>Fast</td><td>Good for symmetric MFs only</td><td>Sugeno systems</td></tr>
+</table>
+
+<footer>
+Go deeper: Prof. D. Samanta's original slides — <a href="https://cse.iitkgp.ac.in/~dsamanta/courses/sca/resources/slides/02%20FL%20Introduction.pdf">fuzzy logic introduction</a> and <a href="https://cse.iitkgp.ac.in/~dsamanta/courses/archive/sca/Slides/SCA%20FL-03.pdf">defuzzification</a>; extra problems in his <a href="https://cse.iitkgp.ac.in/~dsamanta/courses/archive/sca/Archives/Practice%20Sheet-I%20Fuzzy%20Logic.pdf">practice sheet</a>. Video: NPTEL <i>Fuzzy Logic and Neural Networks</i>, Prof. D. K. Pratihar (<a href="https://onlinecourses.nptel.ac.in/noc22_ge04/preview">course page</a>), weeks 1–2. MF formulas: MathWorks <a href="https://www.mathworks.com/help/fuzzy/gbellmf.html">gbellmf</a>, <a href="https://www.mathworks.com/help/fuzzy/gaussmf.html">gaussmf</a>.<br>
+Stuck? Ask Claude: "give me a fresh max-min composition and check my matrix", or "set me a CoS problem with three trapezoids".
+</footer>
+</main>
+<script src="../assets/plots.js"></script>
+</body>
+</html>

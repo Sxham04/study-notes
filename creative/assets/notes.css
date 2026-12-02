@@ -1,0 +1,71 @@
+/* Shared stylesheet for all creative-writing notes and drills. Prints cleanly on A4. */
+:root{
+  color-scheme:light;
+  --ink:#1d1d1f; --muted:#5f6368; --line:#d9d9de; --bg:#fdfcf9; --card:#f3f1ea;
+  --accent:#8a3b12; --accent-soft:#f6e7dc; --key:#0d5c63; --key-soft:#e1f0f1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.6 Georgia,"Iowan Old Style","Palatino Linotype",serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 80px}
+header.unit{border-bottom:2px solid var(--ink);margin-bottom:24px;padding-bottom:12px}
+header.unit .kicker{font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.04em;color:var(--accent)}
+h1{font-size:2.1rem;line-height:1.15;margin:.3em 0 .2em}
+h2{font-size:1.45rem;margin:2.2em 0 .4em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.1rem;margin:1.5em 0 .3em;color:var(--accent)}
+h4,h3.sub{color:var(--ink);font:600 .95rem/1.3 system-ui,sans-serif;margin:1.1em 0 .2em}
+p,li{max-width:72ch}
+ul,ol{padding-left:1.3em}
+li{margin:.15em 0}
+a{color:var(--key)}
+code,.eq{font-family:"Cambria Math","STIX Two Math",Cambria,serif}
+.def{background:var(--key-soft);border:1px solid var(--line);padding:.55em .9em;margin:.7em 0;border-radius:6px}
+.def b:first-child{color:var(--key)}
+.tip{background:var(--accent-soft);padding:.55em .9em;margin:.8em 0;border-radius:6px;font-size:.95rem}
+.tip::before{content:"Exam tip — ";font-weight:700;color:var(--accent)}
+.eq{display:block;text-align:center;font-size:1.12rem;margin:.7em 0;padding:.4em;background:var(--card);border-radius:6px}
+table{border-collapse:collapse;width:100%;margin:.8em 0;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:.4em .6em;text-align:left;vertical-align:top}
+th{background:var(--card);font-family:system-ui,sans-serif;font-size:.85rem}
+figure{margin:1.2em 0;text-align:center;break-inside:avoid}
+figure img,figure svg{max-width:100%;height:auto;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:.35em}
+nav.toc{background:var(--card);border-radius:8px;padding:.8em 1.2em;font-size:.93rem}
+nav.toc ol{margin:.3em 0;columns:2;column-gap:2em}
+.src{font:12px/1.4 system-ui,sans-serif;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1em}
+@media (max-width:640px){.two{grid-template-columns:1fr} nav.toc ol{columns:1}}
+footer{margin-top:3em;border-top:1px solid var(--line);padding-top:1em;font-size:.9rem;color:var(--muted)}
+@media print{
+  body{background:#fff;color:#000;font-size:11.5pt}
+  main{max-width:none;padding:0}
+  h2{break-after:avoid} table,figure,.def,.tip{break-inside:avoid}
+  nav.toc{display:none}
+  a{color:#000;text-decoration:none}
+}
+/* creative-writing additions */
+.warn{background:#fdecea;border:1px solid #f0b8b3;padding:.5em .9em;margin:.8em 0;border-radius:4px;font-size:.93rem}
+.warn::before{content:"Watch out — ";font-weight:700;color:#b3261e}
+.trap{background:#fff6d6;border:1px solid #ecd889;padding:.5em .9em;margin:.8em 0;border-radius:6px;font-size:.93rem}
+.trap::before{content:"MCQ trap — ";font-weight:700;color:#7a5b00}
+blockquote{margin:.6em 0;padding:.2em 1em;border-left:3px solid var(--accent);color:var(--muted);font-style:italic}
+.who td:first-child{font-weight:700;white-space:nowrap}
+.pill{display:inline-block;font:600 11px/1.6 system-ui,sans-serif;padding:0 .55em;border-radius:99px;background:var(--key-soft);color:var(--key);margin-right:.3em}
+/* quiz.js */
+.quiz{margin:1.2em 0}
+.qbar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:.5em 0;font:600 14px system-ui,sans-serif;display:flex;gap:1em;align-items:center;flex-wrap:wrap}
+.qbar .score{color:var(--key)}
+.qcard{border:1px solid var(--line);border-radius:8px;padding:.8em 1em;margin:1em 0;background:#fff;break-inside:avoid}
+.qcard .stem{font-weight:600;margin:.2em 0 .6em}
+.qcard .num{font:700 12px system-ui,sans-serif;color:var(--muted)}
+.qcard button.opt{display:block;width:100%;text-align:left;font:inherit;font-size:.97rem;margin:.35em 0;padding:.5em .8em;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;color:var(--ink)}
+.qcard button.opt:hover:not(:disabled){border-color:var(--key)}
+.qcard button.opt:disabled{cursor:default}
+.qcard button.right{background:#e3f4e6;border-color:#4a9b5a}
+.qcard button.wrong{background:#fdecea;border-color:#d0645a}
+.qcard .why{display:none;font-size:.92rem;margin-top:.5em;padding:.45em .8em;border-radius:6px;background:var(--key-soft)}
+.qcard.done .why{display:block}
+.qend{border:2px solid var(--ink);border-radius:8px;padding:1em;margin:1.5em 0}
+.btn{font:600 14px system-ui,sans-serif;padding:.45em 1em;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;margin:.3em .4em .3em 0}
+.btn.ghost{background:transparent;color:var(--ink)}
+@media print{.qbar,.btn{display:none}.qcard .why{display:block}}

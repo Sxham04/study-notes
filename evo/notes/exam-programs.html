@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam Programs — Evolutionary Computing</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> <a href="unit-3-swarm-intelligence.html">Unit 3</a> <a href="unit-4-multimodal-and-moea.html">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html" aria-current="page">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
+<header class="unit">
+  <div class="kicker">Evolutionary Computing · CSN442 · Programs for the exam</div>
+  <h1>Write-a-Program Sheet: All Lab Experiments &amp; PYQ Programs</h1>
+  <p class="src">Sources: CSN442 course description (list of experiments 1–9) + DIT PYQs (mid and end-term, 2023–25) + your own lab files (<a href="../q1_simulated_annealing.py">q1_simulated_annealing.py</a>, <a href="../q2_aco_tsp.py">q2_aco_tsp.py</a>, <a href="../lab3/backprop.py">lab3/backprop.py</a>) + professor's slides for algorithm steps (hill climbing: <i>EC_Unit1.pptx</i> slides 113–116; PSO: <i>Unit III.pptx</i> slide 50). Every program below was run; the outputs shown are the real outputs (fixed <code>random.seed</code>). Theory: <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> · <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> · <a href="unit-3-swarm-intelligence.html">Unit 3</a> · <a href="unit-5-advanced-ec.html">Unit 5</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#map">Program map: lab experiment ↔ PYQ</a></li>
+  <li><a href="#how">How to write a program answer</a></li>
+  <li><a href="#lin">Linear activation function</a></li>
+  <li><a href="#gd">Optimization (gradient descent)</a></li>
+  <li><a href="#hc">Simple &amp; steepest-ascent hill climbing</a></li>
+  <li><a href="#sa">Simulated annealing</a></li>
+  <li><a href="#life">Life cycle of a genetic algorithm</a></li>
+  <li><a href="#sga">Simple GA for optimization</a></li>
+  <li><a href="#cx">Crossover &amp; mutation operators</a></li>
+  <li><a href="#sel">Selection: roulette, SUS, rank, tournament</a></li>
+  <li><a href="#tsp">GA for the travelling salesman problem</a></li>
+  <li><a href="#pso">Particle swarm optimization</a></li>
+  <li><a href="#aco">Ant colony optimization (TSP)</a></li>
+  <li><a href="#sig">Sigmoid activation</a></li>
+  <li><a href="#bp">Back propagation</a></li>
+  <li><a href="#delta">Delta rule</a></li>
+  <li><a href="#sets">Crisp &amp; fuzzy set operations</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="map">1. Program map: lab experiment ↔ PYQ</h2>
+<table>
+<tr><th>#</th><th>Program</th><th>Lab exp. (CDD)</th><th>Asked in PYQ</th></tr>
+<tr><td>3</td><td><a href="#lin">Linear activation function</a></td><td>Exp. 1</td><td>—</td></tr>
+<tr><td>4</td><td><a href="#gd">Optimization (gradient descent)</a></td><td>Exp. 2</td><td>"Explain gradient descent optimization" (Mid 2023-24 Q1(a))</td></tr>
+<tr><td>5</td><td><a href="#hc">Hill climbing (simple, steepest-ascent)</a></td><td>Exp. 2 (optimization)</td><td>Mid 2023-24 Q4(c); Mid 2025 Q1.1; End-term 2024-25 Q1.2; M.Tech ET 2023-24 Q4(c)</td></tr>
+<tr><td>6</td><td><a href="#sa">Simulated annealing</a></td><td>Exp. 2 · your lab Q1</td><td>Mid 2024-25 Q9(a); M.Tech mid 2023-24 Q3(b); M.Tech ET 2023-24 Q4(b)</td></tr>
+<tr><td>7</td><td><a href="#life">Life cycle of a GA</a></td><td>Exp. 3</td><td>Mid 2024-25 Q4 ("display the life cycle of a GA")</td></tr>
+<tr><td>8</td><td><a href="#sga">Simple GA for optimization</a></td><td>Exp. 4</td><td>Back-mid 2024-25 Q9(a) (6 marks); Mid 2023-24 Q5(c)</td></tr>
+<tr><td>9</td><td><a href="#cx">Crossover &amp; mutation</a></td><td>Exp. 3–4</td><td>M.Tech mid 2023-24 Q5(c); crossover numericals in Mid 2023-24 Q3(a), Mid 2024-25 Q7, Back-mid Q6</td></tr>
+<tr><td>10</td><td><a href="#sel">Selection operators</a></td><td>Exp. 3–4</td><td>Numericals: RWS (M.Tech mid Q5(a)), SUS (Back-mid Q8(b), Mid 2023-24 Q5(a), M.Tech ET Q4(b)), rank (Mid 2024-25 Q3), tournament (End-term 2024-25 Q1.5)</td></tr>
+<tr><td>11</td><td><a href="#tsp">GA for TSP</a></td><td>Exp. 7</td><td>—</td></tr>
+<tr><td>12</td><td><a href="#pso">Particle swarm optimization</a></td><td>Exp. 5</td><td>M.Tech ET 2023-24 Q5(c); End-term 2024-25 Q2.2 (algorithm)</td></tr>
+<tr><td>13</td><td><a href="#aco">Ant colony optimization</a></td><td>Exp. 6 · your lab Q2</td><td>End-term 2024-25 Q1.3; M.Tech ET 2023-24 Q1(d)</td></tr>
+<tr><td>14</td><td><a href="#sig">Sigmoid activation</a></td><td>(with Exp. 8)</td><td>Mid 2025 Q2.3(b) (7.5 marks); M.Tech mid 2023-24 Q4(c)</td></tr>
+<tr><td>15</td><td><a href="#bp">Back propagation</a></td><td>Exp. 8 · your lab 3</td><td>M.Tech ET 2023-24 Q5(a)</td></tr>
+<tr><td>16</td><td><a href="#delta">Delta rule</a></td><td>Exp. 9</td><td>—</td></tr>
+<tr><td>17</td><td><a href="#sets">Crisp &amp; fuzzy set operations</a></td><td>—</td><td>M.Tech mid 2023-24 Q3(a) (crisp X, Y); M.Tech ET 2023-24 Q4(a) (fuzzy M, N)</td></tr>
+</table>
+<div class="tip">The end-term repeats three programs most: <b>simple GA</b>, <b>ACO</b> and <b>PSO</b>. Learn those three until you can write them without looking; then SA, backprop and sigmoid.</div>
+
+<!-- ============================================================ -->
+<h2 id="how">2. How to write a program answer (5–10 marks)</h2>
+<ol class="steps">
+  <li><b>Aim</b> — one line: "Program to implement … for …".</li>
+  <li><b>Algorithm / formula</b> — 4–6 numbered steps and the key equation (examiners give marks for this even if code has small slips).</li>
+  <li><b>Program</b> — short Python with comments on each block (initialise → evaluate → select/update → stop).</li>
+  <li><b>Sample output</b> — write 3–5 lines of what it prints.</li>
+  <li><b>Explanation / advantages</b> — 3–4 points (parameters, why it converges, limitations).</li>
+</ol>
+<div class="tip">Plain Python with <code>random</code> and <code>math</code> is enough for every program here; only back propagation uses <code>numpy</code> (as in your lab). Comments in the code count as explanation, so keep them.</div>
+
+<!-- ============================================================ -->
+<h2 id="lin">3. Linear activation function <span class="src">(Lab exp. 1)</span></h2>
+<div class="def"><b>Linear (identity) activation:</b> the output is proportional to the net input, f(net) = a·net + b (usually a = 1, b = 0, so f(net) = net). Its derivative is the constant a. It is used in the output layer for regression and in ADALINE / delta-rule neurons.</div>
+<div class="eq">net = Σ w<sub>i</sub>x<sub>i</sub> + bias &nbsp;&nbsp;·&nbsp;&nbsp; f(net) = a·net &nbsp;&nbsp;·&nbsp;&nbsp; f′(net) = a</div>
+<figure class="plot" data-plot='{"x":[-3,3],"y":[-3,3],"xl":"net","yl":"f(net)","h":200,"w":320,"s":[{"f":"x","c":"a","l":"f = net (a = 1)"},{"f":"0.5*x","c":"b","l":"f = 0.5 net","dash":1}]}'><figcaption>Fig. 1 — Linear activation for two slopes. The output is unbounded.</figcaption></figure>
+<pre># Linear activation function: f(net) = a * net + b
+def linear(net, a=1, b=0):
+    return a * net + b
+
+def linear_derivative(net, a=1):
+    return a                     # slope is constant
+
+w = [0.5, -0.3]                  # weights
+bias = 0.2
+inputs = [[1, 2], [2, 1], [-1, 3], [0, 0]]
+
+print("x1  x2   net    output  derivative")
+for x in inputs:
+    net = w[0] * x[0] + w[1] * x[1] + bias
+    out = linear(net)
+    print(x[0], " ", x[1], " ", round(net, 2), "  ", round(out, 2), "   ", linear_derivative(net))
+
+print("Same net = 1.5 with slope a = 2 -&gt;", linear(1.5, a=2))</pre>
+<p class="src">Output (real run):</p>
+<pre>x1  x2   net    output  derivative
+1   2   0.1    0.1     1
+2   1   0.9    0.9     1
+-1   3   -1.2    -1.2     1
+0   0   0.2    0.2     1
+Same net = 1.5 with slope a = 2 -&gt; 3.0</pre>
+<h3 class="sub">Key points to explain</h3>
+<ul>
+  <li>Net input = weighted sum + bias; the linear function passes it through unchanged (a = 1).</li>
+  <li>Derivative is constant, so gradient-based learning is simple (delta rule).</li>
+  <li>Limitation: a stack of linear layers is still one linear function, so it cannot solve XOR; hidden layers need a non-linear function (sigmoid, ReLU).</li>
+</ul>
+<h3 class="sub">Common mistakes</h3>
+<ul><li>Forgetting the bias in <code>net</code>.</li><li>Writing the derivative as <code>x</code> instead of the constant slope.</li></ul>
+
+<!-- ============================================================ -->
+<h2 id="gd">4. Optimization by gradient descent <span class="src">(Lab exp. 2)</span></h2>
+<div class="def"><b>Gradient descent:</b> an iterative optimization method that minimises f(x) by moving x a small step against the gradient: x ← x − η·f′(x), where η is the learning rate. It stops when the gradient is (almost) zero.</div>
+<ol class="steps">
+  <li>Choose a start point x<sub>0</sub> and learning rate η.</li>
+  <li>Compute the gradient f′(x).</li>
+  <li>Update x ← x − η f′(x).</li>
+  <li>Repeat until the change is tiny or the iteration limit is reached.</li>
+</ol>
+<div class="eq">f(x) = x² + 4 &nbsp;·&nbsp; f′(x) = 2x &nbsp;·&nbsp; x ← x − 0.1 × 2x = 0.8x</div>
+<pre># Optimization by gradient descent: minimise f(x) = x^2 + 4
+def f(x):
+    return x * x + 4
+
+def df(x):                       # derivative f'(x) = 2x
+    return 2 * x
+
+x = 10.0                         # starting point
+lr = 0.1                         # learning rate (step size)
+
+for i in range(1, 51):
+    x = x - lr * df(x)           # move against the gradient
+    if i % 10 == 0:
+        print("Iteration", i, " x =", round(x, 4), " f(x) =", round(f(x), 4))
+
+print("Minimum at x =", round(x, 4), " f(x) =", round(f(x), 4))</pre>
+<p class="src">Output (real run):</p>
+<pre>Iteration 10  x = 1.0737  f(x) = 5.1529
+Iteration 20  x = 0.1153  f(x) = 4.0133
+Iteration 30  x = 0.0124  f(x) = 4.0002
+Iteration 40  x = 0.0013  f(x) = 4.0
+Iteration 50  x = 0.0001  f(x) = 4.0
+Minimum at x = 0.0001  f(x) = 4.0</pre>
+<h3 class="sub">Key points to explain</h3>
+<ul>
+  <li>Each step multiplies x by 0.8 here, so x shrinks geometrically to the minimum x = 0, f = 4.</li>
+  <li>η too large → overshoot/diverge (η &gt; 1 here); too small → slow.</li>
+  <li>It is a <b>local</b> method: on a multimodal function it stops at the nearest local minimum (contrast with SA / GA, which are global).</li>
+</ul>
+<h3 class="sub">Common mistakes</h3>
+<ul><li>Using <code>+</code> instead of <code>−</code> (that is gradient <i>ascent</i>).</li><li>Forgetting to recompute the gradient inside the loop.</li></ul>
+
+<!-- ============================================================ -->
+<h2 id="hc">5. Simple and steepest-ascent hill climbing</h2>
+<p>Asked as theory with algorithm (Mid 2023-24 Q4(c), Mid 2025 Q1.1, End-term 2024-25 Q1.2). The steps follow the professor's slides (<i>EC_Unit1.pptx</i> slides 114–115).</p>
+<div class="two">
+<div><b>Simple hill climbing</b>
+<ol class="steps">
+  <li>Evaluate the initial state; if goal, stop.</li>
+  <li>Loop until a solution is found or no operator is left.</li>
+  <li>Apply one operator to get a new state.</li>
+  <li>If the new state is better, make it current; else try the next operator.</li>
+  <li>Exit.</li>
+</ol></div>
+<div><b>Steepest-ascent hill climbing</b>
+<ol class="steps">
+  <li>Evaluate the initial state; if goal, stop.</li>
+  <li>Loop until the current state does not change.</li>
+  <li>Generate <b>all</b> successors; keep the best as SUCC.</li>
+  <li>If SUCC is better than current, current ← SUCC.</li>
+  <li>Exit.</li>
+</ol></div>
+</div>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,13],"xl":"state","yl":"value","h":210,"w":420,"xt":[0,2,4,6,8,10],"yt":[0,4,8,12],"s":[{"pts":[[0,1],[1,3],[2,6],[3,4],[4,2],[5,5],[6,9],[7,12],[8,10],[9,7],[10,4]],"c":"b","l":"landscape"}],"mark":[[4,2,"start"],[2,6,"local max"],[7,12,"global max"]]}'><figcaption>Fig. 2 — The state-space landscape used in the program. From state 4, simple HC checks the left neighbour first and climbs to the local maximum (6); steepest-ascent compares both neighbours and reaches the global maximum (12).</figcaption></figure>
+<pre># Hill climbing on a 1-D state-space landscape (maximise the value)
+landscape = [1, 3, 6, 4, 2, 5, 9, 12, 10, 7, 4]
+
+def neighbours(i):
+    return [j for j in (i - 1, i + 1) if 0 &lt;= j &lt; len(landscape)]
+
+def simple_hill_climbing(state):
+    path = [state]
+    while True:
+        moved = False
+        for n in neighbours(state):            # take the FIRST better neighbour
+            if landscape[n] &gt; landscape[state]:
+                state = n
+                moved = True
+                break
+        if not moved:
+            return state, path
+        path.append(state)
+
+def steepest_ascent(state):
+    path = [state]
+    while True:
+        succ = max(neighbours(state), key=lambda n: landscape[n])  # BEST neighbour
+        if landscape[succ] &lt;= landscape[state]:
+            return state, path
+        state = succ
+        path.append(state)
+
+for name, algo in (("Simple", simple_hill_climbing), ("Steepest-ascent", steepest_ascent)):
+    s, path = algo(4)
+    print(name, "path:", path, " stops at state", s, "value", landscape[s])</pre>
+<p class="src">Output (real run):</p>
+<pre>Simple path: [4, 3, 2]  stops at state 2 value 6
+Steepest-ascent path: [4, 5, 6, 7]  stops at state 7 value 12</pre>
+<h3 class="sub">Key points to explain</h3>
+<ul>
+  <li>Simple HC takes the <b>first</b> better neighbour (fast, less optimal); steepest-ascent examines <b>all</b> neighbours and takes the best (slower, better move).</li>
+  <li>Both stop at the first peak where no neighbour is better: they can be trapped at a <b>local maximum</b>, a <b>plateau / flat local maximum</b> or a <b>ridge</b> (slides 117–120).</li>
+  <li>Remedies: random restarts, stochastic hill climbing, simulated annealing.</li>
+</ul>
+<div class="tip">In the exam, draw Fig. 2 with the start, local max and global max marked; it shows the trap in one picture.</div>
+
+<!-- ============================================================ -->
+<h2 id="sa">6. Simulated annealing <span class="src">(Lab exp. 2 · your lab Q1)</span></h2>
+<div class="def"><b>Simulated annealing (SA):</b> a probabilistic global optimization method modelled on the annealing of metals. A worse neighbour is accepted with probability e<sup>−Δ/T</sup>, so the search can escape local minima; the temperature T is lowered slowly (cooling schedule), so it gradually behaves like hill climbing.</div>
+<ol class="steps">
+  <li>Start with a random solution x and a high temperature T.</li>
+  <li>Generate a neighbour x′ = x + small random step.</li>
+  <li>Δ = f(x′) − f(x). If Δ &lt; 0 accept; else accept with probability e<sup>−Δ/T</sup>.</li>
+  <li>Keep the best solution seen so far.</li>
+  <li>Cool: T ← αT (α = 0.95). Stop when T is very small or after max iterations.</li>
+</ol>
+<div class="eq">P(accept worse) = e<sup>−Δ / T</sup> &nbsp;·&nbsp; T<sub>k+1</sub> = α T<sub>k</sub></div>
+<p>This is your lab program <a href="../q1_simulated_annealing.py">q1_simulated_annealing.py</a> unchanged, except <code>random.seed(1)</code> added so the output repeats.</p>
+<pre>import random
+import math
+
+random.seed(1)
+
+def f(x):
+    return x * x + 4
+
+x = random.uniform(-11, 11)
+best_x = x
+temp = 100
+cooling = 0.95
+
+print("Initial x =", round(x, 4), " f(x) =", round(f(x), 4))
+
+for i in range(1000):
+    new_x = x + random.uniform(-1, 1)
+    if new_x &lt; -11 or new_x &gt; 11:
+        continue
+    delta = f(new_x) - f(x)
+    if delta &lt; 0 or random.random() &lt; math.exp(-delta / temp):
+        x = new_x
+    if f(x) &lt; f(best_x):
+        best_x = x
+    temp = temp * cooling
+    if temp &lt; 0.0001:
+        break
+
+print("Best x =", round(best_x, 4))
+print("Minimum f(x) =", round(f(best_x), 4))</pre>
+<p class="src">Output (real run):</p>
+<pre>Initial x = -8.044  f(x) = 68.7057
+Best x = 0.0041
+Minimum f(x) = 4.0</pre>
+<h3 class="sub">Key points to explain</h3>
+<ul>
+  <li>High T → e<sup>−Δ/T</sup> ≈ 1, almost every move accepted (exploration). Low T → almost only improving moves (exploitation).</li>
+  <li>With α = 0.95 from T = 100, T drops below 10<sup>−4</sup> after about 270 iterations, which ends the loop.</li>
+  <li><code>best_x</code> is kept separately because the current x may move to a worse point.</li>
+  <li>Advantage: escapes local minima, simple. Disadvantage: slow; result depends on the cooling schedule.</li>
+</ul>
+<h3 class="sub">Common mistakes</h3>
+<ul><li>Writing e<sup>+Δ/T</sup> (must be negative exponent for a worse move).</li><li>Not keeping the best solution separately.</li></ul>
+
+<!-- ============================================================ -->
+<h2 id="life">7. Life cycle of a genetic algorithm <span class="src">(Lab exp. 3 · PYQ Mid 2024-25 Q4)</span></h2>
+<p>The question wants every stage printed: <b>initial population → fitness → selection → crossover → mutation → new generation</b>. The problem is OneMax (fitness = number of 1s in a 6-bit string), so the best possible fitness is 6.</p>
+<figure class="flow" data-flow='["Initialise","","Evaluate","","Select","","Crossover","","Mutate","","Replace"]'><figcaption>Fig. 3 — GA life cycle, repeated each generation until the termination condition.</figcaption></figure>
+<pre># Life cycle of a Genetic Algorithm (OneMax: maximise the number of 1s)
+import random
+random.seed(3)
+
+L, N, GENS, PM = 6, 4, 3, 0.1
+
+def fitness(c):
+    return sum(c)
+
+def roulette(pop):
+    total = sum(fitness(c) for c in pop)
+    r, s = random.uniform(0, total), 0
+    for c in pop:
+        s += fitness(c)
+        if s &gt;= r:
+            return c
+    return pop[-1]
+
+pop = [[random.randint(0, 1) for _ in range(L)] for _ in range(N)]   # 1. initialise
+for g in range(1, GENS + 1):
+    print("Generation", g)
+    print(" 1-2 Population + fitness:", [("".join(map(str, c)), fitness(c)) for c in pop])
+    parents = [roulette(pop) for _ in range(N)]                        # 3. selection
+    print(" 3 Selected parents      :", ["".join(map(str, c)) for c in parents])
+    children = []
+    for i in range(0, N, 2):                                           # 4. crossover
+        p = random.randint(1, L - 1)
+        a, b = parents[i], parents[i + 1]
+        children += [a[:p] + b[p:], b[:p] + a[p:]]
+    print(" 4 After crossover       :", ["".join(map(str, c)) for c in children])
+    for c in children:                                                 # 5. mutation
+        for k in range(L):
+            if random.random() &lt; PM:
+                c[k] = 1 - c[k]
+    print(" 5 After mutation        :", ["".join(map(str, c)) for c in children])
+    pop = children                                                     # 6. replacement
+    print(" 6 Best of new population:", max(fitness(c) for c in pop))</pre>
+<p class="src">Output (real run):</p>
+<pre>Generation 1
+ 1-2 Population + fitness: [('001100', 2), ('110011', 4), ('100010', 2), ('000101', 2)]
+ 3 Selected parents      : ['110011', '100010', '000101', '100010']
+ 4 After crossover       : ['110010', '100011', '000110', '100001']
+ 5 After mutation        : ['110011', '100011', '000110', '110001']
+ 6 Best of new population: 4
+Generation 2
+ 1-2 Population + fitness: [('110011', 4), ('100011', 3), ('000110', 2), ('110001', 3)]
+ 3 Selected parents      : ['110011', '100011', '100011', '110011']
+ 4 After crossover       : ['110011', '100011', '100011', '110011']
+ 5 After mutation        : ['110011', '001011', '100011', '111111']
+ 6 Best of new population: 6
+Generation 3
+ 1-2 Population + fitness: [('110011', 4), ('001011', 3), ('100011', 3), ('111111', 6)]
+ 3 Selected parents      : ['111111', '111111', '001011', '001011']
+ 4 After crossover       : ['111111', '111111', '001011', '001011']
+ 5 After mutation        : ['111111', '111111', '001011', '011001']
+ 6 Best of new population: 6</pre>
+<h3 class="sub">Key points to explain</h3>
+<ul>
+  <li>Each printed line is one stage of the life cycle (numbered as in Fig. 3).</li>
+  <li>Roulette selection favours fitter strings: in generation 1, 110011 (fitness 4) has probability 4/10, each fitness-2 string only 2/10.</li>
+  <li>Mutation created 111111 (fitness 6, the optimum) in generation 2: mutation adds new genetic material that crossover alone cannot.</li>
+  <li>Termination here is a fixed number of generations; others: target fitness reached, no improvement for k generations.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="sga">8. Simple genetic algorithm for optimization <span class="src">(Lab exp. 4 · PYQ Back-mid 2024-25 Q9(a))</span></h2>
+<div class="def"><b>Simple GA (SGA, Holland / Goldberg):</b> binary representation, fitness-proportionate (roulette-wheel) parent selection, one-point crossover with probability p<sub>c</sub>, bit-flip mutation with probability p<sub>m</sub>, and generational replacement (children replace all parents).</div>
+<p>Problem: maximise f(x) = x², x ∈ {0,…,31}, coded as a 5-bit string (Goldberg's classic example). Parameters: N = 6, p<sub>c</sub> = 0.8, p<sub>m</sub> = 0.05, 10 generations.</p>
+<pre># Simple Genetic Algorithm: maximise f(x) = x^2, x in 0..31 (5-bit binary)
+import random
+random.seed(56)
+
+N, L, GENS, PC, PM = 6, 5, 10, 0.8, 0.05
+
+def decode(c):
+    return int("".join(map(str, c)), 2)
+
+def fitness(c):
+    return decode(c) ** 2
+
+def roulette(pop):
+    total = sum(fitness(c) for c in pop)
+    r, s = random.uniform(0, total), 0
+    for c in pop:
+        s += fitness(c)
+        if s &gt;= r:
+            return c
+    return pop[-1]
+
+pop = [[random.randint(0, 1) for _ in range(L)] for _ in range(N)]
+best_ever = max(pop, key=fitness)
+for g in range(1, GENS + 1):
+    new_pop = []
+    while len(new_pop) &lt; N:
+        p1, p2 = roulette(pop), roulette(pop)
+        if random.random() &lt; PC:                       # single-point crossover
+            pt = random.randint(1, L - 1)
+            c1, c2 = p1[:pt] + p2[pt:], p2[:pt] + p1[pt:]
+        else:
+            c1, c2 = p1[:], p2[:]
+        for c in (c1, c2):                             # bit-flip mutation
+            for k in range(L):
+                if random.random() &lt; PM:
+                    c[k] = 1 - c[k]
+        new_pop += [c1, c2]
+    pop = new_pop
+    best = max(pop, key=fitness)
+    if fitness(best) &gt; fitness(best_ever):
+        best_ever = best
+    print("Gen", g, " best now =", "".join(map(str, best)), "x =", decode(best),
+          " best so far: x =", decode(best_ever), "f(x) =", fitness(best_ever))</pre>
+<p class="src">Output (real run):</p>
+<pre>Gen 1  best now = 10010 x = 18  best so far: x = 18 f(x) = 324
+Gen 2  best now = 11110 x = 30  best so far: x = 30 f(x) = 900
+Gen 3  best now = 11010 x = 26  best so far: x = 30 f(x) = 900
+Gen 4  best now = 11110 x = 30  best so far: x = 30 f(x) = 900
+Gen 5  best now = 11110 x = 30  best so far: x = 30 f(x) = 900
+Gen 6  best now = 11111 x = 31  best so far: x = 31 f(x) = 961
+Gen 7  best now = 11110 x = 30  best so far: x = 31 f(x) = 961
+Gen 8  best now = 11111 x = 31  best so far: x = 31 f(x) = 961
+Gen 9  best now = 11110 x = 30  best so far: x = 31 f(x) = 961
+Gen 10  best now = 11110 x = 30  best so far: x = 31 f(x) = 961</pre>
+<h3 class="sub">Key points to explain</h3>
+<ul>
+  <li><code>decode</code> maps genotype (bits) to phenotype (x); <code>fitness</code> = x².</li>
+  <li>The best string reaches 11111 (x = 31, f = 961), the global optimum.</li>
+  <li>"Best now" falls in some generations (e.g. 31 → 30) because SGA has <b>no elitism</b>: the whole population is replaced. That is why the program also tracks the best so far; adding elitism (copy the best into the next generation) prevents the loss.</li>
+</ul>
+<h3 class="sub">Common mistakes</h3>
+<ul><li>Mutating the parent lists in place (copy first: <code>p1[:]</code>).</li><li>Roulette wheel with a negative fitness (FPS needs fitness ≥ 0).</li></ul>
+
+<!-- ============================================================ -->
+<h2 id="cx">9. Crossover and mutation operators <span class="src">(PYQ M.Tech mid 2023-24 Q5(c))</span></h2>
+<p>The program applies the operators to the PYQ chromosomes of Mid 2023-24 Q3(a). The paper does not fix the cut points, so state yours: one-point <b>after bit 8</b>, two-point <b>after bits 4 and 12</b>.</p>
+<table class="mono">
+<tr><th>Operator</th><th>How it works</th></tr>
+<tr><td>One-point</td><td>Cut both parents at one point; swap the tails.</td></tr>
+<tr><td>Two-point / multi-point</td><td>Cut at 2 (or n) points; swap alternate segments.</td></tr>
+<tr><td>Uniform</td><td>For each gene, a mask bit decides the parent: 1 → child 1 gets parent 1's gene, 0 → parent 2's gene.</td></tr>
+<tr><td>Bit-flip mutation</td><td>Each bit flips (0↔1) independently with probability p<sub>m</sub> (usually 1/L).</td></tr>
+</table>
+<pre># Crossover operators and bit-flip mutation
+import random
+random.seed(5)
+
+def one_point(p1, p2, pt):
+    return p1[:pt] + p2[pt:], p2[:pt] + p1[pt:]
+
+def two_point(p1, p2, a, b):
+    return p1[:a] + p2[a:b] + p1[b:], p2[:a] + p1[a:b] + p2[b:]
+
+def uniform(p1, p2, mask):
+    c1 = "".join(x if m == "1" else y for x, y, m in zip(p1, p2, mask))
+    c2 = "".join(y if m == "1" else x for x, y, m in zip(p1, p2, mask))
+    return c1, c2
+
+def mutate(c, pm):
+    return "".join(("1" if b == "0" else "0") if random.random() &lt; pm else b for b in c)
+
+P1 = "1101111000011110"
+P2 = "1011000100110110"
+print("Parents   :", P1, P2)
+print("One-point (after bit 8):", *one_point(P1, P2, 8))
+print("Two-point (after 4, 12):", *two_point(P1, P2, 4, 12))
+mask = "".join(random.choice("01") for _ in range(len(P1)))
+print("Mask      :", mask)
+print("Uniform   :", *uniform(P1, P2, mask))
+print("Mutation of child 1 (pm = 0.1):", mutate(one_point(P1, P2, 8)[0], 0.1))</pre>
+<p class="src">Output (real run):</p>
+<pre>Parents   : 1101111000011110 1011000100110110
+One-point (after bit 8): 1101111000110110 1011000100011110
+Two-point (after 4, 12): 1101000100111110 1011111000010110
+Mask      : 1101000011010000
+Uniform   : 1111000100110110 1001111000011110
+Mutation of child 1 (pm = 0.1): 1101101000010110</pre>
+<h3 class="sub">Key points to explain</h3>
+<ul>
+  <li>One-point: child 1 = P1[1..8] + P2[9..16] = 11011110 | 00110110.</li>
+  <li>Two-point: only the middle segment (bits 5–12) is exchanged.</li>
+  <li>Uniform crossover mixes genes independently, so it is the most disruptive; one-point keeps long blocks (building blocks) together.</li>
+  <li>Crossover recombines existing material (exploitation); mutation creates new material (exploration).</li>
+</ul>
+<div class="tip">For a uniform-crossover numerical with all-1s and all-0s parents (M.Tech mid Q2(a)), child 1 is exactly the mask and child 2 is its complement — say so in one line.</div>
+
+<!-- ============================================================ -->
+<h2 id="sel">10. Selection: roulette wheel, SUS, rank, tournament</h2>
+<p>One program with all four parent-selection methods, on the PYQ table A = 8.4, B = 3.3, C = 1.6, D = 4.5, E = 5.3 (M.Tech mid 2023-24 Q5(a)), total fitness 23.1. Use it to check hand-solved numericals.</p>
+<table class="mono">
+<tr><th>Method</th><th>Rule</th></tr>
+<tr><td>Roulette wheel (FPS)</td><td>p<sub>i</sub> = f<sub>i</sub> / Σf; one spin (random number) per parent.</td></tr>
+<tr><td>SUS</td><td>One random start r ∈ [0, Σf/N); N equally spaced pointers r, r + Σf/N, …</td></tr>
+<tr><td>Rank</td><td>Sort by fitness, worst gets rank 1; p<sub>i</sub> = rank<sub>i</sub> / Σrank.</td></tr>
+<tr><td>Tournament (k-way)</td><td>Pick k individuals at random; the fittest of them wins.</td></tr>
+</table>
+<pre># Parent selection: roulette wheel, SUS, rank, tournament
+import random
+random.seed(2)
+
+names = ["A", "B", "C", "D", "E"]
+fit = [8.4, 3.3, 1.6, 4.5, 5.3]
+
+def roulette(n):
+    total, chosen = sum(fit), []
+    for _ in range(n):
+        r, s = random.uniform(0, total), 0
+        for name, f in zip(names, fit):
+            s += f
+            if s &gt;= r:
+                chosen.append(name)
+                break
+    return chosen
+
+def sus(n):
+    total = sum(fit)
+    step = total / n                         # equal pointer spacing
+    start = random.uniform(0, step)          # ONE random number
+    pointers = [start + i * step for i in range(n)]
+    print(" SUS step =", round(step, 2), " pointers =", [round(p, 2) for p in pointers])
+    chosen, s, i = [], fit[0], 0
+    for p in pointers:
+        while s &lt; p:
+            i += 1
+            s += fit[i]
+        chosen.append(names[i])
+    return chosen
+
+def rank_selection(n):
+    order = sorted(range(len(fit)), key=lambda i: fit[i])     # worst gets rank 1
+    rank = {names[i]: r + 1 for r, i in enumerate(order)}
+    total = sum(rank.values())
+    print(" ranks:", rank, " P =", {k: round(v / total, 3) for k, v in rank.items()})
+    return random.choices(names, weights=[rank[x] for x in names], k=n)
+
+def tournament(n, k=3):
+    chosen = []
+    for _ in range(n):
+        group = random.sample(range(len(fit)), k)
+        chosen.append(names[max(group, key=lambda i: fit[i])])
+    return chosen
+
+print("Roulette  :", roulette(5))
+print("SUS       :", sus(5))
+print("Rank      :", rank_selection(5))
+print("Tournament:", tournament(5))</pre>
+<p class="src">Output (real run):</p>
+<pre>Roulette  : ['E', 'E', 'A', 'A', 'E']
+ SUS step = 4.62  pointers = [3.4, 8.02, 12.64, 17.26, 21.88]
+SUS       : ['A', 'A', 'C', 'D', 'E']
+ ranks: {'C': 1, 'B': 2, 'D': 3, 'E': 4, 'A': 5}  P = {'C': 0.067, 'B': 0.133, 'D': 0.2, 'E': 0.267, 'A': 0.333}
+Rank      : ['D', 'A', 'D', 'D', 'D']
+Tournament: ['D', 'E', 'A', 'A', 'D']</pre>
+<h3 class="sub">Key points to explain</h3>
+<ul>
+  <li>SUS: step = 23.1 / 5 = 4.62; pointers 3.40, 8.02, 12.64, 17.26, 21.88 fall in the cumulative intervals A [0, 8.4], A, C (11.7, 13.3], D (13.3, 17.8], E (17.8, 23.1]. One random number gives all five parents, so the spread is minimal.</li>
+  <li>Rank: Σrank = 15, so P(A) = 5/15 = 0.333 … P(C) = 1/15 = 0.067 — differences in raw fitness no longer matter, only the order.</li>
+  <li>Tournament needs no global fitness sum; k controls selection pressure.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="tsp">11. GA for the travelling salesman problem <span class="src">(Lab exp. 7)</span></h2>
+<p>A tour is a <b>permutation</b> of the cities, so bit-string operators would create invalid tours. Use <b>order crossover (OX)</b> and <b>swap mutation</b>, which always give valid permutations. Fitness = tour length (minimise).</p>
+<ol class="steps">
+  <li>Population = N random permutations.</li>
+  <li>Tournament selection of two parents (shorter tour wins).</li>
+  <li>OX: copy a random slice from parent 1; fill the rest in parent 2's order, skipping cities already present.</li>
+  <li>Swap mutation with probability p<sub>m</sub>.</li>
+  <li>Elitism: the best tour is copied unchanged into the next generation.</li>
+</ol>
+<pre># Genetic Algorithm for the Travelling Salesman Problem
+import random
+random.seed(4)
+
+dist = [[0, 2, 9, 10, 7],
+        [2, 0, 6, 4, 3],
+        [9, 6, 0, 8, 5],
+        [10, 4, 8, 0, 6],
+        [7, 3, 5, 6, 0]]
+n, N, GENS, PM = 5, 8, 30, 0.2
+
+def length(t):
+    return sum(dist[t[i]][t[(i + 1) % n]] for i in range(n))
+
+def tournament(pop):
+    return min(random.sample(pop, 3), key=length)
+
+def order_crossover(p1, p2):                    # OX keeps a valid permutation
+    a, b = sorted(random.sample(range(n), 2))
+    child = [None] * n
+    child[a:b + 1] = p1[a:b + 1]
+    rest = [c for c in p2 if c not in child]
+    for i in range(n):
+        if child[i] is None:
+            child[i] = rest.pop(0)
+    return child
+
+def swap_mutation(t):
+    if random.random() &lt; PM:
+        i, j = random.sample(range(n), 2)
+        t[i], t[j] = t[j], t[i]
+    return t
+
+pop = [random.sample(range(n), n) for _ in range(N)]
+for g in range(1, GENS + 1):
+    best = min(pop, key=length)
+    pop = [best] + [swap_mutation(order_crossover(tournament(pop), tournament(pop)))
+                    for _ in range(N - 1)]            # elitism: keep the best tour
+    if g % 10 == 0:
+        print("Gen", g, " best tour =", best, " length =", length(best))</pre>
+<p class="src">Output (real run):</p>
+<pre>Gen 10  best tour = [2, 4, 3, 1, 0]  length = 26
+Gen 20  best tour = [2, 4, 3, 1, 0]  length = 26
+Gen 30  best tour = [2, 4, 3, 1, 0]  length = 26</pre>
+<h3 class="sub">Key points to explain</h3>
+<ul>
+  <li>Tour 2 → 4 → 3 → 1 → 0 → 2 = 5 + 6 + 4 + 2 + 9 = 26. A brute-force check of all 24 tours confirms 26 is the minimum (this instance has more than one optimal tour, e.g. 0-1-3-2-4).</li>
+  <li>Elitism keeps the best tour from being lost, so "best" never gets worse.</li>
+  <li>Same problem is solved with ACO in <a href="#aco">§13</a> — useful for a GA vs ACO comparison.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="pso">12. Particle swarm optimization <span class="src">(Lab exp. 5 · PYQ M.Tech ET 2023-24 Q5(c))</span></h2>
+<div class="def"><b>Particle swarm optimization (PSO, Kennedy &amp; Eberhart 1995):</b> a swarm-intelligence method modelled on bird flocking. Each particle has a position (a candidate solution) and a velocity; it is pulled towards its own best position (pbest) and the swarm's best position (gbest).</div>
+<div class="eq">v ← w·v + c<sub>1</sub>r<sub>1</sub>(pbest − x) + c<sub>2</sub>r<sub>2</sub>(gbest − x) &nbsp;&nbsp;·&nbsp;&nbsp; x ← x + v</div>
+<p>Steps as on the professor's slide (<i>Unit III.pptx</i> slide 50):</p>
+<ol class="steps">
+  <li><b>Initialization</b> — random positions (and velocities) within the domain.</li>
+  <li><b>Evaluation</b> — fitness of each particle.</li>
+  <li><b>Update personal best</b> pbest of each particle.</li>
+  <li><b>Update global best</b> gbest.</li>
+  <li><b>Update velocity and position</b> with the equations above.</li>
+  <li><b>Termination</b> — repeat 2–5 for a fixed number of iterations or until a target fitness.</li>
+</ol>
+<pre># Particle Swarm Optimization: minimise f(x, y) = x^2 + y^2
+import random
+random.seed(1)
+
+def f(p):
+    return p[0] ** 2 + p[1] ** 2
+
+N, ITERS, w, c1, c2 = 5, 30, 0.5, 1.5, 1.5
+pos = [[random.uniform(-10, 10) for _ in range(2)] for _ in range(N)]
+vel = [[0.0, 0.0] for _ in range(N)]
+pbest = [p[:] for p in pos]
+gbest = min(pbest, key=f)[:]
+
+for it in range(1, ITERS + 1):
+    for i in range(N):
+        for d in range(2):
+            r1, r2 = random.random(), random.random()
+            vel[i][d] = (w * vel[i][d]
+                         + c1 * r1 * (pbest[i][d] - pos[i][d])     # cognitive part
+                         + c2 * r2 * (gbest[d] - pos[i][d]))      # social part
+            pos[i][d] += vel[i][d]
+        if f(pos[i]) &lt; f(pbest[i]):
+            pbest[i] = pos[i][:]
+            if f(pbest[i]) &lt; f(gbest):
+                gbest = pbest[i][:]
+    if it % 10 == 0:
+        print("Iter", it, " gbest =", [round(v, 4) for v in gbest], " f =", round(f(gbest), 6))</pre>
+<p class="src">Output (real run):</p>
+<pre>Iter 10  gbest = [-0.1086, -0.0109]  f = 0.011921
+Iter 20  gbest = [0.0016, 0.0143]  f = 0.000207
+Iter 30  gbest = [-0.0001, 0.0007]  f = 0.0</pre>
+<h3 class="sub">Key points to explain</h3>
+<ul>
+  <li><b>w</b> (inertia) keeps the previous direction; <b>c<sub>1</sub></b> = cognitive (own memory); <b>c<sub>2</sub></b> = social (swarm knowledge); r<sub>1</sub>, r<sub>2</sub> ∈ [0, 1] random.</li>
+  <li>The swarm converges to the minimum (0, 0) of the sphere function: f falls from 0.0119 to ≈ 0 in 30 iterations.</li>
+  <li>No crossover or mutation: particles share information only through gbest. Few parameters, fast convergence, but can converge prematurely on multimodal functions.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="aco">13. Ant colony optimization for TSP <span class="src">(Lab exp. 6 · your lab Q2 · PYQ End-term 2024-25 Q1.3)</span></h2>
+<div class="def"><b>Ant colony optimization (ACO):</b> artificial ants build tours city by city, choosing the next city with probability proportional to pheromone<sup>α</sup> × (1/distance)<sup>β</sup>. After each iteration pheromone evaporates and every ant deposits Q/L on the edges of its tour, so short tours collect more pheromone.</div>
+<div class="eq">p<sub>ij</sub> = τ<sub>ij</sub><sup>α</sup> η<sub>ij</sub><sup>β</sup> / Σ<sub>l ∈ allowed</sub> τ<sub>il</sub><sup>α</sup> η<sub>il</sub><sup>β</sup>, &nbsp; η<sub>ij</sub> = 1/d<sub>ij</sub> &nbsp;·&nbsp; τ<sub>ij</sub> ← (1 − ρ)τ<sub>ij</sub> + Σ<sub>k</sub> Q / L<sub>k</sub></div>
+<ol class="steps">
+  <li>Set all pheromone τ = 1; parameters α = 1, β = 2, ρ = 0.5, Q = 100.</li>
+  <li>Each ant starts at a random city and adds unvisited cities using p<sub>ij</sub> (roulette choice).</li>
+  <li>Evaporate: τ ← (1 − ρ)τ on every edge.</li>
+  <li>Deposit: each ant adds Q / L<sub>k</sub> on both directions of each edge of its tour; record the best tour.</li>
+  <li>Repeat for the given number of iterations.</li>
+</ol>
+<p>This is your lab program <a href="../q2_aco_tsp.py">q2_aco_tsp.py</a> with the <code>input()</code> lines replaced by a fixed 4-city matrix and <code>random.seed(1)</code>, so it runs without typing. In the exam you may keep the <code>input()</code> version.</p>
+<pre>import random
+random.seed(1)
+
+dist = [[0, 2, 9, 10],
+        [2, 0, 6, 4],
+        [9, 6, 0, 3],
+        [10, 4, 3, 0]]
+n = 4
+ants = 4
+iterations = 10
+alpha = 1
+beta = 2
+evaporation = 0.5
+Q = 100
+
+pheromone = [[1 for j in range(n)] for i in range(n)]
+
+def tour_length(tour):
+    total = 0
+    for i in range(n):
+        total += dist[tour[i]][tour[(i + 1) % n]]
+    return total
+
+best_tour = None
+best_length = float("inf")
+
+for it in range(iterations):
+    all_tours = []
+    for k in range(ants):
+        start = random.randint(0, n - 1)
+        tour = [start]
+        while len(tour) &lt; n:
+            current = tour[-1]
+            choices = []
+            weights = []
+            for city in range(n):
+                if city not in tour:
+                    w = (pheromone[current][city] ** alpha) * ((1 / dist[current][city]) ** beta)
+                    choices.append(city)
+                    weights.append(w)
+            next_city = random.choices(choices, weights)[0]
+            tour.append(next_city)
+        all_tours.append(tour)
+
+    for i in range(n):
+        for j in range(n):
+            pheromone[i][j] *= (1 - evaporation)
+
+    for tour in all_tours:
+        length = tour_length(tour)
+        if length &lt; best_length:
+            best_length = length
+            best_tour = tour
+        for i in range(n):
+            a = tour[i]
+            b = tour[(i + 1) % n]
+            pheromone[a][b] += Q / length
+            pheromone[b][a] += Q / length
+
+print("Best Tour:", " -&gt; ".join(str(c) for c in best_tour + [best_tour[0]]))
+print("Best Distance:", best_length)</pre>
+<p class="src">Output (real run):</p>
+<pre>Best Tour: 0 -&gt; 1 -&gt; 3 -&gt; 2 -&gt; 0
+Best Distance: 18</pre>
+<h3 class="sub">Key points to explain</h3>
+<ul>
+  <li>Tour 0 → 1 → 3 → 2 → 0 = 2 + 4 + 3 + 9 = 18; the other two possible tours are 21 and 29, so 18 is optimal.</li>
+  <li>α weights pheromone (learned experience); β weights the greedy distance heuristic.</li>
+  <li>Evaporation (ρ) forgets bad early choices and prevents all ants locking onto one tour too soon.</li>
+  <li>The <code>city not in tour</code> check is the ant's tabu list (memory of visited cities).</li>
+</ul>
+<h3 class="sub">Common mistakes</h3>
+<ul><li>Updating pheromone in only one direction for a symmetric TSP.</li><li>Forgetting the return edge to the start city in the tour length.</li></ul>
+
+<!-- ============================================================ -->
+<h2 id="sig">14. Sigmoid activation <span class="src">(PYQ Mid 2025 Q2.3(b) — 7.5 marks)</span></h2>
+<div class="def"><b>Sigmoid (logistic) activation:</b> f(x) = 1 / (1 + e<sup>−x</sup>). It squashes any input into (0, 1), is smooth and differentiable, and its derivative is f′(x) = f(x)(1 − f(x)).</div>
+<figure class="plot" data-plot='{"x":[-6,6],"y":[0,1],"xl":"x","yl":"f(x)","h":200,"w":380,"s":[{"f":"1/(1+Math.exp(-x))","c":"a","l":"sigmoid"},{"f":"(1/(1+Math.exp(-x)))*(1-1/(1+Math.exp(-x)))","c":"b","l":"derivative","dash":1}]}'><figcaption>Fig. 4 — Sigmoid and its derivative (maximum 0.25 at x = 0).</figcaption></figure>
+<pre># Sigmoid activation: f(x) = 1 / (1 + e^-x),  f'(x) = f(x) * (1 - f(x))
+import math
+
+def sigmoid(x):
+    return 1 / (1 + math.exp(-x))
+
+def sigmoid_derivative(x):
+    s = sigmoid(x)
+    return s * (1 - s)
+
+print("   x    sigmoid  derivative")
+for x in [-6, -4, -2, -1, 0, 1, 2, 4, 6]:
+    print(f"{x:4}   {sigmoid(x):.4f}   {sigmoid_derivative(x):.4f}")
+
+w, b, inputs = [0.4, -0.2], 0.1, [1, 3]            # one neuron
+net = sum(wi * xi for wi, xi in zip(w, inputs)) + b
+print("net =", round(net, 2), " neuron output =", round(sigmoid(net), 4))</pre>
+<p class="src">Output (real run):</p>
+<pre>   x    sigmoid  derivative
+  -6   0.0025   0.0025
+  -4   0.0180   0.0177
+  -2   0.1192   0.1050
+  -1   0.2689   0.1966
+   0   0.5000   0.2500
+   1   0.7311   0.1966
+   2   0.8808   0.1050
+   4   0.9820   0.0177
+   6   0.9975   0.0025
+net = -0.1  neuron output = 0.475</pre>
+<div class="two">
+<div><h3>Advantages</h3>
+<ul>
+  <li>Output in (0, 1): can be read as a probability (binary classification output).</li>
+  <li>Smooth and differentiable everywhere — needed for back propagation.</li>
+  <li>Simple derivative f(1 − f), computed from the output itself.</li>
+  <li>Non-linear, so multi-layer networks can learn non-linear problems (XOR).</li>
+</ul></div>
+<div><h3>Disadvantages</h3>
+<ul>
+  <li><b>Vanishing gradient</b>: derivative ≤ 0.25 and ≈ 0 for |x| &gt; 4, so deep networks learn slowly.</li>
+  <li>Not zero-centred (outputs always positive), which slows gradient descent.</li>
+  <li>Uses exp(), more costly than ReLU.</li>
+  <li>Saturates: large inputs all give ≈ 1.</li>
+</ul></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="bp">15. Back propagation <span class="src">(Lab exp. 8 · your lab 3 · PYQ M.Tech ET 2023-24 Q5(a))</span></h2>
+<div class="def"><b>Back propagation:</b> the training algorithm for multi-layer feed-forward networks. The input is passed forward to get the output; the output error is propagated backwards layer by layer using the chain rule, and every weight is changed in proportion to its share of the error (gradient descent).</div>
+<ol class="steps">
+  <li>Initialise weights randomly (here 2-4-1 network for XOR).</li>
+  <li><b>Forward pass</b>: hidden = σ(XW<sub>1</sub> + b<sub>1</sub>), output = σ(hidden·W<sub>2</sub> + b<sub>2</sub>).</li>
+  <li>Error e = target − output.</li>
+  <li><b>Backward pass</b>: δ<sub>out</sub> = e · o(1 − o); δ<sub>hid</sub> = (δ<sub>out</sub>W<sub>2</sub><sup>T</sup>) · h(1 − h).</li>
+  <li>Update: W<sub>2</sub> += η hᵀδ<sub>out</sub>, W<sub>1</sub> += η Xᵀδ<sub>hid</sub> (and biases).</li>
+  <li>Repeat for all epochs; loss (MSE) falls.</li>
+</ol>
+<p>This is your lab program <a href="../lab3/backprop.py">lab3/backprop.py</a>, unchanged.</p>
+<pre>import numpy as np
+
+np.random.seed(1)
+
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+y = np.array([[0], [1], [1], [0]])
+
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+
+def sigmoid_derivative(x):
+    return x * (1 - x)
+
+
+w1 = np.random.uniform(-1, 1, (2, 4))
+b1 = np.zeros((1, 4))
+w2 = np.random.uniform(-1, 1, (4, 1))
+b2 = np.zeros((1, 1))
+lr = 0.5
+epochs = 10000
+
+for epoch in range(epochs):
+    hidden = sigmoid(np.dot(X, w1) + b1)
+    output = sigmoid(np.dot(hidden, w2) + b2)
+
+    error = y - output
+    d_output = error * sigmoid_derivative(output)
+    d_hidden = np.dot(d_output, w2.T) * sigmoid_derivative(hidden)
+
+    w2 += np.dot(hidden.T, d_output) * lr
+    b2 += np.sum(d_output, axis=0, keepdims=True) * lr
+    w1 += np.dot(X.T, d_hidden) * lr
+    b1 += np.sum(d_hidden, axis=0, keepdims=True) * lr
+
+    if epoch % 2000 == 0:
+        print("Epoch", epoch, "Loss:", round(np.mean(error ** 2), 6))
+
+print("\nInput:")
+print(X)
+print("Actual Output:")
+print(y)
+print("Predicted Output:")
+print(np.round(output, 4))
+print("Rounded Prediction:")
+print(np.round(output).astype(int))</pre>
+<p class="src">Output (real run):</p>
+<pre>Epoch 0 Loss: 0.249726
+Epoch 2000 Loss: 0.002766
+Epoch 4000 Loss: 0.000892
+Epoch 6000 Loss: 0.000516
+Epoch 8000 Loss: 0.000359
+
+Input:
+[[0 0]
+ [0 1]
+ [1 0]
+ [1 1]]
+Actual Output:
+[[0]
+ [1]
+ [1]
+ [0]]
+Predicted Output:
+[[0.0145]
+ [0.9813]
+ [0.9882]
+ [0.02  ]]
+Rounded Prediction:
+[[0]
+ [1]
+ [1]
+ [0]]</pre>
+<h3 class="sub">Key points to explain</h3>
+<ul>
+  <li>XOR is not linearly separable, so a hidden layer with a non-linear activation is required.</li>
+  <li><code>sigmoid_derivative(x)</code> takes the sigmoid <i>output</i>, which is why it is <code>x*(1-x)</code>.</li>
+  <li>Loss falls from 0.2497 to 0.00036; rounded predictions 0, 1, 1, 0 match XOR.</li>
+  <li>η = 0.5 controls step size; 10 000 epochs.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="delta">16. Delta rule <span class="src">(Lab exp. 9)</span></h2>
+<div class="def"><b>Delta rule (Widrow–Hoff / LMS rule):</b> a gradient-descent learning rule for a single neuron that changes each weight in proportion to the error and the input: Δw<sub>i</sub> = η (t − y) x<sub>i</sub>, where t is the target and y the actual (linear) output. It minimises the squared error E = ½(t − y)².</div>
+<div class="eq">Δw<sub>i</sub> = η (t − y) x<sub>i</sub> &nbsp;·&nbsp; Δb = η (t − y) &nbsp;&nbsp;(general form with activation f: Δw<sub>i</sub> = η (t − y) f′(net) x<sub>i</sub>)</div>
+<pre># Delta rule (Widrow-Hoff / LMS) for one linear neuron: learn the AND gate (bipolar)
+X = [[1, 1], [1, -1], [-1, 1], [-1, -1]]
+T = [1, -1, -1, -1]                     # targets
+w = [0.1, 0.1]
+b = 0.1
+lr = 0.1
+
+for epoch in range(1, 21):
+    sq_err = 0
+    for x, t in zip(X, T):
+        y = w[0] * x[0] + w[1] * x[1] + b      # linear output
+        e = t - y                               # error
+        w[0] += lr * e * x[0]                   # delta rule: dw = lr * (t - y) * x
+        w[1] += lr * e * x[1]
+        b += lr * e
+        sq_err += e * e
+    if epoch in (1, 5, 10, 20):
+        print("Epoch", epoch, " w =", [round(v, 4) for v in w], " b =", round(b, 4),
+              " MSE =", round(sq_err / len(X), 4))
+
+for x, t in zip(X, T):
+    y = w[0] * x[0] + w[1] * x[1] + b
+    print(x, "-&gt; net =", round(y, 3), " output =", 1 if y &gt;= 0 else -1, " target =", t)</pre>
+<p class="src">Output (real run):</p>
+<pre>Epoch 1  w = [0.2401, 0.2167]  b = -0.1341  MSE = 0.9642
+Epoch 5  w = [0.4361, 0.4005]  b = -0.4501  MSE = 0.3696
+Epoch 10  w = [0.4674, 0.4366]  b = -0.496  MSE = 0.3473
+Epoch 20  w = [0.4706, 0.4411]  b = -0.5  MSE = 0.346
+[1, 1] -&gt; net = 0.412  output = 1  target = 1
+[1, -1] -&gt; net = -0.471  output = -1  target = -1
+[-1, 1] -&gt; net = -0.529  output = -1  target = -1
+[-1, -1] -&gt; net = -1.412  output = -1  target = -1</pre>
+<h3 class="sub">Key points to explain</h3>
+<ul>
+  <li>Training uses the continuous output y = net (not the thresholded one), so even correct samples still adjust weights until the squared error is minimal.</li>
+  <li>Weights settle near w ≈ [0.47, 0.44], b ≈ −0.5 (least-squares solution w = [0.5, 0.5], b = −0.5 for bipolar AND), The MSE printed (measured while the weights move during the epoch) levels off near 0.35 and never reaches 0: no straight line can output exactly ±1 on all four points (the least-squares minimum is 0.25). The classification (sign of net) is still 100 % correct.</li>
+  <li>Difference from the perceptron rule: the perceptron uses the thresholded output and stops when there is no error; the delta rule uses the linear output and minimises MSE.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="sets">17. Crisp and fuzzy set operations <span class="src">(PYQ M.Tech mid Q3(a), M.Tech ET Q4(a))</span></h2>
+<p>Crisp: X = {0, 2, 5, 6, 8}, Y = {1, 2, 3, 5, 7}. The paper gives no universe, so state one: U = {0, 1, …, 9}. Fuzzy: M = {a/0.4, b/0.5, c/0.3, d/0.8}, N = {a/0.5, b/0.6, c/0.7, d/0.9}.</p>
+<table class="mono">
+<tr><th>Operation</th><th>Crisp</th><th>Fuzzy (Zadeh)</th></tr>
+<tr><td>Union</td><td>X ∪ Y</td><td>μ = max(μ<sub>M</sub>, μ<sub>N</sub>)</td></tr>
+<tr><td>Intersection</td><td>X ∩ Y</td><td>μ = min(μ<sub>M</sub>, μ<sub>N</sub>)</td></tr>
+<tr><td>Complement</td><td>U − X</td><td>μ = 1 − μ<sub>M</sub></td></tr>
+<tr><td>Difference</td><td>X − Y</td><td>μ = min(μ<sub>M</sub>, 1 − μ<sub>N</sub>)</td></tr>
+</table>
+<pre># (a) Crisp set operations
+X = {0, 2, 5, 6, 8}
+Y = {1, 2, 3, 5, 7}
+U = set(range(10))                       # universe of discourse 0..9
+
+print("Union        X | Y =", sorted(X | Y))
+print("Intersection X &amp; Y =", sorted(X &amp; Y))
+print("Difference   X - Y =", sorted(X - Y))
+print("Difference   Y - X =", sorted(Y - X))
+print("Complement   X'    =", sorted(U - X))
+print("Complement   Y'    =", sorted(U - Y))
+
+# (b) Fuzzy set operations
+M = {"a": 0.4, "b": 0.5, "c": 0.3, "d": 0.8}
+N = {"a": 0.5, "b": 0.6, "c": 0.7, "d": 0.9}
+
+union = {k: max(M[k], N[k]) for k in M}
+inter = {k: min(M[k], N[k]) for k in M}
+comp_M = {k: round(1 - M[k], 2) for k in M}
+comp_N = {k: round(1 - N[k], 2) for k in N}
+diff = {k: round(min(M[k], 1 - N[k]), 2) for k in M}     # M - N = M AND (NOT N)
+
+print("Union        M U N =", union)
+print("Intersection M n N =", inter)
+print("Complement   M'    =", comp_M)
+print("Complement   N'    =", comp_N)
+print("Difference   M - N =", diff)
+print("M is a subset of N :", all(M[k] &lt;= N[k] for k in M))</pre>
+<p class="src">Output (real run):</p>
+<pre>Union        X | Y = [0, 1, 2, 3, 5, 6, 7, 8]
+Intersection X &amp; Y = [2, 5]
+Difference   X - Y = [0, 6, 8]
+Difference   Y - X = [1, 3, 7]
+Complement   X'    = [1, 3, 4, 7, 9]
+Complement   Y'    = [0, 4, 6, 8, 9]
+Union        M U N = {'a': 0.5, 'b': 0.6, 'c': 0.7, 'd': 0.9}
+Intersection M n N = {'a': 0.4, 'b': 0.5, 'c': 0.3, 'd': 0.8}
+Complement   M'    = {'a': 0.6, 'b': 0.5, 'c': 0.7, 'd': 0.2}
+Complement   N'    = {'a': 0.5, 'b': 0.4, 'c': 0.3, 'd': 0.1}
+Difference   M - N = {'a': 0.4, 'b': 0.4, 'c': 0.3, 'd': 0.1}
+M is a subset of N : True</pre>
+<h3 class="sub">Key points to explain</h3>
+<ul>
+  <li>Crisp membership is 0 or 1; fuzzy membership is any value in [0, 1].</li>
+  <li>Here μ<sub>M</sub> ≤ μ<sub>N</sub> for every element, so M ⊆ N; hence M ∪ N = N and M ∩ N = M.</li>
+  <li>Fuzzy sets break the law of excluded middle: M ∪ M′ ≠ U (e.g. max(0.4, 0.6) = 0.6 ≠ 1).</li>
+  <li>Fuzzy clustering (fuzzy c-means) uses exactly this idea: a point belongs to several clusters with membership degrees.</li>
+</ul>
+
+<footer>
+Go deeper: Eiben &amp; Smith, <i>Introduction to Evolutionary Computing</i>, 2nd ed. — ch. 3 (EA scheme, the 8-queens and OneMax examples), ch. 4 (representations, mutation, recombination), ch. 5 (selection). Your own labs and projects: <a href="../traffic_signal_moga/nsga2.py">traffic_signal_moga/nsga2.py</a> (NSGA-II).<br>
+Stuck? Ask Claude: "give me a new SUS table and check my answer", or "mark my PSO program as an examiner would".
+</footer>
+</main>
+<script src="../assets/diagrams.js"></script>
+<script src="../assets/plots.js"></script>
+</body>
+</html>

@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 1 Notes — Evolutionary Computing</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html" aria-current="page">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> <a href="unit-3-swarm-intelligence.html">Unit 3</a> <a href="unit-4-multimodal-and-moea.html">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
+<header class="unit">
+  <div class="kicker">Evolutionary Computing · CSN442 · Unit 1 (End-term syllabus)</div>
+  <h1>Optimization, Global Optimization Techniques &amp; Evolutionary Algorithm Basics</h1>
+  <p class="src">Sources: professor's slides <i>EC_Unit1.pptx</i> and <i>unit I-Optimization2.pptx</i> (in <code>notes_teacher/</code>; figures marked "slides" come from them) + Eiben &amp; Smith, <i>Introduction to Evolutionary Computing</i>, 2nd ed. + DIT PYQs. Next: <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2 — Genetic Algorithms &amp; GP</a> · Practice: <a href="pyq-end-term-questions.html">PYQ sheet</a> · <a href="exam-programs.html">Exam programs</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#intro">Introduction to evolutionary computation</a></li>
+  <li><a href="#opt">Optimization problems &amp; their components</a></li>
+  <li><a href="#ml">Optimization in machine learning (gradient descent)</a></li>
+  <li><a href="#dom">Problem domains &amp; properties of practical problems</a></li>
+  <li><a href="#lg">Local vs global optimization; exploration vs exploitation</a></li>
+  <li><a href="#hc">Hill climbing (simple, steepest-ascent, stochastic)</a></li>
+  <li><a href="#gopt">Global optimization: techniques at a glance</a></li>
+  <li><a href="#bb">Branch and bound</a></li>
+  <li><a href="#clu">Clustering methods</a></li>
+  <li><a href="#hyb">Hybrid methods</a></li>
+  <li><a href="#sa">Simulated annealing</a></li>
+  <li><a href="#stat">Statistical global optimization (random search, Monte Carlo, Bayesian) + probability</a></li>
+  <li><a href="#tabu">Tabu (taboo) search</a></li>
+  <li><a href="#moo">Multi-objective optimization</a></li>
+  <li><a href="#darwin">Darwinian evolution</a></li>
+  <li><a href="#gen">Genetics: genotype &amp; phenotype</a></li>
+  <li><a href="#ea">What is an evolutionary algorithm</a></li>
+  <li><a href="#comp">Components of evolutionary algorithms</a></li>
+  <li><a href="#cl">Competitive learning</a></li>
+  <li><a href="#work">Working of an EA — one generation traced</a></li>
+  <li><a href="#ecgo">Evolutionary computing and global optimization</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="intro">1. Introduction to evolutionary computation</h2>
+<div class="def"><b>Evolutionary computation (EC):</b> the term for machine-learning techniques that are modelled on the processes of <b>Darwinian evolution</b> — survival of the fittest and evolutionary pressure. They are techniques for automatically finding solutions, or near solutions, to very difficult problems. Members: genetic algorithms, genetic programming, evolutionary programming, evolution strategies, artificial life and swarm models (ACO, PSO).</div>
+<p>EC is a sub-field of artificial intelligence used for complex and continuous optimization, especially when a problem has <b>too many variables for traditional algorithms</b>. Evolving algorithms use <b>inheritance</b> from previous successful generations and <b>natural selection</b>, where the best solutions pass their traits on to the next generation.</p>
+<h3>How evolutionary computation works (slides)</h3>
+<ol class="steps">
+  <li>An initial batch (population) of possible solutions is created.</li>
+  <li>Weaker solutions are <b>stochastically removed</b>; small random changes are introduced in successive generations.</li>
+  <li>As generations pass, the solutions become increasingly refined; at the end the best solution is reported.</li>
+</ol>
+<h3>Darwinian features EC copies (slides)</h3>
+<table>
+<tr><th>Feature of natural evolution</th><th>Meaning</th></tr>
+<tr><td>Works on population scale, not individual</td><td>The population evolves; one individual never changes</td></tr>
+<tr><td>Chance plays a part</td><td>Genetic mutations occur by chance</td></tr>
+<tr><td>Variation affects viability</td><td>Individuals have different traits, so different survival chances</td></tr>
+<tr><td>Heredity of traits</td><td>Some traits pass from parents to offspring</td></tr>
+<tr><td>Finite resources yield competition</td><td>Food, space, water are limited, so organisms compete to survive and reproduce</td></tr>
+</table>
+<figure class="flow" data-flow='["Variation","","Competition","","Selection","","Inheritance","","Population changes"]'><figcaption>Fig. 1 — The Darwinian chain that inspires genetic algorithms (slides).</figcaption></figure>
+<h3>History of EC (slides)</h3>
+<table>
+<tr><th>Year</th><th>Milestone</th></tr>
+<tr><td>1958</td><td>Friedberg's induced compilers (evolving machine-code programs)</td></tr>
+<tr><td>1965</td><td>Evolutionary programming — Fogel, Owens &amp; Walsh</td></tr>
+<tr><td>1972–73</td><td>Evolution strategies — Rechenberg</td></tr>
+<tr><td>1975</td><td>Genetic algorithms — Holland</td></tr>
+<tr><td>1985 / 1989 / 1992</td><td>Genetic programming: tree-based GA (Cramer '85, Koza '89), "true" GP (Koza '92)</td></tr>
+</table>
+<div class="tip">"Define evolutionary computing" (PYQ: End-term 2024-25 Q1.1): write the definition box, the five Darwinian features, the 3-step working and one application (TSP, car design). Close with "EC gives near-optimal solutions to problems that are too large or irregular for exact methods."</div>
+
+<!-- ============================================================ -->
+<h2 id="opt">2. Optimization problems and their components</h2>
+<div class="def"><b>Optimization:</b> the process of making something better — finding the values of the <b>inputs</b> that give the "best" <b>output</b>. Mathematically, it means maximizing or minimizing one or more <b>objective functions</b> by varying the input parameters. "An optimization is the act of achieving the best possible result under given circumstances."</div>
+<figure class="flow" data-flow='["Inputs (decision variables x)","","Process / model f","","Output f(x) → best?"]'><figcaption>Fig. 2 — Optimization: choose inputs so that the output is best (slides).</figcaption></figure>
+<p>The set of all values the inputs can take is the <b>search space</b>. Somewhere in it lies a point (or set of points) giving the optimal solution; optimization aims to find that point.</p>
+<div class="eq">minimize f(x) over x ∈ S ; &nbsp; x* is a global optimum if f(x*) ≤ f(x) ∀ x ∈ S</div>
+<p>Examples (slides): minimize travel distance in TSP; maximize profit in production planning; minimize delivery time in vehicle routing; maximize accuracy in ML model design.</p>
+
+<h3>Components of an optimization problem</h3>
+<table>
+<tr><th>Component</th><th>Meaning</th><th>How it influences the operation</th></tr>
+<tr><td><b>Objective function f(x)</b></td><td>The numerical score to minimize or maximize (max f = min −f)</td><td>Defines what "best" means; its shape (smooth, multimodal, discontinuous) decides which algorithm can work — gradient methods need a smooth f, EAs do not</td></tr>
+<tr><td><b>Decision variables x</b></td><td>Values we can choose: route order, number of products, weights</td><td>Their number and type (continuous / integer / binary / mixed) fix the size and nature of the search space</td></tr>
+<tr><td><b>Constraints</b> gᵢ(x) ≤ 0, hⱼ(x) = 0</td><td>Conditions every solution must satisfy</td><td>Cut the search space down to the <b>feasible region</b>; the algorithm needs penalty / repair / rejection to handle them</td></tr>
+<tr><td><b>Variable bounds</b> lᵢ ≤ xᵢ ≤ uᵢ</td><td>Allowed minimum and maximum of each variable</td><td>Limit where initial solutions are generated and where the search may move</td></tr>
+<tr><td><b>Feasible / optimal solution</b></td><td>Feasible = satisfies all constraints; optimal = best feasible</td><td>Only feasible solutions may be returned</td></tr>
+<tr><td><b>Optimization algorithm</b></td><td>Systematic way to create and compare new solutions</td><td>Controls speed vs quality; can be computationally expensive</td></tr>
+</table>
+<p class="src">TSP in this language (slides): minimize f(tour) = Σ dᵢⱼ over selected edges; constraint: each city visited exactly once and the tour returns to the start.</p>
+
+<h3>Constraints and bounds</h3>
+<ul>
+  <li><b>Equality constraint</b> h(x) = 0 — must hold <i>exactly</i> (e.g. x₁ + x₂ = 100 when ₹100 lakh must be fully allocated). Hard to handle; can be written as two inequalities. Rule of thumb: keep complex equality constraints as few as possible.</li>
+  <li><b>Inequality constraint</b> g(x) ≤ 0 or ≥ 0 — "at most / at least" (e.g. 2x₁ + 3x₂ ≤ 500 for a resource limit). Most common in engineering design.</li>
+  <li><b>Variable bound</b> lᵢ ≤ xᵢ ≤ uᵢ — continuous (0 ≤ x ≤ 10), integer (x ∈ {0,…,8}); a candidate outside even one bound is infeasible.</li>
+</ul>
+<div class="two">
+<div><b>Example (slides) — profit LP</b><pre>Maximize   Z = 500x₁ + 300x₂
+subject to 2x₁ + x₂ ≤ 100   (machine hours)
+           x₁, x₂ ≥ 0       (bounds)</pre></div>
+<div><b>Objective-function examples (slides)</b><pre>min f(x) = (x−2)² + 1  → x* = 2, f = 1
+max f(x) = −(x−1)² + 5 → x* = 1, f = 5</pre></div>
+</div>
+
+<h3>Types of optimization problems (slides)</h3>
+<table>
+<tr><th>Basis</th><th>Types</th></tr>
+<tr><td>Constraints</td><td><b>Constrained</b> (solution must satisfy given constraints) · <b>Unconstrained</b> (no constraints)</td></tr>
+<tr><td>Continuous variable, e.g. min f(x), x ∈ (−2, 2)</td><td><b>Linear programming</b> (f and constraints linear) · <b>Nonlinear programming</b> (f or any constraint nonlinear)</td></tr>
+<tr><td>Integer variable, e.g. min f(x), x ∈ [0,1,2,3]</td><td><b>Linear integer</b> · <b>Nonlinear integer</b> · <b>Binary integer</b> (x ∈ {0,1})</td></tr>
+<tr><td>Mixed variable, e.g. x₁ ∈ [0,1,2,3], x₂ ∈ (−2, 2)</td><td><b>Mixed-integer linear</b> · <b>Mixed-integer nonlinear</b></td></tr>
+</table>
+
+<h3>Steps in an optimization task (slides)</h3>
+<figure><img src="../assets/img/u1/opt-image19.png" alt="Steps in an optimisation task flowchart" class="slideimg"><figcaption>Fig. 3 — Steps in an optimization task: identify need → formulate model → define variables, objective, constraints, bounds → choose algorithm → solve → accept or reformulate (slides).</figcaption></figure>
+
+<h3>Critical remarks on classical numerical optimization (slides)</h3>
+<div class="two">
+<ul><li>Needs a clear mathematical model</li><li>Often requires derivatives / gradients</li><li>Works best for smooth functions</li><li>May get trapped in a local optimum</li><li>Depends on the starting point</li><li>Handles discrete variables poorly</li></ul>
+<ul><li>Struggles with discontinuous functions</li><li>Sensitive to numerical errors</li><li>Constraint handling can be difficult</li><li>Costly for simulation-based problems</li><li>Usually gives only one solution</li><li>Less suitable for multimodal global optimization</li></ul>
+</div>
+<div class="tip">PYQ: "Illustrate the components of an optimization" (Mid 2023-24 Q2(d), M.Tech mid 2023-24 Q2(b)) and "how the components influence its operation" (Mid 2024-25 Q9(b)). Write the general form min f(x) s.t. g(x) ≤ 0, h(x) = 0, l ≤ x ≤ u, then the 3-column table, then the TSP example.</div>
+
+<!-- ============================================================ -->
+<h2 id="ml">3. Optimization in machine learning</h2>
+<div class="def"><b>Optimization in ML:</b> the procedure of identifying the ideal set of model parameters that <b>minimize a loss function</b>; the loss measures the discrepancy between predicted and actual outputs. An optimization algorithm iteratively modifies the parameters until the minimum (or maximum) is reached.</div>
+<h3>Gradient descent</h3>
+<p>A <b>first-order</b> method: start from initial parameters, compute the gradient (vector of partial derivatives of the loss), and step in the direction of the <b>negative gradient</b> — the direction of steepest descent.</p>
+<div class="eq">w ← w − η · ∂L/∂w &nbsp;&nbsp; (η = learning rate)</div>
+<h3 class="sub">Worked example — f(x) = (x − 3)², x₀ = 0, η = 0.1, f′(x) = 2(x − 3)</h3>
+<table class="mono">
+<tr><th>Iter</th><th class="c">x</th><th class="c">f′(x)</th><th class="c">x_new = x − 0.1 f′(x)</th><th class="c">f(x_new)</th></tr>
+<tr><td>1</td><td class="c">0</td><td class="c">−6</td><td class="c">0.6</td><td class="c">5.76</td></tr>
+<tr><td>2</td><td class="c">0.6</td><td class="c">−4.8</td><td class="c">1.08</td><td class="c">3.6864</td></tr>
+<tr><td>3</td><td class="c">1.08</td><td class="c">−3.84</td><td class="c">1.464</td><td class="c">2.3593</td></tr>
+</table>
+<p>x moves steadily toward the minimum x* = 3.</p>
+<table>
+<tr><th>Method</th><th>Idea (slides)</th></tr>
+<tr><td>Stochastic gradient descent (SGD)</td><td>Gradient from one random example (or mini-batch) per step; cheap for big data; noise means different runs may reach different local minima</td></tr>
+<tr><td>Adam</td><td>Combines momentum with SGD; adapts the learning rate using the first and second moments of the gradient; popular in deep learning</td></tr>
+<tr><td>Adagrad</td><td>Per-parameter learning rate from past gradients; good for sparse data</td></tr>
+<tr><td>RMSProp</td><td>Moving average of squared gradients normalizes the learning rate; tackles vanishing / exploding gradients</td></tr>
+</table>
+<h3>Applications of optimization in ML (PYQ)</h3>
+<ul>
+  <li>Training neural networks — weights minimize the loss (backpropagation + gradient descent).</li>
+  <li>Linear / logistic regression — least squares / log-loss minimization.</li>
+  <li>SVM — maximizing the margin; k-means — minimizing within-cluster SSE.</li>
+  <li>Hyper-parameter tuning, feature selection, neural architecture search — often by GA, PSO, Bayesian optimization.</li>
+</ul>
+<p><b>Why optimization matters (slides):</b> without it parameters would be random and predictions impossible; deep models have millions of parameters, so the optimizer decides training speed and accuracy. <b>Challenges:</b> overfitting, and convergence to a <b>local minimum</b> instead of the global one.</p>
+<div class="tip">PYQ: "Define optimization. Explain its applications in ML" (Mid 2024-25 Q1); "Explain gradient descent optimization" (Mid 2023-24 Q1(a)). Give the update rule and the 3-row table — a numerical step earns marks quickly.</div>
+
+<!-- ============================================================ -->
+<h2 id="dom">4. Problem domains and properties of practical problems</h2>
+<div class="def"><b>Problem domain:</b> the real-world area from which an optimization problem arises. Different domains have different objectives, variables and constraints.</div>
+<table>
+<tr><th>Domain</th><th>Typical objective</th><th>Example</th></tr>
+<tr><td>Engineering design</td><td>Minimize weight/cost; maximize strength</td><td>Bridge or aircraft wing</td></tr>
+<tr><td>Manufacturing</td><td>Minimize production cost/time</td><td>Machine scheduling</td></tr>
+<tr><td>Transportation</td><td>Minimize distance, fuel, delay</td><td>TSP, vehicle routing</td></tr>
+<tr><td>Business &amp; finance</td><td>Maximize profit; minimize risk</td><td>Portfolio optimization</td></tr>
+<tr><td>Computer science</td><td>Minimize computation time</td><td>Timetabling, routing, network design</td></tr>
+<tr><td>Machine learning</td><td>Minimize prediction error</td><td>Neural-network parameters</td></tr>
+<tr><td>Robotics</td><td>Maximize task performance</td><td>Robot path planning</td></tr>
+<tr><td>Energy systems</td><td>Minimize cost / emissions</td><td>Power-generation scheduling</td></tr>
+<tr><td>Healthcare</td><td>Minimize waiting time</td><td>Hospital staff scheduling</td></tr>
+<tr><td>Agriculture</td><td>Maximize crop yield</td><td>Irrigation and fertilizer planning</td></tr>
+</table>
+<p>Scope of EC shown in the slides: <b>automotive design</b> (GA finds faster, lighter, safer car designs without years of wind-tunnel work), <b>engineering design</b> (heat exchangers, trusses, turbines), <b>robotics</b> (path planning, behaviour), <b>evolvable hardware</b> (circuits designed by GA), <b>TSP</b> (Potvin 1996), <b>telecom routing</b> (cell-tower placement), <b>data mining</b> (regression curve fitting, classification, clustering).</p>
+<h3>Three problem types by what is unknown (Eiben &amp; Smith ch. 1)</h3>
+<table>
+<tr><th>Problem</th><th>Known</th><th>Unknown (to find)</th><th>Example</th></tr>
+<tr><td>Optimization</td><td>Model, desired output</td><td>Input</td><td>Timetable that satisfies all constraints</td></tr>
+<tr><td>Modelling / system identification</td><td>Inputs and outputs</td><td>Model</td><td>Learn a predictor from data</td></tr>
+<tr><td>Simulation</td><td>Model and input</td><td>Output</td><td>"What if" weather or economic simulation</td></tr>
+</table>
+<h3>Properties of practical optimization problems (slides)</h3>
+<ol>
+  <li><b>Non-differentiable</b> objective (e.g. |x| at 0) — gradient methods cannot be used.</li>
+  <li><b>Discontinuous</b> objective or search space — algorithm may get stuck in one portion.</li>
+  <li><b>Discrete</b> search space.</li>
+  <li><b>Mixed variables</b> — gear design: material binary, number of teeth integer, pitch radius continuous; generator scheduling: ON/OFF binary, count integer, power continuous.</li>
+  <li>High dimension; many, nonlinear constraints.</li>
+  <li><b>Multimodal</b> — several local optima (Rastrigin function: many local minima, global minimum at x = 0).</li>
+  <li>Need for <b>robust</b> solutions — a flatter peak x₂ slightly lower than a sharp peak x₁ is preferred because small errors hardly change it.</li>
+  <li>Need for <b>reliable</b> solutions — stay feasible when uncertain inputs change (safe stress margin; route that meets the deadline under traffic variation).</li>
+  <li>Multiple conflicting objectives; expensive evaluations (simulations); multidisciplinary coupling.</li>
+</ol>
+<div class="two">
+<figure><img src="../assets/img/u1/opt-image16.png" alt="Two-peak function and Rastrigin function" class="slideimg"><figcaption>Fig. 4 — Multimodal functions (slides).</figcaption></figure>
+<figure><img src="../assets/img/u1/opt-image17.png" alt="Robust versus nominal optimum" class="slideimg"><figcaption>Fig. 5 — Robust solution x₂ vs sensitive peak x₁ (slides).</figcaption></figure>
+</div>
+<p>These properties defeat basic gradient methods and <b>motivate evolutionary computation</b>.</p>
+
+<!-- ============================================================ -->
+<h2 id="lg">5. Local vs global optimization; exploration vs exploitation</h2>
+<div class="def"><b>Local optimum:</b> an extremum (min or max) of the objective function for a given <b>region</b> of the input space, e.g. a basin. For minimization, x_local is a local minimum if f(x) ≥ f(x_local) for all x in [x_local − ε, x_local + ε].<br><b>Global optimum:</b> the extremum of the objective function over the <b>entire</b> search space: f(x) ≥ f(x_global) for all x.</div>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,3.6],"xl":"x","yl":"f(x)","s":[{"f":"2*Math.exp(-Math.pow(x-2,2))+3.2*Math.exp(-Math.pow(x-6.5,2)/1.5)","c":"b","l":"objective f(x) (maximize)"}],"mark":[[2,2,"local max x₁"],[6.5,3.2,"global max x₂"]]}'><figcaption>Fig. 6 — x₁ is the best point only in its own region (local maximum); x₂ is the best over the whole space (global maximum).</figcaption></figure>
+<div class="warn">Slide figure writes the global condition as f(x) &gt; f(x_global); use ≥, because other points may tie with the optimum.</div>
+<p><b>Multimodal problem:</b> the objective has more than one optimum (peak/valley). The slides call a problem multimodal when it has more than one <i>global</i> optimum; in practice the term covers any function with several local optima as well.</p>
+<table>
+<tr><th>Point</th><th>Local optimization</th><th>Global optimization</th></tr>
+<tr><td>Goal</td><td>Best point near a starting point (a basin)</td><td>Best point in the whole search space</td></tr>
+<tr><td>Search area</td><td>Small neighbourhood</td><td>Large parts of the space</td></tr>
+<tr><td>Starting point</td><td>Result depends on it</td><td>Much less dependent</td></tr>
+<tr><td>Typical methods</td><td>Gradient descent, hill climbing, Newton</td><td>B&amp;B, SA, tabu search, GA/EA, ACO, PSO, Bayesian</td></tr>
+<tr><td>Cost</td><td>Fast, cheap</td><td>More evaluations, slower</td></tr>
+<tr><td>Guarantee</td><td>Only local optimum</td><td>Global (exact methods) or near-global (heuristics)</td></tr>
+<tr><td>Best for</td><td>Unimodal, smooth problems</td><td>Multimodal, discrete, black-box problems</td></tr>
+</table>
+<p><b>Why global optimization is "more advanced" / needed (slides):</b> real problems have many local optima; f may be nonlinear or non-differentiable; variables may be discrete or mixed; derivatives may be unavailable (simulation / black box); a single local run can miss a much better solution. Global methods add mechanisms (random restarts, accepting worse moves, memory, populations) that let them escape local optima.</p>
+<h3>Exploration vs exploitation</h3>
+<table>
+<tr><th>Exploration</th><th>Exploitation</th></tr>
+<tr><td>Search new, unvisited regions of the search space</td><td>Refine the search around good solutions already found</td></tr>
+<tr><td>Prevents getting stuck in local optima; keeps diversity</td><td>Gives fast convergence and precise final answers</td></tr>
+<tr><td>EA operators: mutation, random initialization, high SA temperature</td><td>EA operators: selection, crossover between good parents, low SA temperature, local search</td></tr>
+<tr><td>Too much → random search, slow</td><td>Too much → premature convergence</td></tr>
+</table>
+<p>A good optimizer balances both: exploration early, exploitation late (e.g. SA cooling, tabu search aspiration).</p>
+<div class="tip">PYQs: "Compare global and local optimization" (End-term 2024-25 Q1.2, M.Tech mid 2023-24 Q4(a)); "How is global optimization more advanced than local?" (Mid 2025 Q1.2); "Differentiate exploration and exploitation" (M.Tech ET 2023-24 Q1(a)). Draw Fig. 6 — the picture earns the marks.</div>
+
+<!-- ============================================================ -->
+<h2 id="hc">6. Hill climbing</h2>
+<div class="def"><b>Hill climbing:</b> a local search algorithm that starts with an initial solution and continuously moves in the direction of increasing value (uphill) to find the peak; it terminates when no neighbour has a higher value. It is also called <b>greedy local search</b> because it looks only at immediate neighbours.</div>
+<h3>Features (slides)</h3>
+<ul>
+  <li><b>Generate-and-test variant</b> — the test gives feedback deciding which direction to move.</li>
+  <li><b>Greedy</b> — moves in the direction that optimizes the cost.</li>
+  <li><b>No backtracking</b> — keeps a single current state (state + value); no search tree is stored.</li>
+  <li>Used when a good heuristic is available; classic example: TSP (minimize distance).</li>
+</ul>
+<figure><img src="../assets/img/u1/ec1-image58.png" alt="State-space landscape with global maximum, local maximum, flat local maximum and shoulder" class="slideimg"><figcaption>Fig. 7 — State-space landscape for hill climbing (slides). y-axis = objective (find maxima) or cost (find minima).</figcaption></figure>
+<p><b>Regions:</b> <b>local maximum</b> (better than its neighbours, but a higher state exists) · <b>global maximum</b> (best state) · <b>current state</b> · <b>flat local maximum</b> (all neighbours have the same value) · <b>shoulder</b> (plateau with an uphill edge).</p>
+<h3>Types</h3>
+<div class="two">
+<div><h3 class="sub">1. Simple hill climbing (slides)</h3>
+<ol class="steps">
+  <li>Evaluate the initial state; if goal, return success.</li>
+  <li>Loop until a solution is found or no new operator is left.</li>
+  <li>Select and apply <b>one</b> operator to get a new state.</li>
+  <li>If new state is goal → success; else if better than current → make it current; else go to step 2.</li>
+  <li>Exit.</li>
+</ol>
+<p>Checks one successor at a time and takes the <b>first</b> better one. Less time-consuming; less optimal, solution not guaranteed.</p></div>
+<div><h3 class="sub">2. Steepest-ascent hill climbing (slides)</h3>
+<ol class="steps">
+  <li>Evaluate the initial state; if goal, return; else current = initial.</li>
+  <li>Loop until a solution is found or current does not change:
+    <br>• SUCC = a state worse than any successor;
+    <br>• for each operator: generate and evaluate a new state; if goal return it; if better than SUCC, SUCC = new state;
+    <br>• if SUCC is better than current, current = SUCC.</li>
+  <li>Exit.</li>
+</ol>
+<p>Examines <b>all</b> neighbours and moves to the <b>best</b> one. More time per step.</p></div>
+</div>
+<p><b>3. Stochastic hill climbing:</b> picks one neighbour at random and decides (by how much it improves) whether to move there or examine another.</p>
+<h3 class="sub">Worked example — maximize f(x) = 25 − (x − 5)², integer x, neighbours x−2, x−1, x+1, x+2, start x = 0</h3>
+<table class="mono">
+<tr><th>x</th><th class="c">−2</th><th class="c">−1</th><th class="c">0</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th><th class="c">6</th><th class="c">7</th></tr>
+<tr><td>f(x)</td><td class="c">−24</td><td class="c">−11</td><td class="c">0</td><td class="c">9</td><td class="c">16</td><td class="c">21</td><td class="c">24</td><td class="c">25</td><td class="c">24</td><td class="c">21</td></tr>
+</table>
+<ul>
+  <li><b>Steepest ascent:</b> at 0 the neighbours give −24, −11, 9, 16 → move to the best, x = 2. At 2: 0, 9, 21, 24 → x = 4. At 4: 16, 21, 25, 24 → x = 5. At 5: 21, 24, 24, 21 — none better → stop. Path 0 → 2 → 4 → 5, f = 25.</li>
+  <li><b>Simple:</b> takes the first improving neighbour in the order x−2, x−1, x+1, x+2: 0 → 1 → 2 → 3 → 4 → 5 (more, smaller moves).</li>
+</ul>
+<p>Here f is unimodal so both reach the global maximum; on Fig. 6 a climber starting left of the valley would stop at the local maximum x₁.</p>
+<h3>Problems in hill climbing and their solutions (slides)</h3>
+<table>
+<tr><th>Problem</th><th>Description</th><th>Solution</th></tr>
+<tr><td>Local maximum</td><td>A peak better than its neighbours but lower than another state</td><td>Backtracking: keep a list of promising paths and go back to explore others</td></tr>
+<tr><td>Plateau (flat maximum)</td><td>All neighbours have the same value, so no direction is best</td><td>Take big steps (or very small steps); jump to a randomly selected far-away state</td></tr>
+<tr><td>Ridge</td><td>A higher area with a slope that cannot be climbed in a single move</td><td>Bidirectional search, or move in several directions at once</td></tr>
+</table>
+<div class="tip">PYQ: "Analyze the operation of steepest-ascent hill climbing with example" (Mid 2025 Q1.1, End-term 2024-25 Q1.2, M.Tech ET 2023-24 Q4(c)); "simple hill climbing" (Mid 2023-24 Q4(c)). Write algorithm + Fig. 7 + the worked table + the three problems.</div>
+
+<!-- ============================================================ -->
+<h2 id="gopt">7. Global optimization: techniques at a glance</h2>
+<div class="def"><b>Global optimization:</b> finding the best feasible solution in the <b>entire search space</b>, not just near a starting point.</div>
+<figure><img src="../assets/img/u1/opt-image9.png" alt="Global optimisation in one-dimensional, multimodal two-dimensional and discrete TSP landscapes" class="slideimg"><figcaption>Fig. 8 — Global optimization in continuous, multimodal and discrete (TSP) landscapes (slides).</figcaption></figure>
+<table>
+<tr><th>Technique</th><th>Key idea (slides)</th></tr>
+<tr><td>Branch and bound</td><td>Lower/upper bounds discard regions that cannot contain a better solution; can prove optimality</td></tr>
+<tr><td>Multi-start search</td><td>Run a local method from several initial solutions</td></tr>
+<tr><td>Simulated annealing</td><td>Occasionally accepts worse solutions to escape local optima</td></tr>
+<tr><td>Tabu search</td><td>Memory avoids revisiting recent solutions</td></tr>
+<tr><td>GA / evolutionary algorithms</td><td>Population + selection, crossover, mutation</td></tr>
+<tr><td>Ant colony optimization</td><td>Artificial pheromone trails; routing and TSP</td></tr>
+<tr><td>Clustering methods</td><td>Identify different promising regions of the search space</td></tr>
+<tr><td>Hybrid methods</td><td>Global exploration + local refinement</td></tr>
+<tr><td>Statistical / Bayesian</td><td>Model an expensive black-box objective; choose promising evaluations</td></tr>
+</table>
+<p><b>General procedure:</b> formulate objective, variables, bounds, constraints → generate diverse initial candidates → explore different regions → improve promising candidates locally → keep the best feasible → stop on time / iteration / quality criterion.</p>
+<p><b>Advantages:</b> avoids poor local optima; handles complex, multimodal, discrete problems; works without gradients. <b>Limitations:</b> more computation than local methods; heuristic methods may not guarantee the true global optimum; performance depends on parameters and evaluation budget.</p>
+
+<!-- ============================================================ -->
+<h2 id="bb">8. Branch and bound (B&amp;B)</h2>
+<div class="def"><b>Branch and bound:</b> a problem-solving technique for optimization (mainly minimization) problems that explores a <b>state-space tree</b>, like backtracking. It <b>branches</b> the problem into sub-problems, computes a <b>bound</b> on the best value each sub-problem can reach, and <b>prunes</b> any sub-problem whose bound shows it cannot beat the best feasible solution found so far. Used for combinatorial, discrete and NP-hard problems; if allowed to finish with valid bounds it returns the <b>global optimum</b>.</div>
+<h3>Three operations and the pruning rule (slides)</h3>
+<ul>
+  <li><b>Branch:</b> split the problem into smaller sub-problems (child nodes = partial solutions).</li>
+  <li><b>Bound:</b> compute the best result a sub-problem could possibly achieve.</li>
+  <li><b>Prune:</b> discard it if its bound cannot beat the <b>incumbent</b> (best feasible solution = upper bound for minimization).</li>
+</ul>
+<table>
+<tr><th>Problem</th><th>Keep / prune rule</th></tr>
+<tr><td>Minimize cost</td><td>Prune when node <b>lower bound ≥ best feasible cost</b></td></tr>
+<tr><td>Maximize profit</td><td>Prune when node <b>upper bound ≤ best feasible profit</b></td></tr>
+</table>
+<p>An upper bound comes from any feasible point or a local optimization method; a lower bound from <b>relaxation</b> (e.g. allow 0 ≤ x ≤ 1 instead of x ∈ {0,1}) or duality. A maximization problem is converted to minimization (max f = min −f).</p>
+<p><b>B&amp;B vs backtracking:</b> backtracking goes depth-wise and only checks feasibility; B&amp;B explores breadth-wise (or by least cost) and uses bounds to prune — it is meant for optimization.</p>
+
+<h3>State-space tree: representing solutions (slides example)</h3>
+<p>Jobs = {j1, j2, j3, j4}, profits P = {10, 5, 8, 3}, deadlines d = {1, 2, 1, 2}. The solution "do j1 and j4" can be written as a <b>variable-size</b> tuple S1 = {j1, j4} or a <b>fixed-size</b> tuple S2 = {1, 0, 0, 1}. The trees below use the variable-size (subset) method.</p>
+<h3 class="sub">Method 1 — FIFO branch and bound (BFS, queue)</h3>
+<figure class="ptree" data-tree='1[ "2 (j1)"[ "6 (j2)"[ "12 (j3)" "13 (j4)" ] "7 (j3)"[ "14 (j4)" ] "8 (j4)" ] "3 (j2)"[ "9 (j3)"[ "15 (j4)" ] "10 (j4)" ] "4 (j3)"[ "11 (j4)" ] "5 (j4)" ]'><figcaption>Fig. 9 — FIFO B&amp;B: nodes generated level by level (breadth first) using a queue. Node 1 → 2,3,4,5 → 6,7,8 (from 2) → 9,10 (from 3) → 11 (from 4) → 12,13,14,15 (slides).</figcaption></figure>
+<h3 class="sub">Method 2 — LIFO branch and bound (stack)</h3>
+<p>Children are pushed onto a <b>stack</b>; the node on top is expanded next. Node 1 → push 2,3,4,5; pop 5 (j4: no further expansion); pop 4 → push 6; pop 6; pop 3 → push 7, 8; pop 8; pop 7 → push 9; pop 9; pop 2 → push 10, 11, 12; … until the stack is empty (slides).</p>
+<h3 class="sub">Method 3 — Least-cost (LC) branch and bound</h3>
+<p>Nodes are explored by <b>cost</b>: from all live nodes, the one with the minimum cost (from a cost function defined for the problem) becomes the next E-node.</p>
+<figure class="ptree" data-tree='"1 (cost ∞)"[ "2: j1, c=25" "3: j2, c=12"[ "6: j3, c=8" "7: j4, c=7 ✓" ] "4: j3, c=19" "5: j4, c=30" ]' data-box><figcaption>Fig. 10 — LC B&amp;B (slides): node 1 (cost ∞) expands to 2, 3, 4, 5 with costs 25, 12, 19, 30. Least cost = node 3 (12) → expand to 6 (8) and 7 (7). Least = node 7; it works on the last job j4, so no further expansion — answer node 7.</figcaption></figure>
+
+<h3>Solved numericals</h3>
+<h3 class="sub">(a) PYQ — node 1 has cost ∞ and expands into nodes 2, 3, 4, 5, 6 with costs 26, 13, 20, 31, 40. Find the least-cost node (End-term 2024-25 Q2.1(a))</h3>
+<figure class="ptree" data-tree='"1 (cost ∞)"[ "2: c=26" "3: c=13 ✓" "4: c=20" "5: c=31" "6: c=40" ]' data-box><figcaption>Fig. 11 — LC B&amp;B, first expansion.</figcaption></figure>
+<div class="ans">Live nodes sorted by cost: 3 (13) &lt; 4 (20) &lt; 2 (26) &lt; 5 (31) &lt; 6 (40). LC B&amp;B selects <b>node 3 (cost 13)</b> as the next E-node; it is expanded next. If a feasible solution of cost C is later found, every live node with cost ≥ C (for example 5 and 6 if C ≤ 31) is pruned. Same method for the M.Tech ET 2023-24 Q3(b) version (four jobs, nodes 2–5 costs 26, 13, 18, 31): node 3 (13) is explored first, then node 4 (18).</div>
+
+<h3 class="sub">(b) Slides — binary ILP: min 8x₁ + 3x₂ + 9x₃ s.t. x₁+x₂ ≥ 1, x₂+x₃ ≥ 1, x₁+x₃ ≥ 1, xᵢ ∈ {0,1}</h3>
+<ol class="steps">
+  <li><b>Root bound:</b> relax to 0 ≤ xᵢ ≤ 1 → x₁ = x₂ = x₃ = 0.5, z = 10. So the optimum cannot be below 10 (lower bound 10). Not integer → branch on x₁.</li>
+  <li><b>x₁ = 1:</b> cheapest completion x₂ = 1, x₃ = 0 → z = 8 + 3 = 11, feasible → <b>incumbent = 11</b>.</li>
+  <li><b>x₁ = 0:</b> constraints force x₂ = 1 and x₃ = 1 → z = 12. Lower bound 12 ≥ 11 → <b>prune</b>.</li>
+  <li>Every branch checked or pruned → <b>x* = (1, 1, 0), z* = 11</b> is the global optimum.</li>
+</ol>
+
+<h3 class="sub">(c) Slides — 0–1 knapsack (maximize): capacity 5; items (w, p) = (2, 15), (3, 20), (4, 28)</h3>
+<ol class="steps">
+  <li><b>Root bound:</b> fractional relaxation takes item 1 and 0.75 of item 3 → 15 + 0.75(28) = 36 (upper bound).</li>
+  <li><b>x₃ = 0:</b> take items 1 and 2 → 35, feasible → incumbent = 35.</li>
+  <li><b>x₃ = 1:</b> 1 unit of capacity left → bound 28 + 0.5(15) = 35 ≤ 35 → prune.</li>
+  <li>Answer: x₁ = 1, x₂ = 1, x₃ = 0, maximum profit = <b>35</b>. (Real life: loading a truck, cargo plane, ad budget.)</li>
+</ol>
+
+<h3 class="sub">(d) Slides "solved on board" — 0–1 knapsack: capacity 12; P = (30, 28, 20, 24), W = (5, 7, 4, 2)</h3>
+<p>Profit/weight ratios: item 4 = 12, item 1 = 6, item 3 = 5, item 2 = 4 → branch in the order x₄, x₁, x₃, x₂; bound = profit so far + fractional knapsack on the rest.</p>
+<table class="mono">
+<tr><th>Node (fixed items)</th><th class="c">Weight used</th><th class="c">Upper bound</th><th>Decision</th></tr>
+<tr><td>Root</td><td class="c">0</td><td class="c">24+30+20+(1/7)·28 = 78</td><td>branch on x₄</td></tr>
+<tr><td>x₄=1</td><td class="c">2</td><td class="c">78</td><td>branch on x₁</td></tr>
+<tr><td>x₄=1, x₁=1</td><td class="c">7</td><td class="c">78</td><td>branch on x₃</td></tr>
+<tr><td>x₄=1, x₁=1, x₃=1</td><td class="c">11</td><td class="c">78</td><td>item 2 (w 7) does not fit → x₂ = 0 → feasible 74 → <b>incumbent 74</b></td></tr>
+<tr><td>x₄=1, x₁=1, x₃=0</td><td class="c">7</td><td class="c">74</td><td>74 ≤ 74 → prune</td></tr>
+<tr><td>x₄=1, x₁=0</td><td class="c">2</td><td class="c">68</td><td>68 ≤ 74 → prune</td></tr>
+<tr><td>x₄=0</td><td class="c">0</td><td class="c">62</td><td>62 ≤ 74 → prune</td></tr>
+</table>
+<div class="ans">Take items 1, 3, 4 (weight 11): maximum profit = <b>74</b> (checked against all 16 subsets).</div>
+
+<h3 class="sub">(e) Slides — pruning decision (minimization): incumbent z = 29; open nodes A 25, B 31, C 29, D 27</h3>
+<table class="mono">
+<tr><th>Node</th><th class="c">Lower bound</th><th>Decision</th></tr>
+<tr><td>A</td><td class="c">25</td><td>Keep — explore next (smallest bound)</td></tr>
+<tr><td>B</td><td class="c">31</td><td>Prune (31 ≥ 29)</td></tr>
+<tr><td>C</td><td class="c">29</td><td>Prune (29 ≥ 29)</td></tr>
+<tr><td>D</td><td class="c">27</td><td>Keep</td></tr>
+</table>
+<p>Best global lower bound among open nodes = 25, so <b>25 ≤ z* ≤ 29</b>.</p>
+
+<h3>Job assignment problem by branch and bound</h3>
+<p>N jobs, N workers; each worker gets exactly one job and a job assigned to one worker cannot be taken by another; cost differs per worker. Aim: assign all jobs so that <b>total cost is minimum</b>.</p>
+<div class="two">
+<div><b>Pseudocode (slides)</b><pre>MinCost(M[][]):            // M = cost matrix
+  while True:
+    E = LeastCost()        // active node with min cost
+    if E is a leaf node:
+       print(); return     // optimal assignment
+    for each child S of E:
+       Add(S)              // compute cost, add to list
+       S.parent = E</pre></div>
+<div><b>Lower bound used below</b><pre>LB(node) = cost of jobs already assigned
+         + for each unassigned worker,
+           min cost over the unassigned jobs</pre>
+<p>LB never exceeds the true best completion, so pruning with it is safe.</p></div>
+</div>
+<h3 class="sub">(f) Slides example — A: 9, 3, 4 · B: 7, 8, 4 · C: 10, 5, 2 (rows = workers, columns = Job 1, 2, 3)</h3>
+<figure><img src="../assets/img/u1/ec1-image52.jpg" alt="Search tree: A=Job2 cost 12, then B=Job1 cost 12, then C=Job3 cost 12" class="slideimg"><figcaption>Fig. 12 — Search tree (slides): level 1 A = Job 1 / 2 / 3 → 18 / 12 / 16; take A = Job 2; level 2 B = Job 1 → 12 (B = Job 3 → 17); level 3 C = Job 3. Optimal cost = 12 (A→J2, B→J1, C→J3).</figcaption></figure>
+<div class="warn">The node values in this slide figure are the cost of the <i>best completion</i> of each branch (e.g. A = Job 1: 9 + 4 + 5 = 18), not a quick lower bound. In the exam, use the lower-bound formula above and say so; both give the same optimum (12, checked against all 6 assignments).</div>
+
+<h3 class="sub">(g) PYQ Mid 2025 Q2.2 — organisation "Shamakshi": A: 9, 4, 3 · B: 8, 7, 3 · C: 11, 5, 2</h3>
+<table class="mono">
+<tr><th>Worker</th><th class="c">Job 1</th><th class="c">Job 2</th><th class="c">Job 3</th></tr>
+<tr><td>A</td><td class="c">9</td><td class="c">4</td><td class="c">3</td></tr>
+<tr><td>B</td><td class="c">8</td><td class="c">7</td><td class="c">3</td></tr>
+<tr><td>C</td><td class="c">11</td><td class="c">5</td><td class="c">2</td></tr>
+</table>
+<table class="mono">
+<tr><th>Node</th><th>Lower bound computation</th><th class="c">LB</th><th>Action</th></tr>
+<tr><td>Root</td><td>row minima 3 + 3 + 2</td><td class="c">8</td><td>expand worker A</td></tr>
+<tr><td>A→J1</td><td>9 + min(B: 7, 3) + min(C: 5, 2) = 9 + 3 + 2</td><td class="c">14</td><td>live</td></tr>
+<tr><td>A→J2</td><td>4 + min(B: 8, 3) + min(C: 11, 2) = 4 + 3 + 2</td><td class="c">9</td><td><b>least → expand</b></td></tr>
+<tr><td>A→J3</td><td>3 + min(B: 8, 7) + min(C: 11, 5) = 3 + 7 + 5</td><td class="c">15</td><td>live</td></tr>
+<tr><td>A→J2, B→J1</td><td>4 + 8 + C→J3 (2)</td><td class="c">14</td><td>leaf, feasible → <b>incumbent 14</b></td></tr>
+<tr><td>A→J2, B→J3</td><td>4 + 3 + C→J1 (11)</td><td class="c">18</td><td>18 ≥ 14 → prune</td></tr>
+<tr><td>A→J1</td><td>—</td><td class="c">14</td><td>14 ≥ 14 → prune</td></tr>
+<tr><td>A→J3</td><td>—</td><td class="c">15</td><td>15 ≥ 14 → prune</td></tr>
+</table>
+<figure class="ptree" data-tree='"Root LB 8"[ "A→J1 LB 14 ✗" "A→J2 LB 9"[ "B→J1, C→J3 = 14 ✓" "B→J3 LB 18 ✗" ] "A→J3 LB 15 ✗" ]' data-box><figcaption>Fig. 13 — LC B&amp;B tree for the Mid 2025 problem (✗ = pruned).</figcaption></figure>
+<div class="ans">Optimal assignment: <b>A → Job 2, B → Job 1, C → Job 3</b>, minimum total cost = 4 + 8 + 2 = <b>14</b>. Check by brute force (all 3! = 6 assignments): 18, 17, <b>14</b>, 18, 16, 21. The second part of the question ("analyse the operation of genotype") is answered in <a href="#gen">§16</a>.</div>
+
+<h3>Applications</h3>
+<ul>
+  <li><b>Discrete optimization</b> — 0-1 integer programming, network flow.</li>
+  <li><b>Combinatorial optimization</b> — Boolean satisfiability, integer linear programming, TSP, job assignment, knapsack, scheduling.</li>
+  <li>Exact solution of small/medium NP-hard problems; also used as "optimization for clustering" on small datasets.</li>
+</ul>
+<div class="two">
+<div><b>Advantages (slides)</b><ul><li>Does not explore all nodes → lower time than full enumeration</li><li>Finds the optimal solution if the problem is not too large</li><li>Finds a minimal path to the optimum; does not repeat nodes</li></ul></div>
+<div><b>Disadvantages (slides)</b><ul><li>Time-consuming; worst case the tree is exponentially large</li><li>Parallelization is extremely difficult</li><li>Quality depends on how tight the bounds are</li></ul></div>
+</div>
+<div class="tip">B&amp;B is asked in almost every paper: Back-mid 2024-25 Q6, Mid 2023-24 Q4(b), Mid 2024-25 Q6, Mid 2025 Q2.2, End-term 2024-25 Q2.1(a), M.Tech ET 2023-24 Q3(b). For 15 marks: definition → branch/bound/prune + rule table → FIFO, LIFO, LC with trees → one full numerical (job assignment) → applications, advantages, disadvantages.</div>
+
+<!-- ============================================================ -->
+<h2 id="clu">9. Clustering methods</h2>
+<div class="def"><b>Clustering (cluster analysis):</b> the task of grouping a set of objects so that objects in the same group (cluster) are more similar to each other than to those in other groups. In ML it is an <b>unsupervised</b> technique that groups an <b>unlabelled</b> dataset by similar patterns (shape, size, colour, behaviour) and gives each group a cluster-ID.</div>
+<h3>Two meanings in optimization (slides)</h3>
+<table>
+<tr><th>Use</th><th>Goal</th></tr>
+<tr><td><b>Clustering for (global) optimization</b></td><td>Cluster candidate solutions to identify different promising regions, so the optimizer does not search the same local optimum repeatedly</td></tr>
+<tr><td><b>Optimization for clustering</b></td><td>Optimize cluster assignments / centres to obtain the best clustering</td></tr>
+</table>
+<figure class="flow" data-flow='["Candidates","","Cluster them","","1–few per cluster","","Local search each","","Best = global estimate"]'><figcaption>Fig. 14 — Clustering method of global optimization (slides).</figcaption></figure>
+<p><b>Example (slides):</b> an optimizer finds 100 candidate solutions; many lie near the same local minimum. k-means groups them into 4 clusters; local search is run from the best solution in each cluster — a better chance of finding the global optimum than repeatedly improving the same local solution. k-means → basins; hierarchical → nested regions; DBSCAN → dense promising regions without fixing k; fuzzy c-means → a candidate may partly belong to several regions; GMM → probabilistic regions.</p>
+<p><b>Optimization for clustering:</b> k-means minimizes the within-cluster sum of squared errors</p>
+<div class="eq">J = Σᵢ ‖xᵢ − μ_assigned(i)‖² &nbsp;(choose centres μⱼ to minimize J)</div>
+<p>solved by k-means iterations, B&amp;B, GA, PSO, SA, or multistart local search.</p>
+
+<h3>How clustering is performed in ML (PYQ)</h3>
+<ol class="steps">
+  <li>Prepare data (clean, scale features).</li>
+  <li>Choose a similarity / distance measure (Euclidean, cosine).</li>
+  <li>Choose the algorithm and its parameters (k, ε, MinPts).</li>
+  <li>Run it to group points; give each group a cluster-ID.</li>
+  <li>Evaluate (SSE, silhouette score) and interpret; adjust and repeat — clustering is an iterative knowledge-discovery process.</li>
+</ol>
+<p><b>Uses:</b> market segmentation, statistical data analysis, social network analysis, image segmentation, anomaly detection. Clustering is <b>hard</b> (each point in one cluster) or <b>soft</b> (a point may belong to several).</p>
+
+<h3>Types of clustering (slides)</h3>
+<h3 class="sub">1. Partitioning (centroid-based) clustering — k-means</h3>
+<p>Divides data into k non-hierarchical groups (k fixed in advance); each point joins the cluster whose centre is nearest, so within-cluster distance is minimum.</p>
+<ol class="steps">
+  <li>Choose k.</li>
+  <li>Initialize k centroids (usually randomly; better: k-means++).</li>
+  <li><b>Assign</b> each point to its nearest centroid.</li>
+  <li><b>Update</b> each centroid as the mean of its points.</li>
+  <li>Repeat 3–4 until assignments / centroids stop changing.</li>
+</ol>
+<div class="two">
+<div><b>1-D example (slides):</b> data {1, 2, 8, 9}, k = 2, μ₁ = 1, μ₂ = 8.
+<table class="mono">
+<tr><th>Iter</th><th>Clusters</th><th>New centroids</th></tr>
+<tr><td>1</td><td>C₁ = {1, 2}, C₂ = {8, 9}</td><td>μ₁ = 1.5, μ₂ = 8.5</td></tr>
+<tr><td>2</td><td>unchanged → stop</td><td>J = 0.25×4 = 1.0</td></tr>
+</table></div>
+<div><b>2-D example (slides):</b> (1,1), (1,2), (5,5), (6,5); k = 2, μ₁ = (1,1), μ₂ = (6,5).
+<table class="mono">
+<tr><th>Step</th><th>Result</th></tr>
+<tr><td>Assign</td><td>C₁ = {(1,1),(1,2)}, C₂ = {(5,5),(6,5)}</td></tr>
+<tr><td>Update</td><td>μ₁ = (1, 1.5), μ₂ = (5.5, 5)</td></tr>
+<tr><td>Assign again</td><td>unchanged → stop</td></tr>
+</table></div>
+</div>
+<p>Each iteration never increases J: J(t+1) ≤ J(t). But k-means can stop at a <b>local optimum</b> that depends on the initial centroids — remedy: k-means++, several random starts (keep the smallest SSE), or global methods (GA, PSO, SA, B&amp;B for small data). Strengths: simple, fast (≈ O(n) per iteration), scalable, clear centres; best for compact, roughly circular, similar-size clusters.</p>
+<figure><img src="../assets/img/u1/ec1-image54.png" alt="k-means partitions with centroids" class="slideimg"><figcaption>Fig. 15 — Partitioning clustering: each region belongs to its nearest centroid (slides).</figcaption></figure>
+
+<h3 class="sub">2. Density-based clustering — DBSCAN</h3>
+<p>Connects highly dense areas into clusters; clusters can have <b>arbitrary shapes</b>; dense areas are separated by sparser areas. DBSCAN = Density-Based Spatial Clustering of Applications with Noise. Parameters: radius <b>ε</b> and <b>MinPts</b>.</p>
+<div class="two">
+<div><ul>
+  <li><b>Core point:</b> has ≥ MinPts points within ε.</li>
+  <li><b>Border point:</b> within ε of a core point but itself not core.</li>
+  <li><b>Noise point:</b> neither — left out as an outlier.</li>
+</ul>
+<ol class="steps">
+  <li>Pick an unvisited point; find its ε-neighbourhood.</li>
+  <li>If it is core, start a cluster and add all density-reachable points (expand through other core points).</li>
+  <li>Otherwise mark it noise (it may later become a border point).</li>
+  <li>Repeat until all points are visited.</li>
+</ol></div>
+<figure><svg viewBox="0 0 330 190" width="330" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="12" role="img" aria-label="DBSCAN core, border and noise points">
+<circle cx="110" cy="95" r="45" fill="#e1f0f1" stroke="#0d5c63" stroke-dasharray="4 3"/>
+<line x1="110" y1="95" x2="155" y2="95" stroke="#0d5c63"/><text x="128" y="90" fill="#0d5c63">ε</text>
+<g fill="#8a3b12"><circle cx="110" cy="95" r="5"/><circle cx="90" cy="80" r="5"/><circle cx="125" cy="70" r="5"/><circle cx="95" cy="115" r="5"/><circle cx="130" cy="115" r="5"/><circle cx="75" cy="100" r="5"/></g>
+<circle cx="168" cy="125" r="5" fill="#0d5c63"/>
+<g stroke="#5f6368" stroke-width="2"><path d="M262,40l10,10M272,40l-10,10"/></g>
+<text x="20" y="175" fill="#8a3b12">● core (≥ MinPts in ε)</text><text x="160" y="150" fill="#0d5c63">● border</text><text x="240" y="68" fill="#5f6368">✕ noise</text>
+</svg><figcaption>Fig. 16 — DBSCAN point types (MinPts = 4 here).</figcaption></figure>
+</div>
+<p>Weakness: difficulty with varying densities and high dimensions. Strength: no need to fix k, finds arbitrary shapes, handles noise.</p>
+
+<h3 class="sub">3. Distribution model-based clustering</h3>
+<p>Data is divided by the probability that a point belongs to a particular distribution (commonly Gaussian). Example: <b>Expectation–Maximization</b> with <b>Gaussian Mixture Models (GMM)</b>.</p>
+
+<h3 class="sub">4. Hierarchical clustering</h3>
+<p>No need to pre-specify the number of clusters. Builds a tree of clusters called a <b>dendrogram</b>; cutting the tree at a chosen level gives the clusters.</p>
+<ul>
+  <li><b>Agglomerative (bottom-up):</b> start with every point as its own cluster; compute the distance matrix; merge the two closest clusters; update distances (single / complete / average linkage); repeat until one cluster remains.</li>
+  <li><b>Divisive (top-down):</b> start with one cluster and split recursively.</li>
+</ul>
+<figure><img src="../assets/img/u1/ec1-image57.png" alt="Dendrogram" class="slideimg"><figcaption>Fig. 17 — Dendrogram from agglomerative clustering; a horizontal cut gives the clusters (slides).</figcaption></figure>
+
+<h3 class="sub">5. Fuzzy clustering — fuzzy c-means (FCM)</h3>
+<p>A soft method: each point has a <b>membership coefficient</b> for every cluster (degree between 0 and 1, summing to 1). FCM (also called fuzzy k-means) repeats:</p>
+<div class="eq">uᵢⱼ = 1 / Σₖ (dᵢⱼ / dᵢₖ)^(2/(m−1)) ; &nbsp; cⱼ = Σᵢ uᵢⱼᵐ xᵢ / Σᵢ uᵢⱼᵐ &nbsp; (m &gt; 1 is the fuzzifier, usually 2)</div>
+<p><b>Mini example:</b> point x = 2, centres c₁ = 1.5, c₂ = 8.5, m = 2: d₁ = 0.5, d₂ = 6.5 → u₁ = 1 / (1 + (0.5/6.5)²) = <b>0.9941</b>, u₂ = <b>0.0059</b>. The point belongs mostly, but not only, to cluster 1.</p>
+
+<h3>Popular algorithms (slides)</h3>
+<table>
+<tr><th>Algorithm</th><th>Model</th><th>Note</th></tr>
+<tr><td>k-means</td><td>Centroid</td><td>k must be given; fast</td></tr>
+<tr><td>Mean-shift</td><td>Centroid</td><td>Moves centroid candidates to the centre of dense regions</td></tr>
+<tr><td>DBSCAN</td><td>Density</td><td>Arbitrary shapes, noise</td></tr>
+<tr><td>EM with GMM</td><td>Distribution</td><td>Works where k-means fails; assumes Gaussian data</td></tr>
+<tr><td>Agglomerative</td><td>Hierarchical</td><td>Bottom-up merging</td></tr>
+<tr><td>Affinity propagation</td><td>Message passing</td><td>No k needed; O(N²T) time is its drawback</td></tr>
+</table>
+<h3>Density-based vs hierarchical vs partitioning (PYQ)</h3>
+<table>
+<tr><th>Point</th><th>Partitioning (k-means)</th><th>Hierarchical</th><th>Density (DBSCAN)</th></tr>
+<tr><td>Number of clusters</td><td>Must be given (k)</td><td>Not needed; chosen by cutting the dendrogram</td><td>Not needed; found from density</td></tr>
+<tr><td>Cluster shape</td><td>Spherical / convex</td><td>Depends on linkage</td><td>Arbitrary</td></tr>
+<tr><td>Noise / outliers</td><td>Sensitive</td><td>Sensitive</td><td>Detects noise explicitly</td></tr>
+<tr><td>Output</td><td>Flat partition</td><td>Tree (dendrogram)</td><td>Clusters + noise points</td></tr>
+<tr><td>Cost</td><td>Fast, scalable</td><td>O(n²) memory, slow for big data</td><td>Moderate; struggles with varying density</td></tr>
+<tr><td>Example</td><td>Customer segments</td><td>Taxonomy of species</td><td>Geographic hotspots, irregular shapes</td></tr>
+</table>
+<p><b>Applications (slides):</b> cancer-cell identification, search engines (grouping similar results), customer segmentation, biology (classifying species), land-use analysis in GIS.</p>
+<div class="tip">Clustering appears in ~every paper: "what is clustering, types" (Back-mid 2024-25 Q5, M.Tech mid Q3(c)); "how clustering is performed in ML" (Mid 2023-24 Q2(a)); "partitioning and density-based" (Mid 2025 Q1.3, M.Tech ET Q1(b)); "density-based with diagram" (Mid 2024-25 Q8(b)); "density vs hierarchical" (M.Tech ET Q2(a)); "fuzzy clustering" (End-term 2024-25 Q2.1(b), M.Tech ET Q4(a)). Always include one diagram per type.</div>
+
+<!-- ============================================================ -->
+<h2 id="hyb">10. Hybrid methods of optimization</h2>
+<div class="def"><b>Hybrid optimization (slides):</b> hybrid optimizations choose dynamically, at compile time, which optimization algorithm to apply from a set of different algorithms that implement the same optimization, using a heuristic to predict the most appropriate algorithm for each piece of code.<br><b>In global optimization / EC:</b> a hybrid method combines a <b>global explorer</b> (GA, SA, PSO, random multistart) with a <b>local refiner</b> (hill climbing, gradient descent, Nelder–Mead) so that each covers the other's weakness.</div>
+<div class="warn">The slide definition comes from compiler optimization. For an EC answer, write it and then the global + local meaning — that is the sense in which the syllabus lists hybrid methods next to B&amp;B, clustering and SA.</div>
+<figure class="flow" data-flow='["Global search (GA / SA)","finds promising regions","Local search","refines","Best solution"]'><figcaption>Fig. 18 — Hybrid (global + local) optimization.</figcaption></figure>
+<ul>
+  <li><b>Memetic algorithm:</b> GA in which each offspring is improved by local search before evaluation.</li>
+  <li><b>GA + gradient descent:</b> GA sets initial NN weights, gradient descent fine-tunes them.</li>
+  <li><b>SA + tabu search</b>, <b>PSO + local search</b>, <b>clustering + local search</b> (§9).</li>
+</ul>
+<p><b>Applications (PYQ):</b> engineering design (global search + exact local tuning), scheduling and timetabling, vehicle routing, NN training and hyper-parameter tuning, feature selection, compiler code optimization (slide sense). <b>Advantages:</b> better quality and faster convergence than either part alone. <b>Disadvantages:</b> more parameters, more design effort, more computation per individual.</p>
+<div class="tip">PYQ: "What are the applications of the hybrid method of optimization?" (Mid 2023-24 Q1(d)).</div>
+
+<!-- ============================================================ -->
+<h2 id="sa">11. Simulated annealing (SA)</h2>
+<div class="def"><b>Simulated annealing:</b> a global optimization method inspired by <b>annealing</b> — heating a metal or glass to a high temperature and cooling it gradually so it reaches a low-energy crystalline state. The algorithm picks a <b>random move</b> instead of the best move; an improving move is always accepted, a worse move is accepted with a probability less than 1 that shrinks as the temperature falls. This lets it escape local optima.</div>
+<p><b>Why SA (slides):</b> a hill climber that never moves downhill is incomplete (stuck at a local maximum); a pure random walk is complete but inefficient. SA gives both <b>efficiency and completeness</b>.</p>
+<div class="eq">Δ = f(x_new) − f(x_current) (minimization) ; &nbsp; Δ ≤ 0 → accept ; &nbsp; Δ &gt; 0 → accept if r &lt; P = e^(−Δ/T), r ∈ [0,1]</div>
+<table>
+<tr><th>Physical annealing</th><th>Simulated annealing</th></tr>
+<tr><td>State of the metal</td><td>Candidate solution</td></tr>
+<tr><td>Energy</td><td>Objective (cost) function</td></tr>
+<tr><td>Temperature T</td><td>Control parameter</td></tr>
+<tr><td>Slow cooling</td><td>Cooling schedule T ← αT</td></tr>
+<tr><td>Crystalline low-energy state</td><td>Global minimum</td></tr>
+</table>
+<h3>Algorithm (slides)</h3>
+<ol class="steps">
+  <li>Start with an initial solution and a high temperature T.</li>
+  <li>Generate a neighbouring solution.</li>
+  <li>Evaluate the change Δ.</li>
+  <li>Accept an improvement; accept a worse move with probability P = e^(−Δ/T).</li>
+  <li>Reduce the temperature, e.g. T_new = αT, 0.8 &lt; α &lt; 0.99.</li>
+  <li>Stop when T is very low or the search stops improving; return the best solution.</li>
+</ol>
+<figure><svg viewBox="0 0 620 460" width="560" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="13" role="img" aria-label="Simulated annealing flowchart">
+<defs><marker id="sah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#sah)">
+<path d="M260,46V62"/><path d="M260,100V116"/><path d="M260,154V170"/><path d="M260,208V248"/><path d="M390,190H418"/><path d="M510,214V268H392"/><path d="M260,286V302"/><path d="M260,340V356"/><path d="M260,394V410"/><path d="M130,376H60V82H128"/>
+</g>
+<g stroke="#1d1d1f">
+<rect x="130" y="10" width="260" height="36" rx="5" fill="#e1f0f1"/><rect x="130" y="64" width="260" height="36" rx="5" fill="#e1f0f1"/><rect x="130" y="118" width="260" height="36" rx="5" fill="#e1f0f1"/>
+<rect x="130" y="172" width="260" height="36" rx="18" fill="#f6e7dc"/><rect x="420" y="166" width="180" height="48" rx="5" fill="#e1f0f1"/>
+<rect x="130" y="250" width="260" height="36" rx="5" fill="#e1f0f1"/><rect x="130" y="304" width="260" height="36" rx="5" fill="#e1f0f1"/>
+<rect x="130" y="358" width="260" height="36" rx="18" fill="#f6e7dc"/><rect x="130" y="412" width="260" height="36" rx="5" fill="#e1f0f1"/>
+</g>
+<g text-anchor="middle" fill="#1d1d1f">
+<text x="260" y="33">Start: initial solution s, T = T₀</text><text x="260" y="87">Generate neighbour s′</text><text x="260" y="141">Δ = f(s′) − f(s)</text>
+<text x="260" y="195">Δ ≤ 0 ?</text><text x="510" y="186">Accept s′ only if</text><text x="510" y="204">r &lt; e^(−Δ/T)</text>
+<text x="260" y="273">If accepted: s ← s′; update best</text><text x="260" y="327">Cool: T ← αT</text>
+<text x="260" y="381">Stop condition met?</text><text x="260" y="435">Return best solution</text>
+</g>
+<g fill="#5f6368" font-size="12"><text x="268" y="232">yes</text><text x="398" y="182">no</text><text x="268" y="406">yes</text><text x="70" y="370">no</text></g>
+</svg><figcaption>Fig. 19 — Simulated annealing flowchart.</figcaption></figure>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,1],"xl":"Δ (how much worse)","yl":"P accept","s":[{"f":"Math.exp(-x/30)","c":"a","l":"T = 30 (hot: explores)"},{"f":"Math.exp(-x/5)","c":"b","l":"T = 5"},{"f":"Math.exp(-x/1)","c":"c","l":"T = 1 (cold: like hill climbing)"}],"mark":[[4,0.449,"Δ=4, T=5 → 0.449"]]}'><figcaption>Fig. 20 — Acceptance probability e^(−Δ/T): at high T worse moves are accepted often (exploration); as T falls SA becomes selective (exploitation).</figcaption></figure>
+
+<h3>Worked numericals (slides)</h3>
+<table class="mono">
+<tr><th>Case</th><th class="c">Δ</th><th class="c">T</th><th class="c">P = e^(−Δ/T)</th><th>Result</th></tr>
+<tr><td>f = 20 → 24</td><td class="c">4</td><td class="c">5</td><td class="c">e^(−0.8) = 0.449</td><td>accepted ≈ 44.9 % of the time</td></tr>
+<tr><td>same, colder</td><td class="c">4</td><td class="c">1</td><td class="c">e^(−4) = 0.018</td><td>only ≈ 1.8 %</td></tr>
+<tr><td>TSP route 120 → 128 km</td><td class="c">8</td><td class="c">40</td><td class="c">e^(−0.2) = 0.8187</td><td>81.87 % chance — may lead to the 95 km route A→D→B→C→A</td></tr>
+<tr><td>Unsolved 1: 80 → 86, r = 0.50</td><td class="c">6</td><td class="c">12</td><td class="c">e^(−0.5) = 0.6065</td><td>r = 0.50 &lt; 0.6065 → <b>accept</b> the worse solution</td></tr>
+<tr><td>Unsolved 2: 40 → 48, r = 0.30</td><td class="c">8</td><td class="c">4</td><td class="c">e^(−2) = 0.1353</td><td>r = 0.30 &gt; 0.1353 → <b>reject</b></td></tr>
+</table>
+<p><b>Unsolved 3 — cooling schedule:</b> T₀ = 100, α = 0.90, Tₜ₊₁ = αTₜ → T₁ = 90, T₂ = 81, T₃ = 72.9, T₄ = 65.61, T₅ = 59.049 ≈ <b>59.05</b>.</p>
+<h3 class="sub">Real-life example — university timetable (slides)</h3>
+<p>Penalty J = 20(faculty clashes) + 15(student clashes) + 5(room violations) + 2(unwanted gaps), minimize J.</p>
+<table class="mono">
+<tr><th>Timetable</th><th class="c">Fac</th><th class="c">Stu</th><th class="c">Room</th><th class="c">Gaps</th><th class="c">J</th><th>Decision</th></tr>
+<tr><td>Current</td><td class="c">0</td><td class="c">1</td><td class="c">1</td><td class="c">8</td><td class="c">36</td><td>—</td></tr>
+<tr><td>Move one lecture</td><td class="c">0</td><td class="c">0</td><td class="c">1</td><td class="c">11</td><td class="c">27</td><td>27 &lt; 36 → accept</td></tr>
+<tr><td>Another change</td><td class="c">0</td><td class="c">0</td><td class="c">1</td><td class="c">14</td><td class="c">33</td><td>Δ = 6, T = 30 → P = e^(−0.2) = 0.8187</td></tr>
+</table>
+<p>The temporary worse timetable may enable later swaps that remove bigger conflicts. SA is used in routing, scheduling, VLSI chip layout, feature selection and clustering. The user's lab program: <a href="../q1_simulated_annealing.py">q1_simulated_annealing.py</a> (minimizes x² + 4 on [−11, 11]).</p>
+<pre>def SA(f, x, T=100, alpha=0.95, Tmin=1e-4):
+    best = x
+    while T &gt; Tmin:
+        xn = neighbour(x)
+        d = f(xn) - f(x)
+        if d &lt;= 0 or random() &lt; exp(-d / T):
+            x = xn
+            if f(x) &lt; f(best): best = x
+        T *= alpha
+    return best</pre>
+<div class="tip">PYQ: "Draw and illustrate SA with algorithm" (Mid 2024-25 Q9(a)); "How is SA performed? Discuss with example" (M.Tech mid Q3(b)); "Explain SA" (M.Tech ET Q4(b)). Write analogy table → acceptance rule → flowchart → one numerical (Δ, P, r) → advantages (escapes local optima, simple) / disadvantages (slow, cooling schedule must be tuned).</div>
+
+<!-- ============================================================ -->
+<h2 id="stat">12. Statistical global optimization algorithms</h2>
+<div class="def"><b>Statistical (stochastic) optimization algorithms</b> use randomness, probability, sampling and statistical information to search for the best solution. They suit problems that are very large, nonlinear or non-differentiable, noisy or uncertain, full of local optima, or hard for calculus-based methods. They balance <b>exploration</b> (new regions) and <b>exploitation</b> (good regions).</div>
+<table>
+<tr><th>Algorithm</th><th>Main idea</th><th>Example use</th></tr>
+<tr><td>Random search</td><td>Randomly test solutions, keep the better ones</td><td>Parameter selection</td></tr>
+<tr><td>Monte Carlo optimization</td><td>Many random samples estimate the best (expected) solution</td><td>Engineering simulation</td></tr>
+<tr><td>Simulated annealing</td><td>Sometimes accepts worse solutions</td><td>Timetables, routes</td></tr>
+<tr><td>Genetic algorithm</td><td>Population + selection, crossover, mutation</td><td>Feature selection, scheduling</td></tr>
+<tr><td>Evolution strategies</td><td>Mutation + statistical step-size adaptation</td><td>Robot / design optimization</td></tr>
+<tr><td>PSO</td><td>Particles follow own and group best</td><td>Neural-network tuning</td></tr>
+<tr><td>ACO</td><td>Probabilistic paths + pheromones</td><td>TSP</td></tr>
+<tr><td>Bayesian optimization</td><td>Probabilistic model (surrogate, e.g. Gaussian process) of f; an acquisition function (e.g. expected improvement) picks the next point</td><td>ML hyper-parameter tuning</td></tr>
+</table>
+<h3>Random search</h3>
+<div class="two">
+<pre>RandomSearch(f, lb, ub, max_iter):
+  best ← random in [lb, ub]; fbest ← f(best)
+  for i = 1 to max_iter:
+     x ← random in [lb, ub]
+     if f(x) &lt; fbest:          # use &gt; to maximize
+        best ← x; fbest ← f(x)
+  return best, fbest</pre>
+<div><b>Example (slides): min f(x) = (x − 5)², 0 ≤ x ≤ 10</b>
+<table class="mono">
+<tr><th>Iter</th><th class="c">x</th><th class="c">f(x)</th><th>Best so far</th></tr>
+<tr><td>1</td><td class="c">1</td><td class="c">16</td><td>x = 1, f = 16</td></tr>
+<tr><td>2</td><td class="c">7</td><td class="c">4</td><td>x = 7, f = 4</td></tr>
+<tr><td>3</td><td class="c">4.2</td><td class="c">0.64</td><td>x = 4.2, f = 0.64</td></tr>
+<tr><td>4</td><td class="c">5.3</td><td class="c">0.09</td><td>x = 5.3, f = 0.09</td></tr>
+<tr><td>5</td><td class="c">3.8</td><td class="c">1.44</td><td>x = 5.3, f = 0.09</td></tr>
+</table></div>
+</div>
+<p><b>Two-variable (slides):</b> min (x−2)² + (y−3)², 0 ≤ x, y ≤ 5; trials (1,1) → 5, (2.5,2.8) → 0.29, (4,3) → 4, (1.8,3.2) → 0.08, (3,4) → 2 → best (1.8, 3.2), f = 0.08 (true optimum (2,3), f = 0).</p>
+<p><b>Practice (slides) — answers:</b> (1) min (x−5)² + 2 at x ∈ {1, 4, 5.5, 7, 9} → 18, 3, 2.25, 6, 18 → <b>x = 5.5, f = 2.25</b>. (2) min x² + y² at (1,2), (0.5,1), (3,1), (0.2,0.8) → 5, 1.25, 10, 0.68 → <b>(0.2, 0.8)</b>. (3) P(Q) = 80 min(Q, D) − 45Q, D = 150: Q = 100 → 3500, 150 → 5250, 180 → 3900 → <b>Q = 150</b>.</p>
+<h3>Monte Carlo optimization</h3>
+<p>Generate many random candidate solutions, simulate the uncertain situations for each, compute the <b>average (expected)</b> outcome, pick the best: best = argmaxₓ E[Profit(x)].</p>
+<h3 class="sub">Numerical (slides) — price ₹80, cost ₹45, unsold units worthless; demand D = 100 / 150 / 200 with probability 0.25 / 0.50 / 0.25; profit = 80 min(Q, D) − 45Q</h3>
+<table class="mono">
+<tr><th>Q</th><th class="c">D = 100</th><th class="c">D = 150</th><th class="c">D = 200</th><th class="c">E[profit]</th></tr>
+<tr><td>100</td><td class="c">3500</td><td class="c">3500</td><td class="c">3500</td><td class="c">3500</td></tr>
+<tr><td>150</td><td class="c">1250</td><td class="c">5250</td><td class="c">5250</td><td class="c">312.5 + 2625 + 1312.5 = <b>4250</b></td></tr>
+<tr><td>200</td><td class="c">−1000</td><td class="c">3000</td><td class="c">7000</td><td class="c">−250 + 1500 + 1750 = 3000</td></tr>
+</table>
+<div class="ans">Optimal production quantity <b>Q* = 150 units</b>, expected profit ₹4250.</div>
+
+<h3>Probability and reasoning under uncertainty (asked in Mid 2025)</h3>
+<p>Statistical methods rest on probability. <b>Joint probability</b> P(A ∩ B) = chance both A and B happen. <b>Conditional probability</b> P(A | B) = chance of A given that B happened. They are related by the product rule:</p>
+<div class="eq">P(A ∩ B) = P(A | B) · P(B) = P(B | A) · P(A) &nbsp; ⇒ &nbsp; P(A | B) = P(A ∩ B) / P(B) &nbsp; (Bayes: P(A | B) = P(B | A) P(A) / P(B))</div>
+<p>If A and B are independent, P(A | B) = P(A) and P(A ∩ B) = P(A) P(B).</p>
+<h3 class="sub">Marble problem (Mid 2025 Q2.1(b)) — 5 red, 3 blue, 2 green (10 total). P(red | not green)?</h3>
+<ol class="steps">
+  <li>P(not green) = 8/10 = 0.8.</li>
+  <li>P(red ∩ not green) = P(red) = 5/10 = 0.5 (every red marble is "not green").</li>
+  <li>P(red | not green) = 0.5 / 0.8 = <b>5/8 = 0.625</b>. (Directly: among the 8 non-green marbles, 5 are red.)</li>
+</ol>
+<p><b>Reasoning with uncertainty:</b> real knowledge is incomplete, noisy or vague, so an agent reasons with degrees of belief instead of true/false. Methods: probability and <b>Bayes' rule</b> (update belief with evidence), Bayesian networks, certainty factors, <b>fuzzy logic</b> (degrees of truth), Dempster–Shafer theory. Example: a doctor estimates P(disease | symptom) from P(symptom | disease).</p>
+<table>
+<tr><th>Deductive reasoning</th><th>Monotonic reasoning</th></tr>
+<tr><td>Derives a specific conclusion from general premises; if premises are true, the conclusion must be true</td><td>A logic in which adding new knowledge never removes a conclusion already drawn</td></tr>
+<tr><td>About the <i>direction</i> of inference (general → specific)</td><td>About how the conclusion set behaves as knowledge grows</td></tr>
+<tr><td>"All men are mortal; Socrates is a man ⇒ Socrates is mortal"</td><td>Classical propositional / predicate logic is monotonic; real-world (non-monotonic) reasoning may retract "birds fly" when told "Tweety is a penguin"</td></tr>
+</table>
+<p><b>Hypothetical syllogism (inference rule):</b> from P → Q and Q → R infer P → R. Example: "If it rains (P), the ground is wet (Q)"; "If the ground is wet (Q), the match is cancelled (R)" ⇒ "If it rains, the match is cancelled (P → R)". Truth-table check: whenever P → Q and Q → R are both true, P → R is true.</p>
+<div class="tip">Mid 2025 Q2.1 (15 marks) and Q1.4 asked these. Write the product rule, the 3-step marble solution, then 4–5 lines on reasoning with uncertainty.</div>
+
+<!-- ============================================================ -->
+<h2 id="tabu">13. Tabu (taboo) search</h2>
+<div class="def"><b>Tabu search:</b> a metaheuristic (Glover) that improves a current solution by moving to the <b>best allowed neighbour</b>, even if it is worse, and stores recent moves in a short-term memory called the <b>tabu list</b> so the search does not cycle back. "Tabu" means temporarily prohibited. Used for routing, scheduling, timetabling, resource allocation.</div>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Current solution</td><td>Present solution being improved</td></tr>
+<tr><td>Neighbourhood</td><td>Solutions obtained by small changes (moves)</td></tr>
+<tr><td>Tabu list</td><td>Memory of recently used moves/solutions</td></tr>
+<tr><td>Tabu tenure</td><td>Number of iterations a move stays prohibited</td></tr>
+<tr><td>Aspiration criterion</td><td>Allows a tabu move if it gives a solution better than the best found so far</td></tr>
+<tr><td>Best solution</td><td>Best solution found during the whole search</td></tr>
+</table>
+<h3>Steps (slides)</h3>
+<ol class="steps">
+  <li>Start with an initial feasible solution.</li>
+  <li>Generate its neighbours.</li>
+  <li>Ignore moves in the tabu list (unless aspiration applies).</li>
+  <li>Select the best allowable neighbour and move there, even if worse.</li>
+  <li>Add the move (its reverse) to the tabu list; remove expired entries.</li>
+  <li>Save the overall best; repeat until the iteration limit.</li>
+</ol>
+<h3 class="sub">Numerical 1 (slides) — escaping a local optimum: S₀(4) ↔ S₁(6) ↔ S₂(2), minimize, start S₀, tenure 2</h3>
+<table class="mono">
+<tr><th>Iter</th><th>Current</th><th>Neighbours (status)</th><th>Move</th><th>Tabu list</th></tr>
+<tr><td>1</td><td>S₀ (4)</td><td>S₁ 6 (allowed)</td><td>S₁ — worse (6 &gt; 4) but taken</td><td>{S₁ → S₀}</td></tr>
+<tr><td>2</td><td>S₁ (6)</td><td>S₀ 4 (tabu), S₂ 2 (allowed)</td><td>S₂</td><td>…</td></tr>
+</table>
+<p>Best = <b>S₂, f = 2</b>. A greedy hill climber would stop at S₀ because moving to S₁ worsens the objective.</p>
+<h3 class="sub">Numerical 2 (slides) — TSP, AB 10, AC 15, AD 20, BC 35, BD 25, CD 30; start A→B→C→D→A; neighbours by swapping two cities; tenure 2</h3>
+<table class="mono">
+<tr><th>Neighbour route</th><th>Move</th><th>Cost</th></tr>
+<tr><td>Initial A–B–C–D–A</td><td>—</td><td class="c">10 + 35 + 30 + 20 = 95</td></tr>
+<tr><td>A–C–B–D–A</td><td>swap B, C</td><td class="c">15 + 35 + 25 + 20 = 95</td></tr>
+<tr><td>A–B–D–C–A</td><td>swap C, D</td><td class="c">10 + 25 + 30 + 15 = <b>80</b></td></tr>
+<tr><td>A–D–C–B–A</td><td>swap B, D</td><td class="c">20 + 30 + 35 + 10 = 95</td></tr>
+</table>
+<p>Move to A→B→D→C→A (80); tabu list = {swap(C, D)}, so the next iteration cannot swap back to A→B→C→D→A. Best route = A–B–D–C–A, cost <b>80</b>.</p>
+<h3 class="sub">Numerical 3 (slides) — min f(x) = (x − 4)², x₀ = 1, neighbours x ± 1, tenure 2</h3>
+<table class="mono">
+<tr><th>Iter</th><th>Current</th><th>Candidates</th><th>Chosen</th><th>Tabu</th></tr>
+<tr><td>0</td><td>x = 1, f = 9</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>1</td><td>1</td><td>0 → 16, 2 → 4</td><td>x = 2, f = 4</td><td>2 → 1</td></tr>
+<tr><td>2</td><td>2</td><td>1 → 9 (tabu), 3 → 1</td><td>x = 3, f = 1</td><td>3 → 2</td></tr>
+<tr><td>3</td><td>3</td><td>2 → 4 (tabu), 4 → 0</td><td>x = 4, f = 0</td><td>…</td></tr>
+</table>
+<p><b>Practice (slides) — answers:</b> (1) distances AB 7, AC 9, AD 12, BC 8, BD 4, CD 6: A→B→C→D→A = 7 + 8 + 6 + 12 = <b>33</b>; swap C, D → A→B→D→C→A = 7 + 4 + 6 + 9 = <b>26</b>; even if the swap is tabu, 26 &lt; global best 28 → <b>aspiration criterion accepts it</b>. (2) Current 70, best 50, neighbours 55, 48 (tabu), 53 → 48 &lt; 50, so aspiration overrides the tabu → <b>select 48</b>. (3) Tabu move cost 35, best 40 → 35 &lt; 40 → <b>aspiration allows the move</b>.</p>
+<table>
+<tr><th>Point</th><th>Hill climbing</th><th>Simulated annealing</th><th>Tabu search</th></tr>
+<tr><td>Worse moves</td><td>Never</td><td>With probability e^(−Δ/T)</td><td>Yes, best allowed neighbour</td></tr>
+<tr><td>Memory</td><td>None</td><td>None</td><td>Tabu list (short-term memory)</td></tr>
+<tr><td>Nature</td><td>Deterministic greedy</td><td>Stochastic</td><td>Mostly deterministic</td></tr>
+<tr><td>Escapes local optima</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="moo">14. Multi-objective optimization (MOO)</h2>
+<div class="def"><b>Single-objective optimization:</b> finding one or more feasible solutions that give the extreme (min or max) value of <b>one</b> objective function — e.g. maximize image-classification accuracy (or minimize its loss).<br><b>Multi-objective optimization:</b> an optimization problem with <b>at least two objective functions</b> to be optimized simultaneously. The objectives usually conflict, so there is no single best solution but a set of <b>trade-off</b> solutions. Also called multiple-criteria decision making (MCDM).</div>
+<p>Examples: drug discovery (stability, effectiveness, toxicity, absorption), hyper-parameter tuning, car purchase (good mileage <i>and</i> low cost), routing, ad-hoc network relay selection.</p>
+<h3>The problem with 1-D (one-objective-at-a-time) optimization — car showroom example (slides)</h3>
+<figure><img src="../assets/img/u1/ec1-image71.png" alt="Cars C1 to C6 plotted by mileage and cost" class="slideimg"><figcaption>Fig. 21 — Cars C1–C6 plotted by good mileage (x) and low cost (y) (slides).</figcaption></figure>
+<table>
+<tr><th>Process</th><th>1st objective</th><th>2nd objective</th><th>Result</th></tr>
+<tr><td>Scenario 1</td><td>Good mileage</td><td>Low cost</td><td>Car C4</td></tr>
+<tr><td>Scenario 2</td><td>Low cost</td><td>Good mileage</td><td>Car C6</td></tr>
+</table>
+<p>Optimizing one objective after the other gives <b>different answers depending on the order</b> — this is the drawback of 1-D optimization. MOO needs a "bird's-eye view" of the whole solution space.</p>
+<h3>Approaches</h3>
+<p><b>1. Scalarization (weighted sum):</b> combine all objectives into one with weights, then optimize that single function. The weights set the priority; different weights give different solutions.</p>
+<div class="eq">F(x) = w₁ f₁(x) + w₂ f₂(x) + … + wₙ fₙ(x)</div>
+<p><b>2. Pareto approach:</b> keep the objectives separate and use the <b>dominance</b> test.</p>
+<div class="def"><b>Pareto dominance (minimization):</b> solution a dominates b if a is <b>no worse in every objective</b> and <b>strictly better in at least one</b>. Solutions not dominated by any other feasible solution are <b>non-dominated</b> = <b>Pareto optimal</b> (Pareto efficient, "non-inferior"). Their set is the <b>Pareto-optimal set</b> (in decision space); its image in objective space is the <b>Pareto front</b>.</div>
+<div class="two">
+<figure><img src="../assets/img/u1/ec1-image79.png" alt="Mapping of decision space to objective space with Pareto front" class="slideimg"><figcaption>Fig. 22 — Pareto-optimal solutions in decision space map to the Pareto front in objective space; C dominates A and B (slides).</figcaption></figure>
+<figure class="plot" data-plot='{"x":[0,10],"y":[0,10],"xl":"f₁ (min)","yl":"f₂ (min)","s":[{"pts":[[2,8],[4,4],[8,2]],"c":"a","l":"Pareto front"}],"mark":[[2,8,"A"],[4,4,"B"],[5,6,"C dominated by B"],[8,2,"D"]]}'><figcaption>Fig. 23 — Dominance example.</figcaption></figure>
+</div>
+<p><b>Example:</b> minimize (f₁, f₂) for A(2, 8), B(4, 4), C(5, 6), D(8, 2). B is better than C in both (4 &lt; 5, 4 &lt; 6) → B dominates C. A, B, D each win in one objective against the others → non-dominated. Pareto set = {A, B, D}. The final pick needs a decision-maker or domain knowledge (e.g. toxicity limit in drug design).</p>
+<h3>Single-objective vs multi-objective</h3>
+<table>
+<tr><th>Point</th><th>Single-objective</th><th>Multi-objective</th></tr>
+<tr><td>Objectives</td><td>One</td><td>Two or more, usually conflicting</td></tr>
+<tr><td>Solution</td><td>One optimum (one value)</td><td>Set of trade-offs (Pareto front)</td></tr>
+<tr><td>Comparison</td><td>Simple: larger/smaller f</td><td>Dominance relation; some solutions incomparable</td></tr>
+<tr><td>Decision making</td><td>Automatic</td><td>Decision-maker chooses from the front</td></tr>
+<tr><td>Methods</td><td>GD, SA, GA</td><td>Weighted sum, ε-constraint, NSGA-II, SPEA2 (Unit 4)</td></tr>
+<tr><td>Example</td><td>Minimize cost</td><td>Minimize cost and maximize mileage</td></tr>
+</table>
+<div class="two">
+<div><b>Single-objective — advantages / disadvantages</b><ul><li>+ simple formulation, one clear answer</li><li>+ fast, many mature methods, easy to compare results</li><li>− cannot show trade-offs; other goals are ignored or hidden in constraints</li><li>− weights for combining goals are arbitrary and bias the answer</li></ul></div>
+<div><b>Multi-objective — advantages</b><ul><li>Shows the whole trade-off; no need to fix weights in advance (Pareto)</li><li>Gives many alternatives in one run (with MOEAs)</li><li>Realistic for engineering, finance, drug design</li><li>− more computation; needs a decision-maker; hard to visualize beyond 3 objectives</li></ul></div>
+</div>
+<div class="tip">PYQ: "single vs multi-objective" (Back-mid 2024-25 Q9(b), M.Tech ET Q5(b)); "What is the Pareto approach?" (Mid 2023-24 Q2(c)); "single-objective: advantages and disadvantages" (Mid 2023-24 Q5(b)); "multi-objective optimization: operation and advantages" (M.Tech mid Q5(b), End-term 2024-25 Q1.4). Draw the Pareto front figure every time. MOEAs (NSGA-II) are in <a href="unit-4-multimodal-and-moea.html">Unit 4</a>.</div>
+
+<!-- ============================================================ -->
+<h2 id="darwin">15. Darwinian evolution</h2>
+<div class="def"><b>Darwin's theory of evolution:</b> the process of <b>natural selection</b> by which nature selects the fittest, best-adapted organisms to survive, reproduce and multiply. Traits that help an individual survive are called <b>adaptive</b>; as organisms change and new variants thrive, new species emerge. Published by Charles Darwin in <i>On the Origin of Species</i> (1859).</div>
+<h3>Five principles (Ernst Mayr's breakdown, slides)</h3>
+<ol>
+  <li><b>A world of constant change (evolution as such):</b> life is not static; species change over time (Darwin, with Lamarck and Buffon, argued a species <i>can</i> change).</li>
+  <li><b>Common ancestor (common descent):</b> all creatures descend from one or a few sources; generally accepted though no single ancestor has been identified.</li>
+  <li><b>Gradual change and species formation (gradualism):</b> change happens slowly over long spans; later work (Gould's punctuated equilibrium) shows bursts of faster change, e.g. after disasters, and microbes change in single generations.</li>
+  <li><b>Inheriting change across a species (population thinking / multiplication of species):</b> new heritable traits spread through the population (giraffes born with long necks leave more offspring) — not Lamarck's idea that each individual changes itself; geography creates new species (Galápagos mockingbirds).</li>
+  <li><b>Evolution by natural selection:</b> competition (struggle for life) decides success or extinction. It needs <b>reproductive surplus</b> (more offspring than can survive), <b>discrete determinants of heredity</b> (genes) and <b>individual heritable differences</b>. It has two steps: <b>chance</b> (outside pressure, random variation) and <b>non-chance</b> (inner genetic potential selected by the environment).</li>
+</ol>
+<h3>Evolution by natural selection — example</h3>
+<p><b>Giraffe (slides):</b> variation in neck length exists → longer-necked giraffes reach more leaves → they are stronger, live longer and have more offspring → offspring inherit long necks → over generations the population's average neck length rises. <b>Peppered moth:</b> during industrial pollution dark moths were camouflaged on soot-covered trees, birds ate more light moths, and the dark form became common. <b>Antibiotic resistance:</b> resistant bacteria survive treatment and take over.</p>
+<figure><img src="../assets/img/u1/opt-image8.png" alt="Darwinian evolution in evolutionary computing: population, fitness, selection, recombination, mutation; TSP tours improving" class="slideimg"><figcaption>Fig. 24 — Darwinian evolution in evolutionary computing; illustrative TSP tours improve from 16.0 → 15.5 → 12.6 units (slides).</figcaption></figure>
+<h3>Mapping natural evolution to EC (slides)</h3>
+<table>
+<tr><th>Natural evolution</th><th>Evolutionary computing</th></tr>
+<tr><td>Organism</td><td>Candidate solution / individual</td></tr>
+<tr><td>Population of organisms</td><td>Set of candidate solutions</td></tr>
+<tr><td>Environment</td><td>Optimization problem</td></tr>
+<tr><td>Fitness for survival</td><td>Quality of solution</td></tr>
+<tr><td>Genes / chromosome</td><td>Encoded decision variables</td></tr>
+<tr><td>Reproduction</td><td>Crossover / recombination</td></tr>
+<tr><td>Mutation</td><td>Small random solution change</td></tr>
+<tr><td>New generation</td><td>New set of solutions</td></tr>
+</table>
+<p><b>Key points (slides):</b> "fitness" means suitability for the problem, not physical strength; better solutions are selected with higher probability, not always only the best; diversity is essential — without it the population converges prematurely to a poor local optimum; EAs do not guarantee the global optimum but suit difficult, nonlinear, discrete and multimodal problems. For minimization, fitness ∝ 1 / objective (e.g. 1 / tour length).</p>
+<div class="two">
+<div><b>Advantages of Darwin's theory</b><ul><li>Explains the diversity and adaptation of all life with one mechanism</li><li>Testable; supported by fossils, genetics, observed evolution (resistance)</li><li>Gives a powerful, gradient-free problem-solving model → EAs</li><li>Population-based: robust, parallel, works on any fitness measure</li></ul></div>
+<div><b>Disadvantages / limitations</b><ul><li>Darwin could not explain how traits are inherited (filled later by Mendel's genetics)</li><li>Does not explain the origin of life; common ancestor not identified</li><li>Strict gradualism contradicted by punctuated equilibrium</li><li>As an algorithm: slow, many evaluations, no guarantee of the optimum, premature convergence</li></ul></div>
+</div>
+<h3>Applications of evolution in the real world (PYQ)</h3>
+<ul>
+  <li>Medicine: tracking antibiotic and antiviral resistance; choosing yearly flu-vaccine strains.</li>
+  <li>Agriculture: selective breeding of crops and animals; managing pesticide resistance.</li>
+  <li>Biotechnology: directed evolution of enzymes and proteins.</li>
+  <li>Engineering via EC: car and aircraft design, evolved antennas and circuits (evolvable hardware), robot controllers, scheduling, TSP/routing, ML hyper-parameter tuning.</li>
+</ul>
+<div class="tip">PYQ: "Demonstrate evolution by natural selection with example" (Back-mid 2024-25 Q1, Mid 2023-24 Q1(b)); "Define Darwin's theory; categorize and explain its five principles; advantages and disadvantages" (End-term 2024-25 Q2.3(b), 9 marks); "natural selection, reproduction" terms (M.Tech mid Q1(a)); "applications of evolution in the real world" (Mid 2025 Q1.2).</div>
+
+<!-- ============================================================ -->
+<h2 id="gen">16. Genetics: genotype and phenotype</h2>
+<div class="def"><b>Genetics:</b> the branch of biology that studies heredity — genes and how parents pass them to their children. <b>Genomics</b> studies the whole genome and how genes interact with each other and the environment.</div>
+<figure><img src="../assets/img/u1/ec1-image10.png" alt="DNA, gene, chromosome, nucleus, cell" class="slideimg"><figcaption>Fig. 25 — Cell → nucleus → chromosome → DNA → gene (slides).</figcaption></figure>
+<table>
+<tr><th>Term</th><th>Biology</th><th>In an EA</th></tr>
+<tr><td>DNA</td><td>Molecule carrying genetic instructions</td><td>—</td></tr>
+<tr><td>Gene</td><td>Segment of DNA that controls a trait</td><td>One position (variable) of the encoding</td></tr>
+<tr><td>Allele</td><td>One possible form (value) of a gene</td><td>Value at that position (0 or 1)</td></tr>
+<tr><td>Locus</td><td>Position of a gene on the chromosome</td><td>Index in the string</td></tr>
+<tr><td>Chromosome</td><td>Thread of DNA carrying many genes</td><td>The encoded solution string</td></tr>
+<tr><td>Genome</td><td>All genes of an organism</td><td>Complete genotype</td></tr>
+<tr><td>Genotype</td><td>The set of genes an individual carries</td><td>The encoding, e.g. 10011</td></tr>
+<tr><td>Phenotype</td><td>Observable traits produced by genotype + environment</td><td>The decoded solution, e.g. x = 19</td></tr>
+</table>
+<h3>Genotype vs phenotype (slides)</h3>
+<table>
+<tr><th>Genotype</th><th>Phenotype</th></tr>
+<tr><td>Hereditary information in the genes of DNA; stays the same throughout life</td><td>The characteristics visible in an organism</td></tr>
+<tr><td>Present inside the body as genetic material</td><td>Expression of genes as external appearance</td></tr>
+<tr><td>Inherited from parent to offspring</td><td>Not inherited directly</td></tr>
+<tr><td>Same genotype produces the same phenotype</td><td>Same phenotype may or may not belong to the same genotype</td></tr>
+<tr><td>Determined by scientific tests (e.g. polymerase chain reaction)</td><td>Determined by observing the organism</td></tr>
+<tr><td>Affected by genes only</td><td>Affected by genotype and environment</td></tr>
+<tr><td>e.g. blood group, eye-colour genes, genetic diseases</td><td>e.g. weight, physique, beak of birds, height</td></tr>
+</table>
+<h3>Genotype–phenotype mapping in EC (principle and working)</h3>
+<figure class="flow" data-flow='["Genotype 10011","decode","Phenotype x = 19","evaluate","Fitness 19² = 361"]'><figcaption>Fig. 26 — Search works on the genotype; fitness is measured on the phenotype.</figcaption></figure>
+<p><b>Working:</b> variation operators (crossover, mutation) act on <b>genotypes</b>; the genotype is <b>decoded</b> to a phenotype (a real solution); the fitness function evaluates the phenotype; selection uses that fitness. <b>Mapping matters (slides):</b> 19 = 10011 and 106 = 1101010; flipping the first bit gives 3 (00011) and 42 (0101010) — a one-bit genotype change can change the phenotype a lot, so the representation must be chosen carefully (e.g. Gray coding, Unit 2).</p>
+<p><b>Other genetic operations:</b> <b>natural selection</b> — fitter individuals survive and reproduce more; <b>reproduction</b> — creating offspring from parents (copying + recombining genes); <b>crossover (recombination)</b> — offspring take parts of the chromosomes of two parents; <b>mutation</b> — a random change in a gene (bit flip) that introduces new genetic material.</p>
+<div class="tip">PYQ: "principle and working of genotype and phenotype" (End-term 2024-25 Q2.3(a), 6 marks); "operation of genotype" (Mid 2025 Q2.2); "define genotype" (M.Tech ET Q3(c)); "binary and real-valued genotype representation" is in Unit 2.</div>
+
+<!-- ============================================================ -->
+<h2 id="ea">17. What is an evolutionary algorithm</h2>
+<div class="def"><b>Evolutionary algorithm (EA):</b> a population-based, stochastic search algorithm inspired by natural evolution. Given a population of individuals in an environment with limited resources, competition causes natural selection (survival of the fittest), which raises the fitness of the population. Given a quality (fitness) function to maximize, an EA creates random candidate solutions, applies <b>selection</b> to the better ones, creates new candidates by <b>recombination and mutation</b>, and repeats until a good enough solution is found or a computational limit is reached (Eiben &amp; Smith).</div>
+<h3>Working (slides)</h3>
+<ol class="steps">
+  <li>Start with a <b>randomly initialized population</b>.</li>
+  <li>In each generation, fit individuals are <b>selected as parents</b>.</li>
+  <li>Parents <b>cross over</b> to produce offspring; randomly selected offspring undergo <b>mutation</b>.</li>
+  <li><b>Survivor selection</b> keeps the best individuals for the next generation. If the algorithm is <b>overlapping</b> (De Jong, 2006), parents and offspring both compete; otherwise only the offspring do.</li>
+  <li>Repeat until a <b>termination condition</b> is met.</li>
+</ol>
+<div class="two">
+<figure><img src="../assets/img/u1/ec1-image8.png" alt="Pseudocode of the general evolutionary algorithm" class="slideimg"><figcaption>Fig. 27 — General scheme of an EA in pseudocode (slides; Eiben &amp; Smith Fig. 3.1).</figcaption></figure>
+<figure><img src="../assets/img/u1/ec1-image9.png" alt="Flowchart: initialisation, population, parent selection, parents, recombination and mutation, offspring, survivor selection, termination" class="slideimg"><figcaption>Fig. 28 — General scheme of an EA as a flowchart (slides; Eiben &amp; Smith Fig. 3.2).</figcaption></figure>
+</div>
+<pre>BEGIN
+  INITIALISE population with random candidate solutions;
+  EVALUATE each candidate;
+  REPEAT UNTIL ( TERMINATION CONDITION is satisfied ) DO
+    1 SELECT parents;
+    2 RECOMBINE pairs of parents;
+    3 MUTATE the resulting offspring;
+    4 EVALUATE new candidates;
+    5 SELECT individuals for the next generation;
+  OD
+END</pre>
+<h3>Basic GA flowchart in words (slides)</h3>
+<p>Generate a random population → score each member with the fitness function → generation count + 1 → <b>acceptable solution found?</b> yes → stop (<i>success</i>) → else <b>maximum generations reached?</b> yes → stop (<i>failure</i>) → else select the best individuals (fitter ones have higher chance) → recombination (crossover) → mutation → new population → score again → repeat.</p>
+<p><b>Two forces (Eiben &amp; Smith):</b> <b>variation operators</b> (recombination, mutation) create diversity and novelty; <b>selection</b> acts as a force increasing mean quality. Together they improve fitness over generations. EAs are <b>stochastic</b> (random choices in selection and variation) and <b>population-based</b>.</p>
+<div class="tip">"Explain the principle and working of an evolutionary algorithm (with pseudocode)" is the single most repeated question: Back-mid 2024-25 Q8(a), Mid 2023-24 Q3(c), Mid 2025 Q1.5, M.Tech mid Q4(b), M.Tech ET Q3(a). Write: definition → pseudocode → flowchart → 5 working steps → one example (x² trace in §20).</div>
+
+<!-- ============================================================ -->
+<h2 id="comp">18. Components of evolutionary algorithms</h2>
+<p>An EA is defined by seven components (slides): <b>representation</b>, <b>evaluation (fitness) function</b>, <b>population</b>, <b>parent selection</b>, <b>variation operators</b> (recombination, mutation), <b>survivor selection</b> (replacement), plus <b>initialisation</b> and <b>termination condition</b>.</p>
+<table>
+<tr><th>Component</th><th>Role</th><th>Example (maximize x², x ∈ 0…31)</th></tr>
+<tr><td><b>1. Representation</b></td><td>Links the real world to the EA world: defines the genotype and the genotype → phenotype mapping (De Jong, 2006)</td><td>x as a 5-bit binary string: 19 → 10011</td></tr>
+<tr><td><b>2. Evaluation / fitness function</b></td><td>Represents the requirements the population must adapt to; assigns a quality measure to each genotype; basis for selection. Usually = decode (inverse representation) + quality measure on the phenotype</td><td>10010 → 18 → fitness 18² = 324</td></tr>
+<tr><td><b>3. Population</b></td><td>Holds possible solutions; a multiset of genotypes; the <b>unit of evolution</b> — individuals are static, the population adapts. Defined by its size. <b>Diversity</b> = number of different fitness values, phenotypes or genotypes present</td><td>4 strings: 01101, 11000, 01000, 10011</td></tr>
+<tr><td><b>4. Parent (mate) selection</b></td><td>Distinguishes individuals by quality; gives fitter individuals more chance to become parents; typically probabilistic; with survivor selection it pushes quality up</td><td>Roulette wheel: p = f / Σf</td></tr>
+<tr><td><b>5a. Mutation</b></td><td>Unary operator: one genotype → slightly changed mutant; always stochastic; an <b>exploration</b> mechanism that balances the exploitation of crossover</td><td>Bit flip: 01000 → 01010</td></tr>
+<tr><td><b>5b. Recombination (crossover)</b></td><td>Binary (n-ary) operator: merges information from two parents into one or two offspring; stochastic; resembles reproduction — combining two good parents with different features may produce an offspring with both</td><td>One-point after bit 4: 01101 × 11000 → 01100, 11001</td></tr>
+<tr><td><b>6. Survivor (environmental) selection / replacement</b></td><td>Called after offspring are created; chooses which individuals form the next generation, based on fitness (or age); most parent-selection schemes can be reused here ('EC4', De Jong)</td><td>Keep the 4 best of parents + offspring (elitist)</td></tr>
+<tr><td><b>7. Initialisation</b></td><td>First population usually random; problem-specific heuristics may seed fitter individuals — worth it only if the extra effort pays off</td><td>4 random 5-bit strings</td></tr>
+<tr><td><b>8. Termination condition</b></td><td>When to stop</td><td>Optimum 31 (11111) found, or 50 generations</td></tr>
+</table>
+<p><b>Common termination conditions (Eiben &amp; Smith):</b> known optimal fitness reached (within tolerance); maximum CPU time / generations / fitness evaluations; fitness improvement stays below a threshold for a number of generations; population diversity drops below a threshold.</p>
+<p><b>Action of the fitness function (PYQ):</b> it (i) measures how good each solution is, (ii) drives selection — higher fitness ⇒ more offspring, (iii) defines the problem for the EA (it is the only link to the problem), (iv) shapes the fitness landscape that the EA climbs; a badly designed fitness function leads the EA to wrong or trivial solutions. For minimization use fitness = 1 / (1 + cost) or (C_max − cost).</p>
+<div class="tip">PYQ: "What are the components of evolutionary algorithms? Examine their operation and application with examples" (End-term 2024-25 Q1.6); "Illustrate each component with its algorithms" (M.Tech ET Q3(a)); "action of the fitness function" (Mid 2023-24 Q2(b)); "explain mutation" (Mid 2023-24 Q1(a)). Use the x² example consistently through all components.</div>
+
+<!-- ============================================================ -->
+<h2 id="cl">19. Competitive learning</h2>
+<div class="def"><b>Competitive learning:</b> a form of <b>unsupervised</b> training where output units compete for input patterns. For each input, the output unit with the <b>highest activation</b> is declared the winner and only its weights are moved closer to the input; the rest are unchanged. Hence it is called <b>winner-take-all</b>. Output units may have <b>lateral inhibitory</b> connections so a winner suppresses the others in proportion to its activation.</div>
+<div class="two">
+<figure><img src="../assets/img/u1/ec1-image13.png" alt="Inputs x1 to xd fully connected to outputs O1 to O3 with lateral connections" class="slideimg"><figcaption>Fig. 29 — Competitive network: inputs fully connected (excitatory) to output units, which inhibit each other (slides).</figcaption></figure>
+<figure><img src="../assets/img/u1/ec1-image14.png" alt="Hierarchical layers of inhibitory clusters with excitatory connections between layers" class="slideimg"><figcaption>Fig. 30 — Architecture of competitive learning: hierarchically layered units, inhibitory clusters within layers, excitatory connections between layers (slides; Rumelhart &amp; Zipser 1985).</figcaption></figure>
+</div>
+<h3>Architecture — hierarchically layered units (slides)</h3>
+<ul>
+  <li>Units are arranged in <b>layers</b>; each unit receives input from <b>every unit in the layer below</b> and projects to every unit in the layer above — connections <b>between layers are excitatory</b>.</li>
+  <li>Within a layer, units form <b>clusters</b>; every unit in a cluster <b>inhibits every other</b> unit in that cluster — connections <b>within a layer are inhibitory</b>.</li>
+  <li>Units in a cluster compete to respond to the pattern on the layer below; the more strongly one responds, the more it shuts down the others, so <b>only one unit per cluster is active</b> (value 1; others 0).</li>
+  <li>The pattern of active units on one layer is the input pattern for the next higher layer; there may be any number of layers.</li>
+</ul>
+<h3>Properties (Grossberg 1976; Rumelhart &amp; Zipser)</h3>
+<ol>
+  <li>Units of a layer are split into non-overlapping clusters; within each cluster the unit with the largest input wins (goes to 1), the others go to 0.</li>
+  <li>Every unit in every cluster receives input from the same set of input units.</li>
+  <li>A unit <b>learns only if it wins</b> the competition in its cluster.</li>
+  <li>A stimulus pattern Sₖ is binary: active element = 1, inactive = 0.</li>
+</ol>
+<h3>Learning rule</h3>
+<div class="eq">Δwᵢⱼ = 0 if unit j loses ; &nbsp; Δwᵢⱼ = g·cᵢₖ / nₖ − g·wᵢⱼ if unit j wins on stimulus k</div>
+<p>(cᵢₖ = 1 if input i is active in pattern Sₖ, nₖ = number of active inputs, g = learning rate; each unit's weights sum to 1, so the winner shifts weight from inactive to active lines.) The common simplified form is the <b>winner-take-all rule</b>:</p>
+<div class="eq">winner k = arg minⱼ ‖x − wⱼ‖ (or arg maxⱼ wⱼ·x) ; &nbsp; w_k ← w_k + η (x − w_k)</div>
+<h3 class="sub">Worked step — two output units, x = (1, 0.2), w₁ = (0.2, 0.7), w₂ = (0.9, 0.3), η = 0.5</h3>
+<table class="mono">
+<tr><th>Unit</th><th class="c">‖x − w‖</th><th class="c">net = w·x</th><th>Result</th></tr>
+<tr><td>1</td><td class="c">0.943</td><td class="c">0.34</td><td>loses — unchanged</td></tr>
+<tr><td>2</td><td class="c">0.141</td><td class="c">0.96</td><td><b>wins</b>: w₂ = (0.9, 0.3) + 0.5·[(1, 0.2) − (0.9, 0.3)] = <b>(0.95, 0.25)</b></td></tr>
+</table>
+<p>The winner's weight vector moves toward the input, so after training each unit sits near the centre of one cluster of inputs.</p>
+<h3>Features (slides)</h3>
+<ul>
+  <li>Each cluster of M units classifies the stimuli into M groups (an M-valued feature); a 2-unit cluster is a binary feature detector.</li>
+  <li>If the inputs have structure, units split them along structurally relevant lines — the system <b>finds clusters if they exist</b>.</li>
+  <li>Highly structured stimuli → stable classifications; poorly structured → variable ones.</li>
+  <li>The system tends to minimize within-cluster distance, maximize between-cluster distance and balance cluster sizes; the result depends on initial weights and presentation order.</li>
+</ul>
+<p><b>Applications:</b> clustering and vector quantization (data/image compression), feature discovery, Kohonen self-organizing maps (SOM), ART networks, pattern classification (e.g. grouping handwritten characters), and in EC as a model of <b>competition for limited resources</b>.</p>
+<div class="tip">PYQ: "Demonstrate the architecture of competitive learning; applications" (Back-mid 2024-25 Q7, 10 marks); "What is competitive learning? Illustrate its architecture" (Mid 2023-24 Q4(a)); "how competitive learning works in hierarchically layered units" (End-term 2024-25 Q2.4(b)); "principle and working of competitive learning" (M.Tech ET Q3(c)). Draw Fig. 30.</div>
+
+<!-- ============================================================ -->
+<h2 id="work">20. Working of an evolutionary algorithm — one generation traced</h2>
+<p><b>Problem:</b> maximize f(x) = x², x ∈ {0, …, 31}, 5-bit binary representation, population 4, roulette-wheel selection, one-point crossover (pc = 1), bit-flip mutation (pm = 0.001).</p>
+<h3 class="sub">Step 1–2: initialise and evaluate</h3>
+<table class="mono">
+<tr><th>#</th><th>Genotype</th><th class="c">x</th><th class="c">f = x²</th><th class="c">pᵢ = f/Σf</th><th class="c">Cumulative</th><th class="c">Expected copies 4pᵢ</th><th class="c">Actual</th></tr>
+<tr><td>1</td><td>01101</td><td class="c">13</td><td class="c">169</td><td class="c">0.144</td><td class="c">0.144</td><td class="c">0.58</td><td class="c">1</td></tr>
+<tr><td>2</td><td>11000</td><td class="c">24</td><td class="c">576</td><td class="c">0.492</td><td class="c">0.637</td><td class="c">1.97</td><td class="c">2</td></tr>
+<tr><td>3</td><td>01000</td><td class="c">8</td><td class="c">64</td><td class="c">0.055</td><td class="c">0.691</td><td class="c">0.22</td><td class="c">0</td></tr>
+<tr><td>4</td><td>10011</td><td class="c">19</td><td class="c">361</td><td class="c">0.309</td><td class="c">1.000</td><td class="c">1.23</td><td class="c">1</td></tr>
+<tr><td colspan="3">Sum / avg / max</td><td class="c">1170 / 292.5 / 576</td><td colspan="4"></td></tr>
+</table>
+<h3 class="sub">Step 3–4: select parents, recombine, mutate</h3>
+<p>Mating pool (from the wheel): 01101, 11000, 11000, 10011.</p>
+<table class="mono">
+<tr><th>Pair</th><th>Crossover point</th><th>Offspring</th><th class="c">x</th><th class="c">f</th></tr>
+<tr><td>0110|1 × 1100|0</td><td>after bit 4</td><td>01100, 11001</td><td class="c">12, 25</td><td class="c">144, 625</td></tr>
+<tr><td>11|000 × 10|011</td><td>after bit 2</td><td>11011, 10000</td><td class="c">27, 16</td><td class="c">729, 256</td></tr>
+</table>
+<p>With pm = 0.001 and 20 bits, no bit flips this generation (expected 0.02 flips).</p>
+<h3 class="sub">Step 5: survivor selection (generational) and progress</h3>
+<div class="ans">New population: 01100, 11001, 11011, 10000. Sum 1170 → <b>1754</b>, average 292.5 → <b>438.5</b>, best 576 → <b>729</b>. Selection copied the good schema 11··· and crossover combined parts of good parents; repeating the cycle drives the population toward 11111 (x = 31, f = 961).</div>
+
+<!-- ============================================================ -->
+<h2 id="ecgo">21. Evolutionary computing and global optimization</h2>
+<p>EAs are <b>global optimizers</b>: they search the whole space with a population, so they can escape local optima that trap gradient descent and hill climbing. Selection exploits good regions; mutation (and crossover between distant parents) explores new ones.</p>
+<figure class="plot" data-plot='{"x":[0,60],"y":[0,1],"xl":"generations","yl":"best fitness","s":[{"pts":[[0,0.2],[5,0.6],[10,0.78],[20,0.9],[40,0.96],[60,0.98]],"c":"b","l":"best fitness (typical run, illustrative)"}]}'><figcaption>Fig. 31 — Anytime behaviour: fast progress early, slow progress later. Long runs have diminishing returns; a good solution is available at any time (Eiben &amp; Smith ch. 3).</figcaption></figure>
+<table>
+<tr><th>Point</th><th>Classical (gradient / exact) methods</th><th>Evolutionary algorithms</th></tr>
+<tr><td>Search</td><td>One point at a time</td><td>Population of points (parallel)</td></tr>
+<tr><td>Needs</td><td>Gradients, smooth / convex model</td><td>Only a fitness value (black box)</td></tr>
+<tr><td>Variables</td><td>Mostly continuous</td><td>Binary, integer, real, permutation, trees</td></tr>
+<tr><td>Rules</td><td>Deterministic</td><td>Probabilistic transition rules</td></tr>
+<tr><td>Local optima</td><td>Get stuck</td><td>Can escape (diversity, mutation)</td></tr>
+<tr><td>Result</td><td>Exact optimum (if assumptions hold)</td><td>Near-optimal, no guarantee; many good solutions</td></tr>
+<tr><td>Multi-objective</td><td>One solution per run</td><td>Whole Pareto front in one run</td></tr>
+<tr><td>Cost</td><td>Fast on suitable problems</td><td>Many fitness evaluations</td></tr>
+</table>
+<p><b>When to use an EA:</b> large, multimodal, discontinuous, discrete or mixed search spaces; noisy or simulation-based objectives; multiple objectives; no good problem-specific method. <b>No free lunch:</b> averaged over all problems no algorithm beats another, so EAs pay off on hard, poorly understood problems, and adding problem knowledge (hybrids, smart initialization) improves them.</p>
+<div class="tip">To close any 15-mark EA answer, write 4 lines from this table: "EAs need only fitness values, search with a population and probabilistic rules, so they reach near-global optima on problems where classical methods fail."</div>
+
+<footer>
+Go deeper: Eiben &amp; Smith, <i>Introduction to Evolutionary Computing</i>, 2nd ed. — ch. 1 (problems to be solved: optimization, modelling, simulation), ch. 2 (evolutionary computing: the inspiration from biology), ch. 3 (what is an evolutionary algorithm: components, example, EC and global optimization). Rumelhart &amp; Zipser (1985), "Feature discovery by competitive learning", <i>Cognitive Science</i> 9 — the source of the competitive-learning slides.<br>
+Stuck? Ask Claude: "quiz me on Unit 1 branch and bound", "give me a fresh job-assignment matrix to solve", or "mark my 15-mark answer on components of evolutionary algorithms".
+</footer>
+</main>
+<script src="../assets/diagrams.js"></script>
+<script src="../assets/plots.js"></script>
+</body>
+</html>

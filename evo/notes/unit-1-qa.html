@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 1 Q&amp;A — Evolutionary Computing</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> <a href="unit-3-swarm-intelligence.html">Unit 3</a> <a href="unit-4-multimodal-and-moea.html">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html" aria-current="page">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
+<header class="unit">
+  <div class="kicker">Evolutionary Computing · CSN442 · Unit 1 question bank</div>
+  <h1>Unit 1 — Questions &amp; Answers: Optimization &amp; EA Basics</h1>
+  <p class="src">Every syllabus topic of Unit 1, as short questions with answers (85 questions). Cover the answer, say it aloud or write it, then open it. Full explanations: <a href="unit-1-optimization-and-ea-basics.html">Unit 1 notes</a>. Full exam-length PYQ answers: <a href="pyq-end-term-questions.html">End-term PYQ sheet</a>.</p>
+</header>
+<div class="qa-tools"><button data-qa="open">Show all answers</button><button data-qa="close">Hide all</button><span id="qa-count"></span></div>
+<p class="src">Tags: <span class="tag">2 marks</span> short answer · <span class="tag">5 marks</span> answer skeleton · <span class="tag pyq">End-term PYQ</span> reproduces an end-term question (A = End-term 2024-25, B = M.Tech end-term 2023-24) · <span class="tag rep">Repeated</span> topic asked in 3+ papers.</p>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#intro">Introduction to evolutionary computing</a></li>
+  <li><a href="#opt">Optimization problems</a></li>
+  <li><a href="#dom">Problem domains</a></li>
+  <li><a href="#glob">Global optimization: local vs global, hill climbing</a></li>
+  <li><a href="#bb">Branch and bound</a></li>
+  <li><a href="#clu">Clustering methods</a></li>
+  <li><a href="#hyb">Hybrid methods</a></li>
+  <li><a href="#sa">Simulated annealing</a></li>
+  <li><a href="#stat">Statistical global optimization algorithms</a></li>
+  <li><a href="#tabu">Taboo (tabu) search</a></li>
+  <li><a href="#moo">Multi-objective optimization</a></li>
+  <li><a href="#darwin">Darwinian evolution</a></li>
+  <li><a href="#gen">Genetics</a></li>
+  <li><a href="#ea">What is an evolutionary algorithm</a></li>
+  <li><a href="#comp">Components of evolutionary algorithms</a></li>
+  <li><a href="#cl">Competitive learning</a></li>
+  <li><a href="#work">Working of an evolutionary algorithm</a></li>
+  <li><a href="#ecgo">Evolutionary computing and global optimization</a></li>
+  <li><a href="#test">Quick self-test</a></li>
+  <li><a href="#coverage">Coverage</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="intro">Introduction to evolutionary computing</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#intro">§1 Introduction</a></p>
+<details class="qa"><summary><span class="qnum">Q1</span>Define evolutionary computing (EC). Name its main members.<span class="tag">2 marks</span><span class="tag pyq">End-term PYQ</span></summary><div class="a"><p><b>Evolutionary computation</b> = machine-learning techniques modelled on <b>Darwinian evolution</b> (survival of the fittest, evolutionary pressure) that automatically find solutions or near-solutions to very difficult problems.</p>
+<p>Members: genetic algorithms, genetic programming, evolutionary programming, evolution strategies, artificial life, swarm models (ACO, PSO).</p>
+<p class="src">Asked: A Q1.1 (8, with population in GA — see Q74).</p></div></details>
+<details class="qa"><summary><span class="qnum">Q2</span>How does evolutionary computation work, in three steps?<span class="tag">2 marks</span></summary><div class="a"><ol><li>Create an initial <b>population</b> of possible solutions.</li>
+<li>Stochastically remove weaker solutions and add small random changes in each generation.</li>
+<li>Over generations the solutions are refined; report the best at the end.</li></ol></div></details>
+<details class="qa"><summary><span class="qnum">Q3</span>List the five features of natural evolution that EC copies.<span class="tag">2 marks</span></summary><div class="a"><ul><li>Works on the <b>population</b>, not the individual.</li><li><b>Chance</b> plays a part (random mutation).</li>
+<li><b>Variation</b> affects viability (survival chance).</li><li><b>Heredity</b>: traits pass from parent to offspring.</li>
+<li><b>Finite resources</b> cause competition.</li></ul></div></details>
+<details class="qa"><summary><span class="qnum">Q4</span>Match the EC branch to its founder and year: GA, ES, EP, GP.<span class="tag">2 marks</span></summary><div class="a"><table><tr><th>Branch</th><th>Who / when</th></tr>
+<tr><td>Evolutionary programming</td><td>Fogel, Owens &amp; Walsh, 1965</td></tr>
+<tr><td>Evolution strategies</td><td>Rechenberg, 1972–73</td></tr>
+<tr><td>Genetic algorithms</td><td>Holland, 1975</td></tr>
+<tr><td>Genetic programming</td><td>Koza, 1992 (tree GA: Cramer 1985, Koza 1989)</td></tr></table></div></details>
+
+<!-- ============================================================ -->
+<h2 id="opt">Optimization problems</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#opt">§2 Optimization problems</a></p>
+<details class="qa"><summary><span class="qnum">Q5</span>Define optimization. Write its general mathematical form.<span class="tag">2 marks</span><span class="tag rep">Repeated</span></summary><div class="a"><p><b>Optimization</b>: finding the input values that give the best output — maximizing or minimizing one or more objective functions by varying the inputs ("achieving the best possible result under given circumstances").</p>
+<p class="eq">minimize f(x) subject to g(x) ≤ 0, h(x) = 0, l ≤ x ≤ u</p></div></details>
+<details class="qa"><summary><span class="qnum">Q6</span>Name the components of an optimization problem and how each influences the search.<span class="tag">5 marks</span><span class="tag rep">Repeated</span></summary><div class="a"><table><tr><th>Component</th><th>Influence on the operation</th></tr>
+<tr><td>Objective function f(x)</td><td>defines "best"; its shape (smooth, multimodal) decides which algorithm works</td></tr>
+<tr><td>Decision variables x</td><td>number and type (continuous / integer / binary) fix the search-space size</td></tr>
+<tr><td>Constraints g, h</td><td>cut the space to the feasible region; need penalty / repair / rejection</td></tr>
+<tr><td>Bounds l ≤ x ≤ u</td><td>limit where solutions are generated</td></tr>
+<tr><td>Feasible / optimal solution</td><td>only feasible ones may be returned</td></tr>
+<tr><td>Algorithm</td><td>controls speed vs quality</td></tr></table>
+<p>Example: TSP — minimize Σ distances; constraint: visit each city once and return.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q7</span>Classify optimization problems by constraints and by variable type.<span class="tag">2 marks</span></summary><div class="a"><ul><li>By constraints: <b>constrained</b> / <b>unconstrained</b>.</li>
+<li>Continuous variables: <b>linear</b> / <b>nonlinear</b> programming.</li>
+<li>Integer variables: linear integer, nonlinear integer, <b>binary</b> (x ∈ {0,1}).</li>
+<li>Mixed variables: mixed-integer linear / nonlinear.</li></ul></div></details>
+<details class="qa"><summary><span class="qnum">Q8</span>Gradient descent: minimize f(x) = x², x₀ = 4, η = 0.25. Do 3 iterations.<span class="tag">2 marks</span></summary><div class="a"><p class="eq">x ← x − η f′(x), f′(x) = 2x</p>
+<table class="mono"><tr><th class="c">Iter</th><th class="c">x</th><th class="c">f′(x)</th><th class="c">x_new</th><th class="c">f(x_new)</th></tr>
+<tr><td class="c">1</td><td class="c">4</td><td class="c">8</td><td class="c">2</td><td class="c">4</td></tr>
+<tr><td class="c">2</td><td class="c">2</td><td class="c">4</td><td class="c">1</td><td class="c">1</td></tr>
+<tr><td class="c">3</td><td class="c">1</td><td class="c">2</td><td class="c">0.5</td><td class="c">0.25</td></tr></table>
+<p>x moves toward the minimum x* = 0.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q9</span>Give four applications of optimization in machine learning.<span class="tag">2 marks</span></summary><div class="a"><ul><li>Training neural networks (loss minimized by backprop + gradient descent).</li>
+<li>Linear / logistic regression (least squares, log-loss).</li><li>SVM margin, k-means SSE.</li>
+<li>Hyper-parameter tuning, feature selection (often by GA, PSO).</li></ul></div></details>
+
+<!-- ============================================================ -->
+<h2 id="dom">Problem domains</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#dom">§4 Problem domains</a></p>
+<details class="qa"><summary><span class="qnum">Q10</span>What is a problem domain? Give four domains with an objective each.<span class="tag">2 marks</span></summary><div class="a"><p><b>Problem domain</b>: the real-world area an optimization problem comes from; it fixes the objectives, variables and constraints.</p>
+<ul><li>Engineering design — minimize weight / cost (bridge, wing).</li><li>Transportation — minimize distance (TSP, vehicle routing).</li>
+<li>Finance — maximize profit, minimize risk (portfolio).</li><li>Machine learning — minimize prediction error.</li></ul></div></details>
+<details class="qa"><summary><span class="qnum">Q11</span>Distinguish optimization, modelling and simulation problems (Eiben &amp; Smith).<span class="tag">2 marks</span></summary><div class="a"><table><tr><th>Problem</th><th>Known</th><th>Find</th></tr>
+<tr><td>Optimization</td><td>model, desired output</td><td>input (e.g. timetable)</td></tr>
+<tr><td>Modelling</td><td>inputs and outputs</td><td>model (learn a predictor)</td></tr>
+<tr><td>Simulation</td><td>model and input</td><td>output ("what if")</td></tr></table></div></details>
+<details class="qa"><summary><span class="qnum">Q12</span>List properties of practical problems that defeat gradient methods.<span class="tag">2 marks</span></summary><div class="a"><p>Non-differentiable or discontinuous objective; discrete or mixed variables; high dimension; many nonlinear constraints; <b>multimodal</b> (many local optima); need for robust / reliable solutions; conflicting objectives; expensive (simulation) evaluations. These motivate EC.</p></div></details>
+
+<!-- ============================================================ -->
+<h2 id="glob">Global optimization: local vs global, hill climbing</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#lg">§5 Local vs global and §6 Hill climbing</a></p>
+<details class="qa"><summary><span class="qnum">Q13</span>Define local optimum and global optimum.<span class="tag">2 marks</span><span class="tag rep">Repeated</span></summary><div class="a"><p><b>Local optimum</b>: best point in its own region (basin): f(x) ≥ f(x_local) for x within ε (minimization).</p>
+<p><b>Global optimum</b>: best point in the whole search space: f(x) ≥ f(x_global) for all x. (Use ≥: other points may tie.)</p></div></details>
+<details class="qa"><summary><span class="qnum">Q14</span>Compare global and local optimization.<span class="tag">5 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><table><tr><th>Point</th><th>Local</th><th>Global</th></tr>
+<tr><td>Goal</td><td>best point near the start</td><td>best point in whole space</td></tr>
+<tr><td>Start point</td><td>result depends on it</td><td>much less dependent</td></tr>
+<tr><td>Methods</td><td>gradient descent, hill climbing</td><td>B&amp;B, SA, tabu, GA, ACO, PSO</td></tr>
+<tr><td>Cost</td><td>fast, cheap</td><td>more evaluations</td></tr>
+<tr><td>Guarantee</td><td>local optimum only</td><td>global (exact) or near-global</td></tr>
+<tr><td>Best for</td><td>unimodal, smooth</td><td>multimodal, discrete, black-box</td></tr></table>
+<p>Draw a curve with a low peak x₁ (local) and a higher peak x₂ (global).</p>
+<p class="src">Asked: A Q1.2 (8), C Q1.2, G Q4(a).</p></div></details>
+<details class="qa"><summary><span class="qnum">Q15</span>Why is global optimization "more advanced" than local optimization?<span class="tag">2 marks</span></summary><div class="a"><p>Real problems have many local optima, may be non-differentiable, discrete or black-box. A local method stops at the first peak. Global methods add <b>random restarts, accepting worse moves (SA), memory (tabu), populations (EA)</b> to escape local optima.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q16</span>Differentiate exploration and exploitation in optimization.<span class="tag">5 marks</span><span class="tag pyq">End-term PYQ</span></summary><div class="a"><table><tr><th>Exploration</th><th>Exploitation</th></tr>
+<tr><td>search new, unvisited regions</td><td>refine around good solutions found</td></tr>
+<tr><td>avoids local optima, keeps diversity</td><td>fast convergence, precise answer</td></tr>
+<tr><td>mutation, random init, high SA temperature</td><td>selection, crossover of good parents, low temperature</td></tr>
+<tr><td>too much → random search</td><td>too much → premature convergence</td></tr></table>
+<p>Balance: explore early, exploit late.</p><p class="src">Asked: B Q1(a) (5).</p></div></details>
+<details class="qa"><summary><span class="qnum">Q17</span>Define hill climbing. Why is it called greedy local search?<span class="tag">2 marks</span><span class="tag rep">Repeated</span></summary><div class="a"><p><b>Hill climbing</b>: local search that starts from a solution and keeps moving to a better (uphill) neighbour; stops when no neighbour is better. <b>Greedy</b> because it looks only at immediate neighbours; no backtracking, keeps one current state.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q18</span>Write the steepest-ascent hill climbing algorithm.<span class="tag">5 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><ol><li>Evaluate the initial state; if goal, return; else current = initial.</li>
+<li>Loop until a solution is found or current does not change:
+<ul><li>SUCC = a state worse than any successor.</li><li>For each operator: generate a new state; if goal return it; if better than SUCC, SUCC = new state.</li>
+<li>If SUCC is better than current, current = SUCC.</li></ul></li><li>Exit.</li></ol>
+<p>It examines <b>all</b> neighbours and moves to the best one.</p>
+<p class="src">Asked: A Q1.2 (8), B Q4(c) (10), C Q1.1. Full answer: <a href="unit-1-optimization-and-ea-basics.html#hc">notes §6</a>.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q19</span>Steepest ascent: maximize f(x) = 36 − (x − 6)², integer x, neighbours x ± 1, x ± 2, start x = 1. Trace it.<span class="tag">5 marks</span></summary><div class="a"><table class="mono"><tr><th>Current x (f)</th><th>Neighbours: f</th><th>Move</th></tr>
+<tr><td>1 (11)</td><td>−1: −13, 0: 0, 2: 20, 3: 27</td><td>→ 3</td></tr>
+<tr><td>3 (27)</td><td>1: 11, 2: 20, 4: 32, 5: 35</td><td>→ 5</td></tr>
+<tr><td>5 (35)</td><td>3: 27, 4: 32, 6: 36, 7: 35</td><td>→ 6</td></tr>
+<tr><td>6 (36)</td><td>4: 32, 5: 35, 7: 35, 8: 32</td><td>none better → stop</td></tr></table>
+<p>Path 1 → 3 → 5 → 6, f = 36 (global max, since f is unimodal).</p></div></details>
+<details class="qa"><summary><span class="qnum">Q20</span>Simple vs steepest-ascent hill climbing — one difference each way.<span class="tag">2 marks</span></summary><div class="a"><p><b>Simple</b>: checks one successor at a time, takes the <b>first</b> better one — faster per step, less optimal.</p>
+<p><b>Steepest ascent</b>: checks <b>all</b> successors, takes the <b>best</b> — more time per step, fewer moves.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q21</span>Name the three problems of hill climbing and their remedies.<span class="tag">2 marks</span></summary><div class="a"><table><tr><th>Problem</th><th>Remedy</th></tr>
+<tr><td>Local maximum</td><td>backtracking to other promising paths</td></tr>
+<tr><td>Plateau (flat)</td><td>big jump to a random far state</td></tr>
+<tr><td>Ridge</td><td>bidirectional search / move in several directions</td></tr></table></div></details>
+
+<!-- ============================================================ -->
+<h2 id="bb">Branch and bound</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#bb">§8 Branch and bound</a></p>
+<details class="qa"><summary><span class="qnum">Q22</span>Define branch and bound. Name its three operations.<span class="tag">2 marks</span><span class="tag rep">Repeated</span></summary><div class="a"><p><b>Branch and bound</b>: an optimization technique that explores a state-space tree, <b>branches</b> into sub-problems, computes a <b>bound</b> on each, and <b>prunes</b> those that cannot beat the best feasible solution found so far (incumbent). With valid bounds it returns the global optimum.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q23</span>State the pruning rule for minimization and for maximization.<span class="tag">2 marks</span></summary><div class="a"><ul><li>Minimize: prune when node <b>lower bound ≥</b> best feasible cost.</li>
+<li>Maximize: prune when node <b>upper bound ≤</b> best feasible profit.</li></ul>
+<p>Lower bound from relaxation (e.g. 0 ≤ x ≤ 1); upper bound from any feasible solution.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q24</span>Distinguish FIFO, LIFO and LC branch and bound.<span class="tag">2 marks</span></summary><div class="a"><ul><li><b>FIFO</b>: live nodes in a queue, expanded level by level (BFS).</li>
+<li><b>LIFO</b>: live nodes on a stack, last generated expanded first.</li>
+<li><b>LC (least cost)</b>: the live node with minimum cost becomes the next E-node.</li></ul></div></details>
+<details class="qa"><summary><span class="qnum">Q25</span>B&amp;B vs backtracking.<span class="tag">2 marks</span></summary><div class="a"><p>Backtracking goes depth-wise and only checks <b>feasibility</b>. B&amp;B goes breadth-wise / least-cost and uses <b>bounds</b> to prune; it is meant for optimization.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q26</span>Node 1 has cost ∞ and expands into nodes 2, 3, 4, 5, 6 with costs 26, 13, 20, 31, 40. Explore and find the node with the least cost using B&amp;B.<span class="tag">5 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><p>LC B&amp;B: sort live nodes by cost → 3 (13) &lt; 4 (20) &lt; 2 (26) &lt; 5 (31) &lt; 6 (40).</p>
+<p><b>Node 3 (cost 13)</b> is the next E-node and is expanded first; node 4 next. If a feasible solution of cost C is found, all live nodes with cost ≥ C are pruned.</p>
+<p>M.Tech version (nodes 2–5: 26, 13, 18, 31): node 3 first, then node 4 (18).</p>
+<p class="src">Asked: A Q2.1(a) (8), B Q3(b) (10).</p></div></details>
+<details class="qa"><summary><span class="qnum">Q27</span>Fresh practice: node 1 (∞) → nodes 2, 3, 4, 5 with costs 17, 9, 22, 14. Order of expansion under LC B&amp;B?<span class="tag">2 marks</span></summary><div class="a"><p>3 (9) → 5 (14) → 2 (17) → 4 (22). Expand node 3 first.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q28</span>Job assignment by B&amp;B. Cost matrix (rows = workers A, B, C; columns = Job 1, 2, 3): A 5, 8, 6 · B 7, 4, 9 · C 6, 7, 3. Find the minimum-cost assignment.<span class="tag">5 marks</span><span class="tag rep">Repeated</span></summary><div class="a"><p class="eq">LB = cost assigned + Σ (row minimum of each unassigned worker over free jobs)</p>
+<table class="mono"><tr><th>Node</th><th>LB</th><th>Action</th></tr>
+<tr><td>Root: 5 + 4 + 3</td><td class="c">12</td><td>expand A</td></tr>
+<tr><td>A→J1: 5 + min(4, 9) + min(7, 3)</td><td class="c">12</td><td>least → expand</td></tr>
+<tr><td>A→J2: 8 + min(7, 9) + min(6, 3)</td><td class="c">18</td><td>live</td></tr>
+<tr><td>A→J3: 6 + min(7, 4) + min(6, 7)</td><td class="c">16</td><td>live</td></tr>
+<tr><td>A→J1, B→J2, C→J3: 5 + 4 + 3</td><td class="c">12</td><td>leaf → incumbent 12</td></tr>
+<tr><td>A→J1, B→J3, C→J2: 5 + 9 + 7</td><td class="c">21</td><td>prune</td></tr>
+<tr><td>A→J2 (18), A→J3 (16)</td><td class="c">≥ 12</td><td>prune</td></tr></table>
+<p><b>A → J1, B → J2, C → J3, cost 12</b> (brute force over 6 assignments: 12, 21, 18, 23, 20, 16).</p></div></details>
+<details class="qa"><summary><span class="qnum">Q29</span>Give applications, advantages and disadvantages of B&amp;B.<span class="tag">2 marks</span></summary><div class="a"><p><b>Applications</b>: 0-1 integer programming, knapsack, TSP, job assignment, scheduling, SAT.</p>
+<p><b>+</b> does not explore all nodes; finds the optimum on moderate problems. <b>−</b> worst case exponential tree; hard to parallelize; quality depends on bound tightness.</p></div></details>
+
+<!-- ============================================================ -->
+<h2 id="clu">Clustering methods</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#clu">§9 Clustering</a></p>
+<details class="qa"><summary><span class="qnum">Q30</span>Define clustering. Hard vs soft clustering?<span class="tag">2 marks</span><span class="tag rep">Repeated</span></summary><div class="a"><p><b>Clustering</b>: unsupervised grouping of unlabelled objects so that objects in the same cluster are more similar to each other than to those in other clusters.</p>
+<p><b>Hard</b>: each point in exactly one cluster (k-means). <b>Soft</b>: a point belongs to several with degrees (fuzzy c-means).</p></div></details>
+<details class="qa"><summary><span class="qnum">Q31</span>What are the two uses of clustering in optimization?<span class="tag">2 marks</span></summary><div class="a"><ul><li><b>Clustering for global optimization</b>: group candidate solutions into regions (basins), then run local search from the best point of each cluster — avoids re-finding the same local optimum.</li>
+<li><b>Optimization for clustering</b>: choose cluster centres to minimize J = Σ‖xᵢ − μ‖² (k-means, GA, PSO).</li></ul></div></details>
+<details class="qa"><summary><span class="qnum">Q32</span>How is clustering performed in machine learning?<span class="tag">2 marks</span></summary><div class="a"><ol><li>Prepare / scale data.</li><li>Choose a distance measure (Euclidean, cosine).</li><li>Choose the algorithm and parameters (k, ε, MinPts).</li>
+<li>Run it; give each group a cluster-ID.</li><li>Evaluate (SSE, silhouette), adjust, repeat.</li></ol></div></details>
+<details class="qa"><summary><span class="qnum">Q33</span>Describe the working of partitioning clustering (k-means).<span class="tag">5 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><ol><li>Choose k.</li><li>Initialize k centroids (random / k-means++).</li><li>Assign each point to its nearest centroid.</li>
+<li>Recompute each centroid as the mean of its points.</li><li>Repeat 3–4 until no change.</li></ol>
+<p>Minimizes within-cluster SSE; fast; k must be given; finds spherical clusters; may stop at a local optimum (fix: several starts).</p>
+<p class="src">Asked: B Q1(b) (5), C Q1.3.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q34</span>k-means: data {2, 3, 4, 10, 12}, k = 2, initial centroids 2 and 10. Find the clusters.<span class="tag">5 marks</span></summary><div class="a"><table class="mono"><tr><th>Iter</th><th>Clusters</th><th>New centroids</th></tr>
+<tr><td>1</td><td>C₁ = {2, 3, 4}, C₂ = {10, 12}</td><td>3, 11</td></tr>
+<tr><td>2</td><td>unchanged → stop</td><td>SSE = (1 + 0 + 1) + (1 + 1) = 4</td></tr></table></div></details>
+<details class="qa"><summary><span class="qnum">Q35</span>Explain density-based clustering (DBSCAN): core, border and noise points.<span class="tag">5 marks</span><span class="tag rep">Repeated</span></summary><div class="a"><p>Joins dense regions into clusters of <b>arbitrary shape</b>; parameters radius <b>ε</b> and <b>MinPts</b>.</p>
+<ul><li><b>Core</b>: ≥ MinPts points within ε.</li><li><b>Border</b>: within ε of a core point, not core itself.</li><li><b>Noise</b>: neither → outlier.</li></ul>
+<p>Steps: pick an unvisited point → if core, grow a cluster through density-reachable points → else mark noise → repeat. No k needed; struggles with varying density.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q36</span>Explain hierarchical clustering. What is a dendrogram?<span class="tag">2 marks</span></summary><div class="a"><p><b>Agglomerative</b> (bottom-up): every point its own cluster → merge the two closest (single / complete / average linkage) → repeat until one cluster. <b>Divisive</b>: top-down splitting.</p>
+<p><b>Dendrogram</b>: the merge tree; a horizontal cut gives the clusters. k need not be fixed.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q37</span>Compare density-based and hierarchical clustering with examples.<span class="tag">5 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><table><tr><th>Point</th><th>Density (DBSCAN)</th><th>Hierarchical</th></tr>
+<tr><td>No. of clusters</td><td>found from density</td><td>chosen by cutting the dendrogram</td></tr>
+<tr><td>Shape</td><td>arbitrary</td><td>depends on linkage</td></tr>
+<tr><td>Noise</td><td>detected explicitly</td><td>sensitive</td></tr>
+<tr><td>Output</td><td>clusters + noise</td><td>tree</td></tr>
+<tr><td>Cost</td><td>moderate</td><td>O(n²) memory, slow</td></tr>
+<tr><td>Example</td><td>geographic hotspots</td><td>taxonomy of species</td></tr></table>
+<p class="src">Asked: B Q2(a) (5), D Q8(b).</p></div></details>
+<details class="qa"><summary><span class="qnum">Q38</span>Define fuzzy clustering and determine its operation with an example.<span class="tag">5 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><p><b>Fuzzy clustering (fuzzy c-means)</b>: soft clustering where each point has a <b>membership</b> uᵢⱼ ∈ [0, 1] in every cluster, summing to 1.</p>
+<p class="eq">uᵢⱼ = 1 / Σₖ (dᵢⱼ/dᵢₖ)^(2/(m−1)) ; cⱼ = Σ uᵢⱼᵐxᵢ / Σ uᵢⱼᵐ (m = 2 usually)</p>
+<p>Steps: choose c and m → initialize memberships → compute centres → update memberships → repeat until stable.</p>
+<p><b>Example</b>: x = 4, centres 3 and 11, m = 2 → d = 1, 7 → u₁ = 1/(1 + (1/7)²) = <b>0.98</b>, u₂ = <b>0.02</b>.</p>
+<p class="src">Asked: A Q2.1(b) (7), B Q4(a). Full answer: <a href="unit-1-optimization-and-ea-basics.html#clu">notes §9</a>.</p></div></details>
+
+<!-- ============================================================ -->
+<h2 id="hyb">Hybrid methods</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#hyb">§10 Hybrid methods</a></p>
+<details class="qa"><summary><span class="qnum">Q39</span>What is a hybrid method of optimization? Give an example.<span class="tag">2 marks</span></summary><div class="a"><p>In EC: combine a <b>global explorer</b> (GA, SA, PSO) with a <b>local refiner</b> (hill climbing, gradient descent) so each covers the other's weakness. Example: <b>memetic algorithm</b> — GA whose offspring are improved by local search.</p>
+<p>(Slide sense, from compilers: choose at compile time which of several algorithms to apply, using a heuristic.)</p></div></details>
+<details class="qa"><summary><span class="qnum">Q40</span>Give applications, advantages and disadvantages of hybrid methods.<span class="tag">2 marks</span></summary><div class="a"><p><b>Applications</b>: engineering design, scheduling, vehicle routing, NN training and hyper-parameter tuning, feature selection.</p>
+<p><b>+</b> better quality and faster convergence. <b>−</b> more parameters, more design effort, more computation.</p></div></details>
+
+<!-- ============================================================ -->
+<h2 id="sa">Simulated annealing</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#sa">§11 Simulated annealing</a></p>
+<details class="qa"><summary><span class="qnum">Q41</span>Define simulated annealing and map it to physical annealing.<span class="tag">2 marks</span><span class="tag rep">Repeated</span></summary><div class="a"><p><b>SA</b>: global optimization inspired by slowly cooling metal; picks a random neighbour, always accepts improvements and accepts worse moves with probability e^(−Δ/T) that falls as T drops.</p>
+<table><tr><th>Physical</th><th>SA</th></tr><tr><td>state of metal</td><td>solution</td></tr><tr><td>energy</td><td>cost</td></tr>
+<tr><td>temperature</td><td>control parameter T</td></tr><tr><td>slow cooling</td><td>T ← αT</td></tr><tr><td>crystal (low energy)</td><td>global minimum</td></tr></table></div></details>
+<details class="qa"><summary><span class="qnum">Q42</span>State the SA acceptance rule.<span class="tag">2 marks</span></summary><div class="a"><p class="eq">Δ = f(new) − f(current); Δ ≤ 0 → accept; Δ &gt; 0 → accept if r &lt; e^(−Δ/T), r ∈ U(0, 1)</p></div></details>
+<details class="qa"><summary><span class="qnum">Q43</span>Explain the operation of simulated annealing (algorithm).<span class="tag">5 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><ol><li>Start with an initial solution and high T.</li><li>Generate a neighbour.</li><li>Compute Δ.</li>
+<li>Accept if better; else accept with P = e^(−Δ/T).</li><li>Cool: T ← αT (0.8 &lt; α &lt; 0.99).</li><li>Stop when T is tiny / no improvement; return best.</li></ol>
+<p>Write the analogy table, the rule, a flowchart and one numerical.</p>
+<p class="src">Asked: B Q4(b) (10, with SUS), D Q9(a), G Q3(b). Full: <a href="unit-1-optimization-and-ea-basics.html#sa">notes §11</a>.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q44</span>Current cost 30, neighbour cost 35, T = 10, random r = 0.7. Accept or reject? Then cool from T₀ = 50 with α = 0.8 for 3 steps.<span class="tag">2 marks</span></summary><div class="a"><p>Δ = 5, P = e^(−5/10) = e^(−0.5) = <b>0.6065</b>; r = 0.7 &gt; 0.6065 → <b>reject</b>.</p>
+<p>T₁ = 40, T₂ = 32, T₃ = 25.6.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q45</span>Why does SA accept worse solutions? Give advantages and disadvantages.<span class="tag">2 marks</span></summary><div class="a"><p>To escape local optima: at high T it explores, at low T it exploits. Hill climbing (never downhill) is incomplete; a random walk is complete but slow; SA is both.</p>
+<p><b>+</b> simple, escapes local optima. <b>−</b> slow; cooling schedule must be tuned.</p></div></details>
+
+<!-- ============================================================ -->
+<h2 id="stat">Statistical global optimization algorithms</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#stat">§12 Statistical global optimization</a></p>
+<details class="qa"><summary><span class="qnum">Q46</span>What are statistical (stochastic) optimization algorithms? Name four.<span class="tag">2 marks</span></summary><div class="a"><p>Algorithms that use <b>randomness, sampling and probability</b> to search; suited to large, nonlinear, noisy, multimodal problems.</p>
+<p>Random search, Monte Carlo optimization, Bayesian optimization, SA, GA, ES, PSO, ACO.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q47</span>Random search: minimize (x − 3)², trials x = 0, 5, 2.5, 3.4. Best so far after each trial?<span class="tag">2 marks</span></summary><div class="a"><table class="mono"><tr><th class="c">x</th><th class="c">f</th><th>Best</th></tr>
+<tr><td class="c">0</td><td class="c">9</td><td>0 (9)</td></tr><tr><td class="c">5</td><td class="c">4</td><td>5 (4)</td></tr>
+<tr><td class="c">2.5</td><td class="c">0.25</td><td>2.5 (0.25)</td></tr><tr><td class="c">3.4</td><td class="c">0.16</td><td><b>3.4 (0.16)</b></td></tr></table></div></details>
+<details class="qa"><summary><span class="qnum">Q48</span>Monte Carlo: price ₹50, cost ₹30, demand 100 or 200 (each p = 0.5), unsold units worthless. Produce Q = 100 or 200?<span class="tag">5 marks</span></summary><div class="a"><p class="eq">profit = 50·min(Q, D) − 30Q; choose Q with max expected profit</p>
+<table class="mono"><tr><th class="c">Q</th><th class="c">D = 100</th><th class="c">D = 200</th><th class="c">E[profit]</th></tr>
+<tr><td class="c">100</td><td class="c">2000</td><td class="c">2000</td><td class="c"><b>2000</b></td></tr>
+<tr><td class="c">200</td><td class="c">−1000</td><td class="c">4000</td><td class="c">1500</td></tr></table>
+<p>Choose <b>Q = 100</b>.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q49</span>What is Bayesian optimization?<span class="tag">2 marks</span></summary><div class="a"><p>Builds a probabilistic <b>surrogate model</b> (e.g. Gaussian process) of an expensive black-box f, and uses an <b>acquisition function</b> (e.g. expected improvement) to choose the next point to evaluate. Used for ML hyper-parameter tuning.</p></div></details>
+
+<!-- ============================================================ -->
+<h2 id="tabu">Taboo (tabu) search</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#tabu">§13 Tabu search</a></p>
+<details class="qa"><summary><span class="qnum">Q50</span>Define tabu search. What are the tabu list, tenure and aspiration criterion?<span class="tag">2 marks</span></summary><div class="a"><p><b>Tabu search</b> (Glover): moves to the best allowed neighbour even if worse, and keeps recent moves in a <b>tabu list</b> (short-term memory) to avoid cycling.</p>
+<ul><li><b>Tenure</b>: how many iterations a move stays forbidden.</li><li><b>Aspiration</b>: a tabu move is allowed if it beats the best solution found so far.</li></ul></div></details>
+<details class="qa"><summary><span class="qnum">Q51</span>Write the steps of tabu search.<span class="tag">2 marks</span></summary><div class="a"><ol><li>Start with a feasible solution.</li><li>Generate neighbours.</li><li>Skip tabu moves (unless aspiration).</li>
+<li>Move to the best allowed neighbour, even if worse.</li><li>Add the reverse move to the tabu list; drop expired ones.</li><li>Save the best; repeat to the iteration limit.</li></ol></div></details>
+<details class="qa"><summary><span class="qnum">Q52</span>Compare hill climbing, simulated annealing and tabu search.<span class="tag">2 marks</span></summary><div class="a"><table><tr><th>Point</th><th>Hill climbing</th><th>SA</th><th>Tabu</th></tr>
+<tr><td>Worse moves</td><td>never</td><td>with prob. e^(−Δ/T)</td><td>yes (best allowed)</td></tr>
+<tr><td>Memory</td><td>none</td><td>none</td><td>tabu list</td></tr>
+<tr><td>Escapes local optima</td><td>no</td><td>yes</td><td>yes</td></tr></table></div></details>
+<details class="qa"><summary><span class="qnum">Q53</span>Tabu move gives cost 45; best so far is 50 (minimize). Allowed?<span class="tag">2 marks</span></summary><div class="a"><p>Yes — 45 &lt; 50, so the <b>aspiration criterion</b> overrides the tabu status.</p></div></details>
+
+<!-- ============================================================ -->
+<h2 id="moo">Multi-objective optimization</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#moo">§14 Multi-objective optimization</a></p>
+<details class="qa"><summary><span class="qnum">Q54</span>Define single-objective and multi-objective optimization.<span class="tag">2 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><p><b>Single-objective</b>: find the solution giving the extreme value of one objective (e.g. minimize cost).</p>
+<p><b>Multi-objective</b>: at least two, usually <b>conflicting</b>, objectives optimized at once; the answer is a set of trade-offs (Pareto front), not one point.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q55</span>Perform a comparative analysis between single-objective and multi-objective optimization.<span class="tag">5 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><table><tr><th>Point</th><th>Single</th><th>Multi</th></tr>
+<tr><td>Objectives</td><td>one</td><td>two or more, conflicting</td></tr>
+<tr><td>Solution</td><td>one optimum</td><td>Pareto set / front</td></tr>
+<tr><td>Comparison</td><td>larger / smaller f</td><td>dominance; some incomparable</td></tr>
+<tr><td>Decision</td><td>automatic</td><td>decision-maker picks</td></tr>
+<tr><td>Methods</td><td>GD, SA, GA</td><td>weighted sum, ε-constraint, NSGA-II</td></tr>
+<tr><td>Example</td><td>minimize cost</td><td>min cost + max mileage</td></tr></table>
+<p class="src">Asked: A Q1.4 (8, operation of MOO), B Q5(b) (10), B Q2(b), E Q9(b). Full: <a href="unit-1-optimization-and-ea-basics.html#moo">notes §14</a>.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q56</span>What is Pareto dominance? Define Pareto set and Pareto front.<span class="tag">2 marks</span><span class="tag rep">Repeated</span></summary><div class="a"><p>a <b>dominates</b> b (minimization) if a is no worse in every objective and strictly better in at least one. Non-dominated solutions = <b>Pareto optimal</b>; their set = <b>Pareto set</b> (decision space); its image = <b>Pareto front</b> (objective space).</p></div></details>
+<details class="qa"><summary><span class="qnum">Q57</span>Minimize (f₁, f₂) for P(3, 7), Q(5, 5), R(6, 6), S(8, 2). Which are non-dominated? Which wins a weighted sum with w = (0.7, 0.3)?<span class="tag">5 marks</span></summary><div class="a"><p>Q dominates R (5 &lt; 6, 5 &lt; 6). P, Q, S each beat the others in one objective → <b>Pareto set {P, Q, S}</b>.</p>
+<p>Weighted sum 0.7f₁ + 0.3f₂: P 4.2, Q 5.0, R 6.0, S 6.2 → <b>P</b>. Other weights pick other Pareto points.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q58</span>Why does optimizing one objective after another fail (car showroom example)?<span class="tag">2 marks</span></summary><div class="a"><p>Mileage first then cost gives car C4; cost first then mileage gives C6 — the answer depends on the order. MOO needs a "bird's-eye view" of all trade-offs.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q59</span>Give advantages and disadvantages of single-objective optimization.<span class="tag">2 marks</span></summary><div class="a"><p><b>+</b> simple formulation, one clear answer, fast, mature methods. <b>−</b> hides trade-offs; other goals become constraints; weights for combining goals are arbitrary.</p></div></details>
+
+<!-- ============================================================ -->
+<h2 id="darwin">Darwinian evolution</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#darwin">§15 Darwinian evolution</a></p>
+<details class="qa"><summary><span class="qnum">Q60</span>Define Darwin's theory of evolution.<span class="tag">2 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><p>Evolution by <b>natural selection</b>: nature selects the fittest, best-adapted organisms to survive, reproduce and multiply; adaptive traits spread and new species arise (Darwin, <i>On the Origin of Species</i>, 1859).</p></div></details>
+<details class="qa"><summary><span class="qnum">Q61</span>Categorize and explain the five principles of Darwin's theory.<span class="tag">5 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><ol><li><b>Evolution as such</b>: species change over time.</li><li><b>Common descent</b>: all life from one or a few ancestors.</li>
+<li><b>Gradualism</b>: change is slow (punctuated equilibrium adds bursts).</li><li><b>Multiplication of species</b>: heritable traits spread through the population; geography splits species.</li>
+<li><b>Natural selection</b>: struggle for life decides success; needs surplus offspring, heredity, variation.</li></ol>
+<p>Then advantages / disadvantages (Q64).</p><p class="src">Asked: A Q2.3(b) (9). Full: <a href="unit-1-optimization-and-ea-basics.html#darwin">notes §15</a>.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q62</span>Demonstrate evolution by natural selection with an example.<span class="tag">2 marks</span><span class="tag rep">Repeated</span></summary><div class="a"><p><b>Giraffe</b>: neck-length variation → long-necked ones reach more leaves → survive and breed more → offspring inherit long necks → average neck length rises. Also: peppered moth, antibiotic resistance.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q63</span>Map natural evolution to evolutionary computing.<span class="tag">2 marks</span></summary><div class="a"><table><tr><th>Nature</th><th>EC</th></tr><tr><td>organism</td><td>candidate solution</td></tr><tr><td>environment</td><td>problem</td></tr>
+<tr><td>fitness for survival</td><td>solution quality</td></tr><tr><td>chromosome</td><td>encoded variables</td></tr>
+<tr><td>reproduction</td><td>crossover</td></tr><tr><td>mutation</td><td>small random change</td></tr></table></div></details>
+<details class="qa"><summary><span class="qnum">Q64</span>List advantages and disadvantages of Darwin's theory.<span class="tag">2 marks</span><span class="tag pyq">End-term PYQ</span></summary><div class="a"><p><b>+</b> explains diversity and adaptation with one mechanism; testable (fossils, genetics, resistance); gives gradient-free, population-based search (EAs).</p>
+<p><b>−</b> Darwin could not explain inheritance (Mendel later); no origin of life; gradualism challenged; as an algorithm slow, no guarantee, premature convergence.</p></div></details>
+
+<!-- ============================================================ -->
+<h2 id="gen">Genetics</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#gen">§16 Genetics</a></p>
+<details class="qa"><summary><span class="qnum">Q65</span>Define gene, allele, locus, chromosome and genome, with their EA meaning.<span class="tag">2 marks</span></summary><div class="a"><table><tr><th>Term</th><th>Biology</th><th>EA</th></tr><tr><td>Gene</td><td>DNA segment for a trait</td><td>one position / variable</td></tr>
+<tr><td>Allele</td><td>value of a gene</td><td>0 or 1 at that position</td></tr><tr><td>Locus</td><td>gene's position</td><td>index in string</td></tr>
+<tr><td>Chromosome</td><td>DNA thread of genes</td><td>encoded solution</td></tr><tr><td>Genome</td><td>all genes</td><td>complete genotype</td></tr></table></div></details>
+<details class="qa"><summary><span class="qnum">Q66</span>Explain the principle and working of genotype and phenotype.<span class="tag">5 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><table><tr><th>Genotype</th><th>Phenotype</th></tr><tr><td>genetic information (genes)</td><td>observable traits</td></tr>
+<tr><td>inherited</td><td>not inherited directly</td></tr><tr><td>genes only</td><td>genotype + environment</td></tr>
+<tr><td>e.g. blood-group genes; EA: 10011</td><td>e.g. height; EA: x = 19</td></tr></table>
+<p><b>Working in EC</b>: crossover and mutation act on the genotype → decode to phenotype → fitness evaluates the phenotype → selection uses fitness.</p>
+<p class="src">Asked: A Q2.3(a) (6), B Q3(c) (define genotype), C Q2.2(b).</p></div></details>
+<details class="qa"><summary><span class="qnum">Q67</span>Genotype 10110 encodes x; fitness f(x) = x². Find x and fitness. What happens if the first bit flips?<span class="tag">2 marks</span></summary><div class="a"><p>10110 = 16 + 4 + 2 = <b>22</b>, fitness <b>484</b>. Flip first bit → 00110 = <b>6</b>, fitness 36: one genotype bit changed the phenotype a lot, so the representation matters (Gray coding, Unit 2).</p></div></details>
+<details class="qa"><summary><span class="qnum">Q68</span>Define natural selection, reproduction, crossover and mutation.<span class="tag">2 marks</span></summary><div class="a"><ul><li><b>Natural selection</b>: fitter individuals survive and reproduce more.</li><li><b>Reproduction</b>: creating offspring from parents.</li>
+<li><b>Crossover</b>: offspring take parts of two parents' chromosomes.</li><li><b>Mutation</b>: random change of a gene (bit flip).</li></ul></div></details>
+
+<!-- ============================================================ -->
+<h2 id="ea">What is an evolutionary algorithm</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#ea">§17 What is an EA</a></p>
+<details class="qa"><summary><span class="qnum">Q69</span>Define an evolutionary algorithm.<span class="tag">2 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><p><b>EA</b>: a population-based, stochastic search inspired by natural evolution. It creates random candidate solutions, selects the better ones, creates new candidates by <b>recombination and mutation</b>, and repeats until a good enough solution is found or a limit is reached.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q70</span>Explain the principle of an EA (the two forces).<span class="tag">2 marks</span><span class="tag rep">Repeated</span></summary><div class="a"><p><b>Variation</b> (recombination, mutation) creates diversity → <i>exploration</i>. <b>Selection</b> (parent, survivor) raises mean quality → <i>exploitation</i>. Together, fitness improves over generations.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q71</span>Write the general EA pseudocode.<span class="tag">5 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><pre>BEGIN
+  INITIALISE population; EVALUATE each candidate;
+  REPEAT UNTIL termination DO
+    SELECT parents; RECOMBINE pairs; MUTATE offspring;
+    EVALUATE new candidates; SELECT next generation;
+  OD
+END</pre>
+<figure class="flow" data-flow='["Initialise","","Evaluate","","Parent selection","","Crossover + mutation","","Survivor selection","","Stop?"]'><figcaption>EA cycle (loop back to parent selection if "no").</figcaption></figure>
+<p class="src">Asked: B Q3(a) (10), C Q1.5, E Q8(a), F Q3(c), G Q4(b). Full: <a href="unit-1-optimization-and-ea-basics.html#ea">notes §17</a>.</p></div></details>
+
+<!-- ============================================================ -->
+<h2 id="comp">Components of evolutionary algorithms</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#comp">§18 Components</a></p>
+<details class="qa"><summary><span class="qnum">Q72</span>What are the components of evolutionary algorithms? Examine their operation with examples.<span class="tag">5 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><table><tr><th>Component</th><th>Example (max x², 5 bits)</th></tr>
+<tr><td>Representation</td><td>19 → 10011</td></tr><tr><td>Fitness function</td><td>10010 → 18 → 324</td></tr>
+<tr><td>Population</td><td>4 strings</td></tr><tr><td>Parent selection</td><td>roulette p = f/Σf</td></tr>
+<tr><td>Variation: mutation, crossover</td><td>bit flip; one-point crossover</td></tr>
+<tr><td>Survivor selection</td><td>keep best 4 of parents + offspring</td></tr>
+<tr><td>Initialisation, termination</td><td>random strings; stop at 11111 or 50 generations</td></tr></table>
+<p class="src">Asked: A Q1.6 (8), B Q3(a) (10).</p></div></details>
+<details class="qa"><summary><span class="qnum">Q73</span>Describe the action of the fitness function.<span class="tag">2 marks</span></summary><div class="a"><p>It (i) measures how good each solution is, (ii) drives selection (higher fitness → more offspring), (iii) is the <b>only link</b> to the problem, (iv) shapes the fitness landscape. For minimization: fitness = 1/(1 + cost).</p></div></details>
+<details class="qa"><summary><span class="qnum">Q74</span>Demonstrate the operation of the population in a GA.<span class="tag">5 marks</span><span class="tag pyq">End-term PYQ</span></summary><div class="a"><p>The population is a <b>multiset</b> of genotypes and the <b>unit of evolution</b>: individuals do not change, the population adapts. It has a fixed size; it is initialized randomly; each generation, parent selection picks from it, offspring are created, and survivor selection forms the next population. <b>Diversity</b> = number of different fitness values / genotypes present.</p>
+<p class="src">Asked: A Q1.1 (8, with "define EC").</p></div></details>
+<details class="qa"><summary><span class="qnum">Q75</span>Mutation vs recombination as variation operators.<span class="tag">2 marks</span></summary><div class="a"><p><b>Mutation</b>: unary, one parent → slightly changed child; exploration. <b>Recombination</b>: binary, merges two parents into offspring; combines good features. Both stochastic.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q76</span>What is survivor selection? List four termination conditions.<span class="tag">2 marks</span></summary><div class="a"><p><b>Survivor selection</b> (replacement): after offspring are made, choose who forms the next generation, by fitness or age.</p>
+<p>Stop when: optimum fitness reached; max generations / evaluations / time; no improvement for k generations; diversity below a threshold.</p></div></details>
+
+<!-- ============================================================ -->
+<h2 id="cl">Competitive learning</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#cl">§19 Competitive learning</a></p>
+<details class="qa"><summary><span class="qnum">Q77</span>Define competitive learning. Why is it called winner-take-all?<span class="tag">2 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><p><b>Competitive learning</b>: unsupervised training where output units compete for each input; the unit with the highest activation <b>wins</b> and only its weights move toward the input. Lateral inhibition lets the winner suppress the others.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q78</span>Explain how competitive learning works in hierarchically layered units (architecture).<span class="tag">5 marks</span><span class="tag pyq">End-term PYQ</span><span class="tag rep">Repeated</span></summary><div class="a"><ul><li>Units in <b>layers</b>; each unit gets input from every unit in the layer below — <b>excitatory</b> between layers.</li>
+<li>Within a layer, units form <b>clusters</b>; every unit inhibits the others in its cluster — <b>inhibitory</b> within a layer.</li>
+<li>Only one unit per cluster is active (1), the rest 0.</li>
+<li>The active pattern of one layer is the input to the next.</li></ul>
+<p>Draw the layered figure (Rumelhart &amp; Zipser).</p>
+<p class="src">Asked: A Q2.4(b) (5), B Q3(c), E Q7, F Q4(a). Full: <a href="unit-1-optimization-and-ea-basics.html#cl">notes §19</a>.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q79</span>Write the winner-take-all learning rule.<span class="tag">2 marks</span></summary><div class="a"><p class="eq">winner k = arg minⱼ ‖x − wⱼ‖ ; w_k ← w_k + η(x − w_k) ; losers unchanged</p></div></details>
+<details class="qa"><summary><span class="qnum">Q80</span>x = (0, 1), w₁ = (0.4, 0.6), w₂ = (0.8, 0.1), η = 0.5. Which unit wins and what is its new weight?<span class="tag">2 marks</span></summary><div class="a"><p>‖x − w₁‖ = 0.566, ‖x − w₂‖ = 1.204 → <b>unit 1 wins</b>.</p>
+<p>w₁ = (0.4, 0.6) + 0.5[(0, 1) − (0.4, 0.6)] = <b>(0.2, 0.8)</b>.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q81</span>Give applications of competitive learning.<span class="tag">2 marks</span></summary><div class="a"><p>Clustering, vector quantization (compression), feature discovery, Kohonen SOM, ART networks, pattern classification.</p></div></details>
+
+<!-- ============================================================ -->
+<h2 id="work">Working of an evolutionary algorithm</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#work">§20 Working of an EA</a></p>
+<details class="qa"><summary><span class="qnum">Q82</span>Population x = 5, 10, 15 with f(x) = x². Find roulette-wheel selection probabilities.<span class="tag">2 marks</span></summary><div class="a"><p>f = 25, 100, 225; Σ = 350 → p = <b>0.071, 0.286, 0.643</b>. The best (x = 15) is chosen most often but not always.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q83</span>Trace one generation of an EA on max x² (5-bit strings) — what to show.<span class="tag">5 marks</span></summary><div class="a"><ol><li>Initial population, decode x, f = x², p = f/Σf.</li><li>Roulette → mating pool.</li>
+<li>One-point crossover per pair; mutation (pm small).</li><li>New population; compare sum / average / max fitness.</li></ol>
+<p>Notes example: sum 1170 → 1754, best 576 → 729. Full table: <a href="unit-1-optimization-and-ea-basics.html#work">notes §20</a>.</p></div></details>
+
+<!-- ============================================================ -->
+<h2 id="ecgo">Evolutionary computing and global optimization</h2>
+<p class="src">Notes: <a href="unit-1-optimization-and-ea-basics.html#ecgo">§21 EC and global optimization</a></p>
+<details class="qa"><summary><span class="qnum">Q84</span>Why are EAs called global optimizers?<span class="tag">2 marks</span></summary><div class="a"><p>They search with a <b>population</b> spread over the space and use probabilistic rules; mutation explores new regions while selection exploits good ones, so they can escape local optima that trap gradient methods.</p></div></details>
+<details class="qa"><summary><span class="qnum">Q85</span>Compare classical optimization methods with evolutionary algorithms.<span class="tag">5 marks</span></summary><div class="a"><table><tr><th>Point</th><th>Classical</th><th>EA</th></tr><tr><td>Search</td><td>one point</td><td>population</td></tr>
+<tr><td>Needs</td><td>gradient, smooth model</td><td>only fitness</td></tr><tr><td>Rules</td><td>deterministic</td><td>probabilistic</td></tr>
+<tr><td>Local optima</td><td>stuck</td><td>can escape</td></tr><tr><td>Result</td><td>exact (if assumptions hold)</td><td>near-optimal, many solutions</td></tr></table>
+<p>No free lunch: no algorithm is best on all problems; EAs pay off on hard, poorly understood ones.</p></div></details>
+
+<!-- ============================================================ -->
+<h2 id="test">Quick self-test</h2>
+<div class="scorebar">Score: <span id="score">0</span> / <span id="total">0</span></div>
+<div class="mcq" data-ans="b"><p><span class="qnum">1.</span>Which algorithm can accept a worse solution with probability e^(−Δ/T)?</p><ol type="a"><li>Hill climbing</li><li>Simulated annealing</li><li>Gradient descent</li><li>Branch and bound</li></ol><div class="why">SA accepts worse moves with that probability to escape local optima.</div></div>
+<div class="mcq" data-ans="c"><p><span class="qnum">2.</span>In LC branch and bound, the next E-node is the live node with…</p><ol type="a"><li>the deepest level</li><li>the latest generation</li><li>the minimum cost</li><li>the maximum cost</li></ol><div class="why">Least-cost B&amp;B expands the cheapest live node.</div></div>
+<div class="mcq" data-ans="a"><p><span class="qnum">3.</span>For minimization, a B&amp;B node is pruned when its lower bound is…</p><ol type="a"><li>≥ the best feasible cost</li><li>≤ the best feasible cost</li><li>equal to zero</li><li>infeasible only</li></ol><div class="why">It cannot beat the incumbent.</div></div>
+<div class="mcq" data-ans="d"><p><span class="qnum">4.</span>Which clustering method finds arbitrary-shaped clusters and labels noise?</p><ol type="a"><li>k-means</li><li>Agglomerative</li><li>Fuzzy c-means</li><li>DBSCAN</li></ol><div class="why">Density-based clustering marks noise points explicitly.</div></div>
+<div class="mcq" data-ans="b"><p><span class="qnum">5.</span>In fuzzy c-means, a point's memberships across all clusters…</p><ol type="a"><li>are 0 or 1</li><li>sum to 1</li><li>sum to k</li><li>are always equal</li></ol><div class="why">Soft clustering: degrees in [0, 1] summing to 1.</div></div>
+<div class="mcq" data-ans="c"><p><span class="qnum">6.</span>The tabu-search rule that allows a tabu move giving a new best solution is the…</p><ol type="a"><li>tenure</li><li>neighbourhood</li><li>aspiration criterion</li><li>cooling schedule</li></ol><div class="why">Aspiration overrides tabu status.</div></div>
+<div class="mcq" data-ans="a"><p><span class="qnum">7.</span>A solution that no other feasible solution dominates is called…</p><ol type="a"><li>Pareto optimal</li><li>locally optimal</li><li>infeasible</li><li>a bound</li></ol><div class="why">Non-dominated = Pareto optimal.</div></div>
+<div class="mcq" data-ans="b"><p><span class="qnum">8.</span>In an EA, the genotype is…</p><ol type="a"><li>the decoded solution</li><li>the encoding that operators act on</li><li>the fitness value</li><li>the population size</li></ol><div class="why">Variation acts on the genotype; fitness is measured on the phenotype.</div></div>
+<div class="mcq" data-ans="d"><p><span class="qnum">9.</span>In competitive learning, connections within a layer are…</p><ol type="a"><li>excitatory</li><li>absent</li><li>random</li><li>inhibitory</li></ol><div class="why">Units in a cluster inhibit each other; between layers they excite.</div></div>
+<div class="mcq" data-ans="c"><p><span class="qnum">10.</span>Steepest-ascent hill climbing…</p><ol type="a"><li>takes the first better neighbour</li><li>accepts worse moves</li><li>examines all neighbours and takes the best</li><li>keeps a tabu list</li></ol><div class="why">That is what distinguishes it from simple hill climbing.</div></div>
+
+<!-- ============================================================ -->
+<h2 id="coverage">Coverage</h2>
+<table>
+<tr><th>Syllabus topic</th><th>Questions</th><th class="c">Count</th><th class="c">End-term PYQ</th></tr>
+<tr><td><a href="#intro">Introduction to evolutionary computing</a></td><td>Q1–Q4</td><td class="c">4</td><td class="c">1</td></tr>
+<tr><td><a href="#opt">Optimization problems</a></td><td>Q5–Q9</td><td class="c">5</td><td class="c">—</td></tr>
+<tr><td><a href="#dom">Problem domains</a></td><td>Q10–Q12</td><td class="c">3</td><td class="c">—</td></tr>
+<tr><td><a href="#glob">Global optimization: local vs global, hill climbing</a></td><td>Q13–Q21</td><td class="c">9</td><td class="c">3</td></tr>
+<tr><td><a href="#bb">Branch and bound</a></td><td>Q22–Q29</td><td class="c">8</td><td class="c">1</td></tr>
+<tr><td><a href="#clu">Clustering methods</a></td><td>Q30–Q38</td><td class="c">9</td><td class="c">3</td></tr>
+<tr><td><a href="#hyb">Hybrid methods</a></td><td>Q39–Q40</td><td class="c">2</td><td class="c">—</td></tr>
+<tr><td><a href="#sa">Simulated annealing</a></td><td>Q41–Q45</td><td class="c">5</td><td class="c">1</td></tr>
+<tr><td><a href="#stat">Statistical global optimization algorithms</a></td><td>Q46–Q49</td><td class="c">4</td><td class="c">—</td></tr>
+<tr><td><a href="#tabu">Taboo (tabu) search</a></td><td>Q50–Q53</td><td class="c">4</td><td class="c">—</td></tr>
+<tr><td><a href="#moo">Multi-objective optimization</a></td><td>Q54–Q59</td><td class="c">6</td><td class="c">2</td></tr>
+<tr><td><a href="#darwin">Darwinian evolution</a></td><td>Q60–Q64</td><td class="c">5</td><td class="c">3</td></tr>
+<tr><td><a href="#gen">Genetics</a></td><td>Q65–Q68</td><td class="c">4</td><td class="c">1</td></tr>
+<tr><td><a href="#ea">What is an evolutionary algorithm</a></td><td>Q69–Q71</td><td class="c">3</td><td class="c">2</td></tr>
+<tr><td><a href="#comp">Components of evolutionary algorithms</a></td><td>Q72–Q76</td><td class="c">5</td><td class="c">2</td></tr>
+<tr><td><a href="#cl">Competitive learning</a></td><td>Q77–Q81</td><td class="c">5</td><td class="c">2</td></tr>
+<tr><td><a href="#work">Working of an evolutionary algorithm</a></td><td>Q82–Q83</td><td class="c">2</td><td class="c">—</td></tr>
+<tr><td><a href="#ecgo">Evolutionary computing and global optimization</a></td><td>Q84–Q85</td><td class="c">2</td><td class="c">—</td></tr>
+</table>
+
+<footer>
+Go deeper: <a href="unit-1-optimization-and-ea-basics.html">Unit 1 notes</a> · <a href="pyq-end-term-questions.html">End-term PYQ sheet</a> · Eiben &amp; Smith, <i>Introduction to Evolutionary Computing</i>, 2nd ed., ch. 1–3.<br>
+Stuck? Ask Claude: "quiz me on Unit 1 branch and bound", or "give me a fresh job-assignment matrix to solve".
+</footer>
+</main>
+<script src="../assets/diagrams.js"></script>
+<script src="../assets/qa.js"></script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
