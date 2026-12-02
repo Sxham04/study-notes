@@ -614,7 +614,7 @@ max f(x) = −(x−1)² + 5 → x* = 1, f = 5</pre></div>
 <tr><td>Move one lecture</td><td class="c">0</td><td class="c">0</td><td class="c">1</td><td class="c">11</td><td class="c">27</td><td>27 &lt; 36 → accept</td></tr>
 <tr><td>Another change</td><td class="c">0</td><td class="c">0</td><td class="c">1</td><td class="c">14</td><td class="c">33</td><td>Δ = 6, T = 30 → P = e^(−0.2) = 0.8187</td></tr>
 </table>
-<p>The temporary worse timetable may enable later swaps that remove bigger conflicts. SA is used in routing, scheduling, VLSI chip layout, feature selection and clustering. The user's lab program: <a href="../q1_simulated_annealing.py">q1_simulated_annealing.py</a> (minimizes x² + 4 on [−11, 11]).</p>
+<p>The temporary worse timetable may enable later swaps that remove bigger conflicts. SA is used in routing, scheduling, VLSI chip layout, feature selection and clustering. The user's lab program: <code>q1_simulated_annealing.py</code> (minimizes x² + 4 on [−11, 11]).</p>
 <pre>def SA(f, x, T=100, alpha=0.95, Tmin=1e-4):
     best = x
     while T &gt; Tmin:

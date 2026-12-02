@@ -435,7 +435,7 @@ def crowding(P, front):                 # P: objective tuples, front: indices
 Q = [(1, 10), (2, 7), (4, 5), (5, 4), (9, 1)]
 print(crowding(Q, [0, 1, 2, 3, 4]))     # inf, 0.931, 0.708, 1.069, inf</pre>
 <h3>Real example — your project</h3>
-<p>Your traffic-signal project uses NSGA-II: <a href="../traffic_signal_moga/nsga2.py">traffic_signal_moga/nsga2.py</a>. It minimizes all objectives on real-valued genes and maps directly onto the steps above:</p>
+<p>Your traffic-signal project uses NSGA-II: <code>traffic_signal_moga/nsga2.py</code>. It minimizes all objectives on real-valued genes and maps directly onto the steps above:</p>
 <table>
 <tr><th>Function in nsga2.py</th><th>NSGA-II component</th></tr>
 <tr><td><code>pareto_rank(F)</code></td><td>Non-dominated sorting: counts how many points dominate each one and peels off fronts level by level (rank 0 = Pareto front)</td></tr>

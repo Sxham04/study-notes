@@ -12,7 +12,7 @@
 <header class="unit">
   <div class="kicker">Evolutionary Computing · CSN442 · Programs for the exam</div>
   <h1>Write-a-Program Sheet: All Lab Experiments &amp; PYQ Programs</h1>
-  <p class="src">Sources: CSN442 course description (list of experiments 1–9) + DIT PYQs (mid and end-term, 2023–25) + your own lab files (<a href="../q1_simulated_annealing.py">q1_simulated_annealing.py</a>, <a href="../q2_aco_tsp.py">q2_aco_tsp.py</a>, <a href="../lab3/backprop.py">lab3/backprop.py</a>) + professor's slides for algorithm steps (hill climbing: <i>EC_Unit1.pptx</i> slides 113–116; PSO: <i>Unit III.pptx</i> slide 50). Every program below was run; the outputs shown are the real outputs (fixed <code>random.seed</code>). Theory: <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> · <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> · <a href="unit-3-swarm-intelligence.html">Unit 3</a> · <a href="unit-5-advanced-ec.html">Unit 5</a></p>
+  <p class="src">Sources: CSN442 course description (list of experiments 1–9) + DIT PYQs (mid and end-term, 2023–25) + your own lab files (<code>q1_simulated_annealing.py</code>, <code>q2_aco_tsp.py</code>, <code>lab3/backprop.py</code>) + professor's slides for algorithm steps (hill climbing: <i>EC_Unit1.pptx</i> slides 113–116; PSO: <i>Unit III.pptx</i> slide 50). Every program below was run; the outputs shown are the real outputs (fixed <code>random.seed</code>). Theory: <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> · <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> · <a href="unit-3-swarm-intelligence.html">Unit 3</a> · <a href="unit-5-advanced-ec.html">Unit 5</a></p>
 </header>
 
 <nav class="toc"><b>Contents</b>
@@ -225,7 +225,7 @@ Steepest-ascent path: [4, 5, 6, 7]  stops at state 7 value 12</pre>
   <li>Cool: T ← αT (α = 0.95). Stop when T is very small or after max iterations.</li>
 </ol>
 <div class="eq">P(accept worse) = e<sup>−Δ / T</sup> &nbsp;·&nbsp; T<sub>k+1</sub> = α T<sub>k</sub></div>
-<p>This is your lab program <a href="../q1_simulated_annealing.py">q1_simulated_annealing.py</a> unchanged, except <code>random.seed(1)</code> added so the output repeats.</p>
+<p>This is your lab program <code>q1_simulated_annealing.py</code> unchanged, except <code>random.seed(1)</code> added so the output repeats.</p>
 <pre>import random
 import math
 
@@ -655,7 +655,7 @@ Iter 30  gbest = [-0.0001, 0.0007]  f = 0.0</pre>
   <li>Deposit: each ant adds Q / L<sub>k</sub> on both directions of each edge of its tour; record the best tour.</li>
   <li>Repeat for the given number of iterations.</li>
 </ol>
-<p>This is your lab program <a href="../q2_aco_tsp.py">q2_aco_tsp.py</a> with the <code>input()</code> lines replaced by a fixed 4-city matrix and <code>random.seed(1)</code>, so it runs without typing. In the exam you may keep the <code>input()</code> version.</p>
+<p>This is your lab program <code>q2_aco_tsp.py</code> with the <code>input()</code> lines replaced by a fixed 4-city matrix and <code>random.seed(1)</code>, so it runs without typing. In the exam you may keep the <code>input()</code> version.</p>
 <pre>import random
 random.seed(1)
 
@@ -791,7 +791,7 @@ net = -0.1  neuron output = 0.475</pre>
   <li>Update: W<sub>2</sub> += η hᵀδ<sub>out</sub>, W<sub>1</sub> += η Xᵀδ<sub>hid</sub> (and biases).</li>
   <li>Repeat for all epochs; loss (MSE) falls.</li>
 </ol>
-<p>This is your lab program <a href="../lab3/backprop.py">lab3/backprop.py</a>, unchanged.</p>
+<p>This is your lab program <code>lab3/backprop.py</code>, unchanged.</p>
 <pre>import numpy as np
 
 np.random.seed(1)
@@ -977,7 +977,7 @@ M is a subset of N : True</pre>
 </ul>
 
 <footer>
-Go deeper: Eiben &amp; Smith, <i>Introduction to Evolutionary Computing</i>, 2nd ed. — ch. 3 (EA scheme, the 8-queens and OneMax examples), ch. 4 (representations, mutation, recombination), ch. 5 (selection). Your own labs and projects: <a href="../traffic_signal_moga/nsga2.py">traffic_signal_moga/nsga2.py</a> (NSGA-II).<br>
+Go deeper: Eiben &amp; Smith, <i>Introduction to Evolutionary Computing</i>, 2nd ed. — ch. 3 (EA scheme, the 8-queens and OneMax examples), ch. 4 (representations, mutation, recombination), ch. 5 (selection). Your own labs and projects: <code>traffic_signal_moga/nsga2.py</code> (NSGA-II).<br>
 Stuck? Ask Claude: "give me a new SUS table and check my answer", or "mark my PSO program as an examiner would".
 </footer>
 </main>

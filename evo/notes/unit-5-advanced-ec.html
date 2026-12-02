@@ -268,7 +268,7 @@ for x in X: print(x, round(net(best, x), 3))</pre>
 
 <!-- ============================================================ -->
 <h2 id="bp">4. Backpropagation (PYQ extra)</h2>
-<p class="src">Not on the Unit 5 slides, but asked with ENN (M.Tech ET Q5(a) "create a program to implement backpropagation") and Lab experiment 8. Your lab version: <a href="../lab3/backprop.py">lab3/backprop.py</a>.</p>
+<p class="src">Not on the Unit 5 slides, but asked with ENN (M.Tech ET Q5(a) "create a program to implement backpropagation") and Lab experiment 8. Your lab version: <code>lab3/backprop.py</code>.</p>
 <div class="def"><b>Backpropagation:</b> a supervised learning algorithm for multilayer feed-forward networks that minimises the error E = ½ Σ (t − y)² by <b>gradient descent</b>. The output error is propagated <b>backwards</b> layer by layer to compute each weight's share of the error (Rumelhart, Hinton &amp; Williams, 1986).</div>
 <h3>Algorithm (sigmoid units)</h3>
 <ol class="steps">
@@ -624,7 +624,7 @@ for x in X:
   <li><b>Form next population</b> — copy whole fronts from F1 onwards; if a front does not fit, take its members in decreasing crowding distance until N are chosen.</li>
   <li><b>Repeat and return</b> — at the end, the nondominated solutions approximate the Pareto-optimal set; the decision-maker chooses a compromise.</li>
 </ol>
-<p><b>Real example — your project:</b> <a href="../traffic_signal_moga/nsga2.py">traffic_signal_moga/nsga2.py</a> implements exactly these parts — <code>pareto_rank</code> (nondominated sorting), <code>crowding_distance</code>, <code>tournament</code> (rank then crowding), <code>crossover</code>, <code>mutate</code> — to optimise signal timings of a 9-junction grid for several conflicting traffic objectives.</p>
+<p><b>Real example — your project:</b> <code>traffic_signal_moga/nsga2.py</code> implements exactly these parts — <code>pareto_rank</code> (nondominated sorting), <code>crowding_distance</code>, <code>tournament</code> (rank then crowding), <code>crossover</code>, <code>mutate</code> — to optimise signal timings of a 9-junction grid for several conflicting traffic objectives.</p>
 
 <h3>Other multiobjective methods (slide 35)</h3>
 <table>
