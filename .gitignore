@@ -6,6 +6,7 @@
 !/index.html
 !/README.md
 !/.nojekyll
+!/nav.js
 
 !/compiler/**/*.html
 !/compiler/assets/*.css
