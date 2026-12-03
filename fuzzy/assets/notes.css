@@ -79,6 +79,6 @@ figure.plot svg .area{stroke:none;opacity:.18}
 .slideimg{max-height:340px}
 .ans{border-left:3px solid var(--key);padding:.2em 0 .2em .9em;margin:.6em 0}
 .ans::before{content:"Answer";display:block;font:700 12px system-ui,sans-serif;color:var(--key);letter-spacing:.04em}
-details{margin:.3em 0 .6em;border:1px solid var(--line);border-radius:6px;padding:.25em .8em}
+details{margin:.3em 0 .6em;border:1px solid var(--line);border-radius:6px;padding:.6em 1em}
 summary{cursor:pointer;font:600 13px system-ui,sans-serif;color:var(--key)}
 @media print{details{border:0;padding:0}}
