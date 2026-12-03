@@ -79,7 +79,7 @@
 <ol class="steps">
   <li>Initialise w randomly; choose η.</li>
   <li>Shuffle the training set.</li>
-  <li>For each example (x<sub>i</sub>, t<sub>i</sub>): compute the gradient of its own loss ∇J<sub>i</sub>(w) and update w ← w − η∇J<sub>i</sub>(w).</li>
+  <li>For each example (x<sub>i</sub>, y<sub>i</sub>): compute the gradient of its own loss ∇J<sub>i</sub>(w) and update w ← w − η∇J<sub>i</sub>(w).</li>
   <li>Repeat for several epochs, usually decreasing η over time.</li>
 </ol>
 <div class="tip">Batch size controls the variance (noise) of the gradient estimate: batch = no noise, SGD = most noise. Improvements: momentum (adds a fraction of the previous step) and adaptive rates (AdaGrad, RMSProp, Adam).</div>
@@ -91,71 +91,110 @@
 <tr><th></th><th>Forward propagation</th><th>Backward propagation</th></tr>
 <tr><td>Direction</td><td>Input → hidden → output</td><td>Output → hidden → input</td></tr>
 <tr><td>What flows</td><td>Activations (signals)</td><td>Error terms δ (gradients)</td></tr>
-<tr><td>Purpose</td><td>Compute prediction y and error E</td><td>Compute ∂E/∂w and update weights</td></tr>
+<tr><td>Purpose</td><td>Compute prediction ŷ and error E</td><td>Compute ∂E/∂w and update weights</td></tr>
 <tr><td>Used in</td><td>Training and testing (inference)</td><td>Training only</td></tr>
 </table>
 <p class="src">PYQ CSF649 Q2.4 asks "which is used for error resolution": <b>backward propagation</b> — it assigns each weight its share of the output error (credit assignment) and corrects it.</p>
 
-<h3>Derivation (PYQ EEF457 Q5a) — sigmoid activation, one hidden layer</h3>
-<p>Notation: input x<sub>i</sub>; hidden net z_in<sub>j</sub> = Σ<sub>i</sub> v<sub>ij</sub>x<sub>i</sub>, output z<sub>j</sub> = f(z_in<sub>j</sub>); output net y_in<sub>k</sub> = Σ<sub>j</sub> w<sub>jk</sub>z<sub>j</sub>, output y<sub>k</sub> = f(y_in<sub>k</sub>); target t<sub>k</sub>. Biases are weights from a unit fixed at 1.</p>
+<h3>Notation used on this sheet</h3>
+<p>One hidden layer, one output neuron, sigmoid σ everywhere. Read the network left to right: <b>x → z → h → z<sub>o</sub> → ŷ</b>. Every symbol below is used the same way in the derivation, the algorithm and the worked numerical.</p>
+<table>
+<tr><th>Symbol</th><th>Meaning</th><th>How to remember</th></tr>
+<tr><td>x<sub>i</sub></td><td>Input number i</td><td>x = what we feed in</td></tr>
+<tr><td>w<sub>ij</sub></td><td>Weight from input i to hidden neuron j</td><td>w = first-layer weights</td></tr>
+<tr><td>b<sub>j</sub></td><td>Bias of hidden neuron j</td><td></td></tr>
+<tr><td>z<sub>j</sub> = Σ<sub>i</sub> w<sub>ij</sub>x<sub>i</sub> + b<sub>j</sub></td><td>Weighted sum entering hidden neuron j</td><td>z = "sum before the activation"</td></tr>
+<tr><td>h<sub>j</sub> = σ(z<sub>j</sub>)</td><td>Output of hidden neuron j</td><td>h = hidden</td></tr>
+<tr><td>v<sub>j</sub></td><td>Weight from hidden neuron j to the output neuron</td><td>v = second-layer weights</td></tr>
+<tr><td>b<sub>o</sub></td><td>Bias of the output neuron</td><td>o = output</td></tr>
+<tr><td>z<sub>o</sub> = Σ<sub>j</sub> v<sub>j</sub>h<sub>j</sub> + b<sub>o</sub></td><td>Weighted sum entering the output neuron</td><td></td></tr>
+<tr><td><b>ŷ</b> = σ(z<sub>o</sub>)</td><td><b>Predicted output</b> ("y-hat")</td><td>hat = the network's guess</td></tr>
+<tr><td><b>y</b></td><td><b>Actual target</b> (the correct answer from the data)</td><td>no hat = the truth</td></tr>
+<tr><td>E = ½(y − ŷ)²</td><td>Error (loss) for this example</td><td>½ makes the derivative clean</td></tr>
+<tr><td>η</td><td>Learning rate (step size)</td><td></td></tr>
+<tr><td>δ<sub>o</sub></td><td>Error signal of the output neuron</td><td>δ = "how much this neuron is to blame"</td></tr>
+<tr><td>δ<sub>j</sub></td><td>Error signal of hidden neuron j</td><td></td></tr>
+</table>
+<p class="src">Textbooks and PYQs use other letters for the same things: target t (here y), output y (here ŷ), hidden output z<sub>j</sub> (here h<sub>j</sub>), net input z_in / y_in (here z<sub>j</sub> / z<sub>o</sub>), δ<sub>k</sub> (here δ<sub>o</sub>). Any consistent notation gets full marks; define yours at the top of the answer.</p>
+
+<h3>Derivation (PYQ EEF457 Q5a) — step by step</h3>
+<p><b>Goal:</b> find how E changes when each weight changes (∂E/∂v<sub>j</sub> and ∂E/∂w<sub>ij</sub>), then step each weight the other way: <span class="eq">new weight = old weight − η × ∂E/∂weight</span></p>
 <ol class="steps">
-  <li><b>Error:</b> <span class="eq">E = ½ Σ<sub>k</sub> (t<sub>k</sub> − y<sub>k</sub>)²</span></li>
-  <li><b>Sigmoid derivative:</b> f(x) = 1/(1 + e<sup>−x</sup>) ⇒ f′(x) = f(x)[1 − f(x)]. (Bipolar sigmoid: f′ = ½(1 + f)(1 − f).)</li>
-  <li><b>Output weights w<sub>jk</sub></b>, chain rule: <span class="eq">∂E/∂w<sub>jk</sub> = ∂E/∂y<sub>k</sub> · ∂y<sub>k</sub>/∂y_in<sub>k</sub> · ∂y_in<sub>k</sub>/∂w<sub>jk</sub> = −(t<sub>k</sub> − y<sub>k</sub>) · f′(y_in<sub>k</sub>) · z<sub>j</sub></span>
-  Define the output error term <span class="eq">δ<sub>k</sub> = (t<sub>k</sub> − y<sub>k</sub>) f′(y_in<sub>k</sub>) = (t<sub>k</sub> − y<sub>k</sub>) y<sub>k</sub>(1 − y<sub>k</sub>)</span>
-  so <span class="eq">Δw<sub>jk</sub> = −η ∂E/∂w<sub>jk</sub> = η δ<sub>k</sub> z<sub>j</sub></span></li>
-  <li><b>Hidden weights v<sub>ij</sub></b>: z<sub>j</sub> affects every output k, so sum over k: <span class="eq">∂E/∂v<sub>ij</sub> = −Σ<sub>k</sub> (t<sub>k</sub> − y<sub>k</sub>) f′(y_in<sub>k</sub>) w<sub>jk</sub> · f′(z_in<sub>j</sub>) · x<sub>i</sub> = −[Σ<sub>k</sub> δ<sub>k</sub>w<sub>jk</sub>] f′(z_in<sub>j</sub>) x<sub>i</sub></span>
-  Define the hidden error term <span class="eq">δ<sub>j</sub> = f′(z_in<sub>j</sub>) Σ<sub>k</sub> δ<sub>k</sub> w<sub>jk</sub> = z<sub>j</sub>(1 − z<sub>j</sub>) Σ<sub>k</sub> δ<sub>k</sub> w<sub>jk</sub></span>
-  so <span class="eq">Δv<sub>ij</sub> = η δ<sub>j</sub> x<sub>i</sub></span></li>
-  <li><b>Update:</b> w<sub>new</sub> = w<sub>old</sub> + Δw for every weight. Repeat for every pattern, for many <b>epochs</b>, until E is small.</li>
+  <li><b>One fact about sigmoid.</b> σ(z) = 1/(1 + e<sup>−z</sup>) has derivative <span class="eq">σ′(z) = σ(z)[1 − σ(z)]</span>
+  So ∂ŷ/∂z<sub>o</sub> = ŷ(1 − ŷ) and ∂h<sub>j</sub>/∂z<sub>j</sub> = h<sub>j</sub>(1 − h<sub>j</sub>). The derivative is just "output × (1 − output)".</li>
+  <li><b>Output weight v<sub>j</sub>.</b> v<sub>j</sub> affects E through the chain v<sub>j</sub> → z<sub>o</sub> → ŷ → E. Multiply one link at a time:
+  <table class="mono">
+  <tr><th>Link</th><th>Derivative</th><th>Why</th></tr>
+  <tr><td>∂E/∂ŷ</td><td>−(y − ŷ)</td><td>derivative of ½(y − ŷ)²</td></tr>
+  <tr><td>∂ŷ/∂z<sub>o</sub></td><td>ŷ(1 − ŷ)</td><td>sigmoid fact</td></tr>
+  <tr><td>∂z<sub>o</sub>/∂v<sub>j</sub></td><td>h<sub>j</sub></td><td>z<sub>o</sub> = … + v<sub>j</sub>h<sub>j</sub> + …</td></tr>
+  </table>
+  <span class="eq">∂E/∂v<sub>j</sub> = −(y − ŷ) · ŷ(1 − ŷ) · h<sub>j</sub></span>
+  Name the first two factors the <b>output error signal</b>: <span class="eq">δ<sub>o</sub> = (y − ŷ) · ŷ(1 − ŷ)</span>
+  Then ∂E/∂v<sub>j</sub> = −δ<sub>o</sub>h<sub>j</sub>, and the update is <span class="eq">Δv<sub>j</sub> = −η ∂E/∂v<sub>j</sub> = η · δ<sub>o</sub> · h<sub>j</sub></span></li>
+  <li><b>Hidden weight w<sub>ij</sub>.</b> The chain is longer: w<sub>ij</sub> → z<sub>j</sub> → h<sub>j</sub> → z<sub>o</sub> → ŷ → E. The first part (E back to z<sub>o</sub>) is already done: it is −δ<sub>o</sub>. Add the new links:
+  <table class="mono">
+  <tr><th>Link</th><th>Derivative</th><th>Why</th></tr>
+  <tr><td>∂E/∂z<sub>o</sub></td><td>−δ<sub>o</sub></td><td>from step 2</td></tr>
+  <tr><td>∂z<sub>o</sub>/∂h<sub>j</sub></td><td>v<sub>j</sub></td><td>z<sub>o</sub> = … + v<sub>j</sub>h<sub>j</sub> + …</td></tr>
+  <tr><td>∂h<sub>j</sub>/∂z<sub>j</sub></td><td>h<sub>j</sub>(1 − h<sub>j</sub>)</td><td>sigmoid fact</td></tr>
+  <tr><td>∂z<sub>j</sub>/∂w<sub>ij</sub></td><td>x<sub>i</sub></td><td>z<sub>j</sub> = … + w<sub>ij</sub>x<sub>i</sub> + …</td></tr>
+  </table>
+  <span class="eq">∂E/∂w<sub>ij</sub> = −δ<sub>o</sub> · v<sub>j</sub> · h<sub>j</sub>(1 − h<sub>j</sub>) · x<sub>i</sub></span>
+  Name the hidden neuron's share of the blame the <b>hidden error signal</b>: <span class="eq">δ<sub>j</sub> = δ<sub>o</sub> · v<sub>j</sub> · h<sub>j</sub>(1 − h<sub>j</sub>)</span>
+  Then the update is <span class="eq">Δw<sub>ij</sub> = η · δ<sub>j</sub> · x<sub>i</sub></span></li>
+  <li><b>Biases.</b> A bias is a weight whose input is always 1, so <span class="eq">Δb<sub>o</sub> = η δ<sub>o</sub>, Δb<sub>j</sub> = η δ<sub>j</sub></span></li>
+  <li><b>Update every weight</b> (new = old + Δ), for every training example, over many <b>epochs</b>, until E is small.</li>
 </ol>
-<div class="tip">Why "back" propagation? The δ of a hidden unit is computed from the δ's of the layer <i>after</i> it (δ<sub>j</sub> uses δ<sub>k</sub>). So errors are calculated starting at the output and passed backward through the same weights the signal used going forward. The hidden layer has no target of its own; backprop is how it gets an error.</div>
+<div class="tip"><b>Pattern to remember:</b> every update has the same shape, <b>Δweight = η × (δ of the neuron the weight goes INTO) × (signal coming FROM the other end)</b>. Output: Δv<sub>j</sub> = η δ<sub>o</sub> h<sub>j</sub>. Hidden: Δw<sub>ij</sub> = η δ<sub>j</sub> x<sub>i</sub>.</div>
+<div class="tip"><b>Why "back" propagation?</b> δ<sub>j</sub> is built from δ<sub>o</sub>: the hidden neuron has no target of its own, so it gets its error by passing the output error backward through the weight v<sub>j</sub> that joins them. Errors are computed from the output toward the input.</div>
+<p><b>Several output neurons k = 1, 2, …</b> (general form): ŷ<sub>k</sub>, y<sub>k</sub>, weights v<sub>jk</sub>. Then E = ½ Σ<sub>k</sub>(y<sub>k</sub> − ŷ<sub>k</sub>)², δ<sub>k</sub> = (y<sub>k</sub> − ŷ<sub>k</sub>) ŷ<sub>k</sub>(1 − ŷ<sub>k</sub>), and a hidden neuron collects blame from every output it feeds: <span class="eq">δ<sub>j</sub> = h<sub>j</sub>(1 − h<sub>j</sub>) Σ<sub>k</sub> δ<sub>k</sub> v<sub>jk</sub></span></p>
 
 <h3>Backprop algorithm (steps to write in the exam)</h3>
 <ol class="steps">
-  <li>Initialise all weights and biases to small random values; choose η.</li>
-  <li>For each training pair (x, t): <b>Forward pass</b> — compute z<sub>j</sub> = f(Σ v<sub>ij</sub>x<sub>i</sub> + v<sub>0j</sub>), then y<sub>k</sub> = f(Σ w<sub>jk</sub>z<sub>j</sub> + w<sub>0k</sub>).</li>
-  <li><b>Output error terms:</b> δ<sub>k</sub> = (t<sub>k</sub> − y<sub>k</sub>) f′(y_in<sub>k</sub>).</li>
-  <li><b>Backward pass:</b> δ<sub>j</sub> = f′(z_in<sub>j</sub>) Σ<sub>k</sub> δ<sub>k</sub>w<sub>jk</sub>.</li>
-  <li><b>Update:</b> w<sub>jk</sub> += η δ<sub>k</sub> z<sub>j</sub>; v<sub>ij</sub> += η δ<sub>j</sub> x<sub>i</sub> (bias: input = 1).</li>
-  <li>Repeat until the total error is below tolerance or the epoch limit is reached.</li>
+  <li>Initialise all weights w, v and biases to small random values; choose η.</li>
+  <li><b>Forward pass</b> for one example (x, y): h<sub>j</sub> = σ(Σ<sub>i</sub> w<sub>ij</sub>x<sub>i</sub> + b<sub>j</sub>), then ŷ = σ(Σ<sub>j</sub> v<sub>j</sub>h<sub>j</sub> + b<sub>o</sub>). Error E = ½(y − ŷ)².</li>
+  <li><b>Output error signal:</b> δ<sub>o</sub> = (y − ŷ) ŷ(1 − ŷ).</li>
+  <li><b>Hidden error signals</b> (backward pass): δ<sub>j</sub> = δ<sub>o</sub> v<sub>j</sub> h<sub>j</sub>(1 − h<sub>j</sub>). Use the <i>old</i> v<sub>j</sub>.</li>
+  <li><b>Update:</b> v<sub>j</sub> += η δ<sub>o</sub> h<sub>j</sub>; w<sub>ij</sub> += η δ<sub>j</sub> x<sub>i</sub>; b<sub>o</sub> += η δ<sub>o</sub>; b<sub>j</sub> += η δ<sub>j</sub>.</li>
+  <li>Repeat for every example and for many epochs, until the total error is below tolerance or the epoch limit is reached.</li>
 </ol>
 
 <h3>Worked numerical — one backprop step</h3>
-<p>2-2-1 network, sigmoid, no bias, η = 1. Inputs x<sub>1</sub> = 0.35, x<sub>2</sub> = 0.9, target t = 0.5. Weights: input→hidden w<sub>13</sub> = 0.1, w<sub>23</sub> = 0.8, w<sub>14</sub> = 0.4, w<sub>24</sub> = 0.6; hidden→output w<sub>35</sub> = 0.3, w<sub>45</sub> = 0.9.</p>
-<figure><svg viewBox="0 0 420 170" width="420" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="12" role="img" aria-label="2-2-1 network for the worked example">
+<p>2-2-1 network, sigmoid, no bias, η = 1. Inputs x<sub>1</sub> = 0.35, x<sub>2</sub> = 0.9; <b>target y = 0.5</b>. Input→hidden weights: w<sub>11</sub> = 0.1, w<sub>21</sub> = 0.8 (into h<sub>1</sub>); w<sub>12</sub> = 0.4, w<sub>22</sub> = 0.6 (into h<sub>2</sub>). Hidden→output weights: v<sub>1</sub> = 0.3, v<sub>2</sub> = 0.9.</p>
+<figure><svg viewBox="0 0 440 170" width="440" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="12" role="img" aria-label="2-2-1 network for the worked example">
 <g stroke="#8a8f98"><path d="M60,45L210,45M60,45L210,125M60,125L210,45M60,125L210,125M210,45L360,85M210,125L360,85"/></g>
 <g stroke="#1d1d1f"><circle cx="60" cy="45" r="16" fill="#fff"/><circle cx="60" cy="125" r="16" fill="#fff"/><circle cx="210" cy="45" r="16" fill="#e1f0f1"/><circle cx="210" cy="125" r="16" fill="#e1f0f1"/><circle cx="360" cy="85" r="16" fill="#f6e7dc"/></g>
-<text x="60" y="49" text-anchor="middle">1</text><text x="60" y="129" text-anchor="middle">2</text><text x="210" y="49" text-anchor="middle">3</text><text x="210" y="129" text-anchor="middle">4</text><text x="360" y="89" text-anchor="middle">5</text>
-<text x="20" y="49">0.35</text><text x="25" y="129">0.9</text><text x="135" y="38">0.1</text><text x="96" y="70">0.4</text><text x="96" y="110">0.8</text><text x="135" y="140">0.6</text><text x="285" y="55">0.3</text><text x="285" y="125">0.9</text><text x="382" y="89">t = 0.5</text></svg>
-<figcaption>Node 1, 2 = inputs; 3, 4 = hidden; 5 = output.</figcaption></figure>
-<p><b>Forward pass</b></p>
+<text x="60" y="49" text-anchor="middle">x₁</text><text x="60" y="129" text-anchor="middle">x₂</text><text x="210" y="49" text-anchor="middle">h₁</text><text x="210" y="129" text-anchor="middle">h₂</text><text x="360" y="89" text-anchor="middle">ŷ</text>
+<text x="8" y="49">0.35</text><text x="13" y="129">0.9</text><text x="118" y="38">w₁₁ = 0.1</text><text x="84" y="72">w₁₂ = 0.4</text><text x="84" y="108">w₂₁ = 0.8</text><text x="118" y="142">w₂₂ = 0.6</text><text x="270" y="55">v₁ = 0.3</text><text x="270" y="125">v₂ = 0.9</text><text x="382" y="89">y = 0.5</text></svg>
+<figcaption>x = inputs, h = hidden neurons, ŷ = predicted output, y = target.</figcaption></figure>
+<p><b>Step 1 — forward pass</b></p>
 <table class="mono">
-<tr><th>Unit</th><th>Net input</th><th>Output f(net)</th></tr>
-<tr><td>3</td><td>0.1(0.35) + 0.8(0.9) = 0.755</td><td>0.6803</td></tr>
-<tr><td>4</td><td>0.4(0.35) + 0.6(0.9) = 0.680</td><td>0.6637</td></tr>
-<tr><td>5</td><td>0.3(0.6803) + 0.9(0.6637) = 0.8014</td><td>0.6903</td></tr>
+<tr><th>Neuron</th><th>Weighted sum</th><th>Output σ(sum)</th></tr>
+<tr><td>h<sub>1</sub></td><td>z<sub>1</sub> = 0.1(0.35) + 0.8(0.9) = 0.755</td><td>h<sub>1</sub> = 0.6803</td></tr>
+<tr><td>h<sub>2</sub></td><td>z<sub>2</sub> = 0.4(0.35) + 0.6(0.9) = 0.680</td><td>h<sub>2</sub> = 0.6637</td></tr>
+<tr><td>output</td><td>z<sub>o</sub> = 0.3(0.6803) + 0.9(0.6637) = 0.8014</td><td>ŷ = 0.6903</td></tr>
 </table>
-<p>Error = t − y<sub>5</sub> = 0.5 − 0.6903 = <b>−0.1903</b>; E = ½(0.1903)² = 0.0181.</p>
-<p><b>Backward pass</b></p>
+<p>Target minus prediction: y − ŷ = 0.5 − 0.6903 = <b>−0.1903</b> (the network guessed too high). E = ½(0.1903)² = 0.0181.</p>
+<p><b>Step 2 — error signals (backward pass)</b></p>
 <table class="mono">
-<tr><th>Term</th><th>Calculation</th><th>Value</th></tr>
-<tr><td>δ₅</td><td>(t − y₅) y₅(1 − y₅) = (−0.1903)(0.6903)(0.3097)</td><td>−0.04068</td></tr>
-<tr><td>δ₃</td><td>y₃(1 − y₃) w₃₅ δ₅ = (0.6803)(0.3197)(0.3)(−0.04068)</td><td>−0.002654</td></tr>
-<tr><td>δ₄</td><td>y₄(1 − y₄) w₄₅ δ₅ = (0.6637)(0.3363)(0.9)(−0.04068)</td><td>−0.008172</td></tr>
+<tr><th>Signal</th><th>Formula, then numbers</th><th>Value</th></tr>
+<tr><td>δ<sub>o</sub></td><td>(y − ŷ) ŷ(1 − ŷ) = (−0.1903)(0.6903)(0.3097)</td><td>−0.04068</td></tr>
+<tr><td>δ<sub>1</sub></td><td>δ<sub>o</sub> v<sub>1</sub> h<sub>1</sub>(1 − h<sub>1</sub>) = (−0.04068)(0.3)(0.6803)(0.3197)</td><td>−0.002654</td></tr>
+<tr><td>δ<sub>2</sub></td><td>δ<sub>o</sub> v<sub>2</sub> h<sub>2</sub>(1 − h<sub>2</sub>) = (−0.04068)(0.9)(0.6637)(0.3363)</td><td>−0.008172</td></tr>
 </table>
-<p><b>Weight updates</b> (Δw = η δ<sub>to</sub> · output<sub>from</sub>)</p>
+<p><b>Step 3 — weight updates</b> (Δ = η × δ of the neuron it goes into × signal it comes from)</p>
 <table class="mono">
-<tr><th>Weight</th><th>Old</th><th>Δw</th><th>New</th></tr>
-<tr><td>w₃₅</td><td>0.3</td><td>−0.04068 × 0.6803 = −0.02767</td><td>0.2723</td></tr>
-<tr><td>w₄₅</td><td>0.9</td><td>−0.04068 × 0.6637 = −0.02700</td><td>0.8730</td></tr>
-<tr><td>w₁₃</td><td>0.1</td><td>−0.002654 × 0.35 = −0.00093</td><td>0.0991</td></tr>
-<tr><td>w₂₃</td><td>0.8</td><td>−0.002654 × 0.9 = −0.00239</td><td>0.7976</td></tr>
-<tr><td>w₁₄</td><td>0.4</td><td>−0.008172 × 0.35 = −0.00286</td><td>0.3971</td></tr>
-<tr><td>w₂₄</td><td>0.6</td><td>−0.008172 × 0.9 = −0.00735</td><td>0.5926</td></tr>
+<tr><th>Weight</th><th>Old</th><th>Δ</th><th>New</th></tr>
+<tr><td>v<sub>1</sub></td><td>0.3</td><td>δ<sub>o</sub>h<sub>1</sub> = −0.04068 × 0.6803 = −0.02767</td><td>0.2723</td></tr>
+<tr><td>v<sub>2</sub></td><td>0.9</td><td>δ<sub>o</sub>h<sub>2</sub> = −0.04068 × 0.6637 = −0.02700</td><td>0.8730</td></tr>
+<tr><td>w<sub>11</sub></td><td>0.1</td><td>δ<sub>1</sub>x<sub>1</sub> = −0.002654 × 0.35 = −0.00093</td><td>0.0991</td></tr>
+<tr><td>w<sub>21</sub></td><td>0.8</td><td>δ<sub>1</sub>x<sub>2</sub> = −0.002654 × 0.9 = −0.00239</td><td>0.7976</td></tr>
+<tr><td>w<sub>12</sub></td><td>0.4</td><td>δ<sub>2</sub>x<sub>1</sub> = −0.008172 × 0.35 = −0.00286</td><td>0.3971</td></tr>
+<tr><td>w<sub>22</sub></td><td>0.6</td><td>δ<sub>2</sub>x<sub>2</sub> = −0.008172 × 0.9 = −0.00735</td><td>0.5926</td></tr>
 </table>
-<p><b>Check:</b> with the new weights the output is 0.6820 and the error −0.1820 — smaller in magnitude than −0.1903, so the step reduced the error. ✔</p>
-<div class="tip">Use the <i>old</i> w<sub>35</sub>, w<sub>45</sub> when computing δ<sub>3</sub>, δ<sub>4</sub> — compute all δ's first, then update all weights.</div>
+<p><b>Check:</b> with the new weights, ŷ = 0.6820, so y − ŷ = −0.1820 and E = 0.0166. The error shrank from 0.0181, so the step worked. ✔</p>
+<div class="tip">Compute δ<sub>1</sub>, δ<sub>2</sub> with the <i>old</i> v<sub>1</sub>, v<sub>2</sub>: find all δ's first, then update all weights.</div>
 
 <h3>Matrix form (Unit 4 PPT, slide 9)</h3>
 <table>
@@ -166,7 +205,7 @@
 <tr><td>Gradients</td><td>∂L/∂W<sup>l</sup> = δ<sup>l</sup>(a<sup>l−1</sup>)<sup>T</sup>, ∂L/∂b<sup>l</sup> = δ<sup>l</sup></td></tr>
 <tr><td>Update</td><td>W<sup>l</sup> ← W<sup>l</sup> − η ∂L/∂W<sup>l</sup>, b<sup>l</sup> ← b<sup>l</sup> − η ∂L/∂b<sup>l</sup></td></tr>
 </table>
-<p>⊙ = element-wise product. The slide defines δ with (a − y), so the update has a minus sign. The derivation above defines δ with (t − y), so its update has a plus sign. Both give the same new weights.</p>
+<p>⊙ = element-wise product. Here a<sup>L</sup> = output of the last layer = <b>ŷ</b>, and y = target, same as above. The slide defines δ with (ŷ − y), so its update has a minus sign. The derivation above defines δ with (y − ŷ), so its update has a plus sign. Both give the same new weights.</p>
 <h3>Slide numerical — one hidden neuron (Unit 4 PPT, slide 10)</h3>
 <p>x = [1, 2], hidden weights w = [0.5, −0.5], hidden bias 0, output weight v = 1, output bias 0, target y = 1, sigmoid, η = 0.5.</p>
 <table class="mono">
@@ -210,8 +249,8 @@
 <circle cx="430" cy="90" r="15" fill="#f6e7dc"/><circle cx="430" cy="170" r="15" fill="#f6e7dc"/></g>
 <text x="90" y="65" text-anchor="middle">x₁</text><text x="90" y="135" text-anchor="middle">x₂</text><text x="90" y="205" text-anchor="middle">x₃</text>
 <text x="430" y="95" text-anchor="middle">y₁</text><text x="430" y="175" text-anchor="middle">y₂</text>
-<text x="90" y="245" text-anchor="middle" font-size="12">Input layer</text><text x="260" y="248" text-anchor="middle" font-size="12">Hidden layer (v<sub>ij</sub>)</text><text x="430" y="215" text-anchor="middle" font-size="12">Output layer (w<tspan font-size="9">jk</tspan>)</text>
-<text x="175" y="18" text-anchor="middle" font-size="12" fill="#5f6368">weights v</text><text x="345" y="18" text-anchor="middle" font-size="12" fill="#5f6368">weights w</text></svg>
+<text x="90" y="245" text-anchor="middle" font-size="12">Input layer</text><text x="260" y="248" text-anchor="middle" font-size="12">Hidden layer</text><text x="430" y="215" text-anchor="middle" font-size="12">Output layer</text>
+<text x="175" y="18" text-anchor="middle" font-size="12" fill="#5f6368">weights w (input → hidden)</text><text x="345" y="18" text-anchor="middle" font-size="12" fill="#5f6368">weights v (hidden → output)</text></svg>
 <figcaption>3-4-2 multilayer feed-forward network. Signals flow left to right only. Input nodes only distribute; they do no computation.</figcaption></figure>
 <table>
 <tr><th>Layer</th><th>Purpose</th></tr>
