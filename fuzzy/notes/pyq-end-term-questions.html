@@ -271,7 +271,7 @@
 <h3>B2.4 Role of forward and backward propagation; case study showing which resolves the error; perceptron vs neuron in deep learning. [15]</h3>
 <div class="ans">
 <p><b>Forward propagation</b> computes the output layer by layer, then the loss. <b>Backward propagation</b> sends the error back with the chain rule to get ∂E/∂w for every weight, then updates w ← w − η∂E/∂w. <b>Backward propagation resolves the error.</b></p>
-<p>Case study — 2-2-1 net, x = (0.6, 0.1), t = 1: forward gives y = 0.591, E = 0.0838; backward gives δ<sub>k</sub> = 0.0989 and new weights; the next forward pass gives y = 0.611, E = 0.0757 — the error fell. Full table: <a href="numericals.html#bp">numerical Q15</a>; derivation <a href="unit-4-nn-architectures.html#bp">U4 §3</a>.</p>
+<p>Case study — 2-2-1 net, x = (0.6, 0.1), target y = 1: forward gives prediction ŷ = 0.591, E = 0.0838; backward gives δ<sub>o</sub> = 0.0989 and new weights; the next forward pass gives ŷ = 0.611, E = 0.0757 — the error fell. Full table: <a href="numericals.html#bp">numerical Q15</a>; derivation <a href="unit-4-nn-architectures.html#bp">U4 §3</a>.</p>
 <p><b>Perceptron vs DL neuron</b>: a perceptron uses a step function, gives binary output, has no useful gradient and is a single unit. A DL neuron uses a differentiable activation (sigmoid, ReLU), gives real output, is trained by gradient descent and is stacked in many layers.</p>
 </div>
 
@@ -354,7 +354,7 @@
 
 <h3>C5 (any 2) (a) Derive back propagation; why is it called back propagation? (b) Rule-based system; fuzzification and defuzzification. (c) River TSS: A = 0.15/winter + 0.33/spring + 0.52/summer + 0.25/fall, B = 0.1/winter + 0.55/spring + 0.9/summer + 0.2/fall. Find the union, intersection and difference. [2 × 10]</h3>
 <div class="ans">
-<p><b>(a)</b> With E = ½(t − y)², the chain rule gives ∂E/∂w<sub>jk</sub> = −(t − y)f′(y<sub>in</sub>)z<sub>j</sub> = −δ<sub>k</sub>z<sub>j</sub>, and the hidden error δ<sub>j</sub> = (Σδ<sub>k</sub>w<sub>jk</sub>)f′(z<sub>in,j</sub>). It is called back propagation because the error terms δ are computed at the output first and passed <i>backwards</i> layer by layer. Full derivation: <a href="unit-4-nn-architectures.html#bp">U4 §3</a>.</p>
+<p><b>(a)</b> Notation: y = target, ŷ = σ(z<sub>o</sub>) = prediction, h<sub>j</sub> = σ(z<sub>j</sub>) = hidden output, w<sub>ij</sub> = input→hidden weight, v<sub>j</sub> = hidden→output weight. With E = ½(y − ŷ)², the chain rule gives ∂E/∂v<sub>j</sub> = −(y − ŷ)ŷ(1 − ŷ)h<sub>j</sub> = −δ<sub>o</sub>h<sub>j</sub>, so Δv<sub>j</sub> = ηδ<sub>o</sub>h<sub>j</sub>. For a hidden weight, ∂E/∂w<sub>ij</sub> = −δ<sub>o</sub>v<sub>j</sub>h<sub>j</sub>(1 − h<sub>j</sub>)x<sub>i</sub> = −δ<sub>j</sub>x<sub>i</sub>, so Δw<sub>ij</sub> = ηδ<sub>j</sub>x<sub>i</sub>, with hidden error δ<sub>j</sub> = δ<sub>o</sub>v<sub>j</sub>h<sub>j</sub>(1 − h<sub>j</sub>). It is called back propagation because the error terms δ are computed at the output first and passed <i>backwards</i> layer by layer. Full derivation: <a href="unit-4-nn-architectures.html#bp">U4 §3</a>.</p>
 <p><b>(b)</b> <a href="numericals.html#fis">U5 §11</a>.</p>
 <p><b>(c)</b></p>
 <table class="mono" style="width:auto">

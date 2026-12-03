@@ -261,21 +261,22 @@ summary{cursor:pointer;font:600 13px system-ui,sans-serif;color:var(--key)}
 
 <h2 id="bp">15. Back propagation (2-2-1, sigmoid)</h2>
 <div class="def"><b>Steps.</b> Forward: z<sub>j</sub> = f(Σv<sub>ij</sub>x<sub>i</sub> + b<sub>j</sub>), y = f(Σw<sub>j</sub>z<sub>j</sub> + b<sub>0</sub>). Output error δ<sub>k</sub> = (t − y)·y(1 − y). Hidden error δ<sub>j</sub> = δ<sub>k</sub>·w<sub>j</sub>·z<sub>j</sub>(1 − z<sub>j</sub>). Updates: Δw<sub>j</sub> = ηδ<sub>k</sub>z<sub>j</sub>, Δv<sub>ij</sub> = ηδ<sub>j</sub>x<sub>i</sub>, Δb = ηδ.</div>
-<h3>Q15. x = (0.6, 0.1), t = 1, η = 0.5. Input → hidden: v11 = 0.1, v21 = −0.2, b1 = 0.1 (to h1); v12 = 0.4, v22 = 0.2, b2 = 0.2 (to h2). Hidden → output: w1 = 0.3, w2 = 0.5, b0 = −0.1. Do one forward and backward pass.</h3>
+<h3>Q15. x = (0.6, 0.1), target y = 1, η = 0.5. Input → hidden: w<sub>11</sub> = 0.1, w<sub>21</sub> = −0.2, b<sub>1</sub> = 0.1 (to h<sub>1</sub>); w<sub>12</sub> = 0.4, w<sub>22</sub> = 0.2, b<sub>2</sub> = 0.2 (to h<sub>2</sub>). Hidden → output: v<sub>1</sub> = 0.3, v<sub>2</sub> = 0.5, b<sub>o</sub> = −0.1. Do one forward and backward pass.</h3>
+<p class="src">Notation as in <a href="unit-4-nn-architectures.html#bp">U4 §3</a>: y = target, ŷ = prediction, h = hidden output, w = input→hidden weights, v = hidden→output weights.</p>
 <details><summary>Solution</summary>
 <table class="mono">
 <tr><th>Step</th><th>Working</th><th>Value</th></tr>
-<tr><td>h1 net</td><td>0.6·0.1 + 0.1·(−0.2) + 0.1</td><td>0.14 → z1 = 0.5349</td></tr>
-<tr><td>h2 net</td><td>0.6·0.4 + 0.1·0.2 + 0.2</td><td>0.46 → z2 = 0.6130</td></tr>
-<tr><td>output net</td><td>0.3·0.5349 + 0.5·0.6130 − 0.1</td><td>0.3670 → y = 0.5907</td></tr>
-<tr><td>Error</td><td>½(1 − 0.5907)²</td><td>0.0838</td></tr>
-<tr><td>δ<sub>k</sub></td><td>0.4093 · 0.5907 · 0.4093</td><td>0.0989</td></tr>
-<tr><td>δ<sub>1</sub>, δ<sub>2</sub></td><td>0.0989·0.3·0.5349·0.4651; 0.0989·0.5·0.613·0.387</td><td>0.00738, 0.01174</td></tr>
-<tr><td>w1, w2, b0</td><td>w + 0.5·0.0989·z</td><td>0.3265, 0.5303, −0.0505</td></tr>
-<tr><td>v11, v21, b1</td><td>v + 0.5·0.00738·x</td><td>0.1022, −0.1996, 0.1037</td></tr>
-<tr><td>v12, v22, b2</td><td>v + 0.5·0.01174·x</td><td>0.4035, 0.2006, 0.2059</td></tr>
+<tr><td>z<sub>1</sub> → h<sub>1</sub></td><td>0.6·0.1 + 0.1·(−0.2) + 0.1</td><td>0.14 → h<sub>1</sub> = 0.5349</td></tr>
+<tr><td>z<sub>2</sub> → h<sub>2</sub></td><td>0.6·0.4 + 0.1·0.2 + 0.2</td><td>0.46 → h<sub>2</sub> = 0.6130</td></tr>
+<tr><td>z<sub>o</sub> → ŷ</td><td>0.3·0.5349 + 0.5·0.6130 − 0.1</td><td>0.3670 → ŷ = 0.5907</td></tr>
+<tr><td>E = ½(y − ŷ)²</td><td>½(1 − 0.5907)²</td><td>0.0838</td></tr>
+<tr><td>δ<sub>o</sub> = (y − ŷ)ŷ(1 − ŷ)</td><td>0.4093 · 0.5907 · 0.4093</td><td>0.0989</td></tr>
+<tr><td>δ<sub>j</sub> = δ<sub>o</sub>v<sub>j</sub>h<sub>j</sub>(1 − h<sub>j</sub>)</td><td>0.0989·0.3·0.5349·0.4651; 0.0989·0.5·0.613·0.387</td><td>0.00738, 0.01174</td></tr>
+<tr><td>v<sub>1</sub>, v<sub>2</sub>, b<sub>o</sub></td><td>v<sub>j</sub> + 0.5·δ<sub>o</sub>·h<sub>j</sub> (bias: ·1)</td><td>0.3265, 0.5303, −0.0505</td></tr>
+<tr><td>w<sub>11</sub>, w<sub>21</sub>, b<sub>1</sub></td><td>w<sub>i1</sub> + 0.5·δ<sub>1</sub>·x<sub>i</sub></td><td>0.1022, −0.1996, 0.1037</td></tr>
+<tr><td>w<sub>12</sub>, w<sub>22</sub>, b<sub>2</sub></td><td>w<sub>i2</sub> + 0.5·δ<sub>2</sub>·x<sub>i</sub></td><td>0.4035, 0.2006, 0.2059</td></tr>
 </table>
-<p>Check: with the new weights y = 0.6108 and E = 0.0757 &lt; 0.0838 — the error fell ✓.</p>
+<p>Check: with the new weights ŷ = 0.6108 and E = 0.0757 &lt; 0.0838 — the error fell ✓.</p>
 </details>
 
 <h2 id="gd">16. Gradient descent</h2>
