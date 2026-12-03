@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>End-term PYQs — Fuzzy Logic &amp; Neural Network</title>
 <link rel="stylesheet" href="../assets/notes.css">
-<style>.off{font:600 12px system-ui,sans-serif;color:#fff;background:#8a3b12;border-radius:3px;padding:2px 8px;vertical-align:middle}</style>
+<style>.off,.bord{font:600 12px system-ui,sans-serif;color:#fff;background:#8a3b12;border-radius:3px;padding:2px 8px;vertical-align:middle}.bord{background:#9a6a00}</style>
 </head>
 <body>
 <main>
@@ -13,14 +13,15 @@
   <div class="kicker">Fuzzy Logic &amp; Neural Network · CSN441 · Previous-year end-term questions</div>
   <h1>End-term PYQs — Solved</h1>
   <p class="src">Papers in <i>pyq/</i>: <b>A</b> = CSF342 B.Tech CSE end-term 2024-25 · <b>B</b> = CSF649 M.Tech end-term 2024-25 · <b>C</b> = EEF457 B.Tech EE end-term 2023-24 · <b>D</b> = CSF342 B.Tech CSE end-term 2023-24. Every question is listed. Numericals are fully solved (recomputed by script); theory answers give the exam skeleton — definition, the points to write, the diagram — and link to the full notes section. Practice more: <a href="numericals.html">numerical sheet</a>.</p>
-  <div class="warn">These four papers are from older course codes (CSF342, CSF649, EEF457), not CSN441. Checked against the CSN441 syllabus: logic and reasoning (A1.1, A1.2, A1.4), expert systems (B2.2) and reinforcement learning are <b>not in the CSN441 syllabus</b> — they are tagged <span class="off">off-syllabus</span>; skip them unless time is left. GRU and modular neural networks are in the CSN441 syllabus but never appear in these papers — study them from <a href="unit-5-advanced-nn.html">Unit 5</a>.</div>
+  <div class="warn">These four papers are from older course codes (CSF342, CSF649, EEF457), not CSN441. Checked against the CSN441 syllabus: logic and reasoning (A1.1, A1.2, A1.4), expert systems (B2.2) and reinforcement learning are <b>not in the CSN441 syllabus</b> — they are tagged <span class="off">off-syllabus</span>; skip them unless time is left. Fuzzy quantifiers (B1.5) and approximate reasoning (B1.6) are tagged <span class="bord">borderline</span>: only loosely covered by "fuzzy proposition" and "fuzzy implication" in Unit 2 — answer them only in fuzzy-logic terms. GRU and modular neural networks are in the CSN441 syllabus but never appear in these papers — study them from <a href="unit-5-advanced-nn.html">Unit 5</a>.</div>
 </header>
 
 <nav class="toc"><b>Contents</b>
 <ol>
   <li><a href="#pattern">Paper pattern &amp; how to attempt</a></li>
+  <li><a href="#best">Which paper fits CSN441 best</a></li>
   <li><a href="#imp">Topics ranked by frequency</a></li>
-  <li><a href="#pa">Paper A — CSF342 2024-25 (closest to CSN441)</a></li>
+  <li><a href="#pa">Paper A — CSF342 2024-25</a></li>
   <li><a href="#pb">Paper B — CSF649 2024-25</a></li>
   <li><a href="#pc">Paper C — EEF457 2023-24</a></li>
   <li><a href="#pd">Paper D — CSF342 2023-24</a></li>
@@ -33,6 +34,17 @@
 <tr><td>C, D (2023-24)</td><td>3 h / 100</td><td>Q1, Q2: all 4 parts × 5 · Q3–Q5: any 2 of 3 × 10</td></tr>
 </table>
 <div class="tip">Expect the 2024-25 pattern. Time: 8-mark ≈ 12 min (1.5 pages), 15-mark ≈ 22 min (3 pages). Do the numerical-heavy 15-markers first (Bayes, composition, defuzzification) — marks there are certain. Answers from one section must be written together.</div>
+
+<h2 id="best">Which paper fits CSN441 best</h2>
+<p>Ranked by how much of each paper can be answered from the CSN441 syllabus.</p>
+<table>
+<tr><th>Rank</th><th>Paper</th><th>Syllabus fit</th><th>Use it for</th></tr>
+<tr><td>1</td><td><a href="#pd">D — CSF342 2023-24</a></td><td>Every question on syllabus</td><td><b>Content.</b> Matches Units 1–5 almost one-to-one: LSTM, Hebb, gradient descent, Hopfield, convergence theorem, Cognitron, CNN/RNN, autoencoders, SOM, RBF, MLP. CSF342 is the predecessor code of CSN441. Few fuzzy numericals.</td></tr>
+<tr><td>2</td><td><a href="#pc">C — EEF457 2023-24</a></td><td>Every question on syllabus</td><td><b>Fuzzy numericals</b>: composition, Cartesian product, membership functions, perceptron on XOR, backprop derivation. Almost nothing from Units 4–5.</td></tr>
+<tr><td>3</td><td><a href="#pb">B — CSF649 2024-25</a></td><td>About 90 %: skip B2.2; B1.5, B1.6 <span class="bord">borderline</span></td><td><b>Timed mock</b> in the newer 2024-25 pattern. The choice lets you skip B2.2 without losing marks.</td></tr>
+<tr><td>4</td><td><a href="#pa">A — CSF342 2024-25</a></td><td>Section 1 forces 2 off-syllabus answers (16 marks)</td><td>Section 2 only (all on syllabus). Section 1 asks for any 5 of 6, but A1.1, A1.2 and A1.4 are logic.</td></tr>
+</table>
+<div class="tip"><b>Plan:</b> learn from D, drill fuzzy numericals from C, then sit B as a 3-hour mock skipping B2.2. GRU and modular neural networks appear in no paper — prepare them from <a href="unit-5-advanced-nn.html">Unit 5</a>.</div>
 
 <h2 id="imp">Topics ranked by frequency (4 end-term papers)</h2>
 <table>
@@ -48,7 +60,8 @@
 <tr><td>★★</td><td>Soft computing; FL vs NN; pros/cons of fuzzy logic</td><td>A1.5, D1b, D2a, C1d</td><td><a href="unit-1-soft-computing.html#soft">U1 §3</a>, <a href="numericals.html#fis">U5 §12–13</a></td></tr>
 <tr><td>★★</td><td>Learning rules: Hebb, weight update, learning rate, perceptron (XOR), convergence</td><td>A2.5, C1c, C2c, C4b, D1c, D2c</td><td><a href="unit-3-neural-networks.html#hebb">U3 §7–8</a>, <a href="unit-4-nn-architectures.html#slp">U4 §4</a></td></tr>
 <tr><td>★★</td><td>RNN / sequence learning / LSTM</td><td>A2.3b, B2.3b, D1a, D3b</td><td><a href="unit-4-nn-architectures.html#rnn">U4 §7</a></td></tr>
-<tr><td>★</td><td>Reasoning, inference rules, propositional logic, quantifiers, approximate reasoning</td><td>A1.1, A1.2, A1.4, B1.5, B1.6</td><td><i>off-syllabus</i></td></tr>
+<tr><td>★</td><td>Reasoning, inference rules, propositional logic</td><td>A1.1, A1.2, A1.4</td><td><i>off-syllabus</i></td></tr>
+<tr><td>★</td><td>Fuzzy quantifiers, approximate reasoning</td><td>B1.5, B1.6</td><td><i>borderline</i> — <a href="unit-2-fuzzy-logic.html#prop">U2 fuzzy proposition</a>, <a href="unit-2-fuzzy-logic.html#impl">implication</a></td></tr>
 <tr><td>★</td><td>Bayes, uncertainty, prior/posterior, Bayesian belief network</td><td>A2.2, A2.3a</td><td><a href="unit-4-nn-architectures.html#bbn">U4 §8</a></td></tr>
 <tr><td>★</td><td>CNN vs RNN; Cognitron/Neocognitron; SOM; RBF; gradient descent</td><td>D1d, D3a, D3b, D5a, D5b</td><td><a href="unit-4-nn-architectures.html#cnn">U4</a></td></tr>
 <tr><td>★</td><td>Expert system vs neural network; competitive &amp; reinforcement learning</td><td>B1.3, B2.2</td><td><i>off-syllabus</i></td></tr>
@@ -230,7 +243,7 @@
 </table>
 </div>
 
-<h3>B1.5 P(x) = "x is tall", P(x1) = 0.8, P(x2) = 0.6, P(x3) = 0.3. Find the universal and existential quantifiers. Differentiate them with an example. [8]</h3>
+<h3>B1.5 P(x) = "x is tall", P(x1) = 0.8, P(x2) = 0.6, P(x3) = 0.3. Find the universal and existential quantifiers. Differentiate them with an example. [8] <span class="bord">borderline</span></h3>
 <div class="ans">
 <p>∀x P(x) = min(0.8, 0.6, 0.3) = <b>0.3</b>; ∃x P(x) = max(0.8, 0.6, 0.3) = <b>0.8</b>.</p>
 <table>
@@ -243,7 +256,7 @@
 <p>Notes: <a href="unit-2-fuzzy-logic.html#prop">U5 §5</a>.</p>
 </div>
 
-<h3>B1.6 Types of approximate reasoning and the key techniques used. [8]</h3>
+<h3>B1.6 Types of approximate reasoning and the key techniques used. [8] <span class="bord">borderline</span></h3>
 <div class="ans">
 <p><u>Approximate reasoning draws imprecise conclusions from imprecise premises using fuzzy rules.</u> Types: categorical, qualitative, syllogistic, dispositional (Zadeh). Key techniques: generalised modus ponens (B′ = A′ ∘ R), generalised modus tollens, compositional rule of inference, fuzzy implication (Zadeh, Mamdani), linguistic hedges (very, somewhat), fuzzy quantifiers. Worked GMP: <a href="numericals.html#impl">numerical Q7</a>; notes <a href="unit-2-fuzzy-logic.html#impl">U5 §10</a>.</p>
 </div>
