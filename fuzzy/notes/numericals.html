@@ -17,7 +17,7 @@ summary{cursor:pointer;font:600 13px system-ui,sans-serif;color:var(--key)}
 <header class="unit">
   <div class="kicker">Fuzzy Logic &amp; Neural Network · CSN441 · Mid-term &amp; End-term</div>
   <h1>Numerical Sheet</h1>
-  <p class="src">Every numerical type asked in the DIT papers, with a method box and a fully solved example. Each solution is hidden — work it on paper first, then open it. All answers were recomputed by script. Theory: <a href="unit-2-fuzzy-logic.html">Unit 2</a> · <a href="unit-3-neural-networks.html">Unit 3</a> · <a href="unit-4-nn-architectures.html">Unit 4</a> · <a href="unit-5-reasoning.html">Unit 5</a> · PYQs: <a href="pyq-mid-questions.html">mid-term</a> · <a href="pyq-end-term-questions.html">end-term</a></p>
+  <p class="src">Every numerical type asked in the DIT papers, with a method box and a fully solved example. Each solution is hidden — work it on paper first, then open it. All answers were recomputed by script. Theory: <a href="unit-2-fuzzy-logic.html">Unit 2</a> · <a href="unit-3-neural-networks.html">Unit 3</a> · <a href="unit-4-nn-architectures.html">Unit 4</a> · <a href="unit-5-advanced-nn.html">Unit 5</a> · PYQs: <a href="pyq-mid-questions.html">mid-term</a> · <a href="pyq-end-term-questions.html">end-term</a></p>
   <p><button id="toggle" type="button">Show all solutions</button></p>
 </header>
 
@@ -45,6 +45,11 @@ summary{cursor:pointer;font:600 13px system-ui,sans-serif;color:var(--key)}
   <li><a href="#cnn">CNN convolution &amp; pooling</a></li>
   <li><a href="#bayes">Bayes' theorem</a></li>
   <li><a href="#bbn">Bayesian belief network</a></li>
+  <li><a href="#rnnstep">RNN hidden state</a></li>
+  <li><a href="#gru">GRU state update</a></li>
+  <li><a href="#lstm">LSTM cell state</a></li>
+  <li><a href="#moe">Mixture of experts</a></li>
+  <li><a href="#aemse">Autoencoder MSE</a></li>
 </ol></nav>
 
 <!-- ============================ FUZZY ============================ -->
@@ -356,6 +361,42 @@ summary{cursor:pointer;font:600 13px system-ui,sans-serif;color:var(--key)}
 <tr><td>F</td><td>F</td><td>0.8 · 0.9 · 0</td><td class="c">0</td></tr>
 </table>
 <p>P(R, ¬S, W) = <b>0.162</b>; P(W) = sum = <b>0.2458</b>; P(R | W) = (0.0198 + 0.162) / 0.2458 = <b>0.740</b>.</p>
+</details>
+
+<!-- ============================ UNIT 5 ============================ -->
+<h2 id="rnnstep">23. RNN hidden state over time</h2>
+<div class="def"><b>Rule.</b> h<sub>t</sub> = tanh(W<sub>x</sub>x<sub>t</sub> + W<sub>h</sub>h<sub>t−1</sub> + b); the same weights at every step.</div>
+<h3>Q23. h<sub>0</sub> = 0, W<sub>x</sub> = 0.5, W<sub>h</sub> = 0.8, b = 0. Inputs x<sub>1</sub> = 1, x<sub>2</sub> = 2. Find h<sub>1</sub>, h<sub>2</sub>.</h3>
+<details><summary>Solution</summary>
+<p>a<sub>1</sub> = 0.5 → h<sub>1</sub> = tanh(0.5) = <b>0.4621</b>. a<sub>2</sub> = 0.5(2) + 0.8(0.4621) = 1.3697 → h<sub>2</sub> = <b>0.8786</b>. h<sub>2</sub> carries both the new input and the memory h<sub>1</sub>.</p>
+</details>
+
+<h2 id="gru">24. GRU state update</h2>
+<div class="def"><b>Rule.</b> h<sub>t</sub> = (1 − z<sub>t</sub>)·h<sub>t−1</sub> + z<sub>t</sub>·h̃<sub>t</sub> (z<sub>t</sub> = update gate, h̃<sub>t</sub> = candidate).</div>
+<h3>Q24. (a) h<sub>t−1</sub> = 0.40, z<sub>t</sub> = 0.70, h̃<sub>t</sub> = 0.20. (b) h<sub>t−1</sub> = 0.6, z<sub>t</sub> = 0.25, h̃<sub>t</sub> = −0.2. Find h<sub>t</sub>.</h3>
+<details><summary>Solution</summary>
+<p>(a) 0.30(0.40) + 0.70(0.20) = 0.12 + 0.14 = <b>0.26</b>. (b) 0.75(0.6) + 0.25(−0.2) = 0.45 − 0.05 = <b>0.40</b>.</p>
+</details>
+
+<h2 id="lstm">25. LSTM cell and hidden state</h2>
+<div class="def"><b>Rule.</b> c<sub>t</sub> = f<sub>t</sub>·c<sub>t−1</sub> + i<sub>t</sub>·g<sub>t</sub>; h<sub>t</sub> = o<sub>t</sub>·tanh(c<sub>t</sub>). Gate value = σ(pre-activation).</div>
+<h3>Q25. c<sub>t−1</sub> = 0.50, f<sub>t</sub> = 0.80, i<sub>t</sub> = 0.60, g<sub>t</sub> = 0.40, o<sub>t</sub> = 0.70. Find c<sub>t</sub> and h<sub>t</sub>. Also find the gate value for pre-activation 0.8.</h3>
+<details><summary>Solution</summary>
+<p>c<sub>t</sub> = 0.40 + 0.24 = <b>0.64</b>; h<sub>t</sub> = 0.70 × tanh(0.64) = 0.70 × 0.5649 = <b>0.395</b>. σ(0.8) = 1/(1 + e<sup>−0.8</sup>) = <b>0.690</b>.</p>
+</details>
+
+<h2 id="moe">26. Modular network — mixture of experts</h2>
+<div class="def"><b>Rule.</b> y = Σ α<sub>i</sub>y<sub>i</sub>, gate weights α<sub>i</sub> ≥ 0 summing to 1 (softmax of the gate scores).</div>
+<h3>Q26. Experts predict 10, 20, 14 with gate weights 0.2, 0.5, 0.3. Find y. Which expert dominates?</h3>
+<details><summary>Solution</summary>
+<p>y = 2 + 10 + 4.2 = <b>16.2</b>; expert 2 (weight 0.5) contributes most.</p>
+</details>
+
+<h2 id="aemse">27. Autoencoder reconstruction error</h2>
+<div class="def"><b>Rule.</b> MSE = (1/n) Σ (x<sub>i</sub> − x̂<sub>i</sub>)².</div>
+<h3>Q27. x = [1, 0, 1], x̂ = [0.8, 0.1, 0.6]. Find the MSE.</h3>
+<details><summary>Solution</summary>
+<p>(0.04 + 0.01 + 0.16)/3 = <b>0.07</b>.</p>
 </details>
 
 <footer>

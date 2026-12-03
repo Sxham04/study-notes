@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 5 Notes — Fuzzy Logic &amp; Neural Network</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Fuzzy Logic &amp; Neural Network · CSN441 · Unit 5 (7 lectures)</div>
+  <h1>Advanced Neural Networks</h1>
+  <p class="src">Scope = CSN441 syllabus Unit 5 (Cognitron and Neocognitron, Auto Encoders, Gated Recurrent Unit, Long Short-Term Memory, Kohonen Self Organizing Network, Modular Neural Network), in syllabus order, with the Unit 5 PPT content, worked numericals and practice set. Lab experiments 10 (autoencoder) and 11 (LSTM, GRU) belong here. Text book: Fausett, <i>Fundamentals of Neural Networks</i>. Every numerical recomputed by script. Back: <a href="unit-4-nn-architectures.html">Unit 4</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#cog">Cognitron &amp; Neocognitron</a></li>
+  <li><a href="#ae">Autoencoders</a></li>
+  <li><a href="#gru">Gated recurrent unit (GRU)</a></li>
+  <li><a href="#lstm">Long short-term memory (LSTM)</a></li>
+  <li><a href="#som">Kohonen self-organizing map</a></li>
+  <li><a href="#mnn">Modular neural network</a></li>
+  <li><a href="#cmp">Architecture comparison</a></li>
+  <li><a href="#practice">Practice set with answers</a></li>
+  <li><a href="#pyq">End-term PYQ map</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="cog">1. Architecture of Cognitron and Neocognitron</h2>
+<div class="def"><b>Cognitron (K. Fukushima, 1975):</b> a multilayer, self-organizing (unsupervised) neural network for visual pattern recognition, built from <b>excitatory</b> and <b>inhibitory</b> neurons. Each neuron in a layer receives input only from a small <b>connection region</b> (local area) of the previous layer, and is trained by a competitive Hebbian-like rule: only the most active neuron in a neighbourhood strengthens its weights.</div>
+<ul>
+  <li>Excitatory neurons pass a signal forward; inhibitory neurons compute the average activity of the region and subtract it (lateral inhibition), so only strongly matching neurons respond.</li>
+  <li>Deeper layers see larger areas of the image and respond to more complex features.</li>
+  <li>Weakness: it is <b>not shift-invariant</b> — the same pattern at a different position needs different neurons.</li>
+</ul>
+<div class="def"><b>Neocognitron (Fukushima, 1980):</b> the improved, hierarchical version that recognises patterns <b>regardless of position and small distortion</b>. It alternates two kinds of layers: <b>S-cells</b> (simple, feature-extracting, trainable) and <b>C-cells</b> (complex, which pool S-cell outputs to tolerate shifts).</div>
+<figure class="flow" data-flow='["Input U0","","S1 (edges)","","C1 (pool)","","S2","","C2","","…","","Output C (class)"]'><figcaption>Neocognitron: alternating S (feature) and C (shift-tolerance) layers. This is the direct ancestor of the CNN (S ≈ convolution, C ≈ pooling).</figcaption></figure>
+<table>
+<tr><th>Cognitron</th><th>Neocognitron</th></tr>
+<tr><td>1975</td><td>1980</td></tr>
+<tr><td>Layers of excitatory + inhibitory cells</td><td>Alternating S-cell and C-cell layers</td></tr>
+<tr><td>Not shift/position invariant</td><td><b>Shift- and distortion-invariant</b></td></tr>
+<tr><td>Unsupervised only</td><td>Unsupervised or supervised training of S-cells</td></tr>
+<tr><td>Simple patterns</td><td>Handwritten characters; inspired CNNs</td></tr>
+</table>
+<h3>S-cells and C-cells — worked pooling example (Unit 5 PPT)</h3>
+<table>
+<tr><th>Component</th><th>Role</th><th>Intuition</th></tr>
+<tr><td>Input layer</td><td>Receives pixels or an earlier feature map</td><td>The raw pattern</td></tr>
+<tr><td><b>S-layer</b> (simple cells)</td><td>Detects one feature in a local receptive field</td><td>Detector for a stroke, edge or curve at one orientation</td></tr>
+<tr><td><b>C-layer</b> (complex cells)</td><td>Pools nearby responses of S-cells that detect the same feature</td><td>The feature stays active if it moves slightly</td></tr>
+<tr><td>Higher layers</td><td>Combine lower-level features into larger ones</td><td>Edges → corners → parts</td></tr>
+<tr><td>Output</td><td>Class with the strongest evidence</td><td>The recognised character</td></tr>
+</table>
+<p><b>Example:</b> three S-cells that detect a vertical stroke at neighbouring positions respond [0.20, 0.82, 0.35]. The C-cell max-pools: max = <b>0.82</b>. Shift the stroke slightly: responses [0.78, 0.18, 0.22], pooled = <b>0.78</b>. The C-cell still fires strongly, so the representation tolerates the shift. This S → C pattern is the ancestor of CNN convolution → pooling.</p>
+<div class="two">
+<div><b>Strengths</b><ul><li>Builds visual representations from local to global patterns</li><li>Local pooling handles small translations and distortions</li><li>Explains how simple features combine into complex ones</li></ul></div>
+<div><b>Limitations</b><ul><li>Original learning procedures scale worse than modern backprop training</li><li>Large shifts, rotation, occlusion and clutter need extra mechanisms or data</li><li>The original Cognitron has no strong shift tolerance at all</li></ul></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="ae">2. Autoencoders</h2>
+<div class="def"><b>Autoencoder:</b> an unsupervised feed-forward neural network trained to <b>reproduce its input at its output</b> (target = input). It has an <b>encoder</b> h = f(x) that compresses the input into a smaller <b>code</b> (latent / bottleneck representation) and a <b>decoder</b> x̂ = g(h) that reconstructs the input from the code. Training minimises the reconstruction loss L(x, x̂) = ‖x − x̂‖².</div>
+<figure><svg viewBox="0 0 480 190" width="480" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="12" role="img" aria-label="Autoencoder: encoder, bottleneck code, decoder">
+<polygon points="70,20 200,65 200,125 70,170" fill="#e1f0f1" stroke="#1d1d1f"/>
+<rect x="210" y="65" width="60" height="60" rx="5" fill="#8a3b12"/>
+<polygon points="410,20 280,65 280,125 410,170" fill="#f6e7dc" stroke="#1d1d1f"/>
+<text x="135" y="100" text-anchor="middle">Encoder f</text><text x="240" y="100" text-anchor="middle" fill="#fff">code h</text><text x="345" y="100" text-anchor="middle">Decoder g</text>
+<text x="40" y="100" text-anchor="middle" font-size="14">x</text><text x="440" y="100" text-anchor="middle" font-size="14">x̂</text>
+<text x="240" y="150" text-anchor="middle" font-size="11">bottleneck</text><text x="240" y="185" text-anchor="middle" font-size="11">loss = ‖x − x̂‖²</text></svg>
+<figcaption>Input → compressed code → reconstruction. After training, the encoder alone is a feature extractor / dimensionality reducer.</figcaption></figure>
+<div class="eq">Encoder: z = f(W<sub>e</sub>x + b<sub>e</sub>) &nbsp;&nbsp; Decoder: x̂ = g(W<sub>d</sub>z + b<sub>d</sub>) &nbsp;&nbsp; Train: minimise L(x, x̂)</div>
+<ul>
+  <li>The input is also the target, so no labels are needed (unsupervised / self-supervised).</li>
+  <li>Loss: <b>mean squared error</b> for real-valued data; <b>binary cross-entropy</b> for binary features.</li>
+  <li>A bottleneck or a regulariser is essential. Otherwise a large network just copies the input (identity mapping) and the code is useless.</li>
+</ul>
+<h3>Slide numerical — reconstruction error</h3>
+<p>Target x = [1, 0, 1], reconstruction x̂ = [0.8, 0.1, 0.6].</p>
+<div class="eq">MSE = [(1 − 0.8)² + (0 − 0.1)² + (1 − 0.6)²] / 3 = (0.04 + 0.01 + 0.16) / 3 = 0.07</div>
+<p><b>Denoising example:</b> a clean image has a horizontal line; random pixels are corrupted before the encoder. The target stays the clean image, so the network learns to restore the line instead of copying the noise. A low reconstruction error does not guarantee the code is useful for classification.</p>
+<h3>Training steps</h3>
+<ol class="steps">
+  <li>Prepare and normalise the inputs to match the output activation (e.g. [0, 1] for sigmoid).</li>
+  <li>Choose the encoder, the latent (code) size and the decoder.</li>
+  <li>Forward: compute x̂ and the reconstruction loss for each batch.</li>
+  <li>Backpropagate the loss and update the weights (gradient descent).</li>
+  <li>Check reconstructions on held-out data — both pixel error and usefulness for the task.</li>
+</ol>
+<h3>Types</h3>
+<table>
+<tr><th>Type</th><th>Idea</th><th>Use</th></tr>
+<tr><td><b>Undercomplete</b></td><td>Code smaller than input — the bottleneck forces it to learn the most important features</td><td>Dimensionality reduction (non-linear PCA)</td></tr>
+<tr><td><b>Sparse</b></td><td>Code may be large, but a sparsity penalty keeps most hidden units inactive</td><td>Feature learning</td></tr>
+<tr><td><b>Denoising (DAE)</b></td><td>Input is corrupted (noise, masked pixels); target is the clean input</td><td>Noise removal, robust features</td></tr>
+<tr><td><b>Contractive (CAE)</b></td><td>Penalty λ‖∂h/∂x‖² makes the code insensitive to small input changes</td><td>Robust representations</td></tr>
+<tr><td><b>Variational (VAE)</b></td><td>Encoder outputs a mean μ and variance σ² of a distribution; sample z ~ N(μ, σ²); loss = reconstruction + KL(q(z|x) ‖ N(0, I))</td><td><b>Generating</b> new data (images, molecules)</td></tr>
+<tr><td><b>Convolutional</b></td><td>Conv layers in encoder, transposed conv in decoder</td><td>Images</td></tr>
+<tr><td><b>Stacked / deep</b></td><td>Several encoder layers, trained layer by layer</td><td>Pre-training deep nets</td></tr>
+</table>
+<h3>Sparse autoencoder — operation (PYQ CSF342 Q1.3)</h3>
+<ol class="steps">
+  <li>Forward pass: hidden activations a<sub>j</sub> = σ(W x + b) — the hidden layer can be <i>larger</i> than the input (overcomplete).</li>
+  <li>Average activation of each hidden unit over the m training samples: ρ̂<sub>j</sub> = (1/m) Σ a<sub>j</sub>(x<sup>(i)</sup>).</li>
+  <li>Choose a small target sparsity ρ (e.g. 0.05): each neuron should fire only ~5% of the time.</li>
+  <li>Loss = reconstruction error + sparsity penalty: <span class="eq">J = ‖x − x̂‖² + β Σ<sub>j</sub> KL(ρ ‖ ρ̂<sub>j</sub>), &nbsp; KL(ρ‖ρ̂) = ρ log(ρ/ρ̂) + (1 − ρ) log[(1 − ρ)/(1 − ρ̂)]</span>(alternative: L1 penalty λ Σ |a<sub>j</sub>|).</li>
+  <li>Backprop through both terms; the penalty pushes ρ̂<sub>j</sub> towards ρ, so each unit specialises on one feature.</li>
+</ol>
+<p>Example: ρ = 0.05, a unit averaging ρ̂ = 0.2 gets penalty 0.05 ln(0.25) + 0.95 ln(0.95/0.8) = −0.0693 + 0.1633 = <b>0.094</b>; at ρ̂ = 0.05 the penalty is 0.</p>
+<div class="two">
+<div><b>Advantages</b><ul><li>Unsupervised — no labels needed</li><li>Non-linear dimensionality reduction (more powerful than PCA)</li><li>Denoising, anomaly detection (high reconstruction error = anomaly)</li><li>Feature learning / pre-training; VAEs generate data</li></ul></div>
+<div><b>Disadvantages</b><ul><li>May just learn the identity function (copy) if not constrained</li><li>Lossy, blurry reconstructions</li><li>Codes are hard to interpret</li><li>Need lots of data and tuning; specific to the training data domain</li></ul></div>
+</div>
+<p><b>Applications:</b> image compression, denoising, anomaly/fraud detection, recommendation systems, image generation (VAE).</p>
+
+<!-- ============================================================ -->
+<h2 id="gru">3. Gated recurrent unit (GRU)</h2>
+<div class="def"><b>Gated Recurrent Unit (GRU, Cho et al., 2014):</b> a recurrent cell that uses two <b>gates</b> — a <b>reset gate</b> r<sub>t</sub> and an <b>update gate</b> z<sub>t</sub> — to control what information is carried through a sequence. It models long dependencies like an LSTM but with a simpler structure: no separate cell state and no output gate. At time t it takes the input x<sub>t</sub> and the previous state h<sub>t−1</sub> and produces h<sub>t</sub>.</div>
+<figure><svg viewBox="0 0 480 200" width="480" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="12" role="img" aria-label="GRU cell with reset and update gates">
+<defs><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<rect x="60" y="20" width="360" height="150" rx="12" fill="#fdfcf9" stroke="#1d1d1f"/>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#ag)"><path d="M10,45H225"/><path d="M245,45H330"/><path d="M350,45H470"/><path d="M10,155H120V140"/><path d="M120,155H190V140"/><path d="M190,155H270V140"/><path d="M130,114V60H225"/><path d="M270,114V100H340V57"/><path d="M200,114V90H235V57"/></g>
+<g fill="#fff" stroke="#1d1d1f"><circle cx="235" cy="45" r="10"/><circle cx="340" cy="45" r="10"/></g>
+<text x="235" y="49" text-anchor="middle">×</text><text x="340" y="49" text-anchor="middle">+</text>
+<g fill="#f6e7dc" stroke="#1d1d1f"><rect x="100" y="114" width="56" height="26" rx="4"/><rect x="172" y="114" width="56" height="26" rx="4"/><rect x="244" y="114" width="56" height="26" rx="4"/></g>
+<text x="128" y="132" text-anchor="middle">σ  r<tspan font-size="9">t</tspan></text><text x="200" y="132" text-anchor="middle">σ  z<tspan font-size="9">t</tspan></text><text x="272" y="132" text-anchor="middle">tanh h̃<tspan font-size="9">t</tspan></text>
+<text x="12" y="38">h<tspan font-size="9">t−1</tspan></text><text x="450" y="38">h<tspan font-size="9">t</tspan></text><text x="12" y="185">x<tspan font-size="9">t</tspan></text>
+<text x="128" y="160" text-anchor="middle" font-size="11">reset</text><text x="200" y="160" text-anchor="middle" font-size="11">update</text><text x="272" y="160" text-anchor="middle" font-size="11">candidate</text></svg>
+<figcaption>GRU cell (simplified): the update gate blends the old state with the candidate; the reset gate decides how much old state enters the candidate.</figcaption></figure>
+<table>
+<tr><th>Step</th><th>Equation</th><th>Question it answers</th></tr>
+<tr><td>Update gate</td><td>z<sub>t</sub> = σ(W<sub>z</sub>x<sub>t</sub> + U<sub>z</sub>h<sub>t−1</sub> + b<sub>z</sub>)</td><td>How much should the state change now?</td></tr>
+<tr><td>Reset gate</td><td>r<sub>t</sub> = σ(W<sub>r</sub>x<sub>t</sub> + U<sub>r</sub>h<sub>t−1</sub> + b<sub>r</sub>)</td><td>Which earlier information to ignore for the candidate?</td></tr>
+<tr><td>Candidate</td><td>h̃<sub>t</sub> = tanh(W<sub>h</sub>x<sub>t</sub> + U<sub>h</sub>(r<sub>t</sub> ⊙ h<sub>t−1</sub>) + b<sub>h</sub>)</td><td>Proposed new content</td></tr>
+<tr><td>New state</td><td>h<sub>t</sub> = (1 − z<sub>t</sub>) ⊙ h<sub>t−1</sub> + z<sub>t</sub> ⊙ h̃<sub>t</sub></td><td>Blend of old state and candidate</td></tr>
+</table>
+<h3>Slide numerical</h3>
+<p>h<sub>t−1</sub> = 0.40, z<sub>t</sub> = 0.70, h̃<sub>t</sub> = 0.20: h<sub>t</sub> = (1 − 0.70)(0.40) + 0.70(0.20) = 0.12 + 0.14 = <b>0.26</b>. A larger update gate gives more weight to the candidate.</p>
+<p>Practice: h<sub>t−1</sub> = 0.6, z<sub>t</sub> = 0.25, h̃<sub>t</sub> = −0.2 → h<sub>t</sub> = 0.75(0.6) + 0.25(−0.2) = <b>0.40</b>.</p>
+<p><b>Example:</b> in "The student opened the ___", each word embedding is fed in order; after "opened the" the hidden state makes "book" or "door" likely. Also used for speech, sensor data and time-series forecasting (lab experiment 11).</p>
+<div class="two">
+<div><b>Strengths</b><ul><li>Fewer gates and parameters than an LSTM of similar size → faster</li><li>The update gate preserves information over many steps</li><li>Handles longer dependencies better than a basic RNN</li></ul></div>
+<div><b>Limitations</b><ul><li>Very long sequences are still hard; gating does not remove vanishing gradients in every case</li><li>Each state depends on the previous one, so time steps cannot run in parallel</li></ul></div>
+</div>
+<h3>GRU vs LSTM</h3>
+<table>
+<tr><th>GRU</th><th>LSTM</th></tr>
+<tr><td>2 gates: reset, update</td><td>3 gates: forget, input, output</td></tr>
+<tr><td>Only a hidden state h<sub>t</sub></td><td>Cell state c<sub>t</sub> + hidden state h<sub>t</sub></td></tr>
+<tr><td>Update gate does the job of forget + input together</td><td>Separate forget and input gates</td></tr>
+<tr><td>Fewer parameters, trains faster, good on smaller data</td><td>More expressive, often better on very long sequences</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="lstm">4. Long short-term memory (LSTM)</h2>
+<div class="def"><b>LSTM (Hochreiter &amp; Schmidhuber, 1997):</b> a special RNN unit that can remember information for long periods. Besides the hidden state h<sub>t</sub>, it keeps a <b>cell state</b> C<sub>t</sub> (a "conveyor belt" of memory) and uses three <b>gates</b> — forget, input and output — each a sigmoid layer giving values 0 (block) to 1 (pass), to control what is erased, written and read. This solves the vanishing-gradient problem of plain RNNs.</div>
+<figure><svg viewBox="0 0 520 230" width="520" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="12" role="img" aria-label="LSTM cell with forget, input and output gates">
+<defs><marker id="al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<rect x="60" y="20" width="400" height="180" rx="12" fill="#fdfcf9" stroke="#1d1d1f"/>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#al)"><path d="M10,45H160"/><path d="M180,45H300"/><path d="M320,45H510"/><path d="M10,180H95"/><path d="M370,180H510"/></g>
+<text x="12" y="38">C<tspan font-size="9">t−1</tspan></text><text x="480" y="38">C<tspan font-size="9">t</tspan></text><text x="12" y="173">h<tspan font-size="9">t−1</tspan></text><text x="480" y="173">h<tspan font-size="9">t</tspan></text>
+<g fill="#fff" stroke="#1d1d1f"><circle cx="170" cy="45" r="10"/><circle cx="310" cy="45" r="10"/><circle cx="310" cy="95" r="10"/><circle cx="400" cy="140" r="10"/></g>
+<text x="170" y="49" text-anchor="middle">×</text><text x="310" y="49" text-anchor="middle">+</text><text x="310" y="99" text-anchor="middle">×</text><text x="400" y="144" text-anchor="middle">×</text>
+<g fill="#f6e7dc" stroke="#1d1d1f"><rect x="145" y="120" width="50" height="26" rx="4"/><rect x="215" y="120" width="50" height="26" rx="4"/><rect x="285" y="120" width="50" height="26" rx="4"/><rect x="355" y="160" width="50" height="26" rx="4"/></g>
+<rect x="380" y="70" width="40" height="22" rx="4" fill="#e1f0f1" stroke="#1d1d1f"/>
+<text x="170" y="138" text-anchor="middle">σ  f<tspan font-size="9">t</tspan></text><text x="240" y="138" text-anchor="middle">σ  i<tspan font-size="9">t</tspan></text><text x="310" y="138" text-anchor="middle">tanh C̃</text><text x="380" y="178" text-anchor="middle">σ  o<tspan font-size="9">t</tspan></text><text x="400" y="85" text-anchor="middle">tanh</text>
+<g stroke="#1d1d1f" fill="none" marker-end="url(#al)"><path d="M170,120V57"/><path d="M240,120V95H298"/><path d="M310,120V107"/><path d="M310,85V57"/><path d="M400,45V68"/><path d="M400,92V128"/><path d="M405,173H420V140H412"/><path d="M400,152V180"/></g>
+<text x="170" y="215" text-anchor="middle" font-size="11">forget gate</text><text x="240" y="215" text-anchor="middle" font-size="11">input gate</text><text x="310" y="215" text-anchor="middle" font-size="11">candidate</text><text x="380" y="215" text-anchor="middle" font-size="11">output gate</text></svg>
+<figcaption>LSTM cell (each gate also receives h<sub>t−1</sub> and x<sub>t</sub>). Top line = cell state; it is changed only by × (forget) and + (add new info).</figcaption></figure>
+<table>
+<tr><th>Step</th><th>Equation</th><th>Meaning</th></tr>
+<tr><td>Forget gate</td><td>f<sub>t</sub> = σ(W<sub>f</sub>[h<sub>t−1</sub>, x<sub>t</sub>] + b<sub>f</sub>)</td><td>What to erase from old memory</td></tr>
+<tr><td>Input gate</td><td>i<sub>t</sub> = σ(W<sub>i</sub>[h<sub>t−1</sub>, x<sub>t</sub>] + b<sub>i</sub>)</td><td>How much new info to write</td></tr>
+<tr><td>Candidate</td><td>C̃<sub>t</sub> = tanh(W<sub>C</sub>[h<sub>t−1</sub>, x<sub>t</sub>] + b<sub>C</sub>)</td><td>New candidate values</td></tr>
+<tr><td>Cell update</td><td>C<sub>t</sub> = f<sub>t</sub> ⊙ C<sub>t−1</sub> + i<sub>t</sub> ⊙ C̃<sub>t</sub></td><td>Keep some old + add some new</td></tr>
+<tr><td>Output gate</td><td>o<sub>t</sub> = σ(W<sub>o</sub>[h<sub>t−1</sub>, x<sub>t</sub>] + b<sub>o</sub>)</td><td>What part of memory to output</td></tr>
+<tr><td>Hidden state</td><td>h<sub>t</sub> = o<sub>t</sub> ⊙ tanh(C<sub>t</sub>)</td><td>Output at time t</td></tr>
+</table>
+<p><b>Why it fixes vanishing gradients:</b> the cell state is updated by addition, not repeated multiplication by a weight matrix; when f<sub>t</sub> ≈ 1 the gradient flows back along C almost unchanged, so information from many steps ago survives.</p>
+<p><b>Applications:</b> machine translation, speech recognition, text generation, handwriting recognition, stock/time-series forecasting. GRU (previous section) is the simpler two-gate variant.</p>
+<p class="src">The Unit 5 PPT writes the candidate as g<sub>t</sub> = tanh(W<sub>g</sub>[x<sub>t</sub>, h<sub>t−1</sub>] + b<sub>g</sub>) and the cell state as lower-case c<sub>t</sub>: c<sub>t</sub> = f<sub>t</sub> ⊙ c<sub>t−1</sub> + i<sub>t</sub> ⊙ g<sub>t</sub>, h<sub>t</sub> = o<sub>t</sub> ⊙ tanh(c<sub>t</sub>). Same thing as C̃<sub>t</sub> above.</p>
+<h3>Slide numerical</h3>
+<p>c<sub>t−1</sub> = 0.50, f<sub>t</sub> = 0.80, i<sub>t</sub> = 0.60, g<sub>t</sub> = 0.40, o<sub>t</sub> = 0.70.</p>
+<div class="eq">c<sub>t</sub> = 0.80(0.50) + 0.60(0.40) = 0.40 + 0.24 = 0.64 &nbsp;&nbsp; h<sub>t</sub> = 0.70 · tanh(0.64) = 0.70 × 0.565 ≈ 0.395</div>
+<p>A gate with pre-activation 0.8 gives σ(0.8) ≈ 0.690 — it passes about 69 % of the signal. Practice: c<sub>t−1</sub> = 0.3, f<sub>t</sub> = 0.5, i<sub>t</sub> = 0.8, g<sub>t</sub> = −0.25 → c<sub>t</sub> = 0.15 − 0.20 = <b>−0.05</b>.</p>
+<p class="src">The slide prints h<sub>t</sub> ≈ 0.396; with tanh(0.64) = 0.5649 it is 0.3954 — rounding only.</p>
+<p><b>Example — sentiment:</b> in "The movie was not very good", the cell state carries the negation "not" across "very" so "good" is read as negative; the final h<sub>t</sub> feeds a classifier. <b>Limitation:</b> more parameters and computation than a simple RNN (and usually a GRU); sequential processing slows training.</p>
+
+<!-- ============================================================ -->
+<h2 id="som">5. Kohonen self-organizing network (SOM)</h2>
+<h3 id="comp">Competitive learning — the basis of the SOM</h3>
+<div class="def"><b>Competitive learning:</b> an unsupervised learning method in which the output neurons compete to respond to an input; only the neuron whose weight vector is closest to the input (the <b>winner</b>) is activated and updated — <b>winner-take-all</b>.</div>
+<ol class="steps">
+  <li>Present input x. For each output neuron j compute distance D(j) = ‖x − w<sub>j</sub>‖² (or the largest net input w<sub>j</sub>·x).</li>
+  <li>Winner J = the neuron with minimum D(j). Lateral inhibition suppresses all others (output 1 for J, 0 for the rest).</li>
+  <li>Update only the winner: <span class="eq">w<sub>J</sub>(new) = w<sub>J</sub>(old) + α[x − w<sub>J</sub>(old)]</span> — the winner's weights move towards the input.</li>
+</ol>
+<p>Over time each neuron becomes a prototype (cluster centre) of one group of inputs. Basic elements: a set of similar neurons with random weights, a limit on each neuron's "strength", and a competition mechanism. Examples: MAXNET, Hamming net, Kohonen SOM, learning vector quantisation (LVQ — supervised version).</p>
+<p><b>Hamming net</b> (PYQ mid C4c): a two-layer classifier for bipolar patterns. Layer 1 (feed-forward) computes how many bits the input shares with each stored exemplar: y<sub>j</sub> = n/2 + ½ e<sub>j</sub>·x (n − Hamming distance). Layer 2 is a <b>MAXNET</b> (recurrent competitive layer, mutual inhibition −ε) that iterates until only the largest output survives — the closest exemplar.</p>
+<h3>The Kohonen self-organizing map</h3>
+<div class="def"><b>Self-organizing map (Kohonen, 1982):</b> an unsupervised competitive neural network that maps high-dimensional input vectors onto a low-dimensional (usually 2-D) grid of neurons, so that inputs that are similar end up on neighbouring neurons — it preserves the <b>topology</b> of the input space.</div>
+<figure><svg viewBox="0 0 440 210" width="440" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="12" role="img" aria-label="Kohonen SOM: inputs fully connected to a 2-D grid of neurons">
+<g stroke="#8a8f98" stroke-width=".8"><path d="M70,60L260,40M70,60L300,80M70,60L340,120M70,110L260,40M70,110L300,80M70,110L340,120M70,160L260,40M70,160L300,80M70,160L340,120"/></g>
+<g stroke="#1d1d1f" fill="#fff"><circle cx="70" cy="60" r="13"/><circle cx="70" cy="110" r="13"/><circle cx="70" cy="160" r="13"/></g>
+<g stroke="#1d1d1f" fill="#e1f0f1">
+<circle cx="260" cy="40" r="10"/><circle cx="300" cy="40" r="10"/><circle cx="340" cy="40" r="10"/><circle cx="380" cy="40" r="10"/>
+<circle cx="260" cy="80" r="10"/><circle cx="300" cy="80" r="10" fill="#f6e7dc"/><circle cx="340" cy="80" r="10" fill="#f6e7dc"/><circle cx="380" cy="80" r="10"/>
+<circle cx="260" cy="120" r="10"/><circle cx="300" cy="120" r="10" fill="#f6e7dc"/><circle cx="340" cy="120" r="10" fill="#8a3b12"/><circle cx="380" cy="120" r="10" fill="#f6e7dc"/>
+<circle cx="260" cy="160" r="10"/><circle cx="300" cy="160" r="10"/><circle cx="340" cy="160" r="10" fill="#f6e7dc"/><circle cx="380" cy="160" r="10"/></g>
+<text x="70" y="64" text-anchor="middle">x₁</text><text x="70" y="114" text-anchor="middle">x₂</text><text x="70" y="164" text-anchor="middle">x₃</text>
+<text x="70" y="195" text-anchor="middle">Input layer</text><text x="320" y="195" text-anchor="middle">Kohonen (output) layer — 2-D grid</text>
+<text x="395" y="105" font-size="11">winner</text></svg>
+<figcaption>Every input is connected to every grid neuron. Dark = winner (BMU); light = its neighbourhood, which is also updated.</figcaption></figure>
+<h3>Kohonen SOM algorithm</h3>
+<ol class="steps">
+  <li>Initialise weights w<sub>ij</sub> (random), learning rate α, neighbourhood radius R.</li>
+  <li>For each input x: compute <span class="eq">D(j) = Σ<sub>i</sub> (w<sub>ij</sub> − x<sub>i</sub>)²</span> for every neuron j.</li>
+  <li>Find the winner (best matching unit) J with minimum D(J).</li>
+  <li>Update the winner <b>and all neurons within radius R</b> of it: <span class="eq">w<sub>ij</sub>(new) = w<sub>ij</sub>(old) + α[x<sub>i</sub> − w<sub>ij</sub>(old)]</span></li>
+  <li>After each epoch, reduce α (e.g. α ← 0.5α) and shrink R.</li>
+  <li>Stop when weights stop changing (or α is very small).</li>
+</ol>
+<h3>Worked numerical (Fausett example)</h3>
+<p>Two cluster units, 4-component input, α = 0.6, R = 0. Weight columns: w<sub>1</sub> = (0.2, 0.6, 0.5, 0.9), w<sub>2</sub> = (0.8, 0.4, 0.7, 0.3). Input x = (1, 1, 0, 0).</p>
+<p>D(1) = (0.2−1)² + (0.6−1)² + (0.5−0)² + (0.9−0)² = 0.64 + 0.16 + 0.25 + 0.81 = <b>1.86</b><br>
+D(2) = (0.8−1)² + (0.4−1)² + (0.7−0)² + (0.3−0)² = 0.04 + 0.36 + 0.49 + 0.09 = <b>0.98</b> ⇒ winner J = 2.</p>
+<p>w<sub>2</sub>(new) = w<sub>2</sub> + 0.6(x − w<sub>2</sub>) = (0.8 + 0.6·0.2, 0.4 + 0.6·0.6, 0.7 − 0.6·0.7, 0.3 − 0.6·0.3) = <b>(0.92, 0.76, 0.28, 0.12)</b>. w<sub>1</sub> unchanged.</p>
+<h3>Neighbourhood form of the update (Unit 5 PPT)</h3>
+<div class="eq">BMU = arg min<sub>i</sub> ‖x − w<sub>i</sub>‖ &nbsp;&nbsp; w<sub>i</sub>(t+1) = w<sub>i</sub>(t) + η(t) h<sub>BMU,i</sub>(t) [x − w<sub>i</sub>(t)]</div>
+<p>h<sub>BMU,i</sub> is the neighbourhood function: 1 at the BMU, smaller for units further away on the grid (often a Gaussian of grid distance). Both η(t) and the neighbourhood radius shrink during training.</p>
+<h3>Slide numerical (Euclidean distance)</h3>
+<p>x = [0.8, 0.2], w<sub>1</sub> = [0.5, 0.4], w<sub>2</sub> = [0.9, 0.1].</p>
+<p>d<sub>1</sub> = √(0.3² + (−0.2)²) ≈ 0.361; d<sub>2</sub> = √((−0.1)² + 0.1²) ≈ 0.141 → <b>unit 2 is the BMU</b>.</p>
+<p>With η = 0.5, h = 1: w<sub>2</sub>(new) = [0.9, 0.1] + 0.5([0.8, 0.2] − [0.9, 0.1]) = <b>[0.85, 0.15]</b> — the prototype moves halfway to the input.</p>
+<p>Practice (tie): x = [1, 2], prototypes [0, 2] and [2, 2] are both 1 unit away. If [0, 2] wins, η = 0.25 gives [0.25, 2]; if [2, 2] wins, it gives [1.75, 2]. State the tie-break rule you use.</p>
+<div class="warn">A SOM organises and visualises data; it is <b>not</b> automatically a classifier, and a visual cluster is not proof of a real class. Results depend on map size, initialisation, distance metric, feature scaling and the training schedule — normalise features first, or large-scale features dominate the distance.</div>
+<p><b>Applications:</b> clustering customers, visualising high-dimensional data, speech (phonetic typewriter), image compression, document organisation (WEBSOM).</p>
+
+<!-- ============================================================ -->
+<h2 id="mnn">6. Modular neural network</h2>
+<div class="def"><b>Modular neural network:</b> a network that divides a task among several smaller, <b>specialised sub-networks (modules / experts)</b>, each working on part of the problem or part of the input space. A <b>gating network</b> (or a fixed rule) routes the input to the modules or weights their outputs, and an integrator combines them into the final result.</div>
+<figure class="flow" data-flow='["Input x","","Expert 1 · Expert 2 · Expert 3  +  gating network","weights α","Combine Σ αᵢyᵢ","","Output y"]'><figcaption>Modules work in parallel; the gate decides how much each one counts.</figcaption></figure>
+<h3>Arrangements</h3>
+<table>
+<tr><th>Arrangement</th><th>How modules are combined</th><th>Example</th></tr>
+<tr><td>Ensemble-style</td><td>Several modules process the same input; outputs are averaged or voted</td><td>Several classifiers vote on an image</td></tr>
+<tr><td><b>Mixture of experts</b></td><td>A gate gives input-dependent weights to the expert predictions</td><td>Different experts for different regions of feature space</td></tr>
+<tr><td>Hierarchical routing</td><td>A sequence of gates routes the input down a tree</td><td>First gate picks a domain, then a specialist</td></tr>
+<tr><td>Pipeline modules</td><td>Modules do different stages in order</td><td>Feature extraction → decision → post-processing</td></tr>
+</table>
+<h3>Mixture of experts — equations and slide numerical</h3>
+<div class="eq">Gate weights α<sub>i</sub>(x) = softmax(g(x))<sub>i</sub> (non-negative, sum to 1) &nbsp;&nbsp; y(x) = Σ<sub>i</sub> α<sub>i</sub>(x) y<sub>i</sub>(x)</div>
+<p>Experts predict 10, 20 and 14 with gate weights [0.2, 0.5, 0.3]: y = 0.2(10) + 0.5(20) + 0.3(14) = 2 + 10 + 4.2 = <b>16.2</b>. Expert 2 contributes most.</p>
+<p>Practice: outputs 3 and 9 with weights 0.75 and 0.25 → y = 2.25 + 2.25 = <b>4.5</b>.</p>
+<div class="two">
+<div><b>Advantages</b><ul><li>Specialisation — each module learns a simpler sub-task</li><li>Easier to maintain or retrain one module</li><li>Modules can train and run in parallel</li><li>Robust: one weak module does not break the whole</li></ul></div>
+<div><b>Limitations</b><ul><li>Poor routing can pick the wrong expert</li><li>The gate may overuse one module and leave others untrained</li><li>Splitting the task well needs design effort</li></ul></div>
+</div>
+<p><b>Example design:</b> classifying documents from three subject domains — one expert per domain, a gate that routes or weights their class probabilities, and reporting per-domain plus overall accuracy.</p>
+
+<!-- ============================================================ -->
+<h2 id="cmp">7. Architecture comparison</h2>
+<table>
+<tr><th>Architecture</th><th>Data</th><th>Learning signal</th><th>Core idea</th></tr>
+<tr><td>Cognitron / Neocognitron</td><td>Spatial, especially images</td><td>Self-organising (unsupervised) feature learning</td><td>Hierarchical feature detection with local pooling</td></tr>
+<tr><td>Autoencoder</td><td>Vectors, images, signals</td><td>Input is its own target</td><td>Learn a code that supports reconstruction</td></tr>
+<tr><td>GRU</td><td>Sequences, time series</td><td>Usually supervised task loss</td><td>Reset and update gates control the hidden state</td></tr>
+<tr><td>LSTM</td><td>Sequences with longer dependencies</td><td>Usually supervised task loss</td><td>Cell memory + forget, input, output gates</td></tr>
+<tr><td>Kohonen SOM</td><td>Unlabelled feature vectors</td><td>Competitive, unsupervised</td><td>Prototypes on a grid that preserve neighbourhoods</td></tr>
+<tr><td>Modular network</td><td>Tasks with distinct sub-problems</td><td>Task-dependent; modules and gate trained jointly or separately</td><td>Experts cooperate through a gate</td></tr>
+</table>
+<div class="tip">Choosing: reconstruction, compression or denoising → autoencoder; ordered sequences → compare GRU and LSTM; unlabelled similarity map → SOM; distinct expert roles → modular network; hierarchical visual features → Neocognitron (historically) or a CNN today.</div>
+
+<!-- ============================================================ -->
+<h2 id="practice">8. Practice set (Unit 5 PPT) with answers</h2>
+<p>From the Unit 5 PPT. Answers recomputed; open each after trying it.</p>
+<h3>Concepts</h3>
+<ol>
+<li>What does C-cell pooling contribute to a Neocognitron? <details><summary>Answer</summary>It pools nearby feature responses, reducing sensitivity to small shifts.</details></li>
+<li>Why can an unrestricted autoencoder learn the identity function? <details><summary>Answer</summary>With enough capacity and no bottleneck or regulariser, copying the input minimises the reconstruction loss.</details></li>
+<li>Which GRU gate balances the old state and the candidate? <details><summary>Answer</summary>The update gate z<sub>t</sub>.</details></li>
+<li>Which LSTM gate controls how much of the cell state is exposed? <details><summary>Answer</summary>The output gate o<sub>t</sub>.</details></li>
+<li>What is the BMU in a Kohonen map? <details><summary>Answer</summary>The prototype closest to the current input under the chosen distance.</details></li>
+<li>What does a gating network do? <details><summary>Answer</summary>Routes inputs to experts or assigns weights to their outputs.</details></li>
+<li>How do unsupervised and supervised objectives differ? <details><summary>Answer</summary>Unsupervised objectives need no class labels (e.g. reconstruction, competition); supervised ones compare predictions with labelled targets.</details></li>
+<li>Why normalise features before Euclidean-distance SOM training? <details><summary>Answer</summary>Features with large values would dominate the distance.</details></li>
+</ol>
+<h3>Numericals</h3>
+<ol>
+<li>Target [1, 1, 0], reconstruction [0.7, 0.9, 0.2]. MSE? <details><summary>Answer</summary>(0.09 + 0.01 + 0.04)/3 = 0.0467</details></li>
+<li>GRU: h<sub>t−1</sub> = 0.6, z<sub>t</sub> = 0.25, h̃<sub>t</sub> = −0.2. h<sub>t</sub>? <details><summary>Answer</summary>0.75(0.6) + 0.25(−0.2) = 0.40</details></li>
+<li>LSTM: c<sub>t−1</sub> = 0.3, f<sub>t</sub> = 0.5, i<sub>t</sub> = 0.8, g<sub>t</sub> = −0.25. c<sub>t</sub>? <details><summary>Answer</summary>0.15 − 0.20 = −0.05</details></li>
+<li>SOM: x = [1, 2], prototypes [0, 2] and [2, 2], η = 0.25, h = 1. BMU and update? <details><summary>Answer</summary>Tie (both distance 1). [0, 2] → [0.25, 2] or [2, 2] → [1.75, 2].</details></li>
+<li>Experts output 3 and 9 with gate weights 0.75 and 0.25. Output? <details><summary>Answer</summary>4.5</details></li>
+<li>A C-cell max-pools [0.15, 0.73, 0.46]. Output? <details><summary>Answer</summary>0.73</details></li>
+<li>σ(0)? <details><summary>Answer</summary>1/(1 + e<sup>0</sup>) = 0.5</details></li>
+<li>Squared reconstruction errors 0.04, 0.01, 0.09, 0.02. MSE? <details><summary>Answer</summary>0.16/4 = 0.04</details></li>
+</ol>
+<h3>Draw and design</h3>
+<ol>
+<li>Draw and label an autoencoder with its reconstruction loss. <details><summary>Answer</summary>x → encoder → code z → decoder → x̂; loss L(x, x̂) (MSE). See §2.</details></li>
+<li>Draw one LSTM time step; explain c<sub>t</sub> and h<sub>t</sub>. <details><summary>Answer</summary>c<sub>t</sub> carries the gated memory; h<sub>t</sub> = o<sub>t</sub>·tanh(c<sub>t</sub>) is the exposed output passed to the next step / output layer. See §4.</details></li>
+<li>Design a SOM experiment for student study profiles. <details><summary>Answer</summary>Features: attendance, assignment completion, study hours. Scale them; train; inspect prototype profiles and neighbourhoods; do not treat map regions as validated categories without further evidence.</details></li>
+<li>Propose a modular network for documents from three subject domains. <details><summary>Answer</summary>One expert per domain; a gate routes or weights their class probabilities; report per-domain and overall performance.</details></li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="pyq">9. End-term PYQ map for this unit</h2>
+<p class="src">Papers: A = CSF342 end 2024-25, B = CSF649 end 2024-25, D = CSF342 end 2023-24 (older course codes). GRU and modular networks have not appeared in these papers yet — they are new in the CSN441 syllabus, so expect them.</p>
+<table>
+<tr><th>Question (paper)</th><th>Marks</th><th>Section</th></tr>
+<tr><td>Cognitron architecture; compare with Neocognitron (D3a)</td><td>10</td><td><a href="#cog">1</a></td></tr>
+<tr><td>Autoencoder and its types; operation of the sparse autoencoder (A1.3)</td><td>8</td><td><a href="#ae">2</a></td></tr>
+<tr><td>Autoencoders in detail; advantages and disadvantages (D4a)</td><td>10</td><td><a href="#ae">2</a></td></tr>
+<tr><td>LSTM short note (D1a)</td><td>5</td><td><a href="#lstm">4</a></td></tr>
+<tr><td>Self-organizing map; Kohonen network in detail (D5a)</td><td>10</td><td><a href="#som">5</a></td></tr>
+<tr><td>Competitive learning network (short note, B1.3)</td><td>2</td><td><a href="#comp">5</a></td></tr>
+</table>
+<div class="tip">Likely new questions: GRU architecture with equations, GRU vs LSTM, modular NN / mixture of experts with a numerical, and the slide numericals above (LSTM cell state, GRU state, SOM BMU, autoencoder MSE).</div>
+
+<footer>
+Go deeper: Fausett ch. 4 (Kohonen, competitive nets); Goodfellow, Bengio &amp; Courville, <i>Deep Learning</i> ch. 10 (LSTM, GRU), ch. 14 (autoencoders); Fukushima (1980), "Neocognitron".<br>
+Stuck? Ask Claude: "give me a GRU step with different gate values and check my answer".
+</footer>
+</main>
+<script src="../assets/diagrams.js"></script>
+<script src="../assets/plots.js"></script>
+<script src="../../nav.js"></script>
+</body>
+</html>

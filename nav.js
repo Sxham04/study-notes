@@ -5,7 +5,7 @@
     ['fuzzy', 'Fuzzy & NN', [
       ['index.html', 'Kit'], ['notes/unit-1-soft-computing.html', 'Unit 1'], ['notes/unit-2-fuzzy-logic.html', 'Unit 2'],
       ['notes/unit-3-neural-networks.html', 'Unit 3'], ['notes/unit-4-nn-architectures.html', 'Unit 4'],
-      ['notes/unit-5-reasoning.html', 'Unit 5'], ['notes/numericals.html', 'Numericals'],
+      ['notes/unit-5-advanced-nn.html', 'Unit 5'], ['notes/numericals.html', 'Numericals'],
       ['notes/pyq-mid-questions.html', 'Mid PYQs'], ['notes/pyq-end-term-questions.html', 'End PYQs'],
       ['miniproject/viva-sheet.html', 'Viva']]],
     ['evo', 'Evolutionary', [
@@ -79,4 +79,5 @@
     '@media print{.sitenav{display:none}}';
   document.head.appendChild(css);
   document.body.insertBefore(nav, document.body.firstChild);
+  window.addEventListener('beforeprint', function () { document.querySelectorAll('details').forEach(function (d) { d.open = true; }); });
 })();

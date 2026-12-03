@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>End-term PYQs — Fuzzy Logic &amp; Neural Network</title>
 <link rel="stylesheet" href="../assets/notes.css">
+<style>.off{font:600 11px system-ui,sans-serif;color:#fff;background:#8a3b12;border-radius:3px;padding:1px 6px;vertical-align:middle}</style>
 </head>
 <body>
 <main>
@@ -12,6 +13,7 @@
   <div class="kicker">Fuzzy Logic &amp; Neural Network · CSN441 · Previous-year end-term questions</div>
   <h1>End-term PYQs — Solved</h1>
   <p class="src">Papers in <i>pyq/</i>: <b>A</b> = CSF342 B.Tech CSE end-term 2024-25 · <b>B</b> = CSF649 M.Tech end-term 2024-25 · <b>C</b> = EEF457 B.Tech EE end-term 2023-24 · <b>D</b> = CSF342 B.Tech CSE end-term 2023-24. Every question is listed. Numericals are fully solved (recomputed by script); theory answers give the exam skeleton — definition, the points to write, the diagram — and link to the full notes section. Practice more: <a href="numericals.html">numerical sheet</a>.</p>
+  <div class="warn">These four papers are from older course codes (CSF342, CSF649, EEF457), not CSN441. Checked against the CSN441 syllabus: logic and reasoning (A1.1, A1.2, A1.4), expert systems (B2.2) and reinforcement learning are <b>not in the CSN441 syllabus</b> — they are tagged <span class="off">off-syllabus</span>; skip them unless time is left. GRU and modular neural networks are in the CSN441 syllabus but never appear in these papers — study them from <a href="unit-5-advanced-nn.html">Unit 5</a>.</div>
 </header>
 
 <nav class="toc"><b>Contents</b>
@@ -35,28 +37,28 @@
 <h2 id="imp">Topics ranked by frequency (4 end-term papers)</h2>
 <table>
 <tr><th>Rank</th><th>Topic</th><th>Asked in</th><th>Notes</th></tr>
-<tr><td>★★★</td><td>Fuzzy inference / fuzzy logic system architecture; fuzzification &amp; defuzzification</td><td>A2.1a, A2.4a, B1.1, B1.4, C5b, D4b</td><td><a href="unit-5-reasoning.html#fis">U5 §11</a>, <a href="unit-2-fuzzy-logic.html#defuzz">U2 §13</a></td></tr>
+<tr><td>★★★</td><td>Fuzzy inference / fuzzy logic system architecture; fuzzification &amp; defuzzification</td><td>A2.1a, A2.4a, B1.1, B1.4, C5b, D4b</td><td><a href="numericals.html#fis">U5 §11</a>, <a href="unit-2-fuzzy-logic.html#defuzz">U2 §13</a></td></tr>
 <tr><td>★★★</td><td>Biological vs artificial neuron</td><td>A2.4b, B2.1, C1b, C3c, D3c</td><td><a href="unit-3-neural-networks.html#bnn">U3 §1–2</a></td></tr>
-<tr><td>★★★</td><td>Multilayer feed-forward network / MLP</td><td>B1.3, B2.3, C4c, D4c, D5c</td><td><a href="unit-4-nn-architectures.html#mlp">U4 §3</a></td></tr>
+<tr><td>★★★</td><td>Multilayer feed-forward network / MLP</td><td>B1.3, B2.3, C4c, D4c, D5c</td><td><a href="unit-4-nn-architectures.html#mlp">U4 §4</a></td></tr>
 <tr><td>★★★</td><td>Fuzzy set operations, Cartesian product, composition</td><td>A2.1b, B1.2, C2a, C2b, C2d, C4a, C5c</td><td><a href="unit-2-fuzzy-logic.html#ops">U2 §7</a>, <a href="unit-2-fuzzy-logic.html#rel">§10</a></td></tr>
 <tr><td>★★</td><td>Activation functions (graphs, equations)</td><td>A2.5, B2.5</td><td><a href="unit-3-neural-networks.html#act">U3 §4</a></td></tr>
-<tr><td>★★</td><td>Back propagation (forward / backward pass, derivation)</td><td>B2.4, C5a</td><td><a href="unit-4-nn-architectures.html#bp">U4 §4</a></td></tr>
-<tr><td>★★</td><td>Autoencoders</td><td>A1.3, D4a</td><td><a href="unit-4-nn-architectures.html#ae">U4 §15</a></td></tr>
+<tr><td>★★</td><td>Back propagation (forward / backward pass, derivation)</td><td>B2.4, C5a</td><td><a href="unit-4-nn-architectures.html#bp">U4 §3</a></td></tr>
+<tr><td>★★</td><td>Autoencoders</td><td>A1.3, D4a</td><td><a href="unit-5-advanced-nn.html#ae">U5 §2</a></td></tr>
 <tr><td>★★</td><td>Hopfield network</td><td>A1.6, D2b</td><td><a href="unit-4-nn-architectures.html#hop">U4 §9</a></td></tr>
-<tr><td>★★</td><td>Soft computing; FL vs NN; pros/cons of fuzzy logic</td><td>A1.5, D1b, D2a, C1d</td><td><a href="unit-1-soft-computing.html#soft">U1 §3</a>, <a href="unit-5-reasoning.html#fc">U5 §12–13</a></td></tr>
-<tr><td>★★</td><td>Learning rules: Hebb, weight update, learning rate, perceptron (XOR), convergence</td><td>A2.5, C1c, C2c, C4b, D1c, D2c</td><td><a href="unit-3-neural-networks.html#hebb">U3 §7–8</a>, <a href="unit-4-nn-architectures.html#slp">U4 §2</a></td></tr>
-<tr><td>★★</td><td>RNN / sequence learning / LSTM</td><td>A2.3b, B2.3b, D1a, D3b</td><td><a href="unit-4-nn-architectures.html#rnn">U4 §12–14</a></td></tr>
-<tr><td>★</td><td>Reasoning, inference rules, propositional logic, quantifiers, approximate reasoning</td><td>A1.1, A1.2, A1.4, B1.5, B1.6</td><td><a href="unit-5-reasoning.html#reason">U5 §1–5, 10</a></td></tr>
-<tr><td>★</td><td>Bayes, uncertainty, prior/posterior, Bayesian belief network</td><td>A2.2, A2.3a</td><td><a href="unit-5-reasoning.html#unc">U5 §6–9</a></td></tr>
+<tr><td>★★</td><td>Soft computing; FL vs NN; pros/cons of fuzzy logic</td><td>A1.5, D1b, D2a, C1d</td><td><a href="unit-1-soft-computing.html#soft">U1 §3</a>, <a href="numericals.html#fis">U5 §12–13</a></td></tr>
+<tr><td>★★</td><td>Learning rules: Hebb, weight update, learning rate, perceptron (XOR), convergence</td><td>A2.5, C1c, C2c, C4b, D1c, D2c</td><td><a href="unit-3-neural-networks.html#hebb">U3 §7–8</a>, <a href="unit-4-nn-architectures.html#slp">U4 §4</a></td></tr>
+<tr><td>★★</td><td>RNN / sequence learning / LSTM</td><td>A2.3b, B2.3b, D1a, D3b</td><td><a href="unit-4-nn-architectures.html#rnn">U4 §7</a></td></tr>
+<tr><td>★</td><td>Reasoning, inference rules, propositional logic, quantifiers, approximate reasoning</td><td>A1.1, A1.2, A1.4, B1.5, B1.6</td><td><i>off-syllabus</i></td></tr>
+<tr><td>★</td><td>Bayes, uncertainty, prior/posterior, Bayesian belief network</td><td>A2.2, A2.3a</td><td><a href="unit-4-nn-architectures.html#bbn">U4 §8</a></td></tr>
 <tr><td>★</td><td>CNN vs RNN; Cognitron/Neocognitron; SOM; RBF; gradient descent</td><td>D1d, D3a, D3b, D5a, D5b</td><td><a href="unit-4-nn-architectures.html#cnn">U4</a></td></tr>
-<tr><td>★</td><td>Expert system vs neural network; competitive &amp; reinforcement learning</td><td>B1.3, B2.2</td><td><a href="unit-4-nn-architectures.html#es">U4 §16–17</a></td></tr>
+<tr><td>★</td><td>Expert system vs neural network; competitive &amp; reinforcement learning</td><td>B1.3, B2.2</td><td><i>off-syllabus</i></td></tr>
 </table>
 
 <!-- ============================================================ -->
 <h2 id="pa">Paper A — CSF342 end-term 2024-25 (3 h, 100)</h2>
 <h3 class="sub">Section 1 — any 5 × 8</h3>
 
-<h3>A1.1 Define the principle of reasoning. Compare deductive and inductive reasoning with examples. [8]</h3>
+<h3>A1.1 Define the principle of reasoning. Compare deductive and inductive reasoning with examples. [8] <span class="off">off-syllabus</span></h3>
 <div class="ans">
 <p><b>Reasoning</b>: <u>the process of drawing logical conclusions from known facts, evidence or premises.</u> Types: deductive, inductive, abductive, common-sense, monotonic, non-monotonic, fuzzy/approximate.</p>
 <table>
@@ -67,10 +69,10 @@
 <tr><td>"All humans are mortal; Socrates is human ⇒ Socrates is mortal"</td><td>"Every swan I have seen is white ⇒ all swans are white" (fails on black swans)</td></tr>
 <tr><td>Used in theorem proving, rule-based expert systems</td><td>Used in machine learning — a NN learns a rule from examples</td></tr>
 </table>
-<p>Full notes: <a href="unit-5-reasoning.html#reason">U5 §1–2</a>.</p>
+<p>Full notes: <i>off-syllabus</i>.</p>
 </div>
 
-<h3>A1.2 Demonstrate modus tollens, disjunctive syllogism and the simplification rule with examples. [8]</h3>
+<h3>A1.2 Demonstrate modus tollens, disjunctive syllogism and the simplification rule with examples. [8] <span class="off">off-syllabus</span></h3>
 <div class="ans">
 <table>
 <tr><th>Rule</th><th>Form</th><th>Example</th></tr>
@@ -78,17 +80,17 @@
 <tr><td>Disjunctive syllogism</td><td>P ∨ Q, ¬P ⊢ Q</td><td>The bulb or the switch is faulty. The bulb is fine ⇒ the switch is faulty.</td></tr>
 <tr><td>Simplification</td><td>P ∧ Q ⊢ P (and ⊢ Q)</td><td>It is cold and windy ⇒ it is cold.</td></tr>
 </table>
-<p>Prove each with a truth table: e.g. for modus tollens, the only row where both P → Q and ¬Q are true is P = F, Q = F, where ¬P is true. Write the 4-row table in the exam. Full notes: <a href="unit-5-reasoning.html#inf">U5 §4</a>.</p>
+<p>Prove each with a truth table: e.g. for modus tollens, the only row where both P → Q and ¬Q are true is P = F, Q = F, where ¬P is true. Write the 4-row table in the exam. Full notes: <i>off-syllabus</i>.</p>
 </div>
 
 <h3>A1.3 Explain the autoencoder and its types. Demonstrate the operation of the sparse autoencoder. [8]</h3>
 <div class="ans">
 <p><b>Autoencoder</b>: <u>an unsupervised NN trained to reproduce its input at the output through a narrow hidden layer (code)</u>: encoder h = f(Wx + b), decoder x̂ = g(W′h + b′), loss = ‖x − x̂‖². Draw the hourglass: input → encoder → bottleneck → decoder → output.</p>
 <p><b>Types</b>: undercomplete, sparse, denoising (input corrupted, target clean), contractive, variational (VAE — learns a distribution, generative), convolutional, stacked/deep.</p>
-<p><b>Sparse AE</b>: the hidden layer may be large, but a penalty keeps most units inactive. Average activation ρ̂<sub>j</sub> is pushed towards a small target ρ (e.g. 0.05) using loss = reconstruction + β Σ KL(ρ ‖ ρ̂<sub>j</sub>), KL = ρ log(ρ/ρ̂) + (1 − ρ) log((1 − ρ)/(1 − ρ̂)). Example: ρ = 0.05, ρ̂ = 0.2 gives KL = 0.094, which the training reduces. Each unit learns to respond to one distinct feature. Full notes and worked example: <a href="unit-4-nn-architectures.html#ae">U4 §15</a>.</p>
+<p><b>Sparse AE</b>: the hidden layer may be large, but a penalty keeps most units inactive. Average activation ρ̂<sub>j</sub> is pushed towards a small target ρ (e.g. 0.05) using loss = reconstruction + β Σ KL(ρ ‖ ρ̂<sub>j</sub>), KL = ρ log(ρ/ρ̂) + (1 − ρ) log((1 − ρ)/(1 − ρ̂)). Example: ρ = 0.05, ρ̂ = 0.2 gives KL = 0.094, which the training reduces. Each unit learns to respond to one distinct feature. Full notes and worked example: <a href="unit-5-advanced-nn.html#ae">U5 §2</a>.</p>
 </div>
 
-<h3>A1.4 Illustrate propositional logic. Examine the operation of the propositional connectives with an example. [8]</h3>
+<h3>A1.4 Illustrate propositional logic. Examine the operation of the propositional connectives with an example. [8] <span class="off">off-syllabus</span></h3>
 <div class="ans">
 <p><b>Propositional logic</b>: <u>logic of declarative statements (propositions) that are either true or false</u>, joined by connectives. Atomic: "It is raining" (P). Compound: P ∧ Q.</p>
 <table class="mono" style="width:auto">
@@ -98,7 +100,7 @@
 <tr><td>F</td><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>F</td></tr>
 <tr><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td></tr>
 </table>
-<p>Example: P = "I study", Q = "I pass". P → Q is false only when I study and do not pass. Add: tautology (P ∨ ¬P), contradiction (P ∧ ¬P), precedence ¬, ∧, ∨, →, ↔; limitation — cannot express "all"/"some" (needs predicate logic). Full notes: <a href="unit-5-reasoning.html#pl">U5 §3</a>.</p>
+<p>Example: P = "I study", Q = "I pass". P → Q is false only when I study and do not pass. Add: tautology (P ∨ ¬P), contradiction (P ∧ ¬P), precedence ¬, ∧, ∨, →, ↔; limitation — cannot express "all"/"some" (needs predicate logic). Full notes: <i>off-syllabus</i>.</p>
 </div>
 
 <h3>A1.5 Analyse soft computing. Distinguish neural networks and fuzzy logic with examples. [8]</h3>
@@ -111,7 +113,7 @@
 <tr><td>Needs a large labelled dataset</td><td>Needs domain expertise</td></tr>
 <tr><td>Pattern recognition: face/handwriting</td><td>Control: washing machine, AC, ABS brakes</td></tr>
 </table>
-<p>Hybrid: neuro-fuzzy (ANFIS) uses a NN to tune fuzzy rules. Notes: <a href="unit-1-soft-computing.html#soft">U1 §3</a>, <a href="unit-5-reasoning.html#fnn">U5 §13</a>.</p>
+<p>Hybrid: neuro-fuzzy (ANFIS) uses a NN to tune fuzzy rules. Notes: <a href="unit-1-soft-computing.html#soft">U1 §3</a>, <a href="unit-1-soft-computing.html#fnn">U5 §13</a>.</p>
 </div>
 
 <h3>A1.6 Explain the working and architecture of the Hopfield network. Discuss binary and bipolar patterns. [8]</h3>
@@ -125,7 +127,7 @@
 
 <h3>A2.1 (a) Functionality of the fuzzy inference system. [7] (b) Define sagittal diagram. Calculate the max-min composition of crisp R = {(x1,y1), (x1,y3), (x2,y4), (x3,y5)}, S = {(y1,z2), (y3,z2), (y4,z3)}. [8]</h3>
 <div class="ans">
-<p><b>(a)</b> <u>A FIS maps crisp inputs to crisp outputs using fuzzy IF-THEN rules.</u> Blocks: <b>fuzzification</b> (crisp → membership degrees) → <b>rule base + database</b> (rules, MFs) → <b>inference engine</b> (rule strength by min/max, implication by clipping, aggregation by max) → <b>defuzzification</b> (fuzzy → crisp, e.g. centroid). Types: Mamdani (fuzzy output sets) and Sugeno (output is a function, weighted average). Give an AC or washing-machine example. Full notes and a solved FIS: <a href="unit-5-reasoning.html#fis">U5 §11</a>, <a href="numericals.html#fis">numerical Q10</a>.</p>
+<p><b>(a)</b> <u>A FIS maps crisp inputs to crisp outputs using fuzzy IF-THEN rules.</u> Blocks: <b>fuzzification</b> (crisp → membership degrees) → <b>rule base + database</b> (rules, MFs) → <b>inference engine</b> (rule strength by min/max, implication by clipping, aggregation by max) → <b>defuzzification</b> (fuzzy → crisp, e.g. centroid). Types: Mamdani (fuzzy output sets) and Sugeno (output is a function, weighted average). Give an AC or washing-machine example. Full notes and a solved FIS: <a href="numericals.html#fis">U5 §11</a>, <a href="numericals.html#fis">numerical Q10</a>.</p>
 <figure class="flow" data-flow='["Crisp input","","Fuzzification","","Inference engine + rule base","","Defuzzification","","Crisp output"]'><figcaption>Fuzzy inference system.</figcaption></figure>
 <p><b>(b) Sagittal diagram</b>: <u>a diagram of a relation that draws each set as a column of nodes and each related pair as an arrow</u> (for a fuzzy relation, the arrow is labelled with its degree).</p>
 <p>Composition T = R∘S: (x, z) ∈ T if some y has (x, y) ∈ R and (y, z) ∈ S. Chains: x1 → y1 → z2, x1 → y3 → z2, x2 → y4 → z3; x3 → y5 has no onward link.</p>
@@ -149,7 +151,7 @@
 <p>Matrix check, entry (x1, z2) = max(min(R(x1,y1), S(y1,z2)), min(R(x1,y3), S(y3,z2)), …) = max(1, 1, 0, …) = 1. <b>R∘S = {(x1, z2), (x2, z3)}</b>.</p>
 </div>
 
-<h3>A2.2 (a) A doctor knows cough causes fever 75 % of the time, P(cough) = 1/20000, P(fever) = 4 %. Find P(cough | fever). [7] (b) Illustrate uncertainty. Compare prior and posterior probability. [8]</h3>
+<h3>A2.2 (a) A doctor knows cough causes fever 75 % of the time, P(cough) = 1/20000, P(fever) = 4 %. Find P(cough | fever). [7] (b) Illustrate uncertainty. Compare prior and posterior probability. [8] <span class="off">(b) is background for Bayesian networks</span></h3>
 <div class="ans">
 <p><b>(a)</b> Bayes: P(C | F) = P(F | C)·P(C) / P(F) = 0.75 × 0.00005 / 0.04 = <b>0.0009375</b> (≈ 1 patient in 1067 with fever has the cough disease). The prior is tiny, so even a strong link gives a small posterior.</p>
 <p><b>(b) Uncertainty</b>: <u>not knowing the true state of the world for sure</u>. Causes: incomplete or noisy data, unreliable sources, equipment faults, changing environment, vague language. Handling: probability and Bayes' rule, Bayesian networks, certainty factors, Dempster–Shafer, fuzzy logic (vagueness).</p>
@@ -159,13 +161,13 @@
 <tr><td>From past data / domain knowledge</td><td>Computed by Bayes: P(E | H)P(H)/P(E)</td></tr>
 <tr><td>P(cough) = 1/20000</td><td>P(cough | fever) = 0.0009375</td></tr>
 </table>
-<p>Notes: <a href="unit-5-reasoning.html#unc">U5 §6–8</a>.</p>
+<p>Notes: <a href="unit-4-nn-architectures.html#bbn">U4 §8</a>.</p>
 </div>
 
 <h3>A2.3 (a) Principle and working of a Bayesian belief network. [6] (b) What is sequence learning? Ways to deal with sequence labelling. [9]</h3>
 <div class="ans">
-<p><b>(a) BBN</b>: <u>a directed acyclic graph whose nodes are random variables and whose edges show direct causal influence; each node stores a conditional probability table P(node | parents).</u> Principle: joint P(x<sub>1</sub>…x<sub>n</sub>) = Π P(x<sub>i</sub> | parents). Working: build the DAG → fill CPTs → compute any query by multiplying and summing out hidden variables. Example: the burglary–earthquake–alarm network, P(J, M, A, ¬B, ¬E) = 0.00063. Worked: <a href="unit-5-reasoning.html#bbn">U5 §9</a>, <a href="numericals.html#bbn">numerical Q22</a>.</p>
-<p><b>(b) Sequence learning</b>: <u>learning from ordered data where each element depends on earlier (or later) elements</u> — text, speech, time series. Tasks: prediction, classification, generation, labelling. Ways to label a sequence: (1) sliding-window classifier; (2) HMM / CRF; (3) RNN that outputs a label at each step; (4) bidirectional RNN/LSTM that uses past and future context; (5) encoder–decoder (seq2seq) with attention; (6) CTC loss when input and label lengths differ (speech). Notes: <a href="unit-4-nn-architectures.html#seq">U4 §14</a>.</p>
+<p><b>(a) BBN</b>: <u>a directed acyclic graph whose nodes are random variables and whose edges show direct causal influence; each node stores a conditional probability table P(node | parents).</u> Principle: joint P(x<sub>1</sub>…x<sub>n</sub>) = Π P(x<sub>i</sub> | parents). Working: build the DAG → fill CPTs → compute any query by multiplying and summing out hidden variables. Example: the burglary–earthquake–alarm network, P(J, M, A, ¬B, ¬E) = 0.00063. Worked: <a href="unit-4-nn-architectures.html#bbn">U4 §8</a>, <a href="numericals.html#bbn">numerical Q22</a>.</p>
+<p><b>(b) Sequence learning</b>: <u>learning from ordered data where each element depends on earlier (or later) elements</u> — text, speech, time series. Tasks: prediction, classification, generation, labelling. Ways to label a sequence: (1) sliding-window classifier; (2) HMM / CRF; (3) RNN that outputs a label at each step; (4) bidirectional RNN/LSTM that uses past and future context; (5) encoder–decoder (seq2seq) with attention; (6) CTC loss when input and label lengths differ (speech). Notes: <a href="unit-4-nn-architectures.html#seq">U4 §7</a>.</p>
 </div>
 
 <h3>A2.4 (a) What is defuzzification? Explain the defuzzification techniques with examples. [10] (b) Explain the biological neuron. Differentiate biological and artificial neurons. [5]</h3>
@@ -187,7 +189,7 @@
 
 <h3>B1.1 Explain each component of a fuzzy logic system with examples. Discuss the importance and process of fuzzification and defuzzification. [8]</h3>
 <div class="ans">
-<p>Components: fuzzifier, knowledge base (rule base + database of MFs), inference engine, defuzzifier — same diagram as A2.1(a). <b>Fuzzification</b>: crisp 22 °C → µ<sub>Cold</sub> = 0.2, µ<sub>Hot</sub> = 0.47; it lets rules written in words act on sensor numbers. <b>Defuzzification</b>: fuzzy output → one actionable value (fan 58 %). Full worked chain: <a href="numericals.html#fis">numerical Q10</a>; notes <a href="unit-5-reasoning.html#fis">U5 §11</a>.</p>
+<p>Components: fuzzifier, knowledge base (rule base + database of MFs), inference engine, defuzzifier — same diagram as A2.1(a). <b>Fuzzification</b>: crisp 22 °C → µ<sub>Cold</sub> = 0.2, µ<sub>Hot</sub> = 0.47; it lets rules written in words act on sensor numbers. <b>Defuzzification</b>: fuzzy output → one actionable value (fan 58 %). Full worked chain: <a href="numericals.html#fis">numerical Q10</a>; notes <a href="numericals.html#fis">U5 §11</a>.</p>
 </div>
 
 <h3>B1.2 U = {1, …, 5}, A = {0.2, 0.5, 0.7, 0.9, 1.0}, B = {0.6, 0.3, 0.8, 0.4, 0.5}. Find A ∪ B, A ∩ B, ~A, A − B. [8]</h3>
@@ -208,10 +210,10 @@
 <h3>B1.3 Short notes: single-layer perceptron, multi-layer perceptron, competitive learning network, reinforcement learning. [4 × 2]</h3>
 <div class="ans">
 <ul>
-  <li><b>SLP</b>: one layer of weights, step output; learns only linearly separable functions (AND, OR — not XOR). <a href="unit-4-nn-architectures.html#slp">U4 §2</a></li>
-  <li><b>MLP</b>: input, ≥ 1 hidden, output layer; non-linear activations; trained by backprop; universal approximator, solves XOR. <a href="unit-4-nn-architectures.html#mlp">U4 §3</a></li>
-  <li><b>Competitive learning</b>: output neurons compete, only the winner (closest weight vector) updates — winner-takes-all; basis of SOM and clustering. <a href="unit-4-nn-architectures.html#comp">U4 §6</a></li>
-  <li><b>Reinforcement learning</b>: an agent acts in an environment and learns from a reward signal, not labelled targets; maximise cumulative reward (game playing, robotics). <a href="unit-4-nn-architectures.html#rl">U4 §16</a></li>
+  <li><b>SLP</b>: one layer of weights, step output; learns only linearly separable functions (AND, OR — not XOR). <a href="unit-4-nn-architectures.html#slp">U4 §4</a></li>
+  <li><b>MLP</b>: input, ≥ 1 hidden, output layer; non-linear activations; trained by backprop; universal approximator, solves XOR. <a href="unit-4-nn-architectures.html#mlp">U4 §4</a></li>
+  <li><b>Competitive learning</b>: output neurons compete, only the winner (closest weight vector) updates — winner-takes-all; basis of SOM and clustering. <a href="unit-5-advanced-nn.html#comp">U5 §5</a></li>
+  <li><b>Reinforcement learning</b> <span class="off">off-syllabus</span>: an agent acts in an environment and learns from a reward signal, not labelled targets; maximise cumulative reward (game playing, robotics). <i>off-syllabus</i></li>
 </ul>
 </div>
 
@@ -238,12 +240,12 @@
 <tr><td>"All students passed"</td><td>"Some student scored 100"</td></tr>
 <tr><td>¬∀x P(x) ≡ ∃x ¬P(x)</td><td>¬∃x P(x) ≡ ∀x ¬P(x)</td></tr>
 </table>
-<p>Notes: <a href="unit-5-reasoning.html#quant">U5 §5</a>.</p>
+<p>Notes: <a href="unit-2-fuzzy-logic.html#prop">U5 §5</a>.</p>
 </div>
 
 <h3>B1.6 Types of approximate reasoning and the key techniques used. [8]</h3>
 <div class="ans">
-<p><u>Approximate reasoning draws imprecise conclusions from imprecise premises using fuzzy rules.</u> Types: categorical, qualitative, syllogistic, dispositional (Zadeh). Key techniques: generalised modus ponens (B′ = A′ ∘ R), generalised modus tollens, compositional rule of inference, fuzzy implication (Zadeh, Mamdani), linguistic hedges (very, somewhat), fuzzy quantifiers. Worked GMP: <a href="numericals.html#impl">numerical Q7</a>; notes <a href="unit-5-reasoning.html#ar">U5 §10</a>.</p>
+<p><u>Approximate reasoning draws imprecise conclusions from imprecise premises using fuzzy rules.</u> Types: categorical, qualitative, syllogistic, dispositional (Zadeh). Key techniques: generalised modus ponens (B′ = A′ ∘ R), generalised modus tollens, compositional rule of inference, fuzzy implication (Zadeh, Mamdani), linguistic hedges (very, somewhat), fuzzy quantifiers. Worked GMP: <a href="numericals.html#impl">numerical Q7</a>; notes <a href="unit-2-fuzzy-logic.html#impl">U5 §10</a>.</p>
 </div>
 
 <h3 class="sub">Section 2 — any 4 × 15</h3>
@@ -255,21 +257,21 @@
 <p><b>Neuron components</b>: dendrites (receive), soma (sum), axon hillock (threshold), axon (transmit), myelin (speeds the signal), synapse (connection strength = weight). Diagram: <a href="unit-3-neural-networks.html#bnn">U3 §1</a>.</p>
 </div>
 
-<h3>B2.2 Expert system vs neural network: concepts [5]; real-world case where each is preferred, with comparative analysis [10].</h3>
+<h3>B2.2 Expert system vs neural network: concepts [5]; real-world case where each is preferred, with comparative analysis [10]. <span class="off">off-syllabus</span></h3>
 <div class="ans">
-<p>Expert system: knowledge base of IF-THEN rules + inference engine + explanation facility; knowledge from human experts. Neural network: learns a mapping from examples. Case for an ES: drug-interaction checking or loan-rule compliance — rules are known, decisions must be explained. Case for a NN: X-ray or handwriting recognition — no explicit rules, many labelled images. Compare on: nature of problem, data, learning, explainability, handling noise, maintenance. Full table: <a href="unit-4-nn-architectures.html#es">U4 §17</a>.</p>
+<p>Expert system: knowledge base of IF-THEN rules + inference engine + explanation facility; knowledge from human experts. Neural network: learns a mapping from examples. Case for an ES: drug-interaction checking or loan-rule compliance — rules are known, decisions must be explained. Case for a NN: X-ray or handwriting recognition — no explicit rules, many labelled images. Compare on: nature of problem, data, learning, explainability, handling noise, maintenance. Full table: <i>off-syllabus</i>.</p>
 </div>
 
 <h3>B2.3 (a) ANN, multilayer feed-forward network, recurrent network with diagrams [9]. (b) One-to-many vs many-to-many RNN; which is used for translation? [6]</h3>
 <div class="ans">
-<p><b>(a)</b> ANN: interconnected artificial neurons computing f(Σwx + b). Multilayer FF: layers connected forward only, no loops; trained by backprop. Recurrent: has feedback loops, so the hidden state h<sub>t</sub> = f(Wx<sub>t</sub> + Uh<sub>t−1</sub>) carries memory of earlier inputs. Notes and diagrams: <a href="unit-4-nn-architectures.html#types">U4 §1</a>, <a href="unit-4-nn-architectures.html#rnn">§12</a>.</p>
+<p><b>(a)</b> ANN: interconnected artificial neurons computing f(Σwx + b). Multilayer FF: layers connected forward only, no loops; trained by backprop. Recurrent: has feedback loops, so the hidden state h<sub>t</sub> = f(Wx<sub>t</sub> + Uh<sub>t−1</sub>) carries memory of earlier inputs. Notes and diagrams: <a href="unit-4-nn-architectures.html#types">U4 §5</a>, <a href="unit-4-nn-architectures.html#rnn">U4 §7</a>.</p>
 <p><b>(b)</b> One-to-many: one input, a sequence out — image captioning, music generation. Many-to-many: sequence in, sequence out. <b>Language translation uses many-to-many</b> (encoder–decoder), because input and output are both sentences, of possibly different lengths.</p>
 </div>
 
 <h3>B2.4 Role of forward and backward propagation; case study showing which resolves the error; perceptron vs neuron in deep learning. [15]</h3>
 <div class="ans">
 <p><b>Forward propagation</b> computes the output layer by layer, then the loss. <b>Backward propagation</b> sends the error back with the chain rule to get ∂E/∂w for every weight, then updates w ← w − η∂E/∂w. <b>Backward propagation resolves the error.</b></p>
-<p>Case study — 2-2-1 net, x = (0.6, 0.1), t = 1: forward gives y = 0.591, E = 0.0838; backward gives δ<sub>k</sub> = 0.0989 and new weights; the next forward pass gives y = 0.611, E = 0.0757 — the error fell. Full table: <a href="numericals.html#bp">numerical Q15</a>; derivation <a href="unit-4-nn-architectures.html#bp">U4 §4</a>.</p>
+<p>Case study — 2-2-1 net, x = (0.6, 0.1), t = 1: forward gives y = 0.591, E = 0.0838; backward gives δ<sub>k</sub> = 0.0989 and new weights; the next forward pass gives y = 0.611, E = 0.0757 — the error fell. Full table: <a href="numericals.html#bp">numerical Q15</a>; derivation <a href="unit-4-nn-architectures.html#bp">U4 §3</a>.</p>
 <p><b>Perceptron vs DL neuron</b>: a perceptron uses a step function, gives binary output, has no useful gradient and is a single unit. A DL neuron uses a differentiable activation (sigmoid, ReLU), gives real output, is trained by gradient descent and is stacked in many layers.</p>
 </div>
 
@@ -294,7 +296,7 @@
 <p><b>(a)</b> Triangular (a, b, c), trapezoidal (a, b, c, d), Gaussian (c, σ) — formulas and graph in <a href="numericals.html#mf">numerical §3</a>, <a href="unit-2-fuzzy-logic.html#mfs">U2 §6</a>.</p>
 <p><b>(b)</b> Speed (ms vs ns); size and parallelism (~10<sup>11</sup> neurons in parallel vs few, on serial hardware); fault tolerance (graceful vs brittle); also learning and energy use. <a href="unit-3-neural-networks.html#ann">U3 §2</a>.</p>
 <p><b>(c)</b> w<sub>new</sub> = w<sub>old</sub> + η(t − y)x (perceptron / delta rule). η sets the step size: too small → very slow training; too large → overshoots the minimum and oscillates or diverges; typical 0.01–0.5. Example: <a href="numericals.html#delta">numerical Q14</a>.</p>
-<p><b>(d)</b> No exact mathematical model needed; uses expert rules in words; robust to noise and parameter change; handles non-linear systems; cheap sensors and hardware; smooth control. Examples: washing machine, metro braking, camera autofocus. <a href="unit-5-reasoning.html#fc">U5 §12</a>.</p>
+<p><b>(d)</b> No exact mathematical model needed; uses expert rules in words; robust to noise and parameter change; handles non-linear systems; cheap sensors and hardware; smooth control. Examples: washing machine, metro braking, camera autofocus. <a href="numericals.html#fis">U5 §12</a>.</p>
 </div>
 
 <h3>C2 (a) What is composition? Explain all methods with an example. (b) A = 0.2/3 + 0.5/4 + 0.8/5, B = 0.8/5 + 0.2/8: find A × B. (c) What is a learning rule? Explain Hebbian learning. (d) Basic set-theoretic operations on fuzzy sets. [4 × 5]</h3>
@@ -346,14 +348,14 @@
 <tr><td>1.2 (0.6)</td><td class="c">0.4</td><td class="c">0.6</td><td class="c">0.5</td></tr>
 </table>
 <p><b>Physical meaning</b>: T relates the current a transistor can switch to its cost — the degree to which a transistor of current i typically costs c. The strongest link (1.0) is a 1 A transistor at $0.60.</p>
-<p><b>(b)</b> XOR: run the perceptron rule on (0,0)→0, (0,1)→1, (1,0)→1, (1,1)→0. The weights cycle and at least one pattern stays wrong in every epoch. Observation: XOR is not linearly separable, so the convergence theorem does not apply; a hidden layer (MLP) or an RBF layer solves it. Table: <a href="unit-4-nn-architectures.html#slp">U4 §2</a>; RBF fix: <a href="numericals.html#rbf">numerical Q19</a>.</p>
-<p><b>(c)</b> <a href="unit-4-nn-architectures.html#mlp">U4 §3</a> and <a href="unit-4-nn-architectures.html#rnn">§12</a>.</p>
+<p><b>(b)</b> XOR: run the perceptron rule on (0,0)→0, (0,1)→1, (1,0)→1, (1,1)→0. The weights cycle and at least one pattern stays wrong in every epoch. Observation: XOR is not linearly separable, so the convergence theorem does not apply; a hidden layer (MLP) or an RBF layer solves it. Table: <a href="unit-4-nn-architectures.html#slp">U4 §4</a>; RBF fix: <a href="numericals.html#rbf">numerical Q19</a>.</p>
+<p><b>(c)</b> <a href="unit-4-nn-architectures.html#mlp">U4 §4</a> and <a href="unit-4-nn-architectures.html#rnn">U4 §7</a>.</p>
 </div>
 
 <h3>C5 (any 2) (a) Derive back propagation; why is it called back propagation? (b) Rule-based system; fuzzification and defuzzification. (c) River TSS: A = 0.15/winter + 0.33/spring + 0.52/summer + 0.25/fall, B = 0.1/winter + 0.55/spring + 0.9/summer + 0.2/fall. Find the union, intersection and difference. [2 × 10]</h3>
 <div class="ans">
-<p><b>(a)</b> With E = ½(t − y)², the chain rule gives ∂E/∂w<sub>jk</sub> = −(t − y)f′(y<sub>in</sub>)z<sub>j</sub> = −δ<sub>k</sub>z<sub>j</sub>, and the hidden error δ<sub>j</sub> = (Σδ<sub>k</sub>w<sub>jk</sub>)f′(z<sub>in,j</sub>). It is called back propagation because the error terms δ are computed at the output first and passed <i>backwards</i> layer by layer. Full derivation: <a href="unit-4-nn-architectures.html#bp">U4 §4</a>.</p>
-<p><b>(b)</b> <a href="unit-5-reasoning.html#fis">U5 §11</a>.</p>
+<p><b>(a)</b> With E = ½(t − y)², the chain rule gives ∂E/∂w<sub>jk</sub> = −(t − y)f′(y<sub>in</sub>)z<sub>j</sub> = −δ<sub>k</sub>z<sub>j</sub>, and the hidden error δ<sub>j</sub> = (Σδ<sub>k</sub>w<sub>jk</sub>)f′(z<sub>in,j</sub>). It is called back propagation because the error terms δ are computed at the output first and passed <i>backwards</i> layer by layer. Full derivation: <a href="unit-4-nn-architectures.html#bp">U4 §3</a>.</p>
+<p><b>(b)</b> <a href="numericals.html#fis">U5 §11</a>.</p>
 <p><b>(c)</b></p>
 <table class="mono" style="width:auto">
 <tr><th></th><th class="c">winter</th><th class="c">spring</th><th class="c">summer</th><th class="c">fall</th></tr>
@@ -369,7 +371,7 @@
 
 <h3>D1 (a) LSTM short note. (b) Characteristics of soft computing. (c) Hebb's rule with example. (d) Gradient descent. [4 × 5]</h3>
 <div class="ans">
-<p><b>(a)</b> LSTM: an RNN cell with a cell state c<sub>t</sub> and three gates — forget f<sub>t</sub>, input i<sub>t</sub>, output o<sub>t</sub>, each σ(W[h<sub>t−1</sub>, x<sub>t</sub>] + b). c<sub>t</sub> = f<sub>t</sub>c<sub>t−1</sub> + i<sub>t</sub>c̃<sub>t</sub>, h<sub>t</sub> = o<sub>t</sub> tanh(c<sub>t</sub>). It solves vanishing gradients and keeps long-term memory. <a href="unit-4-nn-architectures.html#lstm">U4 §13</a>.</p>
+<p><b>(a)</b> LSTM: an RNN cell with a cell state c<sub>t</sub> and three gates — forget f<sub>t</sub>, input i<sub>t</sub>, output o<sub>t</sub>, each σ(W[h<sub>t−1</sub>, x<sub>t</sub>] + b). c<sub>t</sub> = f<sub>t</sub>c<sub>t−1</sub> + i<sub>t</sub>c̃<sub>t</sub>, h<sub>t</sub> = o<sub>t</sub> tanh(c<sub>t</sub>). It solves vanishing gradients and keeps long-term memory. <a href="unit-5-advanced-nn.html#lstm">U5 §4</a>.</p>
 <p><b>(b)</b> Tolerates imprecision; human-like reasoning; learns and adapts; biologically inspired; approximate but low-cost solutions; fault tolerant; combines methods (hybrid). <a href="unit-1-soft-computing.html#soft">U1 §3</a>.</p>
 <p><b>(c)</b> <a href="numericals.html#hebb">numerical Q12</a> (AND; final w = (2, 2), b = −2).</p>
 <p><b>(d)</b> Iterative minimisation w ← w − η∇E; batch, stochastic and mini-batch forms; risks are local minima and a bad η. Worked steps: <a href="numericals.html#gd">numerical Q16</a>.</p>
@@ -377,22 +379,22 @@
 
 <h3>D2 (a) Advantages and disadvantages of fuzzy logic. (b) Hopfield network with example. (c) Convergence theorem. (d) Applications of ANN. [4 × 5]</h3>
 <div class="ans">
-<p><b>(a)</b> <a href="unit-5-reasoning.html#fc">U5 §12</a>. <b>(b)</b> Answer A1.6 + <a href="numericals.html#hop">numerical Q18</a>. <b>(c)</b> If the classes are linearly separable, the perceptron rule finds a separating weight vector in a finite number of updates (AND/OR yes, XOR no). <a href="unit-3-neural-networks.html#perc">U3 §8</a>. <b>(d)</b> Image and face recognition, speech, handwriting, medical diagnosis, load and stock forecasting, fraud detection, robotics, machine translation. <a href="unit-3-neural-networks.html#apps">U3 §12</a>.</p>
+<p><b>(a)</b> <a href="numericals.html#fis">U5 §12</a>. <b>(b)</b> Answer A1.6 + <a href="numericals.html#hop">numerical Q18</a>. <b>(c)</b> If the classes are linearly separable, the perceptron rule finds a separating weight vector in a finite number of updates (AND/OR yes, XOR no). <a href="unit-3-neural-networks.html#perc">U3 §8</a>. <b>(d)</b> Image and face recognition, speech, handwriting, medical diagnosis, load and stock forecasting, fraud detection, robotics, machine translation. <a href="unit-3-neural-networks.html#apps">U3 §12</a>.</p>
 </div>
 
 <h3>D3 (any 2) (a) Cognitron architecture; compare with Neocognitron. (b) CNN with diagram; compare with RNN. (c) Biological vs artificial neuron structure and function. [2 × 10]</h3>
 <div class="ans">
-<p><b>(a)</b> <a href="unit-4-nn-architectures.html#cog">U4 §10</a>. <b>(b)</b> <a href="unit-4-nn-architectures.html#cnn">U4 §11</a> — conv → ReLU → pool → FC. CNN suits spatial data, shares weights and has no memory; RNN suits sequences and carries a recurrent hidden state. Worked conv/pool: <a href="numericals.html#cnn">numerical Q20</a>. <b>(c)</b> <a href="unit-3-neural-networks.html#bnn">U3 §1–2</a>.</p>
+<p><b>(a)</b> <a href="unit-5-advanced-nn.html#cog">U5 §1</a>. <b>(b)</b> <a href="unit-4-nn-architectures.html#cnn">U4 §6</a> — conv → ReLU → pool → FC. CNN suits spatial data, shares weights and has no memory; RNN suits sequences and carries a recurrent hidden state. Worked conv/pool: <a href="numericals.html#cnn">numerical Q20</a>. <b>(c)</b> <a href="unit-3-neural-networks.html#bnn">U3 §1–2</a>.</p>
 </div>
 
 <h3>D4 (any 2) (a) Autoencoders in detail; advantages and disadvantages. (b) Architecture of a fuzzy logic system with diagram. (c) Multilayer FF network: architecture, use, limitations with examples. [2 × 10]</h3>
 <div class="ans">
-<p><b>(a)</b> Answer A1.3. Advantages: unsupervised, compression, denoising, feature learning, anomaly detection. Disadvantages: may learn the identity map, lossy, needs much data, codes are hard to interpret. <b>(b)</b> Answer A2.1(a). <b>(c)</b> <a href="unit-4-nn-architectures.html#mlp">U4 §3</a> — limitations: needs much labelled data, slow training, local minima, black box, overfitting.</p>
+<p><b>(a)</b> Answer A1.3. Advantages: unsupervised, compression, denoising, feature learning, anomaly detection. Disadvantages: may learn the identity map, lossy, needs much data, codes are hard to interpret. <b>(b)</b> Answer A2.1(a). <b>(c)</b> <a href="unit-4-nn-architectures.html#mlp">U4 §4</a> — limitations: needs much labelled data, slow training, local minima, black box, overfitting.</p>
 </div>
 
 <h3>D5 (any 2) (a) Self-organizing map; Kohonen network in detail. (b) RBF: architecture and applications. (c) Multi-layer perceptron with examples. [2 × 10]</h3>
 <div class="ans">
-<p><b>(a)</b> <a href="unit-4-nn-architectures.html#som">U4 §7</a> + worked update <a href="numericals.html#som">numerical Q17</a>. <b>(b)</b> <a href="unit-4-nn-architectures.html#rbf">U4 §8</a> + XOR <a href="numericals.html#rbf">numerical Q19</a>; applications: function approximation, time-series prediction, classification, control. <b>(c)</b> <a href="unit-4-nn-architectures.html#mlp">U4 §3</a> + backprop step <a href="numericals.html#bp">numerical Q15</a>.</p>
+<p><b>(a)</b> <a href="unit-5-advanced-nn.html#som">U5 §5</a> + worked update <a href="numericals.html#som">numerical Q17</a>. <b>(b)</b> <a href="unit-4-nn-architectures.html#rbf">U4 §10</a> + XOR <a href="numericals.html#rbf">numerical Q19</a>; applications: function approximation, time-series prediction, classification, control. <b>(c)</b> <a href="unit-4-nn-architectures.html#mlp">U4 §4</a> + backprop step <a href="numericals.html#bp">numerical Q15</a>.</p>
 </div>
 
 <footer>
