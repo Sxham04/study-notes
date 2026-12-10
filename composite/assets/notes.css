@@ -24,6 +24,8 @@ code,.eq{font-family:"Cambria Math","STIX Two Math",Cambria,serif}
 .tip{background:var(--accent-soft);padding:.55em .9em;margin:.8em 0;border-radius:6px;font-size:.95rem}
 .tip::before{content:"Exam tip — ";font-weight:700;color:var(--accent)}
 .eq{display:block;text-align:center;font-size:1.12rem;margin:.7em 0;padding:.4em;background:var(--card);border-radius:6px}
+.f{font:600 12px/1.4 system-ui,sans-serif;border-radius:4px;padding:2px 7px;white-space:nowrap;vertical-align:middle;color:#fff}
+.f.hi{background:#b3261e} .f.mid{background:var(--accent)} .f.lo{background:#5f6368}
 table{border-collapse:collapse;width:100%;margin:.8em 0;font-size:.93rem}
 th,td{border:1px solid var(--line);padding:.4em .6em;text-align:left;vertical-align:top}
 th{background:var(--card);font-family:system-ui,sans-serif;font-size:.85rem}
