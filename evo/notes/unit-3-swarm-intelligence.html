@@ -8,7 +8,7 @@
 </head>
 <body>
 <main>
-<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> <a href="unit-3-swarm-intelligence.html" aria-current="page">Unit 3</a> <a href="unit-4-multimodal-and-moea.html">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
+<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> <a href="unit-3-swarm-intelligence.html" aria-current="page">Unit 3</a> <a href="unit-4-multimodal-and-moea.html">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <a href="cheat-sheet.html">Cheat sheet</a> <a href="numericals.html">Numericals</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
 <header class="unit">
   <div class="kicker">Evolutionary Computing · CSN442 · Unit 3 (End-term syllabus)</div>
   <h1>Swarm Intelligence: Ant System, ACO, Ant-Based Routing &amp; PSO</h1>
@@ -119,29 +119,21 @@
 
 <!-- ============================================================ -->
 <h2 id="gp">4. Principles of SI, swarm machinery, bottom-up design</h2>
-<h3>Principles of swarm intelligence (system design)</h3>
-<ul>
-  <li><b>Awareness:</b> each member knows its surroundings and abilities.</li>
-  <li><b>Autonomy:</b> each member coordinates itself.</li>
-  <li><b>Solidarity:</b> when a task is done, members look for a new one.</li>
-  <li><b>Expandability:</b> new members join seamlessly.</li>
-  <li><b>Resiliency:</b> the system self-heals when members are removed.</li>
-</ul>
+<h3>SI system-design principles</h3>
+<p><b>Awareness</b> (knows surroundings, abilities), <b>autonomy</b> (self-coordinating), <b>solidarity</b> (done → seek new task), <b>expandability</b> (members join seamlessly), <b>resiliency</b> (self-heals if members leave).</p>
 <h3>General swarm principles (Millonas, 1994)</h3>
 <ol>
-  <li><b>Proximity:</b> respond to local changes (resource search, nest building).</li>
-  <li><b>Quality:</b> respond to quality factors, e.g. the safety of a location.</li>
-  <li><b>Diverse response:</b> do not concentrate resources in a narrow region.</li>
-  <li><b>Stability:</b> do not change behaviour with every environmental change.</li>
-  <li><b>Adaptability:</b> do change when the change is worth reacting to.</li>
+  <li><b>Proximity:</b> react to local changes.</li>
+  <li><b>Quality:</b> react to quality cues (e.g. safety).</li>
+  <li><b>Diverse response:</b> spread resources.</li>
+  <li><b>Stability:</b> ignore every small change.</li>
+  <li><b>Adaptability:</b> change when worth it (balance with stability).</li>
 </ol>
-<p>Stability and adaptability conflict, so a good swarm balances them.</p>
-<h3>Most common principles (flocking)</h3>
-<p>Individuals attract each other, align when close, keep a distance to avoid collision, and interact with a few near neighbours only.</p>
+<p><b>Flocking:</b> attract, align, avoid collision, few neighbours only.</p>
 <h3>Swarm machinery (SI mechanisms)</h3>
-<p>Swarm machinery = <b>agents + interactions + environment</b>. Agents move, make stochastic choices, and perceive and change the local environment, which serves as external memory (stigmergy).</p>
-<figure><img src="../assets/img/u3/image7.png" alt="Bottom-up strategy: local interactions among agents give emergent behaviours tuned toward desired behaviours" class="slideimg"><figcaption>Fig. 3 — Bottom-up strategy: tune the agents' simple local rules until the emergent behaviour matches the desired behaviour.</figcaption></figure>
-<p><b>Business swarm:</b> a decentralized organization united by a clear cause. <b>Computational creativity:</b> strong = genuinely creative machine; weak = only simulates human creativity.</p>
+<p><b>Agents + interactions + environment</b>: agents move, choose stochastically, sense/change the environment = external memory (stigmergy).</p>
+<figure><img src="../assets/img/u3/image7.png" alt="Bottom-up strategy: local interactions among agents give emergent behaviours tuned toward desired behaviours" class="slideimg"><figcaption>Fig. 3 — Bottom-up: tune local rules until emergent = desired behaviour.</figcaption></figure>
+<p><b>Business swarm:</b> decentralized group united by a cause. <b>Computational creativity:</b> strong = truly creative; weak = simulates it.</p>
 
 <!-- ============================================================ -->
 <h2 id="nat">5. Natural swarm intelligence examples</h2>
@@ -158,50 +150,44 @@
 
 <!-- ============================================================ -->
 <h2 id="art">6. Artificial swarm intelligence examples</h2>
-<div class="def"><b>Artificial SI:</b> computational agents inspired by natural swarms. An agent may be a solution, vehicle, network packet or robot. Agents communicate through pheromone values, shared solutions or fitness values.</div>
+<div class="def"><b>Artificial SI:</b> agents (solutions, vehicles, packets, robots) modelled on natural swarms; communicate via pheromone, shared solutions or fitness.</div>
 <table>
-<tr><th>Algorithm</th><th>Natural inspiration</th><th>Application</th></tr>
+<tr><th>Algorithm</th><th>Inspiration</th><th>Application</th></tr>
 <tr><td>ACO</td><td>Ants</td><td>Routing, scheduling, TSP</td></tr>
-<tr><td>PSO</td><td>Birds and fish</td><td>Numerical optimization</td></tr>
-<tr><td>ABC (Artificial Bee Colony)</td><td>Honeybees</td><td>Continuous optimization</td></tr>
-<tr><td>AntNet, Ant-Based Control</td><td>Ant foraging</td><td>Telecommunication routing</td></tr>
-<tr><td>Swarm robotics</td><td>Insects and animals</td><td>Search and rescue</td></tr>
+<tr><td>PSO</td><td>Birds, fish</td><td>Numerical optimization</td></tr>
+<tr><td>ABC (Bee Colony)</td><td>Honeybees</td><td>Continuous optimization</td></tr>
+<tr><td>AntNet, Ant-Based Control</td><td>Ant foraging</td><td>Telecom routing</td></tr>
+<tr><td>Swarm robotics</td><td>Insects</td><td>Search, rescue</td></tr>
 </table>
-<h3>How a natural swarm becomes an artificial one</h3>
+<h3>Natural → artificial mapping</h3>
 <table>
-<tr><th>Natural swarm</th><th>In ACO</th><th>In PSO</th></tr>
-<tr><td>Individual (ant, bird)</td><td>Artificial ant building a tour</td><td>Particle = point in search space</td></tr>
-<tr><td>Food source / goal</td><td>Short tour length</td><td>Low (or high) f(x)</td></tr>
-<tr><td>Communication</td><td>Pheromone on graph edges</td><td>pbest and gbest positions</td></tr>
-<tr><td>Signals fade over time</td><td>Evaporation ρ</td><td>Inertia weight w</td></tr>
-<tr><td>Local rules, no leader</td><td>Probabilistic edge choice</td><td>Velocity and position update</td></tr>
-<tr><td>Emergent group behaviour</td><td>Shortest tour emerges</td><td>Swarm converges on the optimum</td></tr>
+<tr><th>Natural</th><th>ACO</th><th>PSO</th></tr>
+<tr><td>Individual</td><td>Ant building a tour</td><td>Particle (point)</td></tr>
+<tr><td>Goal</td><td>Short tour</td><td>Best f(x)</td></tr>
+<tr><td>Communication</td><td>Edge pheromone</td><td>pbest, gbest</td></tr>
+<tr><td>Fading signals</td><td>Evaporation ρ</td><td>Inertia w</td></tr>
+<tr><td>Local rules</td><td>Probabilistic edge choice</td><td>Velocity update</td></tr>
+<tr><td>Emergence</td><td>Shortest tour</td><td>Converges on optimum</td></tr>
 </table>
-<h3>Other artificial examples</h3>
-<p><b>Swarm robotics</b> (many cheap robots with local sensing; one failure does not stop the task), <b>drone swarms</b> (mapping, light shows), <b>Boids</b> (Reynolds, 1987; computer-animation flocks), self-driving cars.</p>
+<p><b>Others:</b> drone swarms, Boids (Reynolds, 1987), self-driving cars.</p>
 
 <!-- ============================================================ -->
 <h2 id="rt">7. Computational SI vs real-time SI</h2>
 <div class="two">
-<div class="def"><b>Computational SI:</b> swarm algorithms that run <b>inside a computer</b> as an optimization method. The agents are simulated and the run stops when a good solution is found.</div>
-<div class="def"><b>Real-time SI:</b> swarm behaviour <b>in a live system</b> where conditions keep changing. Agents respond at once, and the swarm <b>never stops adapting</b>.</div>
+<div class="def"><b>Computational SI:</b> <b>in-computer</b> optimizer; simulated agents; stops at a good solution.</div>
+<div class="def"><b>Real-time SI:</b> swarm behaviour <b>in a live, changing system</b>; agents respond at once and <b>never stop adapting</b>.</div>
 </div>
 <table>
-<tr><th>Point</th><th>Computational SI</th><th>Real-time / physical SI</th></tr>
-<tr><td>Agents</td><td>Simulated</td><td>Robots, network packets, vehicles</td></tr>
-<tr><td>Problem type</td><td>Mostly static (TSP, scheduling)</td><td>Dynamic (traffic, failures)</td></tr>
-<tr><td>Goal</td><td>Find a good solution, then stop</td><td>Adapt continuously; no "final" answer</td></tr>
-<tr><td>Examples</td><td>ACO on TSP, PSO on function minimization</td><td>AntNet routing, swarm robots, adaptive traffic control</td></tr>
-<tr><td>Pheromone</td><td>A data structure</td><td>Real or logical signals in the system</td></tr>
+<tr><th>Point</th><th>Computational</th><th>Real-time</th></tr>
+<tr><td>Agents</td><td>Simulated</td><td>Robots, packets, vehicles</td></tr>
+<tr><td>Problem</td><td>Static (TSP)</td><td>Dynamic (traffic, failures)</td></tr>
+<tr><td>Goal</td><td>Solve, then stop</td><td>Adapt forever</td></tr>
+<tr><td>Examples</td><td>ACO on TSP, PSO</td><td>AntNet, swarm robots</td></tr>
+<tr><td>Pheromone</td><td>Data structure</td><td>Real/logical signal</td></tr>
 </table>
-<p><b>Example — Internet routing (<a href="#route">§14</a>):</b> ants detect the delay on a congested link and modify the routing tables, so new packets take less-congested paths.</p>
+<p><b>Example (<a href="#route">§14</a>):</b> ants sense delay on a congested link and update routing tables, so packets avoid it.</p>
 <h3 class="sub">Extra demands of real-time SI</h3>
-<ul>
-  <li><b>Fast response</b> using local information only.</li>
-  <li><b>Robustness:</b> the swarm self-heals when agents fail or leave.</li>
-  <li><b>Tracking, not converging:</b> evaporation stops it locking onto an old best path.</li>
-  <li><b>Limited resources:</b> little memory, battery and bandwidth, so agents stay simple.</li>
-</ul>
+<p>Fast local response; robustness (self-healing); tracking, not converging (evaporation); limited memory, battery, bandwidth.</p>
 
 <!-- ============================================================ -->
 <h2 id="ben">8. Benefits, advantages and disadvantages of SI</h2>
@@ -521,18 +507,16 @@ print("Best tour:", best, "Length:", best_len)</pre>
 
 <!-- ============================================================ -->
 <h2 id="route">14. Ant-based routing in telecommunication networks: ABC and AntNet</h2>
-<p>Routing decides the next hop for traffic at every node. Load and failures keep changing, so it is a <b>dynamic, distributed</b> problem that suits real-time SI. Each node keeps a <b>pheromone (probabilistic) routing table</b>: P<sub>nd</sub> = probability of forwarding traffic for destination d to neighbour n (Σ<sub>n</sub> P<sub>nd</sub> = 1). Control packets called <b>ants</b> measure delays and update these tables.</p>
+<p>Routing is <b>dynamic, distributed</b>. Each node keeps a <b>pheromone routing table</b>: P<sub>nd</sub> = P(send traffic for d via neighbour n) (Σ<sub>n</sub> P<sub>nd</sub> = 1); control packets (<b>ants</b>) update it.</p>
 <h3>14.1 ABC — Ant-Based Control (Schoonderwoerd et al., 1996)</h3>
-<div class="def"><b>Ant-Based Control (ABC):</b> the first ant-based routing algorithm, designed for <b>circuit-switched telephone networks</b>. Moving ants reinforce the routing-table entry that points <b>back to their source node</b>.</div>
+<div class="def"><b>ABC:</b> first ant routing, for <b>circuit-switched telephone networks</b>; ants reinforce the entry pointing <b>back to their source</b>.</div>
 <ol class="steps">
-  <li>Every node launches ants to random destinations.</li>
-  <li>An ant chooses its next hop from the probability table, with a little random exploration.</li>
-  <li>At each node it updates the entry for its <b>source</b>: P<sub>prev, src</sub> ← (P + δ)/(1 + δ), others P ← P/(1 + δ).</li>
-  <li><b>Ageing:</b> δ decreases with the ant's age, so slow or congested routes get small reinforcement.</li>
-  <li>The ant dies at its destination. Calls use the highest-probability entries.</li>
+  <li>Ants go to random destinations; next hop from table + some exploration.</li>
+  <li>At each node: P<sub>prev, src</sub> ← (P + δ)/(1 + δ), others P ← P/(1 + δ).</li>
+  <li><b>Ageing:</b> δ falls with ant age (congested routes gain less). Calls use the highest entries.</li>
 </ol>
 <h3>14.2 AntNet (Di Caro &amp; Dorigo, 1998)</h3>
-<div class="def"><b>AntNet:</b> an adaptive, distributed routing algorithm for <b>packet-switched networks</b>. <b>Forward ants</b> explore and collect trip times; <b>backward ants</b> return and update the routing tables.</div>
+<div class="def"><b>AntNet:</b> adaptive routing for <b>packet-switched networks</b>: <b>forward ants</b> collect trip times, <b>backward ants</b> update tables.</div>
 <figure><svg viewBox="0 0 670 220" width="600" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="13" role="img" aria-label="AntNet: forward ant goes from source through nodes to destination; backward ant returns on the same path updating tables"><defs><marker id="fw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#0d5c63"/></marker><marker id="bw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8a3b12"/></marker></defs>
 <g stroke="#d9d9de" stroke-width="2"><path d="M60,110L190,50"/><path d="M60,110L190,170"/><path d="M190,50L330,50"/><path d="M190,170L330,170"/><path d="M190,50L190,170"/><path d="M330,50L460,110"/><path d="M330,170L460,110"/><path d="M330,50L330,170"/></g>
 <g stroke="#0d5c63" stroke-width="2" fill="none" marker-end="url(#fw)"><path d="M78,97L168,57"/><path d="M212,44H306"/><path d="M350,56L436,98"/></g>
@@ -540,37 +524,34 @@ print("Best tour:", best, "Length:", best_len)</pre>
 <g fill="#e1f0f1" stroke="#1d1d1f"><circle cx="60" cy="110" r="20"/><circle cx="190" cy="50" r="20"/><circle cx="190" cy="170" r="20"/><circle cx="330" cy="50" r="20"/><circle cx="330" cy="170" r="20"/><circle cx="460" cy="110" r="20"/></g>
 <g text-anchor="middle" fill="#1d1d1f"><text x="60" y="115">S</text><text x="190" y="55">1</text><text x="190" y="175">2</text><text x="330" y="55">3</text><text x="330" y="175">4</text><text x="460" y="115">D</text></g>
 <g font-size="12"><text x="490" y="40" fill="#0d5c63">— forward ant S→1→3→D:</text><text x="490" y="56" fill="#0d5c63">uses data queues,</text><text x="490" y="72" fill="#0d5c63">pushes (node, time) on stack</text><text x="490" y="150" fill="#8a3b12">- - backward ant D→3→1→S:</text><text x="490" y="166" fill="#8a3b12">high-priority queues,</text><text x="490" y="182" fill="#8a3b12">updates tables at 3, 1, S</text></g></svg>
-<figcaption>Fig. 9 — AntNet forward and backward ants.</figcaption></figure>
+<figcaption>Fig. 9 — AntNet ants.</figcaption></figure>
 <ol class="steps">
-  <li><b>Launch:</b> each node regularly sends a <b>forward ant</b> to a destination d chosen in proportion to traffic.</li>
-  <li><b>Forward trip:</b> the ant picks each next hop using P<sub>nd</sub> and local queue lengths, avoiding loops. It uses the <b>same queues as data packets</b>, so it feels real delays, and pushes (node, time) onto its <b>stack</b>.</li>
-  <li><b>At the destination</b> it becomes a <b>backward ant</b> carrying the stack.</li>
-  <li><b>Backward trip:</b> same path, <b>high-priority queues</b>.</li>
-  <li><b>Update at each node:</b> it updates the traffic model (mean and variance of trip times) and computes a reinforcement r ∈ (0, 1], large for a short trip. For the neighbour f it came from:
+  <li><b>Forward ant</b> to d (∝ traffic): hops by P<sub>nd</sub> + queues, no loops, <b>data queues</b>, (node, time) on a <b>stack</b>.</li>
+  <li>At d → <b>backward ant</b>, same path, <b>high-priority queues</b>.</li>
+  <li>Each node: update traffic model (trip-time mean, variance); r ∈ (0, 1], large if short; for neighbour f:
     <div class="eq">P<sub>fd</sub> ← P<sub>fd</sub> + r(1 − P<sub>fd</sub>),  P<sub>nd</sub> ← P<sub>nd</sub> − r·P<sub>nd</sub> (n ≠ f)</div></li>
-  <li><b>Data packets</b> are routed probabilistically by the tables.</li>
-</ol>
-<p><b>Example:</b> P = [0.5, 0.3, 0.2] for f, n<sub>2</sub>, n<sub>3</sub> and r = 0.3 → new P = [0.5 + 0.3(1 − 0.5), 0.3 − 0.09, 0.2 − 0.06] = <b>[0.65, 0.21, 0.14]</b> (sum = 1).</p>
+  </ol>
+<p>Data packets follow the tables probabilistically. <b>Example:</b> P = [0.5, 0.3, 0.2], r = 0.3 → <b>[0.65, 0.21, 0.14]</b>.</p>
 <h3>ABC vs AntNet</h3>
 <table>
-<tr><th>Point</th><th>ABC (Ant-Based Control)</th><th>AntNet</th></tr>
-<tr><td>Network type</td><td>Circuit-switched (telephone)</td><td>Packet-switched (Internet)</td></tr>
-<tr><td>Ants</td><td>Forward only, no memory</td><td>Forward + backward, with a stack</td></tr>
-<tr><td>What is updated</td><td>Entry towards the <b>source</b>, while moving forward</td><td>Entry towards the <b>destination</b>, on the return trip</td></tr>
-<tr><td>Quality measure</td><td>Ant age (delay)</td><td>Trip time against a traffic model</td></tr>
-<tr><td>Link costs</td><td>Must be symmetric</td><td>May be asymmetric</td></tr>
+<tr><th>Point</th><th>ABC</th><th>AntNet</th></tr>
+<tr><td>Network</td><td>Circuit-switched</td><td>Packet-switched</td></tr>
+<tr><td>Ants</td><td>Forward, no memory</td><td>Forward + backward, stack</td></tr>
+<tr><td>Updates</td><td>To <b>source</b>, going out</td><td>To <b>destination</b>, on return</td></tr>
+<tr><td>Quality</td><td>Ant age</td><td>Trip time</td></tr>
+<tr><td>Links</td><td>Symmetric</td><td>May be asymmetric</td></tr>
 </table>
-<p><b>Advantages:</b> adapts to load and failures, no single point of failure, load balancing. <b>Cost:</b> control-traffic overhead.</p>
+<p><b>Pros:</b> adaptive, no single point of failure, load balancing. <b>Cost:</b> control overhead.</p>
 
 <!-- ============================================================ -->
 <h2 id="bee">15. Artificial Bee Colony (the other "ABC")</h2>
-<div class="warn">For routing, "ABC" means <b>Ant-Based Control</b> (§14.1); for bees or optimization, write this section.</div>
-<div class="def"><b>Artificial Bee Colony (Karaboga, 2005):</b> a swarm algorithm for (mainly continuous) optimization modelled on honeybee foraging. <b>Food source</b> = solution; <b>nectar amount</b> = fitness.</div>
+<div class="warn">Routing "ABC" = Ant-Based Control (§14.1).</div>
+<div class="def"><b>Artificial Bee Colony (Karaboga, 2005):</b> honeybee-foraging optimizer; <b>food source</b> = solution, <b>nectar</b> = fitness.</div>
 <ol class="steps">
-  <li><b>Employed bees</b> (one per source) try a neighbour v<sub>ij</sub> = x<sub>ij</sub> + φ<sub>ij</sub>(x<sub>ij</sub> − x<sub>kj</sub>), φ ∈ [−1, 1], and keep the better.</li>
-  <li><b>Onlooker bees</b> choose sources with p<sub>i</sub> = fit<sub>i</sub> / Σ fit and search near them.</li>
-  <li><b>Scout bees</b> replace a source not improved for "limit" trials with a random one.</li>
-  <li>Memorize the best; repeat until the cycle limit.</li>
+  <li><b>Employed:</b> v<sub>ij</sub> = x<sub>ij</sub> + φ<sub>ij</sub>(x<sub>ij</sub> − x<sub>kj</sub>), φ ∈ [−1, 1]; keep better.</li>
+  <li><b>Onlookers:</b> pick with p<sub>i</sub> = fit<sub>i</sub>/Σ fit, search nearby.</li>
+  <li><b>Scouts:</b> replace a source stuck for "limit" trials randomly.</li>
+  <li>Keep best; repeat.</li>
 </ol>
 
 <!-- ============================================================ -->

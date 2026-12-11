@@ -8,7 +8,7 @@
 </head>
 <body>
 <main>
-<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> <a href="unit-3-swarm-intelligence.html">Unit 3</a> <a href="unit-4-multimodal-and-moea.html" aria-current="page">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
+<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> <a href="unit-3-swarm-intelligence.html">Unit 3</a> <a href="unit-4-multimodal-and-moea.html" aria-current="page">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <a href="cheat-sheet.html">Cheat sheet</a> <a href="numericals.html">Numericals</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
 <header class="unit">
   <div class="kicker">Evolutionary Computing · CSN442 · Unit 4 (End-term syllabus)</div>
   <h1>Multimodal Problems, Diversity &amp; Multi-Objective Evolutionary Algorithms</h1>
@@ -86,98 +86,78 @@
 <div class="def"><b>Diversity:</b> maintaining <b>different individuals or solutions</b> in the population.</div>
 <h3>Reasons (slides 4–5)</h3>
 <ol class="steps">
-  <li><b>To maintain exploration</b> — different individuals search different regions. Example: Route A Delhi–Agra–Gwalior, Route B Delhi–Jaipur–Udaipur, Route C Delhi–Meerut–Haridwar. If all individuals become Route A, the other routes are never explored.</li>
-  <li><b>To avoid premature convergence</b> — the population must not become similar before the best solution is found.</li>
-  <li><b>To preserve multiple solutions</b> — in a multimodal problem we often want <i>all</i> the important peaks.</li>
-  <li><b>To improve adaptability</b> — if a road is closed, a system that kept alternative routes can switch quickly.</li>
+  <li><b>Maintain exploration</b> — e.g. Routes A/B/C via Agra, Jaipur, Meerut: if all become A, B and C are never explored.</li>
+  <li><b>Avoid premature convergence</b>.</li>
+  <li><b>Preserve multiple solutions</b> (all important peaks).</li>
+  <li><b>Improve adaptability</b> — alternatives allow a quick switch (road closed).</li>
 </ol>
-<h3>Exploration vs exploitation — what diversity balances</h3>
-<table>
-<tr><th>Point</th><th>Exploration</th><th>Exploitation</th></tr>
-<tr><td>Meaning</td><td>Visiting new regions of the search space</td><td>Refining the good regions already found</td></tr>
-<tr><td>Operators</td><td>Mutation, random initialisation, recombination of distant parents</td><td>Selection pressure, elitism, small mutations, local search</td></tr>
-<tr><td>Diversity</td><td>Increases it</td><td>Decreases it</td></tr>
-<tr><td>Too much</td><td>Random search, slow convergence</td><td>Premature convergence on a local optimum</td></tr>
-</table>
-<p><b>Causes of diversity loss:</b> high selection pressure (a "super-individual" copied many times), small population, genetic drift, low mutation rate, strong elitism.</p>
-<div class="tip">Conclusion: without diversity an EA behaves like a hill-climber that stops on the nearest peak.</div>
+<p><b>Exploration</b> (mutation, random init) visits new regions and raises diversity; too much = random search. <b>Exploitation</b> (selection, elitism, local search) refines good regions and lowers it; too much = premature convergence. Diversity balances the two.</p>
+<p><b>Diversity loss causes:</b> high selection pressure, small population, genetic drift, low mutation, strong elitism.</p>
 
 <!-- ============================================================ -->
 <h2 id="meas">4. Measuring diversity</h2>
-<table>
-<tr><th>Level</th><th>Distance used</th><th>Example</th></tr>
-<tr><td><b>Genotypic</b> (encoding)</td><td>Hamming distance for bit strings; edit distance for permutations</td><td>d(10110, 10010) = 1</td></tr>
-<tr><td><b>Phenotypic</b> (decoded solution)</td><td>Euclidean distance between real vectors</td><td>d(1.2, 1.5) = 0.3</td></tr>
-<tr><td><b>Objective-space</b></td><td>Distance between objective vectors</td><td>Crowding distance in NSGA-II</td></tr>
-</table>
-<p><b>Example:</b> for {10110, 10010, 01101, 10111}, average pairwise Hamming distance = (1 + 4 + 1 + 5 + 2 + 3) / 6 = <b>2.67</b> (maximum 5).</p>
-<p><b>Entropy per locus:</b> H = −p log₂p − (1−p) log₂(1−p), p = fraction of 1s. H = 1 at p = 0.5 (maximum diversity); H = 0 for a converged locus.</p>
+<ul>
+  <li><b>Genotypic:</b> Hamming (bits) or edit distance (permutations).</li>
+  <li><b>Phenotypic:</b> Euclidean distance of decoded vectors.</li>
+  <li><b>Objective-space:</b> e.g. crowding distance.</li>
+</ul>
+<p><b>Example:</b> {10110, 10010, 01101, 10111}: mean pairwise Hamming = (1+4+1+5+2+3)/6 = <b>2.67</b>.</p>
+<p><b>Entropy per locus:</b> H = −p log₂p − (1−p) log₂(1−p), p = fraction of 1s; 1 at p = 0.5, 0 if converged.</p>
 
 <!-- ============================================================ -->
 <h2 id="imp">5. Implicit measures of diversity</h2>
-<div class="def"><b>Implicit measures of diversity:</b> do <b>not directly calculate distance or similarity</b> between individuals. Diversity is encouraged <b>indirectly</b>, through the normal operations of the EA (selection, crossover, mutation, replacement) or through the way the population is structured.</div>
+<div class="def"><b>Implicit measures:</b> diversity is encouraged <b>indirectly</b> (EA operators, population structure); <b>no distance or similarity is computed</b>.</div>
 <h3>Common examples (slides 6–8)</h3>
 <ol>
-  <li><b>Mutation</b> — introduces new genetic material: 1011<u>0</u>1101001 → 1011<u>1</u>1101001.</li>
-  <li><b>Crossover</b> — makes new combinations of two parents: 111|100 and 000|011 → 111011 and 000100.</li>
-  <li><b>Random initialization</b> — the search starts from many regions.</li>
-  <li><b>Fitness sharing through reproductive effects</b> — individuals in crowded regions get fewer chances to reproduce.</li>
-  <li><b>Random selection</b> — lets weaker but different individuals survive sometimes.</li>
+  <li><b>Mutation</b> — new genetic material: 1011<u>0</u>1101001 → 1011<u>1</u>1101001.</li>
+  <li><b>Crossover</b> — new combinations: 111|100 + 000|011 → 111011, 000100.</li>
+  <li><b>Random initialization</b> — starts in many regions.</li>
+  <li><b>Fitness sharing via reproductive effects</b> — crowded individuals reproduce less.</li>
+  <li><b>Random selection</b> — weaker but different individuals sometimes survive.</li>
 </ol>
-<p><b>Limitation:</b> they may not give enough diversity. Mutation alone is usually too weak to stop a large population from gathering around one solution.</p>
-<div class="warn">Slide 7 lists fitness sharing as implicit, but it computes distances, so the method itself is <b>explicit</b> (Section 6); keep it in the list only because the slides do.</div>
-
-<h3>Implicit approaches in Eiben &amp; Smith — population structure</h3>
-<p>These restrict <i>who can mate with whom</i>, so sub-populations evolve apart.</p>
-<h3 class="sub">(a) Island model (multiple populations, coarse-grained parallel EA)</h3>
+<p><b>Limitation:</b> often too weak on their own.</p>
+<div class="warn">Slide 7 lists fitness sharing here, but it computes distances: really <b>explicit</b> (§6).</div>
+<h3>Population structure: restrict who mates with whom</h3>
+<h3 class="sub">(a) Island model (coarse-grained parallel EA)</h3>
 <figure><svg viewBox="0 0 400 210" width="400" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="13" role="img" aria-label="Island model: four sub-populations in a ring exchanging migrants"><defs><marker id="u4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
 <g fill="#e1f0f1" stroke="#1d1d1f"><circle cx="90" cy="50" r="36"/><circle cx="310" cy="50" r="36"/><circle cx="310" cy="160" r="36"/><circle cx="90" cy="160" r="36"/></g>
 <g stroke="#8a3b12" stroke-width="1.6" fill="none" marker-end="url(#u4a)"><path d="M128,50H270"/><path d="M310,88V120"/><path d="M272,160H130"/><path d="M90,122V90"/></g>
 <g text-anchor="middle" fill="#1d1d1f"><text x="90" y="47">Island 1</text><text x="90" y="63" font-size="11">EA, pop μ</text><text x="310" y="47">Island 2</text><text x="310" y="63" font-size="11">EA, pop μ</text><text x="310" y="157">Island 3</text><text x="310" y="173" font-size="11">EA, pop μ</text><text x="90" y="157">Island 4</text><text x="90" y="173" font-size="11">EA, pop μ</text></g>
 <g font-size="11.5" fill="#5f6368" text-anchor="middle"><text x="200" y="42">migrants</text><text x="200" y="152">every k generations</text><text x="345" y="108" text-anchor="start">ring</text></g></svg>
-<figcaption>Fig. 2 — Island model (ring topology). Each island may settle on a different peak.</figcaption></figure>
+<figcaption>Fig. 2 — Island model (ring).</figcaption></figure>
 <ul>
-  <li>The population is split into <b>islands</b> (demes), each running its own EA.</li>
-  <li>After every <b>epoch</b> (e.g. 25–150 generations) a few individuals (often 2–5) <b>migrate</b> to neighbouring islands.</li>
-  <li>Design choices: topology (ring, grid, fully connected), who migrates, who is replaced, migration interval and size.</li>
-  <li>Separate islands give exploration; migration gives exploitation.</li>
+  <li>Population split into <b>islands</b> (demes), each running its own EA; every <b>epoch</b> (25–150 gens) 2–5 individuals <b>migrate</b> (see <a href="unit-5-advanced-ec.html">Unit 5</a>).</li>
+  <li>Choices: topology, migrants, interval, size. Isolation explores, migration exploits.</li>
 </ul>
-<h3 class="sub">(b) Spatial distribution — cellular (diffusion-model) EA</h3>
+<h3 class="sub">(b) Cellular (diffusion-model, fine-grained) EA</h3>
 <div class="two">
 <figure><svg viewBox="0 0 190 190" width="190" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="12" role="img" aria-label="5 by 5 grid; the centre cell mates only with its four neighbours">
 <g stroke="#d9d9de" fill="#fdfcf9"><rect x="20" y="20" width="30" height="30"/><rect x="50" y="20" width="30" height="30"/><rect x="80" y="20" width="30" height="30"/><rect x="110" y="20" width="30" height="30"/><rect x="140" y="20" width="30" height="30"/><rect x="20" y="50" width="30" height="30"/><rect x="50" y="50" width="30" height="30"/><rect x="110" y="50" width="30" height="30"/><rect x="140" y="50" width="30" height="30"/><rect x="20" y="80" width="30" height="30"/><rect x="140" y="80" width="30" height="30"/><rect x="20" y="110" width="30" height="30"/><rect x="50" y="110" width="30" height="30"/><rect x="110" y="110" width="30" height="30"/><rect x="140" y="110" width="30" height="30"/><rect x="20" y="140" width="30" height="30"/><rect x="50" y="140" width="30" height="30"/><rect x="80" y="140" width="30" height="30"/><rect x="110" y="140" width="30" height="30"/><rect x="140" y="140" width="30" height="30"/></g>
 <g stroke="#1d1d1f" fill="#e1f0f1"><rect x="80" y="50" width="30" height="30"/><rect x="50" y="80" width="30" height="30"/><rect x="110" y="80" width="30" height="30"/><rect x="80" y="110" width="30" height="30"/></g>
 <rect x="80" y="80" width="30" height="30" fill="#f6e7dc" stroke="#8a3b12" stroke-width="2"/>
 <text x="95" y="100" text-anchor="middle" fill="#8a3b12" font-weight="bold">i</text></svg>
-<figcaption>Fig. 3 — Cellular EA: cell <i>i</i> mates only with its 4 neighbours (von Neumann neighbourhood).</figcaption></figure>
+<figcaption>Fig. 3 — Cell <i>i</i> mates only with its 4 neighbours.</figcaption></figure>
 <div>
 <ul>
-  <li>One individual per cell of a grid (usually a torus); each interacts <b>only with its neighbours</b>.</li>
-  <li>Each cell: pick a neighbour as mate → recombine → mutate → offspring replaces the cell's individual if better.</li>
-  <li>Good solutions "diffuse" slowly, so grid regions hold different niches for a long time.</li>
-  <li>Also called fine-grained parallel EA.</li>
+  <li>One individual per grid (torus) cell; mates only with neighbours; offspring replaces it if better.</li>
+  <li>Good solutions diffuse slowly, so regions hold different niches.</li>
 </ul></div>
 </div>
-<h3 class="sub">(c) Automatic speciation using mating restrictions</h3>
-<p>Each individual carries extra <b>tag (mating) genes</b>, and only individuals with similar tags or genotypes may recombine. Species form on different peaks, and their number is found automatically because the tags evolve too.</p>
-<div class="tip">For 8 marks: definition, 5-item list, limitation, then Fig. 2 and 3. Island model as parallel EC: <a href="unit-5-advanced-ec.html">Unit 5</a>.</div>
+<h3 class="sub">(c) Automatic speciation (mating restrictions)</h3>
+<p>Extra evolving <b>tag genes</b>; only similar tags/genotypes recombine, so species form on different peaks automatically.</p>
 
 <!-- ============================================================ -->
 <h2 id="exp">6. Explicit diversity maintenance</h2>
-<div class="def"><b>Explicit diversity maintenance:</b> <b>directly measures</b> how different individuals are (distance, number of nearby individuals, density of a region, similarity) and uses this information during <b>selection or replacement</b>.</div>
+<div class="def"><b>Explicit diversity maintenance:</b> <b>directly measures</b> distance, density or similarity and uses it in <b>selection or replacement</b>.</div>
 <h3>6.1 Fitness sharing</h3>
-<p>Individuals close to one another <b>share</b> the available fitness, so crowded solutions lose fitness. Simple form (slides):</p>
+<p>Nearby individuals <b>share</b> fitness, so crowded ones lose fitness:</p>
 <div class="eq">f′(i) = f(i) / (number of similar individuals)</div>
-<p>Example: A and B both have fitness 100. With 5 similar solutions, A gets 100/5 = 20; with 1, B gets 100/1 = 100. Selection now favours B's less crowded region.</p>
-<p><b>Formal version (Goldberg &amp; Richardson, 1987):</b> divide by a <b>niche count</b> that weights neighbours by distance d:</p>
+<p>A, B: f = 100; A has 5 similar → 20, B has 1 → 100, so B is favoured.</p>
+<p><b>Goldberg &amp; Richardson (1987):</b> distance-weighted <b>niche count</b>:</p>
 <div class="eq">sh(d) = 1 − (d / σ<sub>share</sub>)<sup>α</sup> if d &lt; σ<sub>share</sub>, otherwise 0 &nbsp;&nbsp;&nbsp; f′(i) = f(i) / Σ<sub>j</sub> sh(d(i, j))</div>
-<ul>
-  <li><b>σ<sub>share</sub></b> = niche radius (how close counts as "similar"); <b>α</b> = shape (α = 1 gives a linear fall-off).</li>
-  <li>The sum includes j = i (sh(0) = 1), so the niche count is always ≥ 1.</li>
-  <li>Effect: each peak holds a number of individuals proportional to its height.</li>
-</ul>
-<h3 class="sub">Worked example — fitness sharing (σ<sub>share</sub> = 1, α = 1)</h3>
-<p>Positions x: A = 1.0, B = 1.2, C = 1.5 (one peak); D = 4.0, E = 4.3 (another peak).</p>
+<p><b>σ<sub>share</sub></b> = niche radius, <b>α</b> = shape (1 = linear); j = i counts, so m ≥ 1. Peaks hold individuals ∝ height.</p>
+<h3 class="sub">Worked example (σ<sub>share</sub> = 1, α = 1)</h3>
+<p>x: A = 1.0, B = 1.2, C = 1.5 (peak 1); D = 4.0, E = 4.3 (peak 2).</p>
 <table class="mono">
 <tr><th>i</th><th class="c">f</th><th class="c">niche count m<sub>i</sub></th><th class="c">f′ = f / m</th></tr>
 <tr><td>A</td><td class="c">10</td><td class="c">1 + 0.8 + 0.5 = 2.3</td><td class="c">4.35</td></tr>
@@ -185,40 +165,24 @@
 <tr><td>C</td><td class="c">8</td><td class="c">0.5 + 0.7 + 1 = 2.2</td><td class="c">3.64</td></tr>
 <tr><td>D, E</td><td class="c">6</td><td class="c">1 + 0.7 = 1.7</td><td class="c">3.53</td></tr>
 </table>
-<p>For example, d(A, C) = 0.5, so sh = 1 − 0.5/1 = 0.5. A was 1.67 times as fit as D; after sharing only 1.23 times, so the second peak survives.</p>
+<p>d(A, C) = 0.5 → sh = 0.5. A/D ratio falls 1.67 → 1.23, so peak 2 survives.</p>
 
 <h3>6.2 Crowding</h3>
-<p>A new offspring <b>replaces the most similar individual if it is better</b>. A better offspring similar to Route A replaces Route A, so the other routes are preserved.</p>
-<p><b>Deterministic crowding (Mahfoud, 1992)</b> — the standard version:</p>
+<p>Offspring <b>replaces the most similar individual if better</b>, preserving other niches. <b>Deterministic crowding (Mahfoud, 1992):</b></p>
 <ol class="steps">
-  <li>Pair the parents at random: p1, p2.</li>
-  <li>Recombine and mutate to get offspring c1, c2.</li>
-  <li>Pair each offspring with its <b>closer</b> parent: if d(p1,c1) + d(p2,c2) &lt; d(p1,c2) + d(p2,c1), use p1↔c1 and p2↔c2; otherwise p1↔c2 and p2↔c1.</li>
-  <li>In each pair, the fitter individual survives.</li>
+  <li>Pair parents p1, p2 at random; recombine + mutate → c1, c2.</li>
+  <li>Pair each child with its <b>closer</b> parent: p1↔c1, p2↔c2 if d(p1,c1) + d(p2,c2) &lt; d(p1,c2) + d(p2,c1), else p1↔c2, p2↔c1.</li>
+  <li>The fitter of each pair survives.</li>
 </ol>
-<h3 class="sub">Worked example — deterministic crowding (fitness = number of 1s)</h3>
-<table class="mono">
-<tr><th>Step</th><th>Working</th></tr>
-<tr><td>Parents</td><td>p1 = 11100 (f = 3), p2 = 00011 (f = 2)</td></tr>
-<tr><td>Crossover after bit 2</td><td>c1 = 11011 (f = 4), c2 = 00100 (f = 1)</td></tr>
-<tr><td>Pairing</td><td>d(p1,c1) + d(p2,c2) = 3 + 3 = 6; d(p1,c2) + d(p2,c1) = 2 + 2 = 4, smaller, so p1↔c2, p2↔c1</td></tr>
-<tr><td>Compete</td><td>3 &gt; 1: <b>p1 survives</b>; 4 &gt; 2: <b>c1 replaces p2</b></td></tr>
-</table>
+<p><b>Example</b> (f = no. of 1s): p1 = 11100, p2 = 00011 → c1 = 11011, c2 = 00100; 4 &lt; 6 so p1↔c2 (p1 stays), p2↔c1 (c1 replaces p2).</p>
 
-<h3>6.3 Niching</h3>
-<p>The population is divided into <b>niches</b>, one per promising region (e.g. routes through northern, western or central cities), and all are kept represented. "Niching methods" is the umbrella name for sharing, crowding, clearing and speciation.</p>
-<h3>6.4 Clearing</h3>
-<p>Only the <b>best individual (or best κ) in a crowded neighbourhood</b> keeps its full fitness; similar individuals get zero or reduced fitness (Pétrowski, 1996). It is "winner-takes-all" sharing: stronger and cheaper.</p>
-<h3>6.5 Elitist archive</h3>
-<p>A separate <b>archive</b> stores good, diverse solutions so they are not lost (SPEA2, PAES).</p>
-<h3>Sharing vs crowding</h3>
-<table>
-<tr><th>Point</th><th>Fitness sharing</th><th>Crowding</th></tr>
-<tr><td>Acts on</td><td>Selection (changes fitness)</td><td>Replacement (who an offspring replaces)</td></tr>
-<tr><td>Result</td><td>Individuals spread <b>in proportion to peak height</b></td><td>Individuals spread roughly <b>evenly</b> over peaks</td></tr>
-<tr><td>Parameter</td><td>Niche radius σ<sub>share</sub> (hard to set)</td><td>No radius needed</td></tr>
-<tr><td>Cost</td><td>O(N²) distances per generation</td><td>Only parent–offspring distances</td></tr>
-</table>
+<h3>6.3–6.5 Niching, clearing, elitist archive</h3>
+<ul>
+  <li><b>Niching:</b> keep one <b>niche</b> per promising region; umbrella for sharing, crowding, clearing, speciation.</li>
+  <li><b>Clearing (Pétrowski, 1996):</b> only the <b>best (or best κ) in a neighbourhood</b> keeps its fitness, others get zero: winner-takes-all sharing.</li>
+  <li><b>Elitist archive:</b> stores good, diverse solutions (SPEA2, PAES).</li>
+</ul>
+<p><b>Sharing vs crowding:</b> sharing acts on selection, spreads ∝ peak height, needs σ<sub>share</sub>, O(N²); crowding acts on replacement, spreads evenly, no radius, cheap.</p>
 
 <!-- ============================================================ -->
 <h2 id="cmp">7. Implicit vs explicit diversity</h2>
@@ -386,25 +350,22 @@ print(nondominated_sort(P))   # [[0, 1, 3], [2, 4]]  i.e. {P1,P2,P4}, {P3,P5}</p
 
 <!-- ============================================================ -->
 <h2 id="others">13. SPEA2, MOEA/D, PAES</h2>
-<table>
-<tr><th>Algorithm</th><th>Key idea</th><th>Diversity mechanism</th></tr>
-<tr><td><b>SPEA2</b> (2001)</td><td>Fitness = sum of the <i>strengths</i> (number of solutions dominated) of those that dominate it; fixed-size <b>external archive</b></td><td>k-th nearest neighbour density</td></tr>
-<tr><td><b>MOEA/D</b> (2007)</td><td>Decomposes the problem into many <b>single-objective subproblems</b> with different weight vectors, solved together using neighbours' solutions</td><td>Spread of the weight vectors</td></tr>
-<tr><td><b>PAES</b> (2000)</td><td>(1+1) evolution strategy plus an <b>archive</b> of non-dominated solutions</td><td>Adaptive grid: less crowded cell preferred</td></tr>
-</table>
+<ul>
+  <li><b>SPEA2</b> (2001): fitness = sum of <i>strengths</i> (no. dominated) of its dominators; fixed <b>external archive</b>; k-th nearest-neighbour density.</li>
+  <li><b>MOEA/D</b> (2007): <b>decomposes</b> into weighted single-objective subproblems sharing neighbours' solutions; weight spread gives diversity.</li>
+  <li><b>PAES</b> (2000): (1+1)-ES + <b>archive</b>; adaptive grid favours sparse cells.</li>
+</ul>
 
 <!-- ============================================================ -->
 <h2 id="perf">14. Diversity in MOO, performance measures &amp; applications</h2>
-<p><b>Diversity and MOO (slide 21):</b> without diversity the solutions crowd into one part of the front, and the decision-maker loses the extremes (very cheap, very safe). So an MOEA needs both <b>convergence</b> and <b>diversity</b> (<a href="#appr">Section 10</a>).</p>
-<h3>Measuring MOEA quality</h3>
-<table>
-<tr><th>Measure</th><th>What it checks</th></tr>
-<tr><td>Generational distance (GD)</td><td>Convergence: average distance from the found points to the true front</td></tr>
-<tr><td>Spread / spacing</td><td>Diversity: how evenly the points are spaced</td></tr>
-<tr><td><b>Hypervolume (HV)</b></td><td>Both: area dominated by the front, bounded by a reference point. Larger is better.</td></tr>
-</table>
-<p><b>Hypervolume example</b> (minimize both, reference (5,5), points (1,4), (2,2), (4,1)): HV = (2−1)(5−4) + (4−2)(5−2) + (5−4)(5−1) = 1 + 6 + 4 = <b>11</b>.</p>
-<p><b>Applications of MOEAs:</b> engineering design (cost vs strength vs weight), timetabling (rooms vs idle time), traffic-signal timing (waiting time vs throughput), portfolios (return vs risk), machine learning (accuracy vs model size).</p>
+<p><b>Diversity in MOO (slide 21):</b> without it solutions crowd one part of the front and extremes are lost; an MOEA needs <b>convergence + diversity</b> (<a href="#appr">§10</a>).</p>
+<ul>
+  <li><b>Generational distance (GD):</b> convergence (mean distance to true front).</li>
+  <li><b>Spread / spacing:</b> diversity (evenness).</li>
+  <li><b>Hypervolume (HV):</b> both; area dominated up to a reference point (larger = better).</li>
+</ul>
+<p><b>HV example</b> (minimize, ref (5,5), points (1,4), (2,2), (4,1)): (2−1)(5−4) + (4−2)(5−2) + (5−4)(5−1) = 1 + 6 + 4 = <b>11</b>.</p>
+<p><b>Applications:</b> engineering design, timetabling, traffic signals, portfolios (return/risk), ML (accuracy/size).</p>
 
 <!-- ============================================================ -->
 <h2 id="plan">15. Answer plans for likely questions</h2>

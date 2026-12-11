@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Numericals Sheet — Evolutionary Computing</title>
+<link rel="stylesheet" href="../assets/notes.css">
+<style>
+main{max-width:920px}
+.toc{columns:2 300px;column-gap:24px;font-size:.88rem;margin:.6em 0 1em;padding-left:1.4em}
+.toc li{break-inside:avoid;margin:.1em 0}
+.n{margin:1.4em 0 1.8em;padding:.2em 0 .2em 1em;border-left:4px solid var(--line)}
+.n.must{border-left-color:var(--accent)}.n.high{border-left-color:var(--key)}
+.n h3{margin:.1em 0 .5em}
+.n .q{background:var(--card);border-radius:6px;padding:.55em .8em;margin:.4em 0}
+.n .idea{margin:.5em 0}
+.n ol.steps{padding-left:1.4em}
+.n ol.steps>li{margin:.45em 0}
+.n .ans{background:#fff8e6;border:1px solid #f0d99a;border-radius:6px;padding:.45em .8em;margin:.6em 0 .3em}
+.n table{font-size:.88rem;margin:.4em 0}
+.n code{font:13px Consolas,Menlo,monospace;background:var(--card);padding:0 .3em;border-radius:3px}
+.p{font:700 10px/1 system-ui,sans-serif;padding:2px 5px;border-radius:3px;margin-left:6px;vertical-align:3px;letter-spacing:.03em}
+.p.must{background:var(--accent);color:#fff}
+.p.high{background:var(--key);color:#fff}
+.p.med{background:var(--key-soft);color:var(--key)}
+.p.low{background:var(--card);color:var(--muted)}
+.legend{font:12px system-ui,sans-serif;color:var(--muted)}
+@media print{nav.course,.toc{display:none}.n{break-inside:avoid-page}}
+</style>
+</head>
+<body>
+<main>
+<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> <a href="unit-3-swarm-intelligence.html">Unit 3</a> <a href="unit-4-multimodal-and-moea.html">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <a href="cheat-sheet.html">Cheat sheet</a> <a href="numericals.html" aria-current="page">Numericals</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
+<header class="unit">
+  <div class="kicker">Evolutionary Computing · CSN442 · Units 1–5</div>
+  <h1>Numericals Sheet — every numerical type, solved step by step</h1>
+  <p class="src">Each numerical type has one example question, then: the <b>idea</b> (what the method does, in plain words), the <b>steps</b> (how to solve it, with every calculation shown), the <b>answer</b>, and an <b>exam tip</b>. Click a title for the full notes section. In the exam, always state your assumptions: cut points, random numbers, min or max, tie rule.</p>
+  <p class="legend">Tags match the <a href="cheat-sheet.html">cheat sheet</a>: <span class="p must">MUST</span> <span class="p high">HIGH</span> <span class="p med">MED</span> <span class="p low">LOW</span> (LOW = never asked in an end-term).</p>
+</header>
+
+<ol class="toc">
+<li><a href="#n1">Hill climbing</a></li>
+<li><a href="#n2">B&amp;B — which node next</a></li>
+<li><a href="#n3">B&amp;B — job assignment</a></li>
+<li><a href="#n4">B&amp;B — 0/1 knapsack</a></li>
+<li><a href="#n5">Simulated annealing</a></li>
+<li><a href="#n6">Competitive learning</a></li>
+<li><a href="#n7">Conditional probability</a></li>
+<li><a href="#n8">Binary decoding &amp; Gray code</a></li>
+<li><a href="#n9">Fitness function &amp; statistics</a></li>
+<li><a href="#n10">One full GA generation</a></li>
+<li><a href="#n11">Roulette-wheel selection</a></li>
+<li><a href="#n12">SUS</a></li>
+<li><a href="#n13">Rank selection</a></li>
+<li><a href="#n14">Tournament selection</a></li>
+<li><a href="#n15">Binary crossover</a></li>
+<li><a href="#n16">OX, PMX, CX crossover</a></li>
+<li><a href="#n17">Arithmetic crossover</a></li>
+<li><a href="#n18">Mutation</a></li>
+<li><a href="#n19">Age vs fitness replacement</a></li>
+<li><a href="#n20">(1+1) evolution strategy</a></li>
+<li><a href="#n21">GA on TSP</a></li>
+<li><a href="#n22">PSO update</a></li>
+<li><a href="#n23">ACO next-city probability</a></li>
+<li><a href="#n24">Ant System pheromone update</a></li>
+<li><a href="#n25">Hamming distance &amp; entropy</a></li>
+<li><a href="#n26">Fitness sharing</a></li>
+<li><a href="#n27">Deterministic crowding</a></li>
+<li><a href="#n28">Pareto dominance &amp; fronts</a></li>
+<li><a href="#n29">Weighted sum</a></li>
+<li><a href="#n30">Crowding distance</a></li>
+<li><a href="#n31">Hypervolume</a></li>
+<li><a href="#n32">Backpropagation</a></li>
+<li><a href="#n33">Delta rule &amp; sigmoid</a></li>
+</ol>
+
+<!-- ======================= UNIT 1 ======================= -->
+<h2 id="u1">Unit 1 — Optimization &amp; EA basics</h2>
+
+<section class="n must" id="n1">
+<h3><a href="unit-1-optimization-and-ea-basics.html#hc">1. Hill climbing (steepest-ascent and simple)</a><span class="p must">MUST</span></h3>
+<div class="q"><b>Question.</b> Maximize f(x, y) = 30 − (x−2)² − 2(y−3)². Start at (0, 0). A move changes x or y by ±1. Solve with steepest-ascent hill climbing, then give the path simple hill climbing would take.</div>
+<p class="idea"><b>Idea.</b> Hill climbing is like walking uphill in fog. You can only see the points next to you (the <i>neighbours</i>). You move to a higher neighbour and stop when no neighbour is higher. <i>Steepest-ascent</i> checks all neighbours and moves to the best one. <i>Simple</i> hill climbing moves to the first better neighbour it finds.</p>
+<ol class="steps">
+<li><b>Write the neighbours.</b> From (x, y) the four neighbours are (x+1, y), (x, y+1), (x−1, y) and (x, y−1).</li>
+<li><b>Evaluate the start.</b> f(0, 0) = 30 − (0−2)² − 2(0−3)² = 30 − 4 − 18 = <b>8</b>.</li>
+<li><b>Evaluate every neighbour.</b> f(1, 0) = 30 − 1 − 18 = 11. f(0, 1) = 30 − 4 − 8 = 18. f(−1, 0) = 30 − 9 − 18 = 3. f(0, −1) = 30 − 4 − 32 = −6. The best is 18 at (0, 1). It is higher than 8, so move there.</li>
+<li><b>Repeat from the new point</b> until no neighbour is better:
+<table><tr><th>Step</th><th>Current (f)</th><th>f of (x+1,y) · (x,y+1) · (x−1,y) · (x,y−1)</th><th>Best neighbour → move?</th></tr>
+<tr><td>1</td><td>(0,0) 8</td><td>11 · 18 · 3 · −6</td><td>(0,1) = 18 → move</td></tr>
+<tr><td>2</td><td>(0,1) 18</td><td>21 · 24 · 13 · 8</td><td>(0,2) = 24 → move</td></tr>
+<tr><td>3</td><td>(0,2) 24</td><td>27 · 26 · 19 · 18</td><td>(1,2) = 27 → move</td></tr>
+<tr><td>4</td><td>(1,2) 27</td><td>28 · 29 · 24 · 21</td><td>(1,3) = 29 → move</td></tr>
+<tr><td>5</td><td>(1,3) 29</td><td>30 · 27 · 26 · 27</td><td>(2,3) = 30 → move</td></tr>
+<tr><td>6</td><td>(2,3) 30</td><td>29 · 28 · 29 · 28</td><td>none is higher → <b>stop</b></td></tr></table></li>
+<li><b>Simple hill climbing.</b> Check the neighbours in the order x+1, y+1, x−1, y−1 and take the first one that is better. At (0,0), x+1 gives 11 &gt; 8, so it moves to (1,0) at once. Then (2,0) = 12. At (2,0), x+1 gives 11 (worse), so it tries y+1: (2,1) = 22. The path is (0,0) 8 → (1,0) 11 → (2,0) 12 → (2,1) 22 → (2,2) 28 → (2,3) 30.</li>
+</ol>
+<p class="ans"><b>Answer:</b> maximum f = 30 at (x, y) = (2, 3). Both versions reach it here because the function has only one peak.</p>
+<p class="tip">Write f for every neighbour, not just the chosen one. Then mention the weaknesses: local maxima, plateaus and ridges.</p>
+</section>
+
+<section class="n must" id="n2">
+<h3><a href="unit-1-optimization-and-ea-basics.html#bb">2. Branch &amp; bound — which node is explored next</a><span class="p must">MUST</span></h3>
+<div class="q"><b>Question.</b> Node 1 (cost ∞) is expanded into live nodes 2, 3, 4, 5, 6 with costs 26, 13, 20, 31, 40. Which node is expanded next under FIFO, LIFO and least-cost (LC) branch and bound?</div>
+<p class="idea"><b>Idea.</b> Branch and bound builds a tree of partial solutions. A <i>live node</i> has been generated but not yet expanded. The three strategies differ only in which live node they expand next. LC is the smart one: it always expands the cheapest live node.</p>
+<ol class="steps">
+<li><b>List the live nodes in the order they were made:</b> 2, 3, 4, 5, 6.</li>
+<li><b>FIFO (a queue: first in, first out).</b> Expand in creation order: 2, 3, 4, 5, 6. The next node is 2.</li>
+<li><b>LIFO (a stack: last in, first out).</b> Expand in reverse order: 6, 5, 4, 3, 2. The next node is 6.</li>
+<li><b>LC (least cost).</b> Sort by cost: 3 (13) &lt; 4 (20) &lt; 2 (26) &lt; 5 (31) &lt; 6 (40). The next node is <b>3</b>.</li>
+<li><b>Pruning.</b> Once a complete solution with cost C is found, delete every live node with cost ≥ C, because it cannot do better. For example, if node 3's subtree gives a complete solution of cost 18, then nodes 4 (20), 2, 5 and 6 are all pruned without being expanded.</li>
+</ol>
+<p class="ans"><b>Answer:</b> FIFO → node 2, LIFO → node 6, LC → <b>node 3 (cost 13)</b>.</p>
+<p class="tip">Draw the tree with each node's cost, and write the live-node list after every step.</p>
+</section>
+
+<section class="n must" id="n3">
+<h3><a href="unit-1-optimization-and-ea-basics.html#bb">3. Branch &amp; bound — job assignment</a><span class="p must">MUST</span></h3>
+<div class="q"><b>Question.</b> Assign 3 jobs to workers A, B, C, one job each, at minimum total cost.
+<table><tr><th></th><th>Job 1</th><th>Job 2</th><th>Job 3</th></tr><tr><th>A</th><td>9</td><td>4</td><td>3</td></tr><tr><th>B</th><td>8</td><td>7</td><td>3</td></tr><tr><th>C</th><td>11</td><td>5</td><td>2</td></tr></table></div>
+<p class="idea"><b>Idea.</b> For each partial assignment we compute a <i>lower bound</i> (LB): the smallest total cost that assignment could still end up with. We always expand the node with the smallest LB. When a complete assignment is found, every node whose LB is not smaller than its cost is pruned.<br>
+<b>LB = cost of the jobs already assigned + for each worker not yet assigned, the cheapest job that is still free.</b> (Two workers may pick the same job in this estimate. That is fine: it only makes the bound lower, never higher.)</p>
+<ol class="steps">
+<li><b>Level 1: give worker A each job in turn.</b>
+<ul><li>A→J1: 9 + B's cheapest of J2, J3 (7, <b>3</b>) + C's cheapest of J2, J3 (5, <b>2</b>) = 9 + 3 + 2 = <b>14</b>.</li>
+<li>A→J2: 4 + B's cheapest of J1, J3 (8, <b>3</b>) + C's cheapest of J1, J3 (11, <b>2</b>) = 4 + 3 + 2 = <b>9</b>.</li>
+<li>A→J3: 3 + B's cheapest of J1, J2 (8, <b>7</b>) + C's cheapest of J1, J2 (11, <b>5</b>) = 3 + 7 + 5 = <b>15</b>.</li></ul></li>
+<li><b>Expand the smallest LB:</b> A→J2 (9). Job 2 is now taken, so B gets J1 or J3, and C gets what is left.
+<ul><li>B→J1, so C→J3: 4 + 8 + 2 = <b>14</b>. This is a complete assignment.</li>
+<li>B→J3, so C→J1: 4 + 3 + 11 = <b>18</b>. Complete, but worse.</li></ul></li>
+<li><b>Best complete so far = 14</b> (the "incumbent").</li>
+<li><b>Prune.</b> The other live nodes are A→J1 (LB 14) and A→J3 (LB 15). Both have LB ≥ 14, so neither can beat 14. Prune both. No live nodes are left, so 14 is optimal.</li>
+</ol>
+<p class="ans"><b>Answer:</b> A → Job 2, B → Job 1, C → Job 3. Minimum cost = 4 + 8 + 2 = <b>14</b>.</p>
+<p class="tip">Check: the 6 possible assignments cost 18, 17, 14, 18, 16, 21, so 14 is correct. Write the LB formula before using it.</p>
+</section>
+
+<section class="n must" id="n4">
+<h3><a href="unit-1-optimization-and-ea-basics.html#bb">4. Branch &amp; bound — 0/1 knapsack</a><span class="p must">MUST</span></h3>
+<div class="q"><b>Question.</b> Knapsack capacity 5. Items (weight, profit): item 1 (2, 15), item 2 (3, 20), item 3 (4, 28). Each item is taken whole or not at all. Maximize the profit.</div>
+<p class="idea"><b>Idea.</b> For an upper bound, pretend items can be cut into pieces (the <i>fractional knapsack</i>). Fill the bag greedily by profit per kg and cut the last item to fit. The real 0/1 answer can never beat this bound. Branch on "take the item" or "leave it", and prune any branch whose bound cannot beat the best real solution found so far.</p>
+<ol class="steps">
+<li><b>Profit per unit weight:</b> item 1 = 15/2 = 7.5, item 2 = 20/3 = 6.67, item 3 = 28/4 = 7. Greedy order: item 1, item 3, item 2.</li>
+<li><b>Root bound.</b> Take item 1 (weight 2, profit 15); capacity left = 3. Item 3 weighs 4 and does not fit, so take 3/4 of it: 0.75 × 28 = 21. Bound = 15 + 21 = <b>36</b>.</li>
+<li><b>Branch on item 3</b> (the item that was cut):
+<ul><li><b>Leave item 3 (x₃ = 0):</b> take items 1 and 2: weight 2 + 3 = 5, profit 15 + 20 = <b>35</b>. This is a real solution, so the incumbent = 35.</li>
+<li><b>Take item 3 (x₃ = 1):</b> weight 4, profit 28, capacity left = 1. Item 1 needs 2, so add half of it: 0.5 × 15 = 7.5. Bound = 28 + 7.5 = 35.5. Profits are whole numbers, so this branch can reach at most 35, which does not beat 35. <b>Prune.</b></li></ul></li>
+</ol>
+<p class="ans"><b>Answer:</b> take items 1 and 2, x = (1, 1, 0), maximum profit = <b>35</b>.</p>
+<p class="tip">Show the bound at every node and say why each pruned node was pruned.</p>
+</section>
+
+<section class="n high" id="n5">
+<h3><a href="unit-1-optimization-and-ea-basics.html#sa">5. Simulated annealing — accept or reject, and cooling</a><span class="p high">HIGH</span></h3>
+<div class="q"><b>Question.</b> We are minimizing. (1) f<sub>current</sub> = 80, f<sub>new</sub> = 86, T = 12, random r = 0.50. (2) f<sub>current</sub> = 40, f<sub>new</sub> = 48, T = 4, r = 0.30. Is each new solution accepted? (3) T₀ = 100 and the cooling factor α = 0.9. What is T after 5 coolings?</div>
+<p class="idea"><b>Idea.</b> SA always accepts a better move. It sometimes accepts a worse move too, so it can escape a local minimum. The chance of accepting a worse move is <code>P = e^(−ΔE / T)</code>, where ΔE = how much worse the move is. At high T, P is large and the search explores. As T cools, P shrinks and the search settles. To decide, draw a random r: <b>accept if r &lt; P</b>.</p>
+<ol class="steps">
+<li><b>Case (1).</b> ΔE = 86 − 80 = 6. It is positive, so the move is worse. P = e<sup>−6/12</sup> = e<sup>−0.5</sup> = 0.6065. Since r = 0.50 &lt; 0.6065, <b>accept</b> the worse solution.</li>
+<li><b>Case (2).</b> ΔE = 48 − 40 = 8. P = e<sup>−8/4</sup> = e<sup>−2</sup> = 0.1353. Since r = 0.30 &gt; 0.1353, <b>reject</b> and stay at 40. The temperature is low, so worse moves are rarely accepted.</li>
+<li><b>Case (3), geometric cooling</b> T<sub>new</sub> = α × T<sub>old</sub>: 100 → 90 → 81 → 72.9 → 65.61 → <b>59.05</b>. In one line: T₅ = 100 × 0.9⁵ = 59.05.</li>
+</ol>
+<p class="ans"><b>Answer:</b> (1) accept, (2) reject, (3) T = 59.05.</p>
+<p class="tip">The same ΔE = 4 gives P = e<sup>−0.8</sup> = 0.449 at T = 5 but only e<sup>−4</sup> = 0.018 at T = 1. Quote this to show the role of T.</p>
+</section>
+
+<section class="n must" id="n6">
+<h3><a href="unit-1-optimization-and-ea-basics.html#cl">6. Competitive learning — winner-takes-all update</a><span class="p must">MUST</span></h3>
+<div class="q"><b>Question.</b> Two output units have weights w₁ = (0.2, 0.7) and w₂ = (0.9, 0.3). Input x = (1, 0.2), learning rate η = 0.5. Find the winner and update the weights.</div>
+<p class="idea"><b>Idea.</b> The output units compete for each input. The unit whose weight vector is closest to the input (equivalently, the one with the largest net = w·x) wins. Only the winner learns: it moves its weights part of the way toward the input, using <code>w ← w + η(x − w)</code>. The losers do not change. Over time each unit settles at the centre of one cluster of inputs.</p>
+<ol class="steps">
+<li><b>Net input of each unit.</b> net₁ = 0.2×1 + 0.7×0.2 = 0.2 + 0.14 = 0.34. net₂ = 0.9×1 + 0.3×0.2 = 0.9 + 0.06 = 0.96.</li>
+<li><b>Check with distance.</b> ‖x − w₁‖ = √((0.8)² + (−0.5)²) = √0.89 = 0.943. ‖x − w₂‖ = √((0.1)² + (−0.1)²) = √0.02 = 0.141. Unit 2 is closer.</li>
+<li><b>Winner = unit 2</b> (largest net and smallest distance).</li>
+<li><b>Update the winner.</b> x − w₂ = (1 − 0.9, 0.2 − 0.3) = (0.1, −0.1). Multiply by η: (0.05, −0.05). New w₂ = (0.9 + 0.05, 0.3 − 0.05) = (0.95, 0.25).</li>
+<li><b>Loser unchanged:</b> w₁ stays (0.2, 0.7).</li>
+</ol>
+<p class="ans"><b>Answer:</b> unit 2 wins; w₂ becomes <b>(0.95, 0.25)</b>, which is halfway to x because η = 0.5. w₁ does not change.</p>
+</section>
+
+<section class="n low" id="n7">
+<h3><a href="pyq-all-papers-by-topic.html#q12">7. Conditional probability (asked only in Mid 2025)</a><span class="p low">LOW</span></h3>
+<div class="q"><b>Question.</b> A bag has 5 red, 3 blue and 2 green marbles. One is drawn. Find P(red | not green).</div>
+<p class="idea"><b>Idea.</b> "Given not green" shrinks the sample space to the non-green marbles. Formula: <code>P(A | B) = P(A and B) / P(B)</code>.</p>
+<ol class="steps">
+<li><b>P(not green)</b> = (5 + 3)/10 = 8/10 = 0.8.</li>
+<li><b>P(red and not green).</b> Every red marble is non-green, so this equals P(red) = 5/10 = 0.5.</li>
+<li><b>Divide:</b> 0.5 / 0.8 = 0.625.</li>
+<li><b>Check:</b> only the 8 non-green marbles remain, and 5 of them are red: 5/8 = 0.625.</li>
+</ol>
+<p class="ans"><b>Answer:</b> P(red | not green) = <b>5/8 = 0.625</b>.</p>
+</section>
+
+<!-- ======================= UNIT 2 ======================= -->
+<h2 id="u2">Unit 2 — Genetic algorithms, ES &amp; GP</h2>
+
+<section class="n high" id="n8">
+<h3><a href="unit-2-genetic-algorithms-and-gp.html#rep">8. Binary decoding and Gray code</a><span class="p high">HIGH</span></h3>
+<div class="q"><b>Question.</b> A GA codes x ∈ [0, 10] with 8 bits. (a) Decode the chromosome 10010011 and give the precision. (b) Write 13 in 5-bit Gray code.</div>
+<p class="idea"><b>Idea.</b> L bits can store whole numbers 0 … 2<sup>L</sup> − 1. We stretch that range onto [a, b] with <code>x = a + k × (b − a) / (2^L − 1)</code>, where k is the decoded integer. In Gray code, neighbouring numbers differ in exactly one bit, so a one-bit mutation makes a small change in x.</p>
+<ol class="steps">
+<li><b>Binary to integer.</b> 10010011 = 128 + 16 + 2 + 1 = <b>147</b>.</li>
+<li><b>Largest 8-bit value:</b> 2⁸ − 1 = 255.</li>
+<li><b>Scale to the range:</b> x = 0 + 147 × (10 − 0)/255 = 1470/255 = <b>5.765</b>.</li>
+<li><b>Precision</b> (the smallest step x can move) = (b − a)/(2<sup>L</sup> − 1) = 10/255 = 0.039.</li>
+<li><b>Gray code of 13.</b> 13 in binary = 01101. The first Gray bit equals the first binary bit. Each later Gray bit = (this binary bit) XOR (the binary bit before it):
+g₁ = 0, g₂ = 0⊕1 = 1, g₃ = 1⊕1 = 0, g₄ = 1⊕0 = 1, g₅ = 0⊕1 = 1 → <b>01011</b>.</li>
+</ol>
+<p class="ans"><b>Answer:</b> x = 5.765, precision 0.039; Gray(13) = 01011.</p>
+<p class="tip">Why Gray: 7 → 8 is 0111 → 1000 in binary (4 bits change), but 0100 → 1100 in Gray (1 bit changes).</p>
+</section>
+
+<section class="n low" id="n9">
+<h3><a href="unit-2-genetic-algorithms-and-gp.html#fit">9. Fitness function and fitness statistics</a><span class="p low">LOW</span></h3>
+<div class="q"><b>Question.</b> (a) The fitness values are 12, 18, 9, 25, 16, 20. Find the best, worst and average fitness, best − worst, and the relative fitness of each. (b) Three routes are 20, 25 and 40 km long. Convert these lengths to fitness values.</div>
+<p class="idea"><b>Idea.</b> Fitness must be "higher = better". For a maximization problem, use the objective as it is. For minimization (such as distance), turn it round with <code>F = 1/(1 + f)</code>. The +1 avoids dividing by zero. Relative fitness RF = fᵢ/Σf is each individual's share of the total.</p>
+<ol class="steps">
+<li><b>Sum:</b> 12 + 18 + 9 + 25 + 16 + 20 = 100.</li>
+<li><b>Best</b> = 25, <b>worst</b> = 9, <b>average</b> = 100/6 = 16.67, <b>best − worst</b> = 16.</li>
+<li><b>Relative fitness</b> = each value / 100 = 0.12, 0.18, 0.09, 0.25, 0.16, 0.20. They add up to 1, and they are exactly the roulette-wheel probabilities.</li>
+<li><b>Routes (minimize):</b> 1/(1+20) = 0.0476, 1/(1+25) = 0.0385, 1/(1+40) = 0.0244. The shortest route gets the highest fitness, as it should.</li>
+</ol>
+<p class="ans"><b>Answer:</b> best 25, worst 9, average 16.67, difference 16; RF as above; route fitness 0.0476, 0.0385, 0.0244.</p>
+</section>
+
+<section class="n high" id="n10">
+<h3><a href="pyq-all-papers-by-topic.html#q13">10. One full GA generation (maximize x²)</a><span class="p high">HIGH</span></h3>
+<div class="q"><b>Question.</b> Maximize f(x) = x² for x = 0 … 31 (5-bit strings). The initial population is 01101, 11000, 01000, 10011. Carry out one generation of a simple GA.</div>
+<p class="idea"><b>Idea.</b> One generation is: decode → evaluate fitness → select parents (fitter ones are more likely) → crossover → mutation → new population. To show it worked, compare the average fitness before and after.</p>
+<ol class="steps">
+<li><b>Decode and evaluate.</b>
+<table><tr><th>String</th><th>x</th><th>f = x²</th><th>p = f/Σf</th><th>Expected copies = 4p</th></tr>
+<tr><td>01101</td><td>13</td><td>169</td><td>0.144</td><td>0.58</td></tr>
+<tr><td>11000</td><td>24</td><td>576</td><td>0.492</td><td>1.97</td></tr>
+<tr><td>01000</td><td>8</td><td>64</td><td>0.055</td><td>0.22</td></tr>
+<tr><td>10011</td><td>19</td><td>361</td><td>0.309</td><td>1.23</td></tr></table>
+Σf = 1170, average = 292.5, maximum = 576.</li>
+<li><b>Selection (roulette wheel).</b> The expected copies say string 2 should appear about twice, strings 1 and 4 once, and string 3 not at all. Mating pool: <b>1, 2, 2, 4</b>.</li>
+<li><b>Crossover (one-point).</b> Pair 1 × 2, cut after bit 4: 0110|1 and 1100|0 → 01100 and 11001. Pair 2 × 4, cut after bit 2: 11|000 and 10|011 → 11011 and 10000.</li>
+<li><b>Mutation.</b> The mutation rate is small, so assume no bit flips this generation.</li>
+<li><b>Evaluate the new population.</b> 01100 = 12 → 144; 11001 = 25 → 625; 11011 = 27 → 729; 10000 = 16 → 256. Σf = 1754, average = 438.5, maximum = 729.</li>
+</ol>
+<p class="ans"><b>Answer:</b> after one generation the average fitness rises from <b>293 to 439</b> and the best from 576 to 729.</p>
+<p class="tip">State your cut points and say "assume no mutation" if you skip it.</p>
+</section>
+
+<section class="n must" id="n11">
+<h3><a href="unit-2-genetic-algorithms-and-gp.html#psel">11. Roulette-wheel selection</a><span class="p must">MUST</span></h3>
+<div class="q"><b>Question.</b> Four individuals have fitness 10, 20, 30, 40. Select 4 parents using the random numbers r = 0.12, 0.35, 0.67, 0.91.</div>
+<p class="idea"><b>Idea.</b> Each individual gets a slice of a wheel proportional to its fitness. A random number r between 0 and 1 is the point where the wheel stops. Pick the individual whose slice contains r. Fitter individuals have bigger slices but are not guaranteed to be picked.</p>
+<ol class="steps">
+<li><b>Total fitness:</b> 10 + 20 + 30 + 40 = 100.</li>
+<li><b>Probabilities p = f/100:</b> 0.10, 0.20, 0.30, 0.40.</li>
+<li><b>Cumulative totals give the slices:</b> P1 [0, 0.10), P2 [0.10, 0.30), P3 [0.30, 0.60), P4 [0.60, 1.00].</li>
+<li><b>Place each r in its slice:</b> 0.12 → P2; 0.35 → P3; 0.67 → P4; 0.91 → P4.</li>
+</ol>
+<p class="ans"><b>Answer:</b> the parents are <b>P2, P3, P4, P4</b>. P4 is picked twice, which is allowed; P1 is not picked.</p>
+<p class="tip">Limits: roulette fails with negative fitness, and one very fit individual can take over the population.</p>
+</section>
+
+<section class="n must" id="n12">
+<h3><a href="unit-2-genetic-algorithms-and-gp.html#psel">12. Stochastic universal sampling (SUS)</a><span class="p must">MUST</span></h3>
+<div class="q"><b>Question.</b> Fitness: A 8.3, B 8.1, C 3.5, D 4.5. Select N = 4 parents by SUS with starting point r = 0.20.</div>
+<p class="idea"><b>Idea.</b> SUS is a roulette wheel with N equally spaced pointers that is spun only once. The spacing is 1/N. One random start r is taken from [0, 1/N), and the pointers are r, r + 1/N, r + 2/N, … Each individual is picked close to its expected number of times, with less luck involved than N separate spins.</p>
+<ol class="steps">
+<li><b>Total:</b> 8.3 + 8.1 + 3.5 + 4.5 = 24.4.</li>
+<li><b>Probabilities:</b> A 8.3/24.4 = 0.3402, B 0.3320, C 0.1434, D 0.1844.</li>
+<li><b>Cumulative:</b> A up to 0.3402, B up to 0.6721, C up to 0.8156, D up to 1.</li>
+<li><b>Pointers:</b> spacing = 1/4 = 0.25, so the pointers are 0.20, 0.45, 0.70, 0.95.</li>
+<li><b>Read off:</b> 0.20 ≤ 0.3402 → A. 0.45 lies between 0.3402 and 0.6721 → B. 0.70 lies between 0.6721 and 0.8156 → C. 0.95 → D.</li>
+</ol>
+<p class="ans"><b>Answer:</b> the mating pool is <b>A, B, C, D</b>.</p>
+<p class="tip">A's expected count is 4 × 0.34 = 1.36, so 1 or 2 copies are both "fair". With r = 0.05 the pool would be A, A, B, C.</p>
+</section>
+
+<section class="n must" id="n13">
+<h3><a href="unit-2-genetic-algorithms-and-gp.html#psel">13. Rank selection</a><span class="p must">MUST</span></h3>
+<div class="q"><b>Question.</b> Fitness: E 8.3, C 8.23, A 8.2, B 8.15, D 7.98. Find the rank-selection probabilities and compare them with fitness-proportionate selection (FPS).</div>
+<p class="idea"><b>Idea.</b> When fitness values are very close, FPS gives everyone nearly the same slice, so selection is almost random. Rank selection ignores the actual values and uses only the order: the worst gets rank 1 and the best gets rank N. Then <code>p = rank / (sum of ranks)</code>.</p>
+<ol class="steps">
+<li><b>Sort and rank (worst = 1):</b> D 7.98 → 1, B 8.15 → 2, A 8.2 → 3, C 8.23 → 4, E 8.3 → 5.</li>
+<li><b>Sum of ranks</b> = 1 + 2 + 3 + 4 + 5 = 15 (formula N(N+1)/2).</li>
+<li><b>Rank probabilities:</b> D 1/15 = 0.067, B 0.133, A 0.200, C 0.267, E 0.333.</li>
+<li><b>FPS for comparison:</b> Σf = 40.86, so E = 8.3/40.86 = 0.203, C 0.201, A 0.201, B 0.200, D 0.195. These are all about 0.2.</li>
+</ol>
+<p class="ans"><b>Answer:</b> rank gives E 0.333, C 0.267, A 0.200, B 0.133, D 0.067. The best is now 5 times as likely as the worst, so selection pressure is restored.</p>
+<p class="tip">Rank selection also works with negative fitness and stops a super-fit individual from taking over. It can be slower to converge.</p>
+</section>
+
+<section class="n must" id="n14">
+<h3><a href="unit-2-genetic-algorithms-and-gp.html#psel">14. K-way tournament selection</a><span class="p must">MUST</span></h3>
+<div class="q"><b>Question.</b> Fitness: A 1, B 5, Q 3, D 4, E 6, F 8, G 7. Use 3-way tournaments (K = 3) to choose 4 parents.</div>
+<p class="idea"><b>Idea.</b> Pick K individuals at random. The fittest of those K becomes a parent. Repeat once for each parent. No probabilities or sums are needed, so it works with negative fitness. A larger K means more pressure toward the best.</p>
+<ol class="steps">
+<li><b>Draw the tournaments.</b> The draws are random, so assume them and say so:
+<table><tr><th>Tournament</th><th>Drawn (fitness)</th><th>Winner</th></tr>
+<tr><td>1</td><td>A (1), Q (3), E (6)</td><td>E</td></tr>
+<tr><td>2</td><td>B (5), D (4), G (7)</td><td>G</td></tr>
+<tr><td>3</td><td>F (8), A (1), B (5)</td><td>F</td></tr>
+<tr><td>4</td><td>Q (3), D (4), A (1)</td><td>D</td></tr></table></li>
+<li><b>Pair the winners:</b> (E, G) and (F, D).</li>
+</ol>
+<p class="ans"><b>Answer:</b> the parents are <b>(E, G) and (F, D)</b>. D, an average individual, wins because its tournament had no strong rival, which helps keep diversity.</p>
+</section>
+
+<section class="n high" id="n15">
+<h3><a href="unit-2-genetic-algorithms-and-gp.html#xover">15. Binary crossover — one-point, two-point, uniform</a><span class="p high">HIGH</span></h3>
+<div class="q"><b>Question.</b> C1 = 1101111000011110, C2 = 1011000100110110. Perform (a) one-point crossover after bit 8 and (b) two-point crossover after bits 4 and 12. (c) Show uniform crossover of P1 = 1101011 and P2 = 0011100 with mask ABAABBA (A = take from P1, B = take from P2).</div>
+<p class="idea"><b>Idea.</b> Crossover cuts the parents at chosen points and swaps the pieces, so each child mixes the two parents. The question does not give the cut points, so choose them and state them. Each child must keep the same length as its parents.</p>
+<ol class="steps">
+<li><b>(a) One-point.</b> Split both parents after bit 8:
+C1 = 11011110 | 00011110 and C2 = 10110001 | 00110110.
+Swap the tails: O1 = 11011110 + 00110110 = <b>1101111000110110</b>; O2 = 10110001 + 00011110 = <b>1011000100011110</b>.</li>
+<li><b>(b) Two-point.</b> Split into three parts (bits 1–4, 5–12, 13–16):
+C1 = 1101 | 11100001 | 1110 and C2 = 1011 | 00010011 | 0110.
+Swap only the middle parts: O1 = 1101 00010011 1110 = <b>1101000100111110</b>; O2 = 1011 11100001 0110 = <b>1011111000010110</b>.</li>
+<li><b>(c) Uniform.</b> Go position by position and read the mask. A: take P1's bit; B: take P2's bit.
+Position 1 A → 1, 2 B → 0, 3 A → 0, 4 A → 1, 5 B → 1, 6 B → 0, 7 A → 1. Child 1 = <b>1001101</b>. Child 2 takes the opposite parent at each position: <b>0111010</b>.</li>
+</ol>
+<p class="ans"><b>Answer:</b> as above. Check that every child has 16 bits (7 bits in part c).</p>
+<p class="tip">Multi-point (3 cuts after bits 4, 8, 12): swap segments 2 and 4. Segments alternate between the parents, starting with C1 for O1.</p>
+</section>
+
+<section class="n high" id="n16">
+<h3><a href="unit-2-genetic-algorithms-and-gp.html#perm">16. Permutation crossover — OX, PMX, CX</a><span class="p high">HIGH</span></h3>
+<div class="q"><b>Question.</b> (a) OX: P1 = [1 2 | 3 4 5 | 6 7], P2 = [5 4 | 6 7 1 | 2 3]. (b) PMX: P1 = [1 2 3 | 4 5 6 | 7 8], P2 = [3 7 5 | 1 6 8 | 2 4]. (c) CX: P1 = [1 2 3 4 5 6 7 8], P2 = [8 5 2 1 3 6 4 7].</div>
+<p class="idea"><b>Idea.</b> In a tour or schedule each value must appear exactly once. Normal crossover breaks this: one-point on [1 2 3 4 5] × [5 4 3 2 1] gives [1 2 3 2 1], with 4 and 5 missing. Permutation crossovers always produce a valid permutation.</p>
+<ol class="steps">
+<li><b>(a) Order crossover (OX).</b>
+<ul><li>Copy P1's middle segment into the child: [_ _ 3 4 5 _ _].</li>
+<li>Read P2 starting just after the second cut and wrap round: 2, 3, 5, 4, 6, 7, 1.</li>
+<li>Remove the values already in the child (3, 4, 5): 2, 6, 7, 1.</li>
+<li>Fill the empty places, also starting after the second cut and wrapping: position 6 = 2, position 7 = 6, position 1 = 7, position 2 = 1.</li>
+<li>Child = <b>[7 1 3 4 5 2 6]</b>.</li></ul></li>
+<li><b>(b) Partially mapped crossover (PMX).</b>
+<ul><li>Copy P2's middle into C1: [_ _ _ 1 6 8 _ _].</li>
+<li>Write the mapping between the two middles (P1's 4 5 6 against P2's 1 6 8): 1↔4, 6↔5, 8↔6.</li>
+<li>Fill the other places from P1 (1, 2, 3, …, 7, 8). If a value is already in the child, follow the mapping until you reach a free value:
+2, 3 and 7 are free, so copy them. 1 is taken: 1 → 4, and 4 is free → put 4. 8 is taken: 8 → 6 → 5, and 5 is free → put 5.</li>
+<li>C1 = <b>[4 2 3 1 6 8 7 5]</b>. In the same way, C2 = [3 7 8 4 5 6 2 1].</li></ul></li>
+<li><b>(c) Cycle crossover (CX).</b>
+<ul><li>Start at position 1 of P1: value 1. Below it in P2 is 8. Find 8 in P1 (position 8); below it is 7. 7 is at position 7 in P1; below it is 4. 4 is at position 4; below it is 1, which is back to the start. Cycle = positions 1, 8, 7, 4.</li>
+<li>Child 1 takes the cycle positions from P1 (1 _ _ 4 _ _ 7 8) and every other position from P2 (5, 2, 3, 6).</li>
+<li>Child 1 = <b>[1 5 2 4 3 6 7 8]</b>; child 2 is the opposite: [8 2 3 1 5 6 4 7].</li></ul></li>
+</ol>
+<p class="ans"><b>Answer:</b> OX → [7 1 3 4 5 2 6]; PMX → [4 2 3 1 6 8 7 5]; CX → [1 5 2 4 3 6 7 8]. Each is a valid permutation.</p>
+<p class="tip">Some slides fill OX from position 1 instead of after the second cut. Both are accepted if you name your variant.</p>
+</section>
+
+<section class="n high" id="n17">
+<h3><a href="unit-2-genetic-algorithms-and-gp.html#xover">17. Arithmetic (real-valued) crossover</a><span class="p high">HIGH</span></h3>
+<div class="q"><b>Question.</b> x = [0.1, 0.2, 0.3], y = [0.5, 0.4, 0.9], α = 0.3. Find the two children of whole arithmetic crossover.</div>
+<p class="idea"><b>Idea.</b> For real numbers, a child is a weighted average of the parents, taken gene by gene: <code>child₁ = αx + (1 − α)y</code> and <code>child₂ = (1 − α)x + αy</code>.</p>
+<ol class="steps">
+<li><b>Child 1 = 0.3x + 0.7y.</b> Gene 1: 0.3×0.1 + 0.7×0.5 = 0.03 + 0.35 = 0.38. Gene 2: 0.06 + 0.28 = 0.34. Gene 3: 0.09 + 0.63 = 0.72.</li>
+<li><b>Child 2 = 0.7x + 0.3y.</b> Gene 1: 0.07 + 0.15 = 0.22. Gene 2: 0.14 + 0.12 = 0.26. Gene 3: 0.21 + 0.27 = 0.48.</li>
+</ol>
+<p class="ans"><b>Answer:</b> child 1 = <b>[0.38, 0.34, 0.72]</b>, child 2 = [0.22, 0.26, 0.48]. Every gene lies between the parents' values.</p>
+</section>
+
+<section class="n high" id="n18">
+<h3><a href="unit-2-genetic-algorithms-and-gp.html#mut">18. Mutation — bit-flip, inversion, swap</a><span class="p high">HIGH</span></h3>
+<div class="q"><b>Question.</b> (a) Bit-flip mutate bit 4 of 10110010. (b) Apply inversion to positions 2–5 of [3, 1, 4, 6, 2, 5]. (c) Swap positions 3 and 5 of the tour A B C E D.</div>
+<p class="idea"><b>Idea.</b> Mutation makes a small random change to one individual, to keep diversity. On binary strings, flip a bit (rate about 1/L). On permutations, rearrange the genes so the result stays valid.</p>
+<ol class="steps">
+<li><b>(a)</b> The bits are 1 0 1 <u>1</u> 0 0 1 0. Bit 4 is 1, so it becomes 0 → <b>10100010</b>.</li>
+<li><b>(b)</b> Positions 2–5 hold 1, 4, 6, 2. Reversed, they read 2, 6, 4, 1. Result: <b>[3, 2, 6, 4, 1, 5]</b>.</li>
+<li><b>(c)</b> Position 3 is C and position 5 is D. Swap them → <b>A B D E C</b>.</li>
+</ol>
+<p class="ans"><b>Answer:</b> 10100010; [3, 2, 6, 4, 1, 5]; A B D E C.</p>
+</section>
+
+<section class="n low" id="n19">
+<h3><a href="unit-2-genetic-algorithms-and-gp.html#ssel">19. Survivor selection — age-based vs fitness-based</a><span class="p low">LOW</span></h3>
+<div class="q"><b>Question.</b> The parents have fitness 80, 70, 65, 90 (ages 4, 2, 5, 1). The offspring have fitness 75, 60, 85, 72 (age 0). The population size is 4. Find the survivors under each scheme.</div>
+<p class="idea"><b>Idea.</b> <i>Age-based</i> replacement removes the oldest, whatever their fitness. <i>Fitness-based</i> replacement puts parents and offspring in one pool and keeps the best, so the best solution is never lost.</p>
+<ol class="steps">
+<li><b>Age-based.</b> All 4 offspring come in, so the 4 oldest must leave. Those are all 4 parents. Survivors = 75, 60, 85, 72; average = 292/4 = 73. The best solution (90) is lost.</li>
+<li><b>Fitness-based.</b> Pool = 90, 85, 80, 75, 72, 70, 65, 60. Keep the top 4: 90, 85, 80, 75; average = 330/4 = 82.5.</li>
+</ol>
+<p class="ans"><b>Answer:</b> age-based {75, 60, 85, 72} (average 73); fitness-based <b>{90, 85, 80, 75}</b> (average 82.5).</p>
+<p class="tip">Age-based keeps turnover and diversity; add elitism so the best is not lost. Fitness-based improves faster but can lose diversity.</p>
+</section>
+
+<section class="n low" id="n20">
+<h3><a href="unit-2-genetic-algorithms-and-gp.html#es">20. (1+1) evolution strategy</a><span class="p low">LOW</span></h3>
+<div class="q"><b>Question.</b> Minimize f(x) = (x − 3)². Start at x = 8. The mutated offspring in the three generations are 6, 4 and 7. Trace the search.</div>
+<p class="idea"><b>Idea.</b> One parent makes one mutated child. The child replaces the parent only if it is at least as good ("plus" selection), so the solution never gets worse.</p>
+<ol class="steps">
+<li><b>Generation 1.</b> Parent 8: f = (8−3)² = 25. Child 6: f = 9. 9 &lt; 25 → the child replaces the parent. Parent = 6.</li>
+<li><b>Generation 2.</b> Parent 6 (f 9). Child 4: f = 1. 1 &lt; 9 → replace. Parent = 4.</li>
+<li><b>Generation 3.</b> Parent 4 (f 1). Child 7: f = 16. 16 &gt; 1 → keep the parent. Parent = 4.</li>
+</ol>
+<p class="ans"><b>Answer:</b> final x = <b>4, f = 1</b>. The true optimum is x = 3, which later mutations would reach.</p>
+</section>
+
+<section class="n high" id="n21">
+<h3><a href="pyq-all-papers-by-topic.html#practice">21. GA on the travelling salesman problem</a><span class="p high">HIGH</span></h3>
+<div class="q"><b>Question.</b> Five cities have these distances: AB 10, AC 15, AD 20, AE 12, BC 35, BD 25, BE 17, CD 30, CE 28, DE 16. The parents are P1 = A-B-C-D-E-A and P2 = A-C-B-E-D-A. Evaluate them, apply order crossover and swap mutation, and choose the survivors.</div>
+<p class="idea"><b>Idea.</b> A chromosome is a tour (a permutation). Fitness = 1/length, because shorter is better. Crossover and mutation must keep each city exactly once (see 16 and 18).</p>
+<ol class="steps">
+<li><b>Tour lengths.</b> P1: AB 10 + BC 35 + CD 30 + DE 16 + EA 12 = 103. P2: AC 15 + CB 35 + BE 17 + ED 16 + DA 20 = 103.</li>
+<li><b>Fitness</b> = 1/103 = 0.00971 for both, so they tie.</li>
+<li><b>OX crossover, cut around positions 2–3.</b> Copy P1's B C: [_ B C _ _]. Read P2 from position 4, wrapping round: E, D, A, C, B. Remove B and C: E, D, A. Fill positions 4, 5, 1: child = <b>A B C E D</b>. Length = 10 + 35 + 28 + 16 + 20 = 109.</li>
+<li><b>Swap mutation</b> of positions 3 and 5 (C ↔ D): A B D E C. Length = AB 10 + BD 25 + DE 16 + EC 28 + CA 15 = <b>94</b>.</li>
+<li><b>Survivors</b> (keep the best 2): the mutated child (94) and one of the 103 tours.</li>
+</ol>
+<p class="ans"><b>Answer:</b> the best tour improves from 103 to <b>94</b> (A-B-D-E-C-A).</p>
+<p class="tip">Different cut points give different children. The examiner checks valid tours and correct sums. (The true optimum is A-B-E-D-C-A = 88.)</p>
+</section>
+
+<!-- ======================= UNIT 3 ======================= -->
+<h2 id="u3">Unit 3 — Swarm intelligence</h2>
+
+<section class="n must" id="n22">
+<h3><a href="unit-3-swarm-intelligence.html#pso">22. PSO — one velocity and position update</a><span class="p must">MUST</span></h3>
+<div class="q"><b>Question.</b> Minimize f(x) = x². Three particles start at x = −4, 2, 5 with velocity 0. Parameters: w = 0.7, c₁ = c₂ = 1.5. Random numbers: r₁ = 0.5, 0.2, 0.8 and r₂ = 0.4, 0.6, 0.3. Do one iteration.</div>
+<p class="idea"><b>Idea.</b> Each particle moves using <code>v = w·v + c₁r₁(pbest − x) + c₂r₂(gbest − x)</code>, then <code>x = x + v</code>. The three terms are: keep going (inertia), go back toward my own best (pbest), and go toward the swarm's best (gbest).</p>
+<ol class="steps">
+<li><b>Initial bests.</b> There is no history yet, so each pbest = its own x: −4, 2, 5. f = 16, 4, 25. The smallest is 4, so <b>gbest = 2</b>.</li>
+<li><b>Particle 1 (x = −4).</b> Inertia = 0.7 × 0 = 0. Cognitive = 1.5 × 0.5 × (−4 − (−4)) = 0. Social = 1.5 × 0.4 × (2 − (−4)) = 1.5 × 0.4 × 6 = 3.6. v = 3.6, so x = −4 + 3.6 = <b>−0.4</b>; f = 0.16.</li>
+<li><b>Particle 2 (x = 2).</b> It is its own pbest and the gbest, so all terms are 0. v = 0 and x stays <b>2</b>; f = 4.</li>
+<li><b>Particle 3 (x = 5).</b> Cognitive = 0. Social = 1.5 × 0.3 × (2 − 5) = −1.35. x = 5 − 1.35 = <b>3.65</b>; f = 13.32.</li>
+<li><b>Update pbest</b> where the new f is better: P1 0.16 &lt; 16 → pbest = −0.4. P2 unchanged. P3 13.32 &lt; 25 → pbest = 3.65.</li>
+<li><b>Update gbest</b> = the best pbest = −0.4 (f = 0.16).</li>
+</ol>
+<p class="ans"><b>Answer:</b> new positions −0.4, 2, 3.65; new gbest = <b>−0.4</b>, closer to the true minimum 0.</p>
+<p class="tip">The cognitive term is 0 in the first iteration because pbest = x. Say this in the exam.</p>
+</section>
+
+<section class="n must" id="n23">
+<h3><a href="unit-3-swarm-intelligence.html#num">23. ACO — probability of choosing the next city</a><span class="p must">MUST</span></h3>
+<div class="q"><b>Question.</b> An ant at A can go to B (pheromone τ = 2, distance 10), C (τ = 4, d = 20) or D (τ = 1, d = 5). With α = 1 and β = 2, find each probability and the most likely city.</div>
+<p class="idea"><b>Idea.</b> An ant prefers edges with more pheromone (τ) and shorter length. The heuristic η = 1/d is larger for short edges. Each edge gets the weight τ<sup>α</sup>·η<sup>β</sup>, and <code>p = weight / sum of all weights</code>.</p>
+<ol class="steps">
+<li><b>Heuristic η = 1/d:</b> B 1/10 = 0.1, C 1/20 = 0.05, D 1/5 = 0.2.</li>
+<li><b>Weights τ¹·η²:</b> B = 2 × 0.1² = 2 × 0.01 = 0.02. C = 4 × 0.05² = 4 × 0.0025 = 0.01. D = 1 × 0.2² = 0.04.</li>
+<li><b>Sum</b> = 0.02 + 0.01 + 0.04 = 0.07.</li>
+<li><b>Probabilities:</b> B 0.02/0.07 = 0.286, C 0.01/0.07 = 0.143, D 0.04/0.07 = 0.571.</li>
+</ol>
+<p class="ans"><b>Answer:</b> P(B) = 0.286, P(C) = 0.143, P(D) = 0.571. <b>D is most likely</b>. It has the least pheromone, but β = 2 makes its short distance count most.</p>
+<p class="tip">The ant then spins a roulette wheel with these probabilities. It does not just take the maximum.</p>
+</section>
+
+<section class="n must" id="n24">
+<h3><a href="unit-3-swarm-intelligence.html#num">24. Ant System — pheromone update after one iteration</a><span class="p must">MUST</span></h3>
+<div class="q"><b>Question.</b> Four cities: AB 10, AC 15, AD 20, BC 35, BD 25, CD 30. Every edge starts with τ = 1. ρ = 0.5, Q = 100. Ant 1 made the tour A-B-D-C-A and ant 2 made B-D-A-C-B. Update the pheromone on every edge.</div>
+<p class="idea"><b>Idea.</b> Pheromone first evaporates on every edge (it is multiplied by 1 − ρ). Then each ant adds Q/L to every edge of its tour, where L is its tour length. Shorter tours deposit more, so good edges get stronger. Formula: <code>τ = (1 − ρ)τ + Σ Q/L</code>.</p>
+<ol class="steps">
+<li><b>Tour lengths.</b> Ant 1: AB 10 + BD 25 + DC 30 + CA 15 = 80. Ant 2: BD 25 + DA 20 + AC 15 + CB 35 = 95.</li>
+<li><b>Evaporation.</b> Every edge: (1 − 0.5) × 1 = 0.5.</li>
+<li><b>Deposits.</b> Ant 1 adds 100/80 = 1.25 to AB, BD, DC, CA. Ant 2 adds 100/95 = 1.0526 to BD, DA, AC, CB.</li>
+<li><b>Add them up edge by edge:</b>
+<table><tr><th>Edge</th><th>Evaporated</th><th>+ Ant 1</th><th>+ Ant 2</th><th>New τ</th></tr>
+<tr><td>AB</td><td>0.5</td><td>1.25</td><td>—</td><td>1.75</td></tr>
+<tr><td>AC</td><td>0.5</td><td>1.25</td><td>1.0526</td><td>2.8026</td></tr>
+<tr><td>AD</td><td>0.5</td><td>—</td><td>1.0526</td><td>1.5526</td></tr>
+<tr><td>BC</td><td>0.5</td><td>—</td><td>1.0526</td><td>1.5526</td></tr>
+<tr><td>BD</td><td>0.5</td><td>1.25</td><td>1.0526</td><td>2.8026</td></tr>
+<tr><td>CD</td><td>0.5</td><td>1.25</td><td>—</td><td>1.75</td></tr></table></li>
+</ol>
+<p class="ans"><b>Answer:</b> AC and BD = 2.8026; AB and CD = 1.75; AD and BC = 1.5526. The best tour, A-B-D-C-A (80), now has the most pheromone on its edges, so later ants favour it.</p>
+<p class="tip">Show the evaporation and the deposits as separate steps, and state ρ, Q and τ₀.</p>
+</section>
+
+<!-- ======================= UNIT 4 ======================= -->
+<h2 id="u4">Unit 4 — Multimodal problems &amp; MOEA</h2>
+
+<section class="n low" id="n25">
+<h3><a href="unit-4-multimodal-and-moea.html#meas">25. Diversity measures — Hamming distance and entropy</a><span class="p low">LOW</span></h3>
+<div class="q"><b>Question.</b> Population {11001, 10011, 01100, 11011}. Find the average pairwise Hamming distance and the entropy of each bit position (locus).</div>
+<p class="idea"><b>Idea.</b> The Hamming distance is the number of positions where two strings differ. A higher average means a more diverse population. Locus entropy <code>H = −p log₂p − (1−p) log₂(1−p)</code>, where p = the fraction of 1s at that position. H = 1 means fully mixed and H = 0 means every string has the same bit there (converged).</p>
+<ol class="steps">
+<li><b>All 6 pairs</b> (4 strings → 4×3/2 = 6). Count the differing positions:
+11001–10011 = 2 · 11001–01100 = 3 · 11001–11011 = 1 · 10011–01100 = 5 · 10011–11011 = 1 · 01100–11011 = 4.</li>
+<li><b>Average</b> = (2 + 3 + 1 + 5 + 1 + 4)/6 = 16/6 = <b>2.67</b> (the maximum possible is 5).</li>
+<li><b>Fraction of 1s at each position</b> (read down the columns): position 1: 1,1,0,1 → 0.75; position 2: 0.75; position 3: 0.25; position 4: 0.5; position 5: 0.75.</li>
+<li><b>Entropy.</b> For p = 0.75: −0.75 log₂0.75 − 0.25 log₂0.25 = 0.311 + 0.5 = 0.811. p = 0.25 gives the same value, 0.811. For p = 0.5: H = 1.</li>
+</ol>
+<p class="ans"><b>Answer:</b> average Hamming distance = 2.67; H = 0.811, 0.811, 0.811, 1.000, 0.811. Position 4 is the most diverse, and no position has converged.</p>
+</section>
+
+<section class="n low" id="n26">
+<h3><a href="unit-4-multimodal-and-moea.html#exp">26. Fitness sharing</a><span class="p low">LOW</span></h3>
+<div class="q"><b>Question.</b> σ<sub>share</sub> = 2, α = 1. Individuals (position x, fitness f): A (0, 12), B (1, 10), C (1.5, 8), D (5, 9), E (6, 7). Find the shared fitness of each.</div>
+<p class="idea"><b>Idea.</b> Individuals crowded on the same peak must share its fitness, so the population spreads over several peaks. <code>sh(d) = 1 − d/σ</code> if d &lt; σ, otherwise 0. The niche count m = Σ sh(d) over everyone, including yourself (d = 0 gives 1). Shared fitness <code>f′ = f / m</code>.</p>
+<ol class="steps">
+<li><b>Sharing values with σ = 2:</b> A–B d = 1 → 0.5; A–C d = 1.5 → 0.25; B–C d = 0.5 → 0.75; D–E d = 1 → 0.5. Every pair between {A, B, C} and {D, E} is at least 3.5 apart → 0.</li>
+<li><b>Niche counts:</b> m<sub>A</sub> = 1 + 0.5 + 0.25 = 1.75; m<sub>B</sub> = 0.5 + 1 + 0.75 = 2.25; m<sub>C</sub> = 0.25 + 0.75 + 1 = 2.0; m<sub>D</sub> = 1 + 0.5 = 1.5; m<sub>E</sub> = 1.5.</li>
+<li><b>Shared fitness:</b> A 12/1.75 = 6.857; B 10/2.25 = 4.444; C 8/2 = 4.000; D 9/1.5 = 6.000; E 7/1.5 = 4.667.</li>
+</ol>
+<p class="ans"><b>Answer:</b> f′ = 6.857, 4.444, 4.000, 6.000, 4.667. Before sharing D had 75% of A's fitness; after sharing it has 87.5%. The less crowded second peak gains, so it survives selection.</p>
+</section>
+
+<section class="n low" id="n27">
+<h3><a href="unit-4-multimodal-and-moea.html#exp">27. Deterministic crowding</a><span class="p low">LOW</span></h3>
+<div class="q"><b>Question.</b> Fitness = number of 1s. Parents p1 = 11010 and p2 = 00111 are crossed after bit 3. Which individuals survive under deterministic crowding?</div>
+<p class="idea"><b>Idea.</b> Each child competes only with the parent it resembles most, and the fitter of each pair survives. A child therefore replaces someone on its own peak, and other peaks are not wiped out.</p>
+<ol class="steps">
+<li><b>Make the children.</b> p1 = 110|10 and p2 = 001|11 → c1 = 110|11 = 11011, c2 = 001|10 = 00110.</li>
+<li><b>Fitness:</b> p1 = 3, p2 = 3, c1 = 4, c2 = 2.</li>
+<li><b>Find the closer pairing</b> (Hamming distances):
+Option 1: d(p1, c1) + d(p2, c2) = 1 + 1 = 2. Option 2: d(p1, c2) + d(p2, c1) = 3 + 3 = 6. 2 &lt; 6, so the pairs are p1↔c1 and p2↔c2.</li>
+<li><b>Contests.</b> c1 (4) vs p1 (3): c1 wins. p2 (3) vs c2 (2): p2 wins.</li>
+</ol>
+<p class="ans"><b>Answer:</b> the next generation is <b>{11011, 00111}</b>.</p>
+</section>
+
+<section class="n must" id="n28">
+<h3><a href="unit-4-multimodal-and-moea.html#pareto">28. Pareto dominance and non-dominated fronts</a><span class="p must">MUST</span></h3>
+<div class="q"><b>Question.</b> Minimize both objectives: S1 (3, 9), S2 (4, 4), S3 (6, 5), S4 (2, 12), S5 (8, 2), S6 (7, 6). Find the dominance relations and the non-dominated fronts.</div>
+<p class="idea"><b>Idea.</b> Solution a <i>dominates</i> b if a is no worse than b in every objective and strictly better in at least one. Front 1 is the set of solutions that nobody dominates (the Pareto front). Remove Front 1, find the non-dominated ones among the rest to get Front 2, and so on.</p>
+<ol class="steps">
+<li><b>For each solution, ask: "Is anyone at least as small in both numbers, and smaller in one?"</b>
+<ul><li>S1 (3, 9): only S4 has f₁ ≤ 3, but its f₂ = 12 is worse. Not dominated.</li>
+<li>S2 (4, 4): nobody has both values ≤ 4. Not dominated.</li>
+<li>S3 (6, 5): S2 (4, 4) is better in both → <b>S2 dominates S3</b>.</li>
+<li>S4 (2, 12): it has the smallest f₁. Not dominated.</li>
+<li>S5 (8, 2): it has the smallest f₂. Not dominated.</li>
+<li>S6 (7, 6): S2 (4, 4) and S3 (6, 5) are both better in both → <b>S2 and S3 dominate S6</b>.</li></ul></li>
+<li><b>Front 1</b> = {S1, S2, S4, S5}.</li>
+<li><b>Remove Front 1.</b> {S3, S6} remain, and S3 dominates S6. So <b>Front 2</b> = {S3} and <b>Front 3</b> = {S6}.</li>
+</ol>
+<p class="ans"><b>Answer:</b> F1 = {S1, S2, S4, S5}, F2 = {S3}, F3 = {S6}.</p>
+<p class="tip">Mixed directions: if profit is maximized and risk minimized, P (50, 8) dominates R (45, 9) because P has more profit and less risk. Always write each objective's direction first.</p>
+</section>
+
+<section class="n must" id="n29">
+<h3><a href="unit-4-multimodal-and-moea.html#appr">29. Weighted-sum method</a><span class="p must">MUST</span></h3>
+<div class="q"><b>Question.</b> For S1 … S6 of question 28, use F = w·f₁ + (1 − w)·f₂ (minimize) with w = 0.3 and with w = 0.7. Which solution is chosen each time?</div>
+<p class="idea"><b>Idea.</b> Combine the two objectives into one number using weights, then pick the smallest. Each weight gives only one point of the front, so it takes many runs to see the whole trade-off.</p>
+<ol class="steps">
+<li><b>w = 0.3</b> (F = 0.3f₁ + 0.7f₂): S1 = 0.9 + 6.3 = 7.2; S2 = 1.2 + 2.8 = 4.0; S3 = 1.8 + 3.5 = 5.3; S4 = 0.6 + 8.4 = 9.0; S5 = 2.4 + 1.4 = <b>3.8</b>; S6 = 2.1 + 4.2 = 6.3. The minimum is S5.</li>
+<li><b>w = 0.7</b> (F = 0.7f₁ + 0.3f₂): S1 = 2.1 + 2.7 = 4.8; S2 = 2.8 + 1.2 = <b>4.0</b>; S3 = 4.2 + 1.5 = 5.7; S4 = 1.4 + 3.6 = 5.0; S5 = 5.6 + 0.6 = 6.2; S6 = 4.9 + 1.8 = 6.7. The minimum is S2.</li>
+</ol>
+<p class="ans"><b>Answer:</b> w = 0.3 → <b>S5</b>; w = 0.7 → <b>S2</b>. A Pareto-based MOEA returns the whole Front 1 in one run.</p>
+</section>
+
+<section class="n must" id="n30">
+<h3><a href="unit-4-multimodal-and-moea.html#nsga">30. NSGA-II crowding distance</a><span class="p must">MUST</span></h3>
+<div class="q"><b>Question.</b> One front (minimize both): A (1, 10), B (2, 7), C (4, 5), D (5, 4), E (9, 1). Compute the crowding distances. If only 4 can survive, which point is removed?</div>
+<p class="idea"><b>Idea.</b> Crowding distance (CD) measures how much empty space surrounds a point on its front. A big CD means the point is isolated, which is good for diversity. The end points get CD = ∞ so the extremes are always kept. For an inner point, add up for each objective <code>(next neighbour's value − previous neighbour's value) / (max − min)</code>. Remove the smallest CD first.</p>
+<ol class="steps">
+<li><b>Sort by f₁:</b> A, B, C, D, E. (Sorted by f₂ the order is reversed, so the neighbours are the same.)</li>
+<li><b>End points:</b> A and E → CD = ∞.</li>
+<li><b>Ranges:</b> f₁ from 1 to 9 → 8; f₂ from 1 to 10 → 9.</li>
+<li><b>B</b> (neighbours A and C): f₁ term = (4 − 1)/8 = 0.375; f₂ term = (10 − 5)/9 = 0.556. CD = <b>0.931</b>.</li>
+<li><b>C</b> (neighbours B and D): (5 − 2)/8 = 0.375; (7 − 4)/9 = 0.333. CD = <b>0.708</b>.</li>
+<li><b>D</b> (neighbours C and E): (9 − 4)/8 = 0.625; (5 − 1)/9 = 0.444. CD = <b>1.069</b>.</li>
+</ol>
+<p class="ans"><b>Answer:</b> A = ∞, B = 0.931, C = 0.708, D = 1.069, E = ∞. <b>Remove C</b>: it is the most crowded point.</p>
+<p class="tip">NSGA-II first ranks by front, then uses CD only to break ties inside the last front that fits.</p>
+</section>
+
+<section class="n low" id="n31">
+<h3><a href="unit-4-multimodal-and-moea.html#perf">31. Hypervolume</a><span class="p low">LOW</span></h3>
+<div class="q"><b>Question.</b> Minimize both objectives. Reference point (5, 5). Front: (1, 4), (2, 2), (4, 1). Find the hypervolume.</div>
+<p class="idea"><b>Idea.</b> Hypervolume is the area between the front and the reference point (the area the front dominates). A bigger value means a better front. To compute it, sort by f₁ and add up vertical strips.</p>
+<ol class="steps">
+<li><b>Strip from f₁ = 1 to 2</b> (under point (1, 4)): width 1, height 5 − 4 = 1 → area 1.</li>
+<li><b>Strip from f₁ = 2 to 4</b> (under point (2, 2)): width 2, height 5 − 2 = 3 → area 6.</li>
+<li><b>Strip from f₁ = 4 to 5</b> (under point (4, 1)): width 1, height 5 − 1 = 4 → area 4.</li>
+<li><b>Total</b> = 1 + 6 + 4 = 11.</li>
+</ol>
+<p class="ans"><b>Answer:</b> hypervolume = <b>11</b>.</p>
+</section>
+
+<!-- ======================= UNIT 5 ======================= -->
+<h2 id="u5">Unit 5 — Advanced EC</h2>
+
+<section class="n med" id="n32">
+<h3><a href="unit-5-advanced-ec.html#bp">32. Backpropagation — one weight update</a><span class="p med">MED</span></h3>
+<div class="q"><b>Question.</b> A 2-2-1 network with sigmoid units and no biases. Input x = (0.35, 0.9), target t = 0.5, η = 1. Input → hidden weights: w₁₁ = 0.1, w₂₁ = 0.8 (into h₁) and w₁₂ = 0.4, w₂₂ = 0.6 (into h₂). Hidden → output weights: v₁ = 0.3, v₂ = 0.9. Do one forward pass and one weight update.</div>
+<p class="idea"><b>Idea.</b> <i>Forward:</i> compute the outputs layer by layer with σ(z) = 1/(1 + e<sup>−z</sup>). <i>Backward:</i> find each unit's error term δ, starting at the output. <i>Update:</i> new weight = old weight + η × δ × (the input that weight carries). Formulas: <code>δo = (t − y)·y(1 − y)</code>; <code>δj = δo·vj·hj(1 − hj)</code>, using the old v.</p>
+<ol class="steps">
+<li><b>Hidden layer.</b> net₁ = 0.1×0.35 + 0.8×0.9 = 0.035 + 0.72 = 0.755 → h₁ = σ(0.755) = 0.6803. net₂ = 0.4×0.35 + 0.6×0.9 = 0.14 + 0.54 = 0.68 → h₂ = σ(0.68) = 0.6637.</li>
+<li><b>Output.</b> net = 0.3×0.6803 + 0.9×0.6637 = 0.2041 + 0.5973 = 0.8014 → y = σ(0.8014) = 0.6903.</li>
+<li><b>Error.</b> t − y = 0.5 − 0.6903 = −0.1903. E = ½(−0.1903)² = 0.0181.</li>
+<li><b>Output delta.</b> δo = (−0.1903) × 0.6903 × (1 − 0.6903) = −0.1903 × 0.6903 × 0.3097 = <b>−0.0407</b>.</li>
+<li><b>Hidden deltas</b> (use the old v): δ₁ = −0.0407 × 0.3 × 0.6803 × 0.3197 = <b>−0.00265</b>. δ₂ = −0.0407 × 0.9 × 0.6637 × 0.3363 = <b>−0.00817</b>.</li>
+<li><b>Update hidden → output.</b> v₁ = 0.3 + (−0.0407)(0.6803) = 0.3 − 0.0277 = <b>0.2723</b>. v₂ = 0.9 + (−0.0407)(0.6637) = 0.9 − 0.0270 = <b>0.8730</b>.</li>
+<li><b>Update input → hidden.</b> w₁₁ = 0.1 + (−0.00265)(0.35) = <b>0.0991</b>. w₂₁ = 0.8 + (−0.00265)(0.9) = <b>0.7976</b>. w₁₂ = 0.4 + (−0.00817)(0.35) = <b>0.3971</b>. w₂₂ = 0.6 + (−0.00817)(0.9) = <b>0.5926</b>.</li>
+<li><b>Check.</b> A forward pass with the new weights gives y = 0.6820 and E = 0.0166, lower than 0.0181.</li>
+</ol>
+<p class="ans"><b>Answer:</b> v = (0.2723, 0.8730); w₁₁, w₂₁, w₁₂, w₂₂ = 0.0991, 0.7976, 0.3971, 0.5926. The error falls from 0.0181 to 0.0166.</p>
+<p class="tip">Name your notation (w<sub>ij</sub> = from input i to hidden j) and keep 4 decimals. The most common mistake is using the new v in δⱼ.</p>
+</section>
+
+<section class="n low" id="n33">
+<h3><a href="unit-5-advanced-ec.html#act">33. Delta rule and sigmoid values</a><span class="p low">LOW</span></h3>
+<div class="q"><b>Question.</b> A linear unit has w = (0.2, −0.1), bias b = 0.1 and η = 0.1. For input x = (1, 0.5) with target t = 1, update the weights by the delta rule. Also find σ(1) and σ′(1).</div>
+<p class="idea"><b>Idea.</b> The delta rule moves each weight in proportion to the error and to its input: <code>Δwᵢ = η(t − y)xᵢ</code>. The bias uses input 1. It is gradient descent on E = ½(t − y)².</p>
+<ol class="steps">
+<li><b>Output.</b> y = 0.2×1 + (−0.1)×0.5 + 0.1 = 0.2 − 0.05 + 0.1 = 0.25.</li>
+<li><b>Error.</b> t − y = 1 − 0.25 = 0.75.</li>
+<li><b>Changes.</b> Δw₁ = 0.1 × 0.75 × 1 = 0.075. Δw₂ = 0.1 × 0.75 × 0.5 = 0.0375. Δb = 0.1 × 0.75 × 1 = 0.075.</li>
+<li><b>New values.</b> w₁ = 0.275, w₂ = −0.1 + 0.0375 = −0.0625, b = 0.175. The new output is 0.275 − 0.03125 + 0.175 = 0.419, closer to the target 1.</li>
+<li><b>Sigmoid.</b> σ(1) = 1/(1 + e<sup>−1</sup>) = 1/1.3679 = 0.7311. σ′(1) = σ(1 − σ) = 0.7311 × 0.2689 = 0.1966.</li>
+</ol>
+<p class="ans"><b>Answer:</b> w = (0.275, −0.0625), b = 0.175; σ(1) = 0.7311, σ′(1) = 0.1966.</p>
+</section>
+
+<footer>All values come from the unit notes and PYQ pages, where each was checked by script. The full working is behind each title link.</footer>
+</main>
+<script src="../../nav.js"></script>
+</body>
+</html>

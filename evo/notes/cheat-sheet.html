@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cheat Sheet — Evolutionary Computing</title>
+<link rel="stylesheet" href="../assets/notes.css">
+<style>
+main{max-width:1280px}
+.cs{columns:2 520px;column-gap:28px}
+.cs h2{column-span:all;margin-top:1.4em}
+.t{break-inside:avoid;margin:0 0 .75em;padding:.45em .7em;border-left:3px solid var(--line);background:#fff;border-radius:4px}
+.t h4{margin:0 0 .15em;font:600 .95rem/1.35 system-ui,sans-serif}
+.t h4 a{color:var(--ink);text-decoration:none}
+.t h4 a:hover{text-decoration:underline}
+.t p,.t ul{margin:.1em 0;font-size:.9rem;line-height:1.45}
+.t ul{padding-left:1.1em}
+.t code{font:12.5px Consolas,Menlo,monospace;background:var(--card);padding:0 .25em;border-radius:3px}
+.p{font:700 10px/1 system-ui,sans-serif;padding:2px 5px;border-radius:3px;margin-left:4px;vertical-align:2px;letter-spacing:.03em}
+.p.must{background:var(--accent);color:#fff}.t.must{border-left-color:var(--accent)}
+.p.high{background:var(--key);color:#fff}.t.high{border-left-color:var(--key)}
+.p.med{background:var(--key-soft);color:var(--key)}
+.p.low{background:var(--card);color:var(--muted)}
+.legend{font:12px system-ui,sans-serif;color:var(--muted)}
+@media print{main{max-width:none}.cs{columns:2;column-gap:16px}.t{padding:.2em .4em;margin-bottom:.4em}.t p,.t ul{font-size:8.5pt}nav.course{display:none}}
+</style>
+</head>
+<body>
+<main>
+<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html">Unit 2</a> <a href="unit-3-swarm-intelligence.html">Unit 3</a> <a href="unit-4-multimodal-and-moea.html">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <a href="cheat-sheet.html" aria-current="page">Cheat sheet</a> <a href="numericals.html">Numericals</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
+<header class="unit">
+  <div class="kicker">Evolutionary Computing · CSN442 · Units 1–5</div>
+  <h1>Cheat Sheet — every topic in one page</h1>
+  <p class="src">One short description per syllabus topic, with the key formula or list. Click a topic title to open its full section in the unit notes. Print with Ctrl+P: it fits in 2 columns.</p>
+  <p class="legend">Tags (from the two end-term papers): <span class="p must">MUST</span> asked in both or 15+ marks · <span class="p high">HIGH</span> asked once, 8+ marks · <span class="p med">MED</span> asked once, under 8 marks · <span class="p low">LOW</span> never asked in an end-term.</p>
+</header>
+
+<div class="cs">
+
+<!-- ======================= UNIT 1 ======================= -->
+<h2 id="u1">Unit 1 — Optimization &amp; EA basics</h2>
+
+<div class="t must"><h4><a href="unit-1-optimization-and-ea-basics.html#intro">Evolutionary computation (EC)</a><span class="p must">MUST</span></h4>
+<p>ML/search techniques modelled on Darwinian evolution (survival of the fittest) that find solutions or near-solutions to hard problems. Members: GA, GP, evolutionary programming, ES, artificial life, swarm models (ACO, PSO).</p></div>
+
+<div class="t high"><h4><a href="unit-1-optimization-and-ea-basics.html#opt">Optimization problem &amp; components</a><span class="p high">HIGH</span></h4>
+<p>Find inputs giving the best output: max/min objective(s) by varying parameters. <code>minimize f(x) s.t. g(x) ≤ 0, h(x) = 0, l ≤ x ≤ u</code>. Components: decision variables, objective, constraints, bounds/search space. Types: continuous/discrete, constrained/unconstrained, linear/non-linear, single/multi-objective, static/dynamic.</p></div>
+
+<div class="t"><h4><a href="unit-1-optimization-and-ea-basics.html#ml">Optimization in ML</a><span class="p low">LOW</span></h4>
+<p>Find parameters minimizing loss. Gradient descent: <code>w ← w − η·∂L/∂w</code>. Variants: batch, SGD, mini-batch, momentum, Adagrad, RMSProp, Adam.</p></div>
+
+<div class="t"><h4><a href="unit-1-optimization-and-ea-basics.html#dom">Problem domains &amp; practical properties</a><span class="p low">LOW</span></h4>
+<p>Domain = real-world area with its own objectives, variables, constraints (engineering design, scheduling, routing, finance, ML). Eiben &amp; Smith types: optimization, modelling, simulation. Practical problems: large, multimodal, noisy, constrained, mixed variables, costly evaluation, need robust/reliable solutions.</p></div>
+
+<div class="t must"><h4><a href="unit-1-optimization-and-ea-basics.html#lg">Local vs global optimization; exploration vs exploitation</a><span class="p must">MUST</span></h4>
+<p>Local optimum: best within a neighbourhood/basin. Global optimum: best over whole space (<code>f(x) ≥ f(x*)</code> ∀x, minimization). Local methods (gradient, hill climbing) are fast but depend on start; global methods (B&amp;B, SA, tabu, GA, ACO, PSO) search wide, cost more evaluations. <b>Exploration</b> = search new regions (mutation, randomness); <b>exploitation</b> = refine around good solutions (selection, crossover). Balance both.</p></div>
+
+<div class="t must"><h4><a href="unit-1-optimization-and-ea-basics.html#hc">Hill climbing / steepest ascent</a><span class="p must">MUST</span></h4>
+<p>Greedy local search: move to a better neighbour; stop when none is better. No backtracking. <b>Simple HC</b>: take the first better neighbour. <b>Steepest-ascent</b>: evaluate all neighbours, move to the best; stop if best ≤ current. <b>Stochastic HC</b>: random uphill neighbour. Problems → fixes: local maximum → backtracking/random restart; plateau (flat) → big jump; ridge → move in several directions at once.</p></div>
+
+<div class="t"><h4><a href="unit-1-optimization-and-ea-basics.html#gopt">Global optimization techniques</a><span class="p low">LOW</span></h4>
+<p>Find best feasible solution in the entire space. Deterministic (B&amp;B, interval methods) give guarantees; stochastic (SA, tabu, GA/EA, PSO, ACO, random search) give near-optimal results on hard problems.</p></div>
+
+<div class="t must"><h4><a href="unit-1-optimization-and-ea-basics.html#bb">Branch and bound (B&amp;B)</a><span class="p must">MUST</span></h4>
+<p>Explore a state-space tree; <b>branch</b> (split into sub-problems), <b>bound</b> (best a node could achieve), <b>prune</b> if bound can't beat incumbent. Min: prune when lower bound ≥ best cost; max: when upper bound ≤ best profit. Orders: FIFO (BFS), LIFO (DFS), <b>LC</b> (expand least-cost live node first). PYQ: node costs 26, 13, 20, 31, 40 → least-cost node = cost 13 (node 3). With valid bounds returns global optimum.</p></div>
+
+<div class="t must"><h4><a href="unit-1-optimization-and-ea-basics.html#clu">Clustering methods</a><span class="p must">MUST</span></h4>
+<p>Unsupervised grouping so members of a cluster are more alike than across clusters. In global optimization: cluster candidates, run one local search per cluster. Types: <b>partitioning</b> (k-means, <code>J = Σ‖xᵢ − μ‖²</code>), <b>density-based</b> (DBSCAN: ε, MinPts; arbitrary shapes, finds noise), <b>distribution-based</b> (GMM), <b>hierarchical</b> (agglomerative/divisive, dendrogram), <b>fuzzy c-means</b> (membership <code>uᵢⱼ ∈ [0,1]</code>, fuzzifier m ≈ 2). Density vs hierarchical: density needs ε/MinPts and handles noise; hierarchical needs no k, gives a tree, costlier O(n²).</p></div>
+
+<div class="t"><h4><a href="unit-1-optimization-and-ea-basics.html#hyb">Hybrid methods</a><span class="p low">LOW</span></h4>
+<p>Global explorer (GA, SA, PSO) + local refiner (hill climbing, gradient descent). E.g. memetic algorithm = GA + local search. Faster, more accurate; more parameters.</p></div>
+
+<div class="t high"><h4><a href="unit-1-optimization-and-ea-basics.html#sa">Simulated annealing (SA)</a><span class="p high">HIGH</span></h4>
+<p>Inspired by slowly cooling metal. Random move; better always accepted; worse accepted with <code>P = e^(−Δ/T)</code> (Δ = f_new − f_cur, minimize; accept if r &lt; P). Temperature falls (<code>T ← αT</code>, α ≈ 0.8–0.99), so fewer bad moves later. Escapes local optima.</p></div>
+
+<div class="t"><h4><a href="unit-1-optimization-and-ea-basics.html#stat">Statistical global optimization</a><span class="p low">LOW</span></h4>
+<p>Uses random sampling + probability; for huge, non-differentiable, noisy or multimodal problems. Examples: pure random search, Monte Carlo, Bayesian optimization, SA, GA, ES, PSO, ACO. Bayes: <code>P(A|B) = P(B|A)P(A)/P(B)</code>.</p></div>
+
+<div class="t"><h4><a href="unit-1-optimization-and-ea-basics.html#tabu">Tabu search</a><span class="p low">LOW</span></h4>
+<p>Glover. Move to the best allowed neighbour even if worse; recent moves stored in a short-term <b>tabu list</b> (tenure) to prevent cycling. <b>Aspiration</b>: a tabu move is allowed if it beats the best so far. Mostly deterministic; used in routing, scheduling, TSP.</p></div>
+
+<div class="t must"><h4><a href="unit-1-optimization-and-ea-basics.html#moo">Multi-objective optimization (MOO)</a><span class="p must">MUST</span></h4>
+<p>Optimize ≥2 conflicting objectives at once → set of trade-off solutions, not one best (MCDM). <b>a dominates b</b>: no worse in all objectives, strictly better in one. Non-dominated = Pareto optimal; set in decision space = Pareto set, image = <b>Pareto front</b>. Approaches: weighted sum <code>F = Σwᵢfᵢ</code>, ε-constraint, Pareto-based EAs. Single vs multi: one optimum vs front; total order vs partial order.</p></div>
+
+<div class="t high"><h4><a href="unit-1-optimization-and-ea-basics.html#darwin">Darwinian evolution</a><span class="p high">HIGH</span></h4>
+<p>Evolution by natural selection: best-adapted organisms survive, reproduce, multiply (Origin of Species, 1859). Five principles (Mayr): constant change, common descent, gradualism, population thinking (multiplication of species), natural selection (variation + competition + heredity). Maps to EC: individual = solution, fitness = environment fit, reproduction = variation operators. Adv.: one mechanism explains diversity and adaptation; testable; model for gradient-free EAs. Limits: could not explain inheritance (Mendel did).</p></div>
+
+<div class="t must"><h4><a href="unit-1-optimization-and-ea-basics.html#gen">Genetics: genotype &amp; phenotype</a><span class="p must">MUST</span></h4>
+<p>Gene = trait unit (EA: a position); allele = its value; locus = position; chromosome = encoded string. <b>Genotype</b> = hereditary encoding (e.g. 10011); <b>phenotype</b> = observable/decoded solution (x = 19). Mapping genotype → phenotype by decoding; variation acts on genotype, selection on phenotype's fitness.</p></div>
+
+<div class="t high"><h4><a href="unit-1-optimization-and-ea-basics.html#ea">What is an evolutionary algorithm</a><span class="p high">HIGH</span></h4>
+<p>Population-based stochastic search: random candidates → evaluate fitness → select better → recombine + mutate → repeat until good enough or limit. Principle: limited resources → competition → fittest survive → population fitness rises.</p></div>
+
+<div class="t must"><h4><a href="unit-1-optimization-and-ea-basics.html#comp">Components of an EA</a><span class="p must">MUST</span></h4>
+<p>1 Representation (genotype ↔ phenotype) · 2 Evaluation/fitness function · 3 Population (multiset; unit of evolution) · 4 Parent selection (e.g. <code>p = f/Σf</code>) · 5 Variation: mutation (unary, exploration) + recombination (n-ary, exploitation) · 6 Survivor selection (replacement) · plus initialisation and termination.</p></div>
+
+<div class="t must"><h4><a href="unit-1-optimization-and-ea-basics.html#cl">Competitive learning</a><span class="p must">MUST</span></h4>
+<p>Unsupervised; output units compete; highest activation wins and only its weights move toward the input (<b>winner-take-all</b>); lateral inhibition. Hierarchically layered units: input layer → layers of inhibitory clusters, each unit excitatory to next layer. Rule: winner <code>k = argmin‖x − wⱼ‖</code>, <code>w_k ← w_k + η(x − w_k)</code>. Features: feature discovery, clustering, basis of SOMs.</p></div>
+
+<div class="t high"><h4><a href="unit-1-optimization-and-ea-basics.html#work">Working of an EA (one generation)</a><span class="p high">HIGH</span></h4>
+<p>Initialise random population → evaluate → select parents → crossover → mutate → evaluate offspring → survivor selection → check termination. Example: maximize x² on 5-bit strings; average fitness rises each generation.</p></div>
+
+<div class="t"><h4><a href="unit-1-optimization-and-ea-basics.html#ecgo">EC and global optimization</a><span class="p low">LOW</span></h4>
+<p>EAs are global optimizers: population escapes local optima; need fitness only (no gradient); any encoding; probabilistic; near-optimal; Pareto front in one run; cost = many evaluations. Use for large, multimodal, noisy, multi-objective problems. No free lunch: no algorithm best on average.</p></div>
+
+<!-- ======================= UNIT 2 ======================= -->
+<h2 id="u2">Unit 2 — Genetic algorithms &amp; genetic programming</h2>
+
+<div class="t high"><h4><a href="unit-2-genetic-algorithms-and-gp.html#intro">Genetic algorithm — introduction</a><span class="p high">HIGH</span></h4>
+<p>Population-based probabilistic search using natural genetics + selection (Holland 1975). Why GA: no gradient needed, global, parallel, works on any encoding, gives multiple good solutions.</p></div>
+
+<div class="t must"><h4><a href="unit-2-genetic-algorithms-and-gp.html#terms">GA terminology</a><span class="p must">MUST</span></h4>
+<p>Population, chromosome, gene, allele, genotype (computation space), phenotype (real solution), encoding/decoding, fitness function, genetic operators (selection, crossover, mutation).</p></div>
+
+<div class="t high"><h4><a href="unit-2-genetic-algorithms-and-gp.html#cycle">GA cycle &amp; population</a><span class="p high">HIGH</span></h4>
+<p>Init → fitness → parent selection → crossover (p_c) → mutation (p_m) → survivor selection → repeat. Population size μ constant; too small → premature convergence, too large → slow. Init: random or heuristic seeding.</p></div>
+
+<div class="t high"><h4><a href="unit-2-genetic-algorithms-and-gp.html#rep">Representation</a><span class="p high">HIGH</span></h4>
+<p>Binary (knapsack; bit-flip, n-point), integer (timetabling; random reset, creep), real (continuous; Gaussian, arithmetic), permutation (TSP; swap/insert/scramble/inversion, OX/PMX/CX), tree (GP). Binary real coding: <code>x = a + k(b−a)/(2^L − 1)</code>; Gray code: neighbours differ by one bit. Permutations need special operators to stay valid.</p></div>
+
+<div class="t"><h4><a href="unit-2-genetic-algorithms-and-gp.html#fit">Fitness evaluation</a><span class="p low">LOW</span></h4>
+<p>Fitness ranks candidates; objective = real cost/profit. Evaluated after initialisation and for every offspring; for minimization use fitness ∝ 1/objective; constraints via penalty.</p></div>
+
+<div class="t must"><h4><a href="unit-2-genetic-algorithms-and-gp.html#psel">Parent selection (numericals)</a><span class="p must">MUST</span></h4>
+<ul>
+<li><b>Roulette (FPS)</b>: <code>pᵢ = fᵢ/Σf</code>; expected copies = N·pᵢ. Problem: super-individual dominance.</li>
+<li><b>Rank</b>: <code>pᵢ = rankᵢ/(N(N+1)/2)</code> (worst rank 1); keeps pressure even.</li>
+<li><b>k-way tournament</b>: pick k at random, best wins; larger k = more pressure.</li>
+<li><b>SUS</b> (Baker 1987): N equally spaced pointers, spacing 1/N, one spin; zero spread.</li>
+<li>Boltzmann: <code>P ∝ e^(f/T)</code>.</li></ul></div>
+
+<div class="t high"><h4><a href="unit-2-genetic-algorithms-and-gp.html#xover">Crossover</a><span class="p high">HIGH</span></h4>
+<p>High p_c (0.6–0.9); main exploitation operator, combines building blocks. One-point (swap tails), two/n-point (swap alternate segments), uniform (coin per gene, mask), arithmetic for reals (<code>z = αx + (1−α)y</code>), OX/PMX/CX for permutations. State cut points in numericals.</p></div>
+
+<div class="t high"><h4><a href="unit-2-genetic-algorithms-and-gp.html#mut">Mutation</a><span class="p high">HIGH</span></h4>
+<p>Small random change, low p_m (0.01–0.05 or 1/L); main exploration operator; keeps diversity, escapes local optima. Too low → premature convergence; too high → random search. Crossover vs mutation: 2+ parents vs 1; exploit vs explore; high vs low rate.</p></div>
+
+<div class="t"><h4><a href="unit-2-genetic-algorithms-and-gp.html#popm">Population models</a><span class="p low">LOW</span></h4>
+<p>μ constant, λ offspring per iteration, generation gap <code>G = λ/μ</code>. <b>Generational</b>: λ = μ, whole population replaced (G = 1). <b>Steady-state</b>: λ = 1–2, few replaced (G = 1/μ).</p></div>
+
+<div class="t"><h4><a href="unit-2-genetic-algorithms-and-gp.html#ssel">Survivor selection (age / fitness-based)</a><span class="p low">LOW</span></h4>
+<p><b>Age-based</b>: fitness ignored, fixed lifetime (generational, (μ, λ)); may lose best → elitism. <b>Fitness-based</b>: replace worst (GENITOR), (μ + λ) best of combined, round-robin tournament; keeps best, loses diversity. E.g. parents 9,7,5 + offspring 10,8,6,4, μ=3: (μ+λ) → {10,9,8}; (μ,λ) → {10,8,6}.</p></div>
+
+<div class="t"><h4><a href="unit-2-genetic-algorithms-and-gp.html#stop">Termination</a><span class="p low">LOW</span></h4>
+<p>No improvement for X generations (stall counter), max generations/evaluations/time, target fitness reached, diversity below threshold.</p></div>
+
+<div class="t high"><h4><a href="unit-2-genetic-algorithms-and-gp.html#variants">Simple GA, steady-state GA, messy GA</a><span class="p high">HIGH</span></h4>
+<p><b>SGA</b> (Holland/Goldberg): binary, roulette, one-point crossover, bit-flip, generational. <b>Steady-state</b>: 1–2 offspring replace worst each step. <b>Messy GA</b> (Goldberg 1989): variable-length (locus, allele) pairs in any order; handles over/under-specification; finds tightly linked building blocks.</p></div>
+
+<div class="t"><h4><a href="unit-2-genetic-algorithms-and-gp.html#es">Evolution strategies (ES)</a><span class="p low">LOW</span></h4>
+<p>Rechenberg &amp; Schwefel, 1960s; real vectors + self-adapted step sizes ⟨x, σ⟩. Mutation <code>σ' = σ·e^(τN(0,1))</code>, <code>x' = x + σ'N(0,1)</code>. 1/5 success rule. Parents uniform random; survivors (μ, λ) (preferred) or (μ + λ); λ ≈ 7μ. Main operator: Gaussian mutation (GA: crossover).</p></div>
+
+<div class="t"><h4><a href="unit-2-genetic-algorithms-and-gp.html#apps">GA applications</a><span class="p low">LOW</span></h4>
+<p>Scheduling/timetabling, TSP/routing, knapsack, feature selection, engineering design, evolving NN weights/architecture/learning rules.</p></div>
+
+<div class="t"><h4><a href="unit-2-genetic-algorithms-and-gp.html#code">Program: simple GA (max x²)</a><span class="p med">MED</span></h4>
+<p>5-bit strings; roulette → one-point crossover → bit-flip → generational loop; print best per generation. Full code in <a href="exam-programs.html">Exam programs</a>.</p></div>
+
+<div class="t med"><h4><a href="unit-2-genetic-algorithms-and-gp.html#gp">Genetic programming (GP)</a><span class="p med">MED</span></h4>
+<p>Koza 1992: evolves programs/expressions as <b>parse trees</b>; function set (+, ×, if) at internal nodes, terminal set (x, constants) at leaves. Fitness = error on test cases. Uses: symbolic regression, classification, modelling.</p></div>
+
+<div class="t"><h4><a href="unit-2-genetic-algorithms-and-gp.html#gpops">GP operators</a><span class="p low">LOW</span></h4>
+<p>Subtree mutation (replace random subtree); subtree crossover (swap subtrees); parent selection fitness-proportional or over-selection (large populations, 1000+); generational survivors. Crossover dominant (often no mutation).</p></div>
+
+<div class="t"><h4><a href="unit-2-genetic-algorithms-and-gp.html#gpinit">GP initialisation</a><span class="p low">LOW</span></h4>
+<p>Max depth D. <b>Full</b>: all branches depth D. <b>Grow</b>: any depth ≤ D. <b>Ramped half-and-half</b>: half full, half grow, over depths 2…D.</p></div>
+
+<div class="t"><h4><a href="unit-2-genetic-algorithms-and-gp.html#bloat">Bloat</a><span class="p low">LOW</span></h4>
+<p>"Survival of the fattest": tree size grows without fitness gain (introns). Fixes: max size/depth limit, parsimony pressure (penalty for size), size-fair operators.</p></div>
+
+<div class="t"><h4><a href="unit-2-genetic-algorithms-and-gp.html#phys">GP in "physical" environments</a><span class="p low">LOW</span></h4>
+<p>Fitness from simulation or a real robot/device run; slow, noisy evaluations; reality gap between simulation and hardware. E.g. evolving robot controllers.</p></div>
+
+<div class="t med"><h4><a href="unit-2-genetic-algorithms-and-gp.html#gpapps">Working of tree-based GP</a><span class="p med">MED</span></h4>
+<p>Choose function + terminal sets → random trees → evaluate on test cases → select → subtree crossover/mutation → repeat. Example: symbolic regression finds f(x) = x² + x. Applications: regression, classifiers, circuits, game strategies.</p></div>
+
+<div class="t"><h4><a href="unit-2-genetic-algorithms-and-gp.html#gavsgp">GA vs GP</a><span class="p low">LOW</span></h4>
+<p>GA: fixed-length string, solution values, mutation + crossover. GP: variable-size tree, evolves programs, mainly crossover, issue = bloat.</p></div>
+
+<!-- ======================= UNIT 3 ======================= -->
+<h2 id="u3">Unit 3 — Swarm intelligence</h2>
+
+<div class="t must"><h4><a href="unit-3-swarm-intelligence.html#intro">Swarm intelligence (SI)</a><span class="p must">MUST</span></h4>
+<p>Collective intelligence emerging from many simple agents following local rules, interacting with each other and the environment, with no central control or global plan. Examples: ants, bees, birds, fish.</p></div>
+
+<div class="t high"><h4><a href="unit-3-swarm-intelligence.html#char">Characteristics of SI</a><span class="p high">HIGH</span></h4>
+<p>Simple rules + local interaction; decentralized (no single point of failure); adaptive and robust; stochastic choices; large number of agents; scalable; bio-inspired.</p></div>
+
+<div class="t must"><h4><a href="unit-3-swarm-intelligence.html#keyp">Key principles: self-organization, stigmergy</a><span class="p must">MUST</span></h4>
+<p><b>Self-organization</b>: global order from local interactions, no leader. <b>Stigmergy</b> (Grassé 1959): indirect communication by modifying the environment (pheromone). Also: positive feedback (reinforce good paths), negative feedback (evaporation), randomness (exploration), local information, emergence.</p></div>
+
+<div class="t"><h4><a href="unit-3-swarm-intelligence.html#gp">SI design principles, swarm machinery</a><span class="p low">LOW</span></h4>
+<p>Bottom-up design: define simple agent rules, let global behaviour emerge. Millonas (1994): proximity, quality, diverse response, stability, adaptability. Machinery: flocking rules (attract, align, avoid collision, few neighbours).</p></div>
+
+<div class="t high"><h4><a href="unit-3-swarm-intelligence.html#nat">Natural SI examples</a><span class="p high">HIGH</span></h4>
+<p>Ant foraging (pheromone trails), bee waggle dance, bird flocking, fish schooling, termite mound building, firefly synchronization.</p></div>
+
+<div class="t"><h4><a href="unit-3-swarm-intelligence.html#art">Artificial SI examples</a><span class="p low">LOW</span></h4>
+<p>ACO, PSO, ABC (bees), swarm robotics, drone swarms, Boids, AntNet routing. Mapping: ant/particle = solution, pheromone = shared memory, food = best f(x).</p></div>
+
+<div class="t"><h4><a href="unit-3-swarm-intelligence.html#rt">Computational vs real-time SI</a><span class="p low">LOW</span></h4>
+<p>Computational: simulated agents optimize in-computer, stop at a good solution (ACO for TSP). Real-time: live changing system, agents respond at once and never stop adapting (network routing, robot swarms); needs speed, robustness, low communication.</p></div>
+
+<div class="t must"><h4><a href="unit-3-swarm-intelligence.html#ben">Benefits, advantages, disadvantages</a><span class="p must">MUST</span></h4>
+<p>+ collaborative, adaptable, flexible, decentralized, self-organized, self-correcting, robust, scalable, parallel. − group behaviour hard to predict, hard to design rules, parameter tuning, no convergence guarantee, can stagnate.</p></div>
+
+<div class="t must"><h4><a href="unit-3-swarm-intelligence.html#pso">Particle Swarm Optimization (PSO)</a><span class="p must">MUST</span></h4>
+<p>Kennedy &amp; Eberhart 1995; birds/fish. Particle = position + velocity; remembers pbest, swarm shares gbest.</p>
+<p><code>v ← w·v + c₁r₁(pbest − x) + c₂r₂(gbest − x)</code>, <code>x ← x + v</code>. Terms: inertia, cognitive, social. w ≈ 0.4–0.9 (large → explore), c₁, c₂ ≈ 2 or 1.5. gbest (fast, may converge early) vs lbest (ring, more diverse). Best for continuous problems. Program in Exam programs.</p></div>
+
+<div class="t high"><h4><a href="unit-3-swarm-intelligence.html#as">Ant System (AS)</a><span class="p high">HIGH</span></h4>
+<p>Dorigo 1991–92, first ant algorithm, applied to TSP. Double-bridge experiment: shorter branch gets more pheromone. Transition rule: <code>pᵢⱼ = τᵢⱼ^α ηᵢⱼ^β / Σ τ^α η^β</code> (η = 1/d). Evaporation <code>τ ← (1−ρ)τ</code>; deposit <code>Δτ = Q/L_k</code>. Variants: ant-cycle, ant-density, ant-quantity.</p></div>
+
+<div class="t must"><h4><a href="unit-3-swarm-intelligence.html#tsp">TSP &amp; applying AS to TSP</a><span class="p must">MUST</span></h4>
+<p>Shortest tour visiting each city once and returning. NP-hard: <code>(n−1)!/2</code> tours. Steps: init τ, place m ants → each builds tour by transition rule with tabu list → compute lengths → evaporate + deposit → repeat; keep best tour.</p></div>
+
+<div class="t high"><h4><a href="unit-3-swarm-intelligence.html#num">Pheromone numericals</a><span class="p high">HIGH</span></h4>
+<p>Compute τ^α·η^β for each allowed city, divide by the sum → probabilities; then update with evaporation + Q/L deposits.</p></div>
+
+<div class="t must"><h4><a href="unit-3-swarm-intelligence.html#aco">Ant Colony Optimization (ACO)</a><span class="p must">MUST</span></h4>
+<p>Metaheuristic generalizing AS (Dorigo &amp; Di Caro 1999). Principle: reinforcement (more ants on short path → more pheromone) + evaporation finds shortest path. Three procedures: construct ant solutions, update pheromones, daemon actions (optional local search). Variants: ACS (with prob. q₀ take best edge, else p_ij; local update <code>τ ← (1−ξ)τ + ξτ₀</code>; only best ant deposits), MAX–MIN AS (τ kept in [τmin, τmax]), elitist AS, rank-based AS. Uses: TSP, routing, scheduling. Program asked in both end-terms.</p></div>
+
+<div class="t"><h4><a href="unit-3-swarm-intelligence.html#route">ABC &amp; AntNet routing</a><span class="p low">LOW</span></h4>
+<p><b>ABC</b> (Schoonderwoerd 1996): circuit-switched telephone networks; ants reinforce the table entry back to their source. <b>AntNet</b> (Di Caro &amp; Dorigo 1998): packet-switched; forward ants collect trip times, backward ants update routing tables: <code>P_fd ← P_fd + r(1 − P_fd)</code>, others <code>P ← P − rP</code>.</p></div>
+
+<div class="t"><h4><a href="unit-3-swarm-intelligence.html#bee">Artificial Bee Colony</a><span class="p low">LOW</span></h4>
+<p>Karaboga 2005; food source = solution, nectar = fitness. Employed bees → onlooker bees (choose by fitness) → scouts replace abandoned sources (limit).</p></div>
+
+<div class="t high"><h4><a href="unit-3-swarm-intelligence.html#cmp">ACO vs PSO vs GA</a><span class="p high">HIGH</span></h4>
+<p>ACO: ants, pheromone (indirect), discrete/path problems. PSO: particles, pbest/gbest (direct), continuous, no removal. GA: chromosomes, crossover/mutation, explicit selection, both. Years: GA 1975, AS 1992, PSO 1995.</p></div>
+
+<!-- ======================= UNIT 4 ======================= -->
+<h2 id="u4">Unit 4 — Multimodal problems &amp; MOEAs</h2>
+
+<div class="t must"><h4><a href="unit-4-multimodal-and-moea.html#mm">Multimodal problems</a><span class="p must">MUST</span></h4>
+<p>More than one optimal or near-optimal solution (several peaks); unimodal = one peak. Terms: fitness landscape, local/global optimum, basin of attraction, niche/species, genetic drift, premature convergence. Problem: plain EA converges on one peak. Want several optima: global may be hidden, designer choice, robustness to change.</p></div>
+
+<div class="t must"><h4><a href="unit-4-multimodal-and-moea.html#mmai">"Multimodal in AI" — two meanings</a><span class="p must">MUST</span></h4>
+<p>(1) Multimodal optimization: many optima (this unit; answer with this). (2) Multimodal AI: models combining data modalities (text, image, audio).</p></div>
+
+<div class="t"><h4><a href="unit-4-multimodal-and-moea.html#need">Need for diversity</a><span class="p low">LOW</span></h4>
+<p>Avoid premature convergence and genetic drift, find multiple optima, track changing optima, keep exploration–exploitation balance.</p></div>
+
+<div class="t"><h4><a href="unit-4-multimodal-and-moea.html#meas">Measuring diversity</a><span class="p low">LOW</span></h4>
+<p>Genotypic (Hamming/edit distance), phenotypic (Euclidean), objective-space (crowding distance). Entropy per locus <code>H = −p log₂p − (1−p)log₂(1−p)</code>.</p></div>
+
+<div class="t"><h4><a href="unit-4-multimodal-and-moea.html#imp">Implicit diversity</a><span class="p low">LOW</span></h4>
+<p>No distance computed; via operators and population structure. <b>Island model</b> (sub-populations + migration), <b>cellular EA</b> (grid, mate with neighbours only), <b>speciation</b> (mating restrictions).</p></div>
+
+<div class="t"><h4><a href="unit-4-multimodal-and-moea.html#exp">Explicit diversity: sharing, crowding</a><span class="p low">LOW</span></h4>
+<p>Measure distance and use it in selection. <b>Fitness sharing</b>: <code>sh(d) = 1 − (d/σ)^α</code> if d &lt; σ, <code>f' = f/Σ sh</code> → individuals per peak ∝ height. <b>Crowding</b>: offspring replace most similar parent (deterministic crowding) → equal spread over peaks. Also niching, clearing, elitist archive.</p></div>
+
+<div class="t"><h4><a href="unit-4-multimodal-and-moea.html#cmp">Implicit vs explicit</a><span class="p low">LOW</span></h4>
+<p>Implicit: not calculated, simpler, limited control, few parameters (migration rate). Explicit: calculated distance/density, costlier, strong control, needs σ_share.</p></div>
+
+<div class="t must"><h4><a href="unit-4-multimodal-and-moea.html#moea">MOEA</a><span class="p must">MUST</span></h4>
+<p>EA for ≥2 conflicting objectives; returns a set of Pareto-optimal trade-offs in one run. <code>minimize F(x) = (f₁…f_k), k ≥ 2</code>. Single vs multi: one solution vs front; scalar vs vector comparison.</p></div>
+
+<div class="t must"><h4><a href="unit-4-multimodal-and-moea.html#pareto">Pareto optimality, set &amp; front</a><span class="p must">MUST</span></h4>
+<p>a ≺ b if a is no worse in every objective, strictly better in one. Non-dominated set = Pareto set (decision space) → Pareto front (objective space). Non-dominated sorting: front 1 = non-dominated, remove, repeat. Car example: cost vs mileage.</p></div>
+
+<div class="t must"><h4><a href="unit-4-multimodal-and-moea.html#appr">Approaches / principle of EMO</a><span class="p must">MUST</span></h4>
+<p>Weighted sum (simple; one solution per run; misses non-convex front), ε-constraint (one objective, others as constraints), Pareto-based (whole front in one run). EMO goals: <b>converge</b> to the true front + <b>spread</b> (diversity) along it.</p></div>
+
+<div class="t must"><h4><a href="unit-4-multimodal-and-moea.html#work">Working of an MOEA</a><span class="p must">MUST</span></h4>
+<p>Init population → evaluate all objectives → non-dominated ranking + diversity → select → crossover/mutation → combine and keep best (elitism) → repeat → present front to decision-maker (e.g. university timetable).</p></div>
+
+<div class="t must"><h4><a href="unit-4-multimodal-and-moea.html#nsga">NSGA-II</a><span class="p must">MUST</span></h4>
+<p>Deb et al. 2002, elitist. Combine parents + offspring (2N) → fast non-dominated sort → fill fronts → split last front by <b>crowding distance</b> <code>CD = Σ (f(i+1) − f(i−1))/(f_max − f_min)</code>, boundary = ∞ → keep N. Crowded comparison: lower rank wins; tie → larger CD.</p></div>
+
+<div class="t"><h4><a href="unit-4-multimodal-and-moea.html#others">SPEA2, MOEA/D, PAES</a><span class="p low">LOW</span></h4>
+<p>SPEA2 (2001): strength fitness + external archive + k-NN density. MOEA/D (2007): decompose into weighted sub-problems. PAES (2000): (1+1)-ES + archive with adaptive grid.</p></div>
+
+<div class="t"><h4><a href="unit-4-multimodal-and-moea.html#perf">Performance measures</a><span class="p low">LOW</span></h4>
+<p>Generational distance (convergence), spread/spacing (diversity), hypervolume (both; area dominated up to a reference point, larger is better). Applications: engineering design, timetabling, traffic signals, portfolios.</p></div>
+
+<!-- ======================= UNIT 5 ======================= -->
+<h2 id="u5">Unit 5 — Advanced evolutionary computing</h2>
+
+<div class="t"><h4><a href="unit-5-advanced-ec.html#overview">Unit 5 overview</a><span class="p low">LOW</span></h4>
+<p>Applies the EA loop to robots, networks, changing environments, parallel hardware and multiple objectives; common link: diversity gives alternatives.</p></div>
+
+<div class="t must"><h4><a href="unit-5-advanced-ec.html#er">Evolutionary robotics (ER)</a><span class="p must">MUST</span></h4>
+<p>EAs evolve robot controllers, morphology, or both; designer sets task + fitness. Development: Braitenberg vehicles (1984) → Cliff, Harvey &amp; Husbands coin "ER" (1992–93) → Floreano &amp; Mondada on real Khepera, Sims' body+brain creatures (1994) → Jakobi minimal noisy simulations (1997) → Nolfi &amp; Floreano book, Lipson &amp; Pollack GOLEM 3-D printed robots (2000). Workflow: encode controller (often NN weights) → simulate/run each robot → fitness → select + vary → repeat → transfer to real robot. Fitness e.g. <code>Φ = V(1 − √Δv)(1 − i)</code>. <b>Reality gap</b>: simulation ≠ real; fix with noise, real-robot tests. Principles: task-driven (designer says what, evolution finds how), embodiment and situatedness.</p></div>
+
+<div class="t med"><h4><a href="unit-5-advanced-ec.html#enn">Evolutionary neural networks</a><span class="p med">MED</span></h4>
+<p>EAs evolve weights, architecture, or both; useful when no gradient (reward only at end). Encoding: direct (each connection in genome) vs indirect (rules/grammar). <b>NEAT</b> (Stanley &amp; Miikkulainen 2002): weights + topology; complexification from minimal nets, add-connection/add-node mutations, innovation numbers align genes for crossover, speciation protects new structures. vs backprop: no gradient needed, global, but slower.</p></div>
+
+<div class="t med"><h4><a href="unit-5-advanced-ec.html#bp">Backpropagation</a><span class="p med">MED</span></h4>
+<p>Supervised gradient descent on <code>E = ½Σ(t−y)²</code>. Forward pass → <code>δ_o = (t−y)y(1−y)</code> → <code>δ_j = δ_o v_j h_j(1−h_j)</code> → <code>v ← v + ηδ_o h</code>, <code>w ← w + ηδ_j x</code>. Program in Exam programs.</p></div>
+
+<div class="t"><h4><a href="unit-5-advanced-ec.html#act">Activation functions &amp; delta rule</a><span class="p low">LOW</span></h4>
+<p>Linear, step, sigmoid <code>1/(1+e^−x)</code> (σ' = σ(1−σ)), tanh, ReLU. Non-linearity needed for depth. Delta rule (Widrow–Hoff/LMS): <code>Δw = η(t − y)x</code>.</p></div>
+
+<div class="t med"><h4><a href="unit-5-advanced-ec.html#dyn">Dynamic landscapes (EDO)</a><span class="p med">MED</span></h4>
+<p>Fitness landscape changes during the run (objectives, constraints, environment); old best may fail. Change types: abrupt, gradual, recurrent (cyclic), irregular; matters: frequency, severity. EDO: detect change (re-check sentinel candidates) → re-evaluate → respond: boost diversity (hypermutation, random immigrants), memory of past solutions, multi-population, prediction. Measure: offline error (avg of optimum − best since last change); benchmark: Moving Peaks (Branke).</p></div>
+
+<div class="t"><h4><a href="unit-5-advanced-ec.html#pec">Parallel EC</a><span class="p low">LOW</span></h4>
+<p>Run EA parts on many processors. <b>Master–slave</b> (parallel evaluation; master bottleneck), <b>island</b> (coarse-grained, migration: rate, interval, topology, policy), <b>cellular</b> (fine-grained grid). Speedup <code>S = T_serial/T_parallel</code>, efficiency S/P, Amdahl <code>S = 1/((1−f) + f/P)</code>.</p></div>
+
+<div class="t"><h4><a href="unit-5-advanced-ec.html#mec">Multiobjective EC</a><span class="p low">LOW</span></h4>
+<p>Same as Unit 4 MOEA: dominance, Pareto front, NSGA-II (sort + crowding distance). E.g. robot: max reliability, min energy, min cost.</p></div>
+
+<div class="t"><h4><a href="unit-5-advanced-ec.html#int">Integrated example, pros &amp; limits of EC</a><span class="p low">LOW</span></h4>
+<p>Campus delivery robot uses all five topics. + no gradient, global, flexible, multi-objective. − many evaluations, parameter tuning, no optimality guarantee.</p></div>
+
+</div>
+
+<footer>Built from the unit notes; see <a href="pyq-end-term-questions.html#imp">Important topics</a> for the marks behind each tag.</footer>
+</main>
+<script src="../../nav.js"></script>
+</body>
+</html>

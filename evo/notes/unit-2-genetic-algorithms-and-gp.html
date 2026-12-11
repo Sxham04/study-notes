@@ -8,7 +8,7 @@
 </head>
 <body>
 <main>
-<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html" aria-current="page">Unit 2</a> <a href="unit-3-swarm-intelligence.html">Unit 3</a> <a href="unit-4-multimodal-and-moea.html">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
+<nav class="course" aria-label="Course pages"><b>Notes:</b> <a href="unit-1-optimization-and-ea-basics.html">Unit 1</a> <a href="unit-2-genetic-algorithms-and-gp.html" aria-current="page">Unit 2</a> <a href="unit-3-swarm-intelligence.html">Unit 3</a> <a href="unit-4-multimodal-and-moea.html">Unit 4</a> <a href="unit-5-advanced-ec.html">Unit 5</a> <a href="cheat-sheet.html">Cheat sheet</a> <a href="numericals.html">Numericals</a> <b>Q&amp;A:</b> <a href="unit-1-qa.html">Unit 1</a> <a href="unit-2-qa.html">Unit 2</a> <a href="unit-3-qa.html">Unit 3</a> <a href="unit-4-qa.html">Unit 4</a> <a href="unit-5-qa.html">Unit 5</a> <b>Practice:</b> <a href="pyq-end-term-questions.html#imp">Important topics</a> <a href="pyq-end-term-questions.html">End-term PYQs</a> <a href="exam-programs.html">Exam programs</a> <a href="pyq-all-papers-by-topic.html">All PYQs by topic</a> <a href="../index.html">Home</a></nav>
 <header class="unit">
   <div class="kicker">Evolutionary Computing · CSN442 · Unit 2 (End-term syllabus)</div>
   <h1>Genetic Algorithms, Evolution Strategies &amp; Genetic Programming</h1>
@@ -395,79 +395,52 @@ Inversion  (reverse positions 2–5): [3, <b>1, 4, 6, 2</b>, 5]  →  [3, <b>2, 
 
 <!-- ============================================================ -->
 <h2 id="popm">9. Population models</h2>
-<div class="def"><b>Population model:</b> the rule that decides <b>how many</b> individuals are replaced in each iteration of a GA, and therefore how fast the population turns over. It fixes the <b>population size μ</b> (constant during the run) and the <b>number of offspring λ</b> made per iteration.</div>
-<p>A population is a <b>multiset</b> of genotypes (duplicates allowed) and the unit of evolution.</p>
-
+<div class="def"><b>Population model:</b> decides <b>how many</b> individuals are replaced per iteration. Population size <b>μ</b> is constant; <b>λ</b> offspring are made per iteration. (Population = <b>multiset</b> of genotypes, the unit of evolution.)</div>
 <div class="two">
 <div><h3>Generational model</h3>
 <ol class="steps">
-  <li>Select parents from the whole population of μ.</li>
-  <li>Create λ = μ offspring by crossover + mutation.</li>
-  <li>Offspring <b>replace the whole population</b> → generation t + 1.</li>
+  <li>Select parents from all μ.</li>
+  <li>Create λ = μ offspring.</li>
+  <li>Offspring <b>replace the whole population</b>.</li>
 </ol></div>
 <div><h3>Steady-state model</h3>
 <ol class="steps">
-  <li>Select a few parents from the μ individuals.</li>
-  <li>Create only λ &lt; μ offspring (often 1 or 2).</li>
-  <li>Offspring <b>replace λ members</b> (e.g. the worst or the oldest); the rest stay.</li>
+  <li>Select a few parents.</li>
+  <li>Create λ &lt; μ offspring (often 1–2).</li>
+  <li>They <b>replace λ members</b> (worst or oldest).</li>
 </ol></div>
 </div>
-
-<div class="eq">generation gap G = λ / μ = fraction of the population replaced per iteration</div>
-<h3 class="sub">Worked example — μ = 6, make 60 new individuals</h3>
-<table class="mono">
-<tr><th>Model</th><th class="c">Replaced per iteration</th><th class="c">Gap λ/μ</th><th class="c">Iterations</th></tr>
-<tr><td>Generational, λ = 6</td><td class="c">all 6</td><td class="c">6/6 = 1</td><td class="c">10</td></tr>
-<tr><td>Steady-state, λ = 2</td><td class="c">2 worst</td><td class="c">2/6 ≈ 0.33</td><td class="c">30</td></tr>
-<tr><td>Steady-state, λ = 1</td><td class="c">1 worst</td><td class="c">1/6 ≈ 0.17</td><td class="c">60</td></tr>
-</table>
-<p>All need 60 fitness evaluations; what differs is how soon a good child can become a parent.</p>
-
-<h3 class="sub">Comparison</h3>
+<div class="eq">generation gap G = λ / μ</div>
+<p><b>Example</b> (μ = 6, 60 new individuals): generational λ = 6 → G = 1, 10 iterations; steady-state λ = 1 → G ≈ 0.17, 60 iterations. Same 60 evaluations; steady-state lets a good child become a parent sooner.</p>
 <table>
 <tr><th>Point</th><th>Generational</th><th>Steady-state</th></tr>
-<tr><td>Generation gap</td><td>1 (λ = μ)</td><td>λ/μ &lt; 1 (λ often 1–2)</td></tr>
-<tr><td>Lifetime of an individual</td><td>exactly one generation</td><td>until it is replaced</td></tr>
-<tr><td>Use of new good solutions</td><td>next generation</td><td>immediately</td></tr>
-<tr><td>Selection pressure / convergence</td><td>lower, slower</td><td>higher, faster (risk of premature convergence)</td></tr>
-<tr><td>Risk of losing the best</td><td>yes, unless elitism is used</td><td>low when the worst is replaced</td></tr>
-<tr><td>Example</td><td>Simple GA (Holland / Goldberg)</td><td>GENITOR (Whitley)</td></tr>
+<tr><td>Lifetime</td><td>one generation</td><td>until replaced</td></tr>
+<tr><td>New good solutions used</td><td>next generation</td><td>immediately</td></tr>
+<tr><td>Convergence</td><td>slower</td><td>faster (premature risk)</td></tr>
+<tr><td>Losing the best</td><td>yes, unless elitism</td><td>low (worst replaced)</td></tr>
+<tr><td>Example</td><td>Simple GA (Holland)</td><td>GENITOR (Whitley)</td></tr>
 </table>
-<p>Evolution strategies use a third model, <b>(μ + λ) / (μ, λ)</b>: survivors come from parents + offspring, or from offspring only.</p>
-<div class="tip">"Explain population models" (8 marks): write this whole section. The population model says <i>how many</i> are replaced; survivor selection says <i>which ones</i>.</div>
+<p>ES use <b>(μ + λ) / (μ, λ)</b>: survivors from parents + offspring, or offspring only.</p>
 
 <!-- ============================================================ -->
 <h2 id="ssel">10. Survivor selection (replacement)</h2>
-<div class="def"><b>Survivor selection (slides):</b> decides which individuals, from the combined pool of parents and new offspring, survive into the next generation. Population size is usually constant, so it is really about <b>who gets removed</b>.</div>
-<p><b>Elitism:</b> the current fittest member is always carried to the next generation; it can never be replaced.</p>
+<div class="def"><b>Survivor selection:</b> decides which of the parents + offspring survive into the next generation. Size is constant, so it decides <b>who is removed</b>. <b>Elitism:</b> the fittest member is always kept.</div>
 <h3>10.1 Age-based replacement</h3>
-<p>Fitness is ignored: each individual stays for a finite number of generations and is then removed, however good it is.</p>
-<ul>
-  <li><b>Pure generational:</b> every individual lives exactly one generation.</li>
-  <li><b>(μ, λ)</b> (ES): only offspring can survive; all μ parents are discarded.</li>
-</ul>
-<figure><img src="../assets/img/u2/image39.png" alt="Age-based selection: oldest P4 and P7 replaced by C1 and C2" class="slideimg"><figcaption>Fig. 16 — Age-based selection: the oldest members P4 (age 10) and P7 (age 9) are replaced by offspring C1, C2 (slides).</figcaption></figure>
+<p>Fitness ignored; each individual lives a fixed number of generations. E.g. <b>pure generational</b> (one generation each), <b>(μ, λ)</b> (ES: all parents discarded).</p>
+<figure><img src="../assets/img/u2/image39.png" alt="Age-based selection: oldest P4 and P7 replaced by C1 and C2" class="slideimg"><figcaption>Fig. 16 — Age-based: oldest P4, P7 replaced by C1, C2.</figcaption></figure>
 <h3>10.2 Fitness-based replacement</h3>
 <ul>
-  <li><b>Replace worst</b> (GENITOR, steady-state GAs): offspring replace the worst individuals.</li>
-  <li><b>(μ + λ):</b> parents and offspring compete; the best μ of μ + λ survive.</li>
-  <li><b>Round-robin tournament:</b> each individual plays q random tournaments in the combined pool; those with the most wins survive.</li>
+  <li><b>Replace worst</b> (GENITOR, steady-state).</li>
+  <li><b>(μ + λ):</b> best μ of parents + offspring survive.</li>
+  <li><b>Round-robin tournament:</b> q random contests each in the combined pool; most wins survive.</li>
 </ul>
-<figure><img src="../assets/img/u2/image40.png" alt="Fitness-based selection: least fit replaced by children" class="slideimg"><figcaption>Fig. 17 — Fitness-based selection: the least fit (fitness 1 and 0) are replaced by the children (slides).</figcaption></figure>
-<h3 class="sub">Numerical (slides): μ = 3 parents P1 9, P2 7, P3 5; λ = 4 offspring O1 10, O2 8, O3 6, O4 4</h3>
-<table class="mono">
-<tr><th>Scheme</th><th>Pool</th><th>Next population</th></tr>
-<tr><td>(μ + λ)</td><td>parents + offspring: 10, 9, 8, 7, 6, 5, 4</td><td><b>{O1 = 10, P1 = 9, O2 = 8}</b></td></tr>
-<tr><td>(μ, λ)</td><td>offspring only: 10, 8, 6, 4</td><td><b>{O1 = 10, O2 = 8, O3 = 6}</b> (P1 = 9 lost)</td></tr>
-</table>
+<figure><img src="../assets/img/u2/image40.png" alt="Fitness-based selection: least fit replaced by children" class="slideimg"><figcaption>Fig. 17 — Fitness-based: least fit replaced by children.</figcaption></figure>
+<p><b>Example:</b> parents 9, 7, 5; offspring 10, 8, 6, 4 (μ = 3). (μ + λ) → <b>{10, 9, 8}</b>; (μ, λ) → <b>{10, 8, 6}</b> (parent 9 lost).</p>
 <table>
 <tr><th></th><th>Age-based</th><th>Fitness-based</th></tr>
-<tr><td>Basis of removal</td><td>how long it has existed</td><td>how good it is</td></tr>
-<tr><td>Advantage</td><td>simple, guaranteed turnover</td><td>keeps the best</td></tr>
-<tr><td>Risk</td><td>can lose the best solution</td><td>can lose diversity too fast</td></tr>
-<tr><td>Typical fix</td><td>add elitism</td><td>add diversity-preserving mechanisms</td></tr>
+<tr><td>Removes by</td><td>age</td><td>fitness</td></tr>
+<tr><td>Pro / risk</td><td>guaranteed turnover / can lose the best (fix: elitism)</td><td>keeps the best / loses diversity (fix: diversity mechanisms)</td></tr>
 </table>
-<div class="tip">"What is survivor selection in GA?" (M.Tech mid 2023-24 Q2(c)): definition, elitism, both families with Figs. 16–17, the numerical.</div>
 
 <!-- ============================================================ -->
 <h2 id="stop">11. Termination condition</h2>
@@ -482,35 +455,21 @@ Inversion  (reverse positions 2–5): [3, <b>1, 4, 6, 2</b>, 5]  →  [3, <b>2, 
 <!-- ============================================================ -->
 <h2 id="variants">12. GA variants: simple GA, steady-state GA, messy GA</h2>
 <h3>12.1 Simple GA (SGA)</h3>
-<div class="def"><b>Simple / canonical GA (Holland, Goldberg):</b> binary representation, fitness-proportionate (roulette) parent selection, one-point crossover with p<sub>c</sub> ≈ 0.6–1.0, bit-flip mutation with p<sub>m</sub> ≈ 1/L, <b>generational</b> replacement (all parents replaced by offspring).</div>
-<h3 class="sub">Working with example (Mid 2025 Q2.3(a); End-term 2024-25 Q2.4(a)) — maximise x², x ∈ [0, 31]</h3>
-<table class="mono">
-<tr><th>Step</th><th>Detail</th></tr>
-<tr><td>Initial population</td><td>01101 (13 → 169), 11000 (24 → 576), 01000 (8 → 64), 10011 (19 → 361); Σf = 1170</td></tr>
-<tr><td>RWS probabilities</td><td>0.144, 0.492, 0.055, 0.309 → expected copies 0.58, 1.97, 0.22, 1.23</td></tr>
-<tr><td>Mating pool</td><td>01101, 11000, 11000, 10011 (the weak 01000 dies out)</td></tr>
-<tr><td>One-point crossover</td><td>0110|1 × 1100|0 → 01100, 11001; 11|000 × 10|011 → 11011, 10000</td></tr>
-<tr><td>Mutation</td><td>none this generation (p<sub>m</sub> = 0.001)</td></tr>
-<tr><td>New population</td><td>01100 (144), 11001 (625), 11011 (729), 10000 (256); Σf = 1754, max 729</td></tr>
-</table>
-<p>Average fitness rises 293 → 439 and the best 576 → 729 in one generation — the classic Goldberg example.</p>
+<div class="def"><b>Simple GA (Holland, Goldberg):</b> binary strings, roulette parent selection, one-point crossover (p<sub>c</sub> ≈ 0.6–1.0), bit-flip mutation (p<sub>m</sub> ≈ 1/L), <b>generational</b> replacement.</div>
+<p><b>Example</b> (maximise x², x ∈ [0, 31]): 01101 (169), 11000 (576), 01000 (64), 10011 (361), Σf = 1170 → RWS p = 0.14, 0.49, 0.06, 0.31 → pool 01101, 11000, 11000, 10011 → crossover 0110|1 × 1100|0, 11|000 × 10|011 → <b>01100, 11001, 11011, 10000</b>. Average 293 → 439, best 576 → 729.</p>
 <h3>12.2 Steady-state GA</h3>
-<div class="def"><b>Steady-state GA:</b> each iteration creates only <b>one or two offspring</b>, which immediately replace one or two existing members (usually the worst). Generation gap = 1/μ or 2/μ. Steps and comparison with the generational SGA: <a href="#popm">§9</a>.</div>
-<div class="warn">Mid 2024-25 Q2 asks to "compare simple GA and SGA", but SGA <i>is</i> the simple GA: say so, then compare it with the <b>steady-state GA</b> or the messy GA.</div>
+<div class="def"><b>Steady-state GA:</b> each iteration makes 1–2 offspring that immediately replace 1–2 members (usually the worst); gap = 1/μ or 2/μ. See <a href="#popm">§9</a>.</div>
+<div class="warn">"Compare simple GA and SGA": SGA <i>is</i> the simple GA; compare it with the steady-state or messy GA.</div>
 <h3>12.3 Messy GA (MGA)</h3>
-<div class="def"><b>Messy GA (Goldberg, Korb &amp; Deb, 1989):</b> a GA with <b>variable-length</b> chromosomes in which each gene is a <b>(locus, allele)</b> pair, so genes can appear in any order. It aims to find and combine tightly linked building blocks.</div>
+<div class="def"><b>Messy GA (Goldberg, Korb &amp; Deb, 1989):</b> <b>variable-length</b> chromosomes of <b>(locus, allele)</b> pairs in any order; finds and combines tightly linked building blocks.</div>
 <table>
 <tr><th>Point</th><th>SGA</th><th>MGA</th></tr>
-<tr><td>Length</td><td>fixed</td><td>variable</td></tr>
-<tr><td>Gene</td><td>allele at a fixed position</td><td>(locus, allele) pair, any order</td></tr>
-<tr><td>Recombination</td><td>one-point crossover</td><td><b>cut</b> (split a string) and <b>splice</b> (join two)</td></tr>
-<tr><td>Repeated gene (over-specification)</td><td>impossible</td><td>first occurrence wins</td></tr>
-<tr><td>Missing gene (under-specification)</td><td>impossible</td><td>filled from a <b>competitive template</b> (a locally optimal string)</td></tr>
-<tr><td>Phases</td><td>one loop</td><td><b>primordial</b> (enrich short building blocks by selection only), then <b>juxtapositional</b> (combine them by cut and splice)</td></tr>
-<tr><td>Linkage</td><td>building blocks can be broken</td><td>learns tight linkage</td></tr>
+<tr><td>Length / gene</td><td>fixed; allele at fixed position</td><td>variable; (locus, allele), any order</td></tr>
+<tr><td>Recombination</td><td>one-point crossover</td><td><b>cut</b> and <b>splice</b></td></tr>
+<tr><td>Over-/under-specification</td><td>impossible</td><td>first occurrence wins / gaps filled from a <b>competitive template</b></td></tr>
+<tr><td>Phases</td><td>one loop</td><td><b>primordial</b> (selection only), then <b>juxtapositional</b> (cut &amp; splice)</td></tr>
 </table>
-<p>Example (3 bits): <code>(1,0)(3,1)(2,1)(1,1)</code> → locus 1 = 0 (first wins), 2 = 1, 3 = 1 → <b>011</b>. <code>(2,0)</code> alone with template 111 becomes <b>101</b>.</p>
-<div class="tip">"Differentiate SGA and MGA with example" (Mid 2023-24 Q1(c); Back-mid 2024-25 Q3): both definitions, the table, and the example.</div>
+<p>Example: <code>(1,0)(3,1)(2,1)(1,1)</code> → <b>011</b>; <code>(2,0)</code> with template 111 → <b>101</b>.</p>
 
 <!-- ============================================================ -->
 <h2 id="practice">13. Professor's practice numericals (solved)</h2>
@@ -528,44 +487,37 @@ Inversion  (reverse positions 2–5): [3, <b>1, 4, 6, 2</b>, 5]  →  [3, <b>2, 
 
 <!-- ============================================================ -->
 <h2 id="es">14. Evolution strategies (ES)</h2>
-<div class="def"><b>Evolution strategy:</b> an evolutionary algorithm for <b>continuous (real-valued)</b> parameter optimization, developed by <b>Rechenberg and Schwefel</b> (TU Berlin, 1960s). Key features: real-valued vectors, <b>Gaussian mutation</b> as the main operator, and <b>self-adaptation</b> of the mutation step sizes.</div>
+<div class="def"><b>Evolution strategy (Rechenberg &amp; Schwefel, TU Berlin, 1960s):</b> EA for <b>continuous</b> optimisation using real vectors, <b>Gaussian mutation</b> and <b>self-adaptive</b> step sizes.</div>
 <ul>
-  <li><b>Representation:</b> ⟨x<sub>1</sub>…x<sub>n</sub>, σ<sub>1</sub>…σ<sub>n</sub>⟩ — object variables plus strategy parameters (step sizes), which evolve too.</li>
-  <li><b>Mutation:</b> σ′ = σ · e<sup>τ·N(0,1)</sup>, then x′<sub>i</sub> = x<sub>i</sub> + σ′ · N<sub>i</sub>(0,1) (τ ∝ 1/√n). Mutate σ first, then x with the new σ.</li>
-  <li><b>1/5 success rule</b> (Rechenberg, for (1+1)-ES): every k generations measure p<sub>s</sub> = fraction of successful mutations; if p<sub>s</sub> &gt; 1/5 increase σ (σ/c), if p<sub>s</sub> &lt; 1/5 decrease σ (σ·c), with 0.817 ≤ c ≤ 1.</li>
-  <li><b>Recombination:</b> <i>discrete</i> (each gene copied from one parent at random) or <i>intermediate</i> (average of parents); global variants use a new pair of parents per gene.</li>
-  <li><b>Parent selection:</b> uniform random (selection pressure is all in survivor selection).</li>
-  <li><b>Survivor selection:</b> <b>(μ, λ)</b> — best μ of λ offspring only (preferred: forgets bad σ, handles moving optima) or <b>(μ + λ)</b> — best μ of parents + offspring (elitist). Usually λ ≈ 7μ.</li>
-  <li><b>(1+1)-ES:</b> one parent, one Gaussian-mutated child, keep the better (see "More Q2" in §13).</li>
+  <li><b>Representation:</b> ⟨x<sub>1</sub>…x<sub>n</sub>, σ<sub>1</sub>…σ<sub>n</sub>⟩ — σ evolves too.</li>
+  <li><b>Mutation:</b> σ′ = σ · e<sup>τ·N(0,1)</sup>, then x′<sub>i</sub> = x<sub>i</sub> + σ′ · N<sub>i</sub>(0,1), τ ∝ 1/√n.</li>
+  <li><b>1/5 success rule</b> ((1+1)-ES): if success rate p<sub>s</sub> &gt; 1/5, σ = σ/c; if &lt; 1/5, σ = σ·c (0.817 ≤ c ≤ 1).</li>
+  <li><b>Recombination:</b> discrete or intermediate (average); global = new parents per gene.</li>
+  <li><b>Selection:</b> parents uniform random; survivors <b>(μ, λ)</b> (offspring only, preferred) or <b>(μ + λ)</b> (elitist); λ ≈ 7μ.</li>
+  <li><b>(1+1)-ES:</b> one parent, one child, keep the better (§13 "More Q2").</li>
 </ul>
 <table>
 <tr><th>Point</th><th>GA</th><th>ES</th></tr>
-<tr><td>Representation</td><td>mainly binary</td><td>real-valued + step sizes</td></tr>
+<tr><td>Representation</td><td>binary</td><td>real + step sizes</td></tr>
 <tr><td>Main operator</td><td>crossover</td><td>Gaussian mutation</td></tr>
-<tr><td>Parent selection</td><td>fitness-based (RWS, tournament)</td><td>uniform random</td></tr>
-<tr><td>Survivor selection</td><td>generational / steady-state</td><td>deterministic (μ, λ) or (μ + λ)</td></tr>
-<tr><td>Self-adaptation</td><td>usually no</td><td>yes (σ evolves)</td></tr>
+<tr><td>Parent selection</td><td>fitness-based</td><td>uniform random</td></tr>
+<tr><td>Survivor selection</td><td>generational / steady-state</td><td>(μ, λ) or (μ + λ)</td></tr>
+<tr><td>Self-adaptation</td><td>no</td><td>yes</td></tr>
 </table>
-<p><b>Applications:</b> hydrodynamic shapes (the first ES experiments), continuous engineering design, controller tuning, neural-network weight optimisation (CMA-ES).</p>
+<p><b>Applications:</b> hydrodynamic shapes, engineering design, controller tuning, NN weights (CMA-ES).</p>
 
 <!-- ============================================================ -->
 <h2 id="apps">15. Example applications</h2>
 <table>
 <tr><th>Application</th><th>Representation</th><th>Fitness</th></tr>
-<tr><td>0/1 knapsack</td><td>binary (1 = item taken)</td><td>profit − penalty for overweight</td></tr>
-<tr><td>Travelling salesman / vehicle routing</td><td>permutation</td><td>1 / tour length</td></tr>
-<tr><td>University timetabling</td><td>integer (slot per course)</td><td>1 / (1 + weighted clash penalty)</td></tr>
-<tr><td>PID controller gain tuning</td><td>real [K<sub>p</sub>, K<sub>i</sub>, K<sub>d</sub>]</td><td>− tracking error</td></tr>
-<tr><td>Feature selection in ML</td><td>binary mask</td><td>model accuracy − size penalty</td></tr>
+<tr><td>0/1 knapsack</td><td>binary</td><td>profit − overweight penalty</td></tr>
+<tr><td>TSP / vehicle routing</td><td>permutation</td><td>1 / tour length</td></tr>
+<tr><td>Timetabling</td><td>integer</td><td>1 / (1 + clash penalty)</td></tr>
+<tr><td>PID tuning</td><td>real [K<sub>p</sub>, K<sub>i</sub>, K<sub>d</sub>]</td><td>− tracking error</td></tr>
+<tr><td>Feature selection</td><td>binary mask</td><td>accuracy − size penalty</td></tr>
 </table>
-<p>Also: electronic circuit design, code-breaking, image processing.</p>
-<h3>Evolving artificial neural networks with EC (slides)</h3>
-<ol>
-  <li><b>Evolution of weights:</b> topology fixed; the EA finds the weights (binary or real) that minimise network error.</li>
-  <li><b>Evolution of architectures:</b> the EA creates the topology. <b>Direct encoding:</b> one gene per connection, as a connection matrix (1 = link present). <b>Indirect encoding:</b> <i>parametric</i> (number of layers, nodes per layer) or <i>grammatical</i> (production rules that generate the matrix).</li>
-  <li><b>Evolution of learning rules:</b> the EA tunes how the network learns.</li>
-</ol>
-<p>More in <a href="unit-5-advanced-ec.html">Unit 5 — evolutionary neural networks</a>.</p>
+<p>Also: circuit design, code-breaking, image processing.</p>
+<p><b>Evolving neural networks:</b> (1) <b>weights</b> (fixed topology); (2) <b>architecture</b> — <i>direct</i> encoding (connection matrix) or <i>indirect</i> (parametric: layers, nodes; grammatical: production rules); (3) <b>learning rules</b>. See <a href="unit-5-advanced-ec.html">Unit 5</a>.</p>
 
 <!-- ============================================================ -->
 <h2 id="code">16. Program: simple GA (life cycle) — maximise x² over 5-bit strings</h2>
@@ -610,105 +562,95 @@ print('Best:', best, 'x =', int(best, 2), 'f =', fitness(best))</pre>
 
 <!-- ============================================================ -->
 <h2 id="gp">17. Genetic programming — introduction &amp; representation</h2>
-<div class="def"><b>Genetic programming (GP, Koza 1992):</b> an evolutionary algorithm that evolves <b>computer programs or expressions</b>, represented as <b>parse trees</b>. Fitness = how well the program solves the task (e.g. error on test cases). It is used for machine-learning style tasks: modelling, classification, symbolic regression.</div>
+<div class="def"><b>Genetic programming (GP, Koza 1992):</b> an EA that evolves <b>computer programs or expressions</b> represented as <b>parse trees</b>. Fitness = how well the program solves the task (e.g. error on test cases). Used for modelling, classification, symbolic regression.</div>
 <ul>
-  <li><b>Function set F:</b> internal nodes — e.g. {+, −, ×, /, sin, IF, AND, OR}.</li>
-  <li><b>Terminal set T:</b> leaves — variables and constants, e.g. {x, y, 2, π, true}.</li>
-  <li><b>Closure:</b> every function must accept any value any other node can return (e.g. protected division: x/0 returns 1). <b>Sufficiency:</b> F ∪ T must be able to express a solution.</li>
+  <li><b>Function set F:</b> internal nodes — {+, −, ×, /, sin, IF, AND, OR}.</li>
+  <li><b>Terminal set T:</b> leaves — variables and constants {x, y, 2, π, true}.</li>
+  <li><b>Closure:</b> every function accepts any value a node can return (protected division: x/0 = 1). <b>Sufficiency:</b> F ∪ T can express a solution.</li>
   <li>Trees are <b>variable-size</b>, unlike fixed-length GA strings.</li>
 </ul>
 <div class="two">
-<figure class="ptree" data-tree='+[ ×[2 π] −[ +[x 3] /[y +[5 1]] ] ]'><figcaption>Fig. 18 — Arithmetic formula 2·π + ((x + 3) − y/(5 + 1)).</figcaption></figure>
-<figure class="ptree" data-tree='→[ ∧[x true] ∨[ ∨[x y] ↔[z ∧[x y]] ] ]'><figcaption>Fig. 19 — Logical formula (x ∧ true) → ((x ∨ y) ∨ (z ↔ (x ∧ y))).</figcaption></figure>
+<figure class="ptree" data-tree='+[ ×[2 π] −[ +[x 3] /[y +[5 1]] ] ]'><figcaption>Fig. 18 — 2·π + ((x + 3) − y/(5 + 1)).</figcaption></figure>
+<figure class="ptree" data-tree='→[ ∧[x true] ∨[ ∨[x y] ↔[z ∧[x y]] ] ]'><figcaption>Fig. 19 — (x ∧ true) → ((x ∨ y) ∨ (z ↔ (x ∧ y))).</figcaption></figure>
 </div>
-<p>A program such as <code>i = 1; while (i &lt; 20) { i = i + 1 }</code> can also be a tree (root ";", children "=" and "while"). Credit-scoring rule: IF (NOC = 2) AND (S &gt; 80000) THEN good ELSE bad — a tree with AND at the root.</p>
+<p>Programs (<code>i = 1; while (i &lt; 20) { i = i + 1 }</code>, root ";") and rules (IF (NOC = 2) AND (S &gt; 80000) THEN good ELSE bad, root AND) are trees too.</p>
 
 <!-- ============================================================ -->
 <h2 id="gpops">18. GP: mutation, recombination, parent &amp; survivor selection</h2>
 <h3>Mutation — subtree mutation</h3>
-<p>Pick a random node; replace the subtree rooted there by a new randomly generated subtree. Applied with low probability (Koza originally used p<sub>m</sub> = 0, relying on crossover alone).</p>
+<p>Replace the subtree at a random node with a new random subtree. Low probability (Koza used p<sub>m</sub> = 0).</p>
 <div class="two">
-<figure class="ptree" data-tree='+[ x ×[y 3] ]'><figcaption>Parent: x + y·3 (subtree ×[y 3] chosen)</figcaption></figure>
+<figure class="ptree" data-tree='+[ x ×[y 3] ]'><figcaption>Parent: x + y·3</figcaption></figure>
 <figure class="ptree" data-tree='+[ x −[x 1] ]'><figcaption>Child: x + (x − 1)</figcaption></figure>
 </div>
 <h3>Recombination — subtree crossover</h3>
-<p>Pick a random node in each parent; <b>swap the subtrees</b> rooted there. Two parents → two children; the children can differ in size and depth from the parents. Applied with high probability (p<sub>c</sub> ≈ 0.9).</p>
+<p><b>Swap subtrees</b> at random nodes of two parents → two children of possibly different size/depth. High probability (p<sub>c</sub> ≈ 0.9).</p>
 <div class="two">
-<figure class="ptree" data-tree='+[ ×[x y] −[z 2] ]'><figcaption>Parent 1 — chosen subtree ×[x y]</figcaption></figure>
-<figure class="ptree" data-tree='×[ +[a 1] /[b c] ]'><figcaption>Parent 2 — chosen subtree /[b c]</figcaption></figure>
-<figure class="ptree" data-tree='+[ /[b c] −[z 2] ]'><figcaption>Child 1 = (b/c) + (z − 2)</figcaption></figure>
-<figure class="ptree" data-tree='×[ +[a 1] ×[x y] ]'><figcaption>Child 2 = (a + 1) · (x·y)</figcaption></figure>
+<figure class="ptree" data-tree='+[ ×[x y] −[z 2] ]'><figcaption>Parent 1 (×[x y])</figcaption></figure>
+<figure class="ptree" data-tree='×[ +[a 1] /[b c] ]'><figcaption>Parent 2 (/[b c])</figcaption></figure>
+<figure class="ptree" data-tree='+[ /[b c] −[z 2] ]'><figcaption>Child 1</figcaption></figure>
+<figure class="ptree" data-tree='×[ +[a 1] ×[x y] ]'><figcaption>Child 2</figcaption></figure>
 </div>
 <h3>Parent selection — fitness proportional / over-selection</h3>
-<p>Usually fitness-proportionate or tournament. For very large populations Koza used <b>over-selection</b>: rank the population, split it into a top group (x %) and the rest; <b>80 %</b> of selections come from the top group, 20 % from the rest. x = 32 % for μ = 1000, 16 % for 2000, 8 % for 4000, 4 % for 8000.</p>
+<p>Fitness-proportionate or tournament. Large μ: <b>over-selection</b> — rank, split into top x % and rest; <b>80 %</b> of picks from the top group. x = 32 % (μ = 1000), 16 % (2000), 8 % (4000), 4 % (8000).</p>
 <h3>Survivor selection</h3>
-<p>Traditionally <b>generational</b> (children replace parents); modern GP often uses steady-state replacement with elitism.</p>
-<h3 class="sub">GP technical summary (Eiben &amp; Smith)</h3>
-<table>
-<tr><th>Component</th><th>GP choice</th></tr>
-<tr><td>Representation</td><td>tree structures</td></tr>
-<tr><td>Recombination</td><td>exchange of subtrees</td></tr>
-<tr><td>Mutation</td><td>random change in trees (subtree replacement)</td></tr>
-<tr><td>Parent selection</td><td>fitness proportional (over-selection for large μ)</td></tr>
-<tr><td>Survivor selection</td><td>generational replacement</td></tr>
-<tr><td>Population size</td><td>large (often 1000+)</td></tr>
-</table>
+<p>Traditionally <b>generational</b>; modern GP often steady-state with elitism. Population large (1000+).</p>
 
 <!-- ============================================================ -->
 <h2 id="gpinit">19. GP: initialisation</h2>
-<p>A maximum initial depth D<sub>max</sub> is set. Two methods:</p>
+<p>Set a maximum depth D<sub>max</sub>:</p>
 <ul>
-  <li><b>Full:</b> every branch has depth exactly D<sub>max</sub> — nodes above depth D<sub>max</sub> come from F, nodes at depth D<sub>max</sub> from T → complete, bushy trees.</li>
-  <li><b>Grow:</b> each node below the maximum is chosen from F ∪ T, so branches stop at different depths ≤ D<sub>max</sub> → irregular trees.</li>
-  <li><b>Ramped half-and-half</b> (standard): depths ramped from 2 to D<sub>max</sub>; at each depth half of the trees are built with <i>full</i>, half with <i>grow</i>. Example: μ = 500, D<sub>max</sub> = 6 → 100 trees each at depths 2, 3, 4, 5, 6, of which 50 full and 50 grow. Gives a diverse mix of sizes and shapes.</li>
+  <li><b>Full:</b> all branches depth D<sub>max</sub> (F above, T at the bottom) → bushy trees.</li>
+  <li><b>Grow:</b> nodes from F ∪ T, branches end at any depth ≤ D<sub>max</sub> → irregular trees.</li>
+  <li><b>Ramped half-and-half:</b> depths 2…D<sub>max</sub>, half full, half grow at each. E.g. μ = 500, D<sub>max</sub> = 6 → 100 per depth (50 + 50).</li>
 </ul>
 
 <!-- ============================================================ -->
 <h2 id="bloat">20. Bloat in genetic programming</h2>
-<div class="def"><b>Bloat ("survival of the fattest"):</b> the tendency of the average tree size to grow during a GP run without a matching improvement in fitness.</div>
+<div class="def"><b>Bloat ("survival of the fattest"):</b> average tree size grows during a run without matching fitness gain.</div>
 <ul>
-  <li><b>Causes:</b> variable-length trees with subtree crossover; <b>introns</b> (code with no effect, e.g. x + 0, x × 1, IF false …) protect useful code from destructive crossover, so larger trees are more likely to keep their fitness after variation.</li>
-  <li><b>Effects:</b> slower evaluation, more memory, programs hard to read, over-fitting.</li>
-  <li><b>Countermeasures:</b> (1) maximum tree size / depth — reject or repair children over the limit; (2) <b>parsimony pressure</b> — fitness penalty proportional to size, f′ = f − c·size; (3) size-fair or bloat-aware crossover and mutation operators; (4) multi-objective selection on fitness and size.</li>
+  <li><b>Causes:</b> variable-length trees + subtree crossover; <b>introns</b> (x + 0, x × 1) shield useful code from destructive crossover.</li>
+  <li><b>Effects:</b> slow evaluation, memory, unreadable programs, over-fitting.</li>
+  <li><b>Fixes:</b> max size/depth; <b>parsimony pressure</b> f′ = f − c·size; size-fair operators; multi-objective (fitness, size).</li>
 </ul>
 
 <!-- ============================================================ -->
 <h2 id="phys">21. Problems involving "physical" environments</h2>
-<p>Here the evolved program is not a formula evaluated on data but a <b>controller</b> that must act in an environment: a robot, a simulated ant, a vehicle, a game agent. Examples: the artificial ant following a food trail (Santa Fe trail), wall-following and obstacle-avoiding robots, evolved walking gaits.</p>
+<p>The evolved program is a <b>controller</b> acting in an environment (robot, simulated ant, vehicle, game agent), e.g. Santa Fe ant trail, wall-following robots, walking gaits.</p>
 <ul>
-  <li><b>Fitness evaluation = running the program in the environment</b> (simulation or real hardware) and measuring behaviour (food eaten, distance covered, collisions).</li>
-  <li><b>Difficulties:</b> each evaluation is <b>expensive</b> (time-consuming simulation or physical trials); <b>noisy</b> (sensor noise, random start positions → evaluate several times and average); the <b>reality gap</b> — controllers evolved in simulation may fail on the real robot.</li>
-  <li><b>Function/terminal sets</b> are actions and sensors: IF-FOOD-AHEAD, MOVE, LEFT, RIGHT, PROGN.</li>
+  <li><b>Fitness = run the program in the environment</b> and measure behaviour (food eaten, distance, collisions).</li>
+  <li><b>Difficulties:</b> <b>expensive</b> evaluations; <b>noisy</b> (average several runs); <b>reality gap</b> (simulation → real robot).</li>
+  <li><b>F/T sets</b> = actions and sensors: IF-FOOD-AHEAD, MOVE, LEFT, RIGHT, PROGN.</li>
 </ul>
-<p>Links to <a href="unit-5-advanced-ec.html">Unit 5 — evolutionary robotics</a>.</p>
+<p>See <a href="unit-5-advanced-ec.html">Unit 5 — evolutionary robotics</a>.</p>
 
 <!-- ============================================================ -->
 <h2 id="gpapps">22. GP applications &amp; working of tree-based GP</h2>
 <h3>Working of tree-based GP (M.Tech ET 2023-24 Q2(c))</h3>
 <ol class="steps">
   <li>Choose the <b>function set</b> and <b>terminal set</b>.</li>
-  <li><b>Initialise</b> a population of random trees (ramped half-and-half).</li>
-  <li><b>Evaluate</b> each tree: run it on the fitness cases and compute the error (e.g. sum of |y<sub>pred</sub> − y|).</li>
+  <li><b>Initialise</b> random trees (ramped half-and-half).</li>
+  <li><b>Evaluate</b> each tree on the fitness cases (e.g. Σ|y<sub>pred</sub> − y|).</li>
   <li><b>Select</b> parents (tournament / fitness-proportional / over-selection).</li>
-  <li>Create children by <b>subtree crossover</b> (most), <b>subtree mutation</b> and reproduction (copying).</li>
-  <li><b>Replace</b> the population (generational), apply depth limits against bloat.</li>
-  <li><b>Stop</b> when a tree fits all cases or after G generations; return the best program.</li>
+  <li>Create children by <b>subtree crossover</b> (most), <b>subtree mutation</b> and reproduction.</li>
+  <li><b>Replace</b> the population (generational) with depth limits against bloat.</li>
+  <li><b>Stop</b> when a tree fits all cases or after G generations; return the best.</li>
 </ol>
 <h3 class="sub">Example — symbolic regression</h3>
-<p>Data points from y = x² + x + 1 at x = −1, 0, 1, 2 → y = 1, 1, 3, 7. F = {+, −, ×}, T = {x, 1}. A random tree x × x has errors |1−1| + |0−1| + |1−3| + |4−7| = 0 + 1 + 2 + 3 = 6; a later tree +[ ×[x x] +[x 1] ] has error 0 → solution found.</p>
+<p>y = x² + x + 1 at x = −1, 0, 1, 2 → y = 1, 1, 3, 7; F = {+, −, ×}, T = {x, 1}. Tree x × x: error 0 + 1 + 2 + 3 = 6; tree +[ ×[x x] +[x 1] ]: error 0 → solved.</p>
 <h3>Applications</h3>
-<p>Symbolic regression and data modelling, classification rules (credit scoring), automatic design of circuits and antennas, robot controllers, program repair.</p>
+<p>Symbolic regression, classification rules (credit scoring), circuit and antenna design, robot controllers, program repair.</p>
 
 <!-- ============================================================ -->
 <h2 id="gavsgp">23. GA vs GP</h2>
 <table>
-<tr><th>Point</th><th>Genetic algorithm</th><th>Genetic programming</th></tr>
-<tr><td>Individual</td><td>fixed-length string (binary/real/permutation)</td><td>variable-size tree (program)</td></tr>
-<tr><td>Evolves</td><td>solution parameters</td><td>the procedure/formula producing the solution</td></tr>
-<tr><td>Crossover</td><td>1-point, n-point, uniform</td><td>subtree exchange</td></tr>
-<tr><td>Mutation</td><td>bit-flip, Gaussian, swap</td><td>subtree replacement (often p<sub>m</sub> ≈ 0)</td></tr>
-<tr><td>Special problem</td><td>premature convergence</td><td>bloat</td></tr>
-<tr><td>Example</td><td>knapsack, TSP</td><td>symbolic regression, controllers</td></tr>
+<tr><th>Point</th><th>GA</th><th>GP</th></tr>
+<tr><td>Individual</td><td>fixed-length string</td><td>variable-size tree</td></tr>
+<tr><td>Evolves</td><td>parameters</td><td>program</td></tr>
+<tr><td>Crossover</td><td>1-pt, n-pt, uniform</td><td>subtree swap</td></tr>
+<tr><td>Mutation</td><td>bit-flip, Gaussian, swap</td><td>new subtree (p<sub>m</sub> ≈ 0)</td></tr>
+<tr><td>Issue</td><td>premature convergence</td><td>bloat</td></tr>
+<tr><td>Example</td><td>knapsack, TSP</td><td>symbolic regression</td></tr>
 </table>
 
 <footer>
