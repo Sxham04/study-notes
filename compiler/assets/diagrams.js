@@ -1,7 +1,9 @@
 /* Renders diagrams from data attributes into inline SVG (prints cleanly).
    Parse tree:  <figure class="ptree" data-tree='S[ + S[a] S[a] ]'>  — node[children]; "quoted labels" may contain spaces.
                 add data-box to draw every node as a box (classification charts).
-   Flow chain:  <figure class="flow" data-flow='["lex.l","flex","lex.yy.c"]'> — even items = boxes, odd items = arrow labels. */
+   Flow chain:  <figure class="flow" data-flow='["lex.l","flex","lex.yy.c"]'> — even items = boxes, odd items = arrow labels.
+   Flow graph:  <figure class="cfg" data-cfg='[["B1",["i = 0"],[2]], ["B2",["if i < 9 goto B2"],[2,3]], ...]'>
+                [name, lines, successor block numbers (1-based)]. Back edges run on the left (red), forward skips on the right. */
 (function () {
   var NS = 'http://www.w3.org/2000/svg';
   function el(tag, attrs, text) {
@@ -74,6 +76,41 @@
     fig.insertBefore(svg, fig.firstChild);
   }
 
+  function cfg(fig) {
+    var bs = JSON.parse(fig.getAttribute('data-cfg')), lane = 20, gap = 30, y = 4, w = 0, back = [], skip = [];
+    bs.forEach(function (b, i) {
+      b[1].forEach(function (l) { w = Math.max(w, l.length * 7.7 + 56); });
+      b.y = y; b.h = b[1].length * 19 + 12; y += b.h + gap;
+      b[2].forEach(function (t) { t--; if (t <= i) back.push([i, t]); else if (t > i + 1) skip.push([i, t]); });
+    });
+    function bySpan(a, b) { return Math.abs(a[0] - a[1]) - Math.abs(b[0] - b[1]); }
+    back.sort(bySpan); skip.sort(bySpan);           // short jumps get the inner lane, so lanes nest
+    var L = back.length * lane + 12, W = L + w + skip.length * lane + 12;
+    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + (y - gap + 6), width: Math.min(W, 760), role: 'img' });
+    svg.setAttribute('aria-label', 'Flow graph: ' + bs.map(function (b) {
+      return b[0] + ' to ' + (b[2].map(function (t) { return bs[t - 1][0]; }).join(', ') || 'exit');
+    }).join('; '));
+    bs.forEach(function (b, i) {
+      svg.appendChild(el('rect', { x: L, y: b.y, width: w, height: b.h, rx: 5, class: 'nodebox' }));
+      svg.appendChild(el('text', { x: L + 20, y: b.y + 19, class: 'bname' }, b[0]));
+      b[1].forEach(function (l, j) { svg.appendChild(el('text', { x: L + 42, y: b.y + 19 + j * 19, 'text-anchor': 'start', class: 'code' }, l)); });
+      if (b[2].indexOf(i + 2) >= 0) {
+        svg.appendChild(el('line', { x1: L + w / 2, y1: b.y + b.h, x2: L + w / 2, y2: b.y + b.h + gap - 6, class: 'arrow' }));
+        svg.appendChild(el('path', { d: 'M' + (L + w / 2) + ',' + (b.y + b.h + gap) + 'l-4,-8h8z', class: 'head' }));
+      }
+    });
+    function route(list, left) {
+      list.forEach(function (e, k) {
+        var x = left ? L : L + w, out = (left ? -1 : 1) * (k + 1) * lane, a = bs[e[0]], y1 = a.y + a.h - 7, y2 = bs[e[1]].y + 8;
+        svg.appendChild(el('path', { d: 'M' + x + ',' + y1 + 'h' + out + 'V' + y2 + 'h' + -out, class: left ? 'jump back' : 'jump' }));
+        svg.appendChild(el('path', { d: 'M' + x + ',' + y2 + (left ? 'l-8,-4v8z' : 'l8,-4v8z'), class: left ? 'head back' : 'head' }));
+      });
+    }
+    route(back, true); route(skip, false);
+    fig.insertBefore(svg, fig.firstChild);
+  }
+
+  document.querySelectorAll('figure.cfg').forEach(cfg);
   document.querySelectorAll('figure.ptree').forEach(tree);
   document.querySelectorAll('figure.flow').forEach(flow);
 })();

@@ -8,11 +8,10 @@
 </head>
 <body>
 <main>
-<nav class="course" aria-label="Course pages"><b>Mid-term:</b> <a href="unit-1-introduction-lexical-grammars.html" aria-current="page">Unit 1</a> <a href="unit-2-parsing-techniques.html">Unit 2</a> <a href="pyq-mid-questions.html">Mid-term PYQs</a> <b>Quiz 2:</b> <a href="unit-3-semantic-analysis-icg.html">Unit 3</a> <a href="unit-4-symbol-table-runtime.html">Unit 4</a> <a href="quiz-2-practice.html">Quiz 2 practice</a></nav>
 <header class="unit">
-  <div class="kicker">Compiler Design · CSN401 · Unit 1 (Mid-term syllabus)</div>
+  <div class="kicker">Compiler Design · CSN401 · Unit 1</div>
   <h1>Introduction: Translators, Phases, Lexical Analysis &amp; Grammars</h1>
-  <p class="src">Sources: course slides <i>CSN401_CD_Unit1.pptx</i> + Aho, Lam, Sethi &amp; Ullman, <i>Compilers: Principles, Techniques &amp; Tools</i> (the "Dragon Book", ch. 1–4). Next: <a href="unit-2-parsing-techniques.html">Unit 2 — Parsing</a> · Practice: <a href="pyq-mid-questions.html">PYQ sheet</a></p>
+  <p class="src">Sources: course slides <i>CSN401_CD_Unit1.pptx</i> + Aho, Lam, Sethi &amp; Ullman, <i>Compilers: Principles, Techniques &amp; Tools</i> (the "Dragon Book", ch. 1–4). Next: <a href="unit-2-parsing-techniques.html">Unit 2 — Parsing</a> · Practice: <a href="pyq-questions.html">PYQ sheet</a></p>
 </header>
 
 <nav class="toc"><b>Contents</b>
@@ -153,7 +152,7 @@
 <figure class="ptree" data-tree='=[ id1 +[ id2 *[ id3 2 ] ] ]'><figcaption>Syntax tree</figcaption></figure>
 <figure class="ptree" data-tree='=[ id1 +[ id2 *[ id3 inttofloat[ 2 ] ] ] ]'><figcaption>After semantic analysis (2 converted to real)</figcaption></figure>
 </div>
-<p>Full solved versions of the exam statements <code>A = B*C + D/5</code> and <code>x = a + b*c</code> are in the <a href="pyq-mid-questions.html#q-phases">PYQ sheet</a>.</p>
+<p>Solved exam statements (<code>A = B*C + D/5</code>, <code>x = a + b*c</code>, <code>a = (b+c)*(b+c)*2</code>, <code>I = p*n*r/100</code>) are in the <a href="pyq-questions.html#q-phases">PYQ sheet</a>.</p>
 
 <!-- ============================================================ -->
 <h2 id="st">5. Symbol table &amp; error handler</h2>
@@ -171,7 +170,7 @@
   <li>Add minimal overhead to the processing of correct programs.</li>
 </ul>
 <p>Recovery strategies: <b>panic mode</b> (skip tokens until a synchronising token like <code>;</code> or <code>}</code>), <b>phrase level</b> (local fix, e.g. insert a missing <code>;</code>), <b>error productions</b> (grammar rules for common mistakes), <b>global correction</b> (minimum changes; theoretical).</p>
-<p>Error types: <b>lexical</b> (illegal character, identifier too long), <b>syntactic</b> (missing semicolon), <b>semantic</b> (type mismatch, undeclared variable), <b>logical</b> (infinite loop; not caught by compiler).</p>
+<p>Error types: <b>lexical</b> (illegal character, identifier too long), <b>syntactic</b> (missing semicolon), <b>semantic</b> (type mismatch, undeclared variable), <b>logical</b> (infinite loop; not caught by compiler). Full treatment: <a href="unit-5-code-optimization-error-handling.html#err">Unit 5 §11–14</a>.</p>
 
 <!-- ============================================================ -->
 <h2 id="pass">6. Front end / back end, and passes</h2>
@@ -249,7 +248,7 @@
 <!-- ============================================================ -->
 <h2 id="flex">10. Flex (Lex) tool</h2>
 <p><b>Lex / Flex</b> is a <i>lexical-analyzer generator</i>: you write regular-expression patterns with C actions; Flex produces a C scanner <code>lex.yy.c</code> containing the function <code>yylex()</code>.</p>
-<figure class="flow" data-flow='["lex.l", "flex", "lex.yy.c", "gcc", "a.out", "reads input", "tokens"]'><figcaption>Building and running a Flex scanner</figcaption></figure>
+<figure class="flow" data-flow='["lex.l", "flex", "lex.yy.c", "gcc", "a.out", "reads input", "tokens"]'><figcaption>Building and running a Flex scanner. Exam programs: <a href="pyq-questions.html#q-lex">weekday checker and expression tokens</a>.</figcaption></figure>
 <p><b>Structure of a Lex program</b> (three sections separated by <code>%%</code>):</p>
 <pre>%{
   #include &lt;stdio.h&gt;          /* 1. Definitions: C code, headers, named patterns */
@@ -354,7 +353,7 @@ RMD: S ⇒ +SS ⇒ +Sa  ⇒ +*SSa ⇒ +*Saa ⇒ +*aaa</pre>
 <pre>E → E + T | T        (+ lowest, left-associative)
 T → T * F | F        (* higher, left-associative)
 F → (E) | id</pre>
-<p>Right-associative <code>^</code>: <code>P → B ^ P | B</code>. Dangling-else ambiguity is resolved by matching each <code>else</code> with the nearest unmatched <code>then</code>.</p>
+<p>Right-associative <code>^</code>: <code>P → B ^ P | B</code>. Dangling-else ambiguity (<a href="pyq-questions.html#q-amb">worked with both trees</a>) is resolved by matching each <code>else</code> with the nearest unmatched <code>then</code>.</p>
 <div class="tip">Ambiguous grammars cannot be LL(1) or LR(k). Ambiguity is a property of the grammar, not of the language (except inherently ambiguous languages).</div>
 
 <!-- ============================================================ -->

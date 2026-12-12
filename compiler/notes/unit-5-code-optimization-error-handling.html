@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 5 Notes — Compiler Design</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Compiler Design · CSN401 · Unit 5</div>
+  <h1>Code Optimization &amp; Error Handling</h1>
+  <p class="src">Sources: course description (Unit 5 topic list), the standard Dragon Book treatment (code generation, optimization, error recovery) and the end-term papers in <code>pyq/</code>. No Unit 5 slides were provided, so follow your teacher's notation where it differs. Back: <a href="unit-4-symbol-table-runtime.html">Unit 4</a> · Practice: <a href="pyq-questions.html#s7">solved PYQs for this unit</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#opt">Code optimization: what &amp; why</a></li>
+  <li><a href="#ways">Ways of optimization</a></li>
+  <li><a href="#bb">Basic blocks &amp; leaders</a></li>
+  <li><a href="#fg">Program flow graph</a></li>
+  <li><a href="#loop">Loop detection (control flow analysis)</a></li>
+  <li><a href="#lopt">Loop optimization</a></li>
+  <li><a href="#dagopt">Optimizing a block with a DAG</a></li>
+  <li><a href="#peep">Peephole optimization</a></li>
+  <li><a href="#mdep">Machine-dependent optimization</a></li>
+  <li><a href="#cg">Code generation: issues &amp; simple generator</a></li>
+  <li><a href="#err">Types of errors</a></li>
+  <li><a href="#det">Detection &amp; reporting</a></li>
+  <li><a href="#rec">Error recovery</a></li>
+  <li><a href="#maint">Maintenance after an error</a></li>
+  <li><a href="#find">Finding errors in given code</a></li>
+</ol></nav>
+<div class="tip">This unit carries about a fifth of the marks in the four end-term papers. Basic blocks and flow graphs appear in all four, and three of them set it as a full problem: find the leaders, draw the flow graph, count blocks and loops (sections 3–5). Learn that first.</div>
+
+<!-- ============================================================ -->
+<h2 id="opt">1. Code optimization</h2>
+<div class="def"><b>Code optimization:</b> transforming a program into an equivalent one that runs faster, uses less memory or uses less power. It is the optional fifth phase, working on intermediate code (and again on target code).</div>
+<p><b>Rules an optimization must follow</b></p>
+<ul>
+  <li>It must <b>preserve meaning</b>: same output for every input, no new errors.</li>
+  <li>It must speed the program up by a measurable amount on average.</li>
+  <li>It must be worth the effort: compile time should not grow unreasonably.</li>
+</ul>
+<table>
+<tr><th>Point</th><th>Machine-independent</th><th>Machine-dependent</th></tr>
+<tr><td>Works on</td><td>Intermediate code</td><td>Target (assembly) code</td></tr>
+<tr><td>When</td><td>Before code generation</td><td>During / after code generation</td></tr>
+<tr><td>Uses knowledge of</td><td>The program only</td><td>Registers, instruction set, addressing modes, pipeline</td></tr>
+<tr><td>Examples</td><td>Constant folding, common subexpression elimination, dead-code elimination, code motion</td><td>Register allocation, instruction selection and scheduling, peephole optimization</td></tr>
+</table>
+<p><b>By scope</b>: <b>local</b> (inside one basic block), <b>loop</b> (inside a loop; biggest gain, because programs spend most time there), <b>global</b> (across the blocks of a procedure; needs data-flow analysis), <b>inter-procedural</b> (across procedures).</p>
+
+<!-- ============================================================ -->
+<h2 id="ways">2. Ways of optimization</h2>
+<table>
+<tr><th>Technique</th><th>Meaning</th><th>Before</th><th>After</th></tr>
+<tr><td><b>Constant folding</b></td><td>Compute constant expressions at compile time</td><td><code>x = 2 * 3.14</code></td><td><code>x = 6.28</code></td></tr>
+<tr><td><b>Constant propagation</b></td><td>Replace a variable by its known constant value</td><td><code>y = 2; a = x / y</code></td><td><code>a = x / 2</code></td></tr>
+<tr><td><b>Copy propagation</b></td><td>After <code>x = y</code>, use y in place of x</td><td><code>x = y; z = x + 1</code></td><td><code>x = y; z = y + 1</code> (x may now be dead)</td></tr>
+<tr><td><b>Common subexpression elimination (CSE)</b></td><td>Do not recompute an expression whose operands have not changed</td><td><code>t1 = 4*i; t2 = a[t1]; t3 = 4*i; t4 = b[t3]</code></td><td><code>t1 = 4*i; t2 = a[t1]; t4 = b[t1]</code></td></tr>
+<tr><td><b>Dead-code elimination</b></td><td>Remove code whose result is never used</td><td><code>x = 5; x = a + b; print x</code></td><td><code>x = a + b; print x</code></td></tr>
+<tr><td><b>Algebraic simplification</b></td><td>Use identities</td><td><code>x + 0</code>, <code>x * 1</code>, <code>x * 0</code></td><td><code>x</code>, <code>x</code>, <code>0</code> (integers)</td></tr>
+<tr><td><b>Strength reduction</b></td><td>Replace a costly operator by a cheaper one</td><td><code>x * 2</code>, <code>x * 8</code>, <code>x ^ 2</code> (power)</td><td><code>x + x</code>, <code>x &lt;&lt; 3</code>, <code>x * x</code></td></tr>
+<tr><td><b>Function inlining</b></td><td>Replace a call by the body of the function</td><td><code>y = sq(x)</code></td><td><code>y = x * x</code></td></tr>
+<tr><td><b>Loop optimization</b></td><td>See <a href="#lopt">section 6</a></td><td colspan="2">code motion, induction variables, unrolling, fusion</td></tr>
+</table>
+<p><b>Dead code vs unreachable code</b>: dead code may run, but its result is never used (<code>x = 5</code> above). Unreachable code can never run at all, e.g. the body of <code>if (0) {…}</code> or a statement after <code>return</code>. Both are removed.</p>
+
+<!-- ============================================================ -->
+<h2 id="bb">3. Basic blocks and leaders</h2>
+<div class="def"><b>Basic block:</b> a sequence of consecutive three-address statements that control enters only at the first statement and leaves only at the last, with no halt or jump in between.</div>
+<p><b>Leader</b> = first statement of a basic block. Rules to find leaders:</p>
+<ol class="steps">
+  <li>The <b>first</b> statement is a leader.</li>
+  <li>Any statement that is the <b>target</b> of a conditional or unconditional <code>goto</code> is a leader.</li>
+  <li>Any statement <b>immediately after</b> a conditional or unconditional <code>goto</code> is a leader.</li>
+</ol>
+<p>A block runs from one leader up to (not including) the next leader. So <b>number of blocks = number of leaders</b>.</p>
+<p><b>Worked example</b> (end-term Even 2024-25): dot product, 4-byte elements.</p>
+<pre>prod = 0;  i = 1;
+do { prod = prod + a[i] * b[i];  i = i + 1; } while (i &lt;= 10);</pre>
+<pre>(1)  prod = 0            ← leader (rule 1)
+(2)  i = 1
+(3)  t1 = 4 * i          ← leader (rule 2: target of (12))
+(4)  t2 = a[t1]
+(5)  t3 = 4 * i
+(6)  t4 = b[t3]
+(7)  t5 = t2 * t4
+(8)  t6 = prod + t5
+(9)  prod = t6
+(10) t7 = i + 1
+(11) i = t7
+(12) if i &lt;= 10 goto (3)
+(13) …next…              ← leader (rule 3: follows a jump)</pre>
+<p>Leaders: 1, 3, 13. Blocks: B1 = (1)–(2), B2 = (3)–(12), B3 = (13) onward, the code after the loop.</p>
+
+<!-- ============================================================ -->
+<h2 id="fg">4. Program flow graph (control flow graph)</h2>
+<div class="def"><b>Flow graph:</b> a directed graph whose nodes are basic blocks. There is an edge B<sub>i</sub> → B<sub>j</sub> if control can pass from the end of B<sub>i</sub> to the start of B<sub>j</sub>. The block holding the first statement is the <b>initial (entry) node</b>.</div>
+<p>Draw an edge B<sub>i</sub> → B<sub>j</sub> when:</p>
+<ul>
+  <li>B<sub>i</sub> ends with a jump (conditional or not) to the leader of B<sub>j</sub>; or</li>
+  <li>B<sub>j</sub> comes directly after B<sub>i</sub> in the code and B<sub>i</sub> does <b>not</b> end with an <i>unconditional</i> goto.</li>
+</ul>
+<figure class="cfg" data-cfg='[["B1",["prod = 0","i = 1"],[2]],["B2",["t1 = 4 * i","t2 = a[t1]","t3 = 4 * i","t4 = b[t3]","t5 = t2 * t4","t6 = prod + t5","prod = t6","t7 = i + 1","i = t7","if i <= 10 goto B2"],[2,3]],["B3",["…next…"],[]]]'><figcaption>Flow graph of the dot product: 3 blocks, 1 loop (B2 → B2). Red = back edge.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="loop">5. Loop detection using control flow analysis</h2>
+<div class="def"><b>Dominator:</b> node d <b>dominates</b> node n (d dom n) if every path from the entry node to n passes through d. Every node dominates itself; the entry dominates all nodes.</div>
+<div class="def"><b>Back edge:</b> an edge n → d whose head d dominates its tail n. <b>Each back edge identifies a loop.</b></div>
+<div class="def"><b>Natural loop</b> of a back edge n → d: d (the <b>header</b>) plus all nodes that can reach n without going through d.</div>
+<p><b>Steps of control flow analysis</b></p>
+<ol class="steps">
+  <li>Write the three-address code and number it.</li>
+  <li>Find the leaders and split the code into basic blocks.</li>
+  <li>Draw the flow graph.</li>
+  <li>Find the dominators of each node: <code>Dom(entry) = {entry}</code>; <code>Dom(n) = {n} ∪ (intersection of Dom(p) over all predecessors p of n)</code>.</li>
+  <li>List the back edges and the natural loop of each one. For code made from ordinary loops, number of back edges = number of loops (cycles).</li>
+</ol>
+<h3 class="sub">Worked example: nested loops</h3>
+<pre>s = 0;
+for (i = 1; i &lt;= 3; i++)
+    for (j = 1; j &lt;= 3; j++)
+        s = s + a[i][j];          /* int a[4][4], 4-byte int */
+print s;</pre>
+<div class="two">
+<pre>(1)  s = 0                 L
+(2)  i = 1
+(3)  if i &gt; 3 goto (15)    L
+(4)  j = 1                 L
+(5)  if j &gt; 3 goto (13)    L
+(6)  t1 = i * 4            L
+(7)  t2 = t1 + j
+(8)  t3 = t2 * 4
+(9)  t4 = a[t3]
+(10) s = s + t4
+(11) j = j + 1
+(12) goto (5)
+(13) i = i + 1             L
+(14) goto (3)
+(15) print s               L</pre>
+<figure class="cfg" data-cfg='[["B1",["s = 0","i = 1"],[2]],["B2",["if i > 3 goto B7"],[3,7]],["B3",["j = 1"],[4]],["B4",["if j > 3 goto B6"],[5,6]],["B5",["(6) to (11)","goto B4"],[4]],["B6",["i = i + 1","goto B2"],[2]],["B7",["print s"],[]]]'><figcaption>L marks a leader: 7 leaders, 7 blocks.</figcaption></figure>
+</div>
+<table class="mono">
+<tr><th>Node</th><th>Predecessors</th><th>Dominators</th></tr>
+<tr><td>B1</td><td>—</td><td>B1</td></tr>
+<tr><td>B2</td><td>B1, B6</td><td>B1, B2</td></tr>
+<tr><td>B3</td><td>B2</td><td>B1, B2, B3</td></tr>
+<tr><td>B4</td><td>B3, B5</td><td>B1, B2, B3, B4</td></tr>
+<tr><td>B5</td><td>B4</td><td>B1, B2, B3, B4, B5</td></tr>
+<tr><td>B6</td><td>B4</td><td>B1, B2, B3, B4, B6</td></tr>
+<tr><td>B7</td><td>B2</td><td>B1, B2, B7</td></tr>
+</table>
+<table>
+<tr><th>Back edge</th><th>Why</th><th>Natural loop</th></tr>
+<tr><td>B5 → B4</td><td>B4 dominates B5</td><td>{B4, B5}: the inner <code>j</code> loop</td></tr>
+<tr><td>B6 → B2</td><td>B2 dominates B6</td><td>{B2, B3, B4, B5, B6}: the outer <code>i</code> loop</td></tr>
+</table>
+<p><b>Answer line</b>: leaders = 7, blocks = 7, loops = 2 (one nested inside the other).</p>
+<figure class="ptree" data-tree='B1[ B2[ B3[ B4[ B5 B6 ] ] B7 ] ]'><figcaption><b>Dominator tree</b>: the parent of each node is its closest (immediate) dominator.</figcaption></figure>
+<ul>
+  <li><b>Reducible flow graph</b>: removing all back edges leaves no cycle. Programs built only from if, while, for, do-while, break and continue are always reducible. A <code>goto</code> into the middle of a loop can make the graph irreducible.</li>
+  <li><b>Pre-header</b>: a new empty block placed just before the loop header; invariant code is moved there.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="lopt">6. Loop optimization</h2>
+<p>Programs spend most of their time in inner loops, so removing even one statement from a loop pays off in every iteration.</p>
+<h3 class="sub">(a) Code motion (frequency reduction)</h3>
+<p>Move a <b>loop-invariant</b> computation, one whose operands do not change inside the loop, to the pre-header.</p>
+<pre>while (i &lt;= limit - 2) { … }      ⟹     t = limit - 2;
+                                         while (i &lt;= t) { … }      (limit not changed in the loop)</pre>
+<h3 class="sub">(b) Induction variables and strength reduction</h3>
+<p><b>Induction variable</b>: changes by a fixed amount in every iteration. If <code>i</code> goes up by 1, then <code>t1 = 4 * i</code> goes up by 4, so the multiplication can become an addition. If <code>i</code> is then used only in the loop test, rewrite the test and delete i (<b>induction variable elimination</b>).</p>
+<p>The dot product of section 3 after CSE (t3 = t1), copy propagation, strength reduction and induction variable elimination:</p>
+<div class="two">
+<pre>Before (loop body: 10 statements)
+(3)  t1 = 4 * i
+(4)  t2 = a[t1]
+(5)  t3 = 4 * i
+(6)  t4 = b[t3]
+(7)  t5 = t2 * t4
+(8)  t6 = prod + t5
+(9)  prod = t6
+(10) t7 = i + 1
+(11) i = t7
+(12) if i &lt;= 10 goto (3)</pre>
+<pre>After (loop body: 6 statements)
+     prod = 0
+     t1 = 0
+L:   t1 = t1 + 4
+     t2 = a[t1]
+     t4 = b[t1]
+     t5 = t2 * t4
+     prod = prod + t5
+     if t1 &lt; 40 goto L</pre>
+</div>
+<p>i runs from 1 to 10, so t1 = 4·i runs from 4 to 40. The loop must stop once t1 = 40 has been used, so the test becomes <code>t1 &lt; 40</code>.</p>
+<h3 class="sub">(c) Loop unrolling</h3>
+<p>Repeat the body to reduce the number of tests and jumps. Faster, but the code is longer.</p>
+<pre>for (i = 0; i &lt; 100; i++) f(i);   ⟹   for (i = 0; i &lt; 100; i += 2) { f(i); f(i+1); }</pre>
+<h3 class="sub">(d) Loop fusion (jamming)</h3>
+<p>Merge adjacent loops with the same range, if neither needs a later result of the other.</p>
+<pre>for (i = 0; i &lt; n; i++) a[i] = 0;
+for (i = 0; i &lt; n; i++) b[i] = 1;   ⟹   for (i = 0; i &lt; n; i++) { a[i] = 0; b[i] = 1; }</pre>
+<h3 class="sub">(e) Others</h3>
+<ul>
+  <li><b>Loop fission (distribution)</b>: split one loop into two, often to help the cache or parallel execution.</li>
+  <li><b>Loop interchange</b>: swap inner and outer loops, e.g. so a row-major array is read row by row.</li>
+  <li><b>Loop unswitching</b>: move an invariant <code>if</code> outside the loop, with one copy of the loop per branch.</li>
+  <li><b>Loop peeling</b>: take the first or last iteration out of the loop to remove a special case.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="dagopt">7. Optimizing a basic block with a DAG</h2>
+<p>Build a DAG for the block (see <a href="unit-3-semantic-analysis-icg.html#dag">Unit 3 §10</a>): leaves hold the initial values, interior nodes hold operators, and each node is labelled with the variables that currently hold its value.</p>
+<p><b>What the DAG gives you</b> (also the answer to "applications of DAG"):</p>
+<ul>
+  <li><b>Common subexpressions</b>: a node that would be created twice is shared.</li>
+  <li><b>Dead code</b>: a root node with no live variable attached can be deleted.</li>
+  <li><b>Names used</b> in the block but computed outside it (the leaves), and values computed here that may be used outside.</li>
+  <li><b>Algebraic identities</b> and constant folding can be applied while building it.</li>
+  <li>A better <b>order of evaluation</b>, needing fewer registers.</li>
+</ul>
+<div class="two">
+<pre>Block:
+a = b + c
+b = a - d
+c = b + c
+d = a - d</pre>
+<pre>Optimized:
+a = b + c
+b = a - d
+c = b + c
+d = b</pre>
+</div>
+<p>Statements 2 and 4 both compute <code>a - d</code> with the same a and d, so they are one node labelled <code>b, d</code>. Statements 1 and 3 both <i>look</i> like <code>b + c</code>, but b changed at statement 2, so they are <b>different</b> nodes. If b is not needed after the block, write <code>a = b + c; d = a - d; c = d + c</code>: three statements.</p>
+
+<!-- ============================================================ -->
+<h2 id="peep">8. Peephole optimization</h2>
+<div class="def"><b>Peephole optimization:</b> examining a small sliding window of target instructions (the <i>peephole</i>) and replacing them by a shorter or faster sequence. It is local and simple, and is repeated because one improvement can expose another.</div>
+<p>In this unit <code>MOV source, destination</code> is the operand order.</p>
+<table>
+<tr><th>Kind</th><th>Before</th><th>After</th></tr>
+<tr><td><b>Redundant load / store</b></td><td><code>MOV R0, a</code><br><code>MOV a, R0</code></td><td><code>MOV R0, a</code> (allowed only if the second line has no label)</td></tr>
+<tr><td><b>Unreachable code</b></td><td><code>goto L2</code><br><code>print x</code> (no label)<br><code>L2: …</code></td><td><code>L2: …</code></td></tr>
+<tr><td><b>Flow of control</b> (jump to a jump)</td><td><code>goto L1</code> …<br><code>L1: goto L2</code></td><td><code>goto L2</code> …<br><code>L1: goto L2</code></td></tr>
+<tr><td><b>Algebraic simplification</b></td><td><code>x = x + 0</code>, <code>x = x * 1</code></td><td>deleted</td></tr>
+<tr><td><b>Strength reduction</b></td><td><code>MUL #2, R0</code></td><td><code>SHL #1, R0</code> or <code>ADD R0, R0</code></td></tr>
+<tr><td><b>Machine idioms</b></td><td><code>ADD #1, R0</code></td><td><code>INC R0</code>, or auto-increment addressing</td></tr>
+</table>
+<p><b>Role in compilation</b>: it runs after (or as part of) code generation, cleans up what a simple statement-by-statement generator leaves behind, and makes use of special machine instructions.</p>
+
+<!-- ============================================================ -->
+<h2 id="mdep">9. Introduction to machine-dependent optimization</h2>
+<p>Done on target code, using the features of one particular machine.</p>
+<ul>
+  <li><b>Register allocation and assignment</b>: registers are faster than memory, but few. <i>Allocation</i> decides which values stay in registers; <i>assignment</i> decides which register each one gets. Method: <b>graph colouring</b>. Nodes = values, an edge joins two values that are live at the same time, colours = registers. If k colours are not enough, a value is <b>spilled</b> to memory.</li>
+  <li><b>Instruction selection</b>: choose the cheapest instruction for the job, e.g. <code>INC a</code> instead of load, add, store.</li>
+  <li><b>Instruction scheduling</b>: reorder independent instructions to avoid pipeline stalls, e.g. place another instruction between a load and the use of the loaded value.</li>
+  <li><b>Addressing modes</b>: indexed, indirect and auto-increment modes remove separate address calculations.</li>
+  <li><b>Cache use</b>: order loops and data so that memory is read in sequence.</li>
+  <li><b>Peephole optimization</b> (section 8).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="cg">10. Code generation</h2>
+<p class="src">Not named in the 2026-27 topic list, but asked in two of the four end-term papers (5 and 8 marks).</p>
+<h3 class="sub">Issues in the design of a code generator</h3>
+<ol>
+  <li><b>Input</b>: form of the intermediate code (quadruples, triples, DAG, postfix); assumed free of errors.</li>
+  <li><b>Target program</b>: absolute machine code, relocatable machine code or assembly.</li>
+  <li><b>Memory management</b>: mapping names to addresses using the symbol table.</li>
+  <li><b>Instruction selection</b>: several instruction sequences do the same job at different cost. <code>a = a + 1</code> is one <code>INC a</code> or three instructions.</li>
+  <li><b>Register allocation</b>: deciding which values stay in the limited registers.</li>
+  <li><b>Evaluation order</b>: some orders need fewer registers; finding the best order is NP-complete in general.</li>
+</ol>
+<h3 class="sub">Simple code generator</h3>
+<p>Generates code one three-address statement at a time, keeping results in registers as long as possible. It stores a value to memory only when the register is needed for something else, or at the end of the block. It uses:</p>
+<ul>
+  <li><b>Register descriptor</b>: what each register currently holds.</li>
+  <li><b>Address descriptor</b>: where the current value of each name can be found (register, memory or both).</li>
+  <li><b>getReg()</b>: picks the register for a result. Reuse the register holding the first operand if that operand has no further use; else take an empty register; else spill one.</li>
+</ul>
+<p>For <code>x = y op z</code>: (1) get a register L from getReg; (2) if y is not in L, emit <code>MOV y, L</code>; (3) emit <code>OP z, L</code> (use z's register if it has one); (4) update both descriptors.</p>
+<p><b>Example</b> (end-term): <code>d := (a-b) + (a-c) + (a-c)</code>. Compute the common subexpression a−c once: <code>t = a - b; u = a - c; v = t + u; d = v + u</code>.</p>
+<table class="mono">
+<tr><th>Statement</th><th>Code</th><th>Register descriptor</th><th>Address descriptor</th></tr>
+<tr><td>t = a - b</td><td>MOV a, R0<br>SUB b, R0</td><td>R0: t</td><td>t in R0</td></tr>
+<tr><td>u = a - c</td><td>MOV a, R1<br>SUB c, R1</td><td>R0: t, R1: u</td><td>t in R0, u in R1</td></tr>
+<tr><td>v = t + u</td><td>ADD R1, R0</td><td>R0: v, R1: u</td><td>v in R0, u in R1</td></tr>
+<tr><td>d = v + u</td><td>ADD R1, R0</td><td>R0: d, R1: u</td><td>d in R0</td></tr>
+<tr><td>end of block</td><td>MOV R0, d</td><td>R0: d</td><td>d in R0 and memory</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="err">11. Types of errors</h2>
+<table>
+<tr><th>Type</th><th>Found by</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><b>Lexical</b></td><td>Lexical analyzer</td><td>Characters that form no valid token</td><td><code>int 1i;</code> · <code>x = 5 @ 3;</code> · unterminated string <code>"abc</code></td></tr>
+<tr><td><b>Syntactic</b></td><td>Parser</td><td>Tokens in an order the grammar does not allow</td><td>missing <code>;</code>, unbalanced <code>( )</code> or <code>{ }</code>, <code>else</code> without <code>if</code></td></tr>
+<tr><td><b>Semantic</b></td><td>Semantic analyzer</td><td>Correct structure, but no valid meaning</td><td>undeclared variable, <code>int a = "hi";</code>, wrong number of arguments, <code>break</code> outside a loop</td></tr>
+<tr><td><b>Logical</b></td><td>Not the compiler; found by testing</td><td>Program runs but gives a wrong result</td><td><code>while (x = 1)</code> instead of <code>==</code>, infinite loop, off-by-one</td></tr>
+<tr><td><b>Run-time</b></td><td>While running</td><td>Failure during execution</td><td>division by zero, array index out of range, null pointer</td></tr>
+<tr><td><b>Linker</b></td><td>Linker</td><td>Name used but defined nowhere</td><td>undefined reference to <code>foo</code></td></tr>
+</table>
+<p>The first three are <b>compile-time</b> errors. <b>Misspelt keyword</b>: <code>fi (a == b) …</code> is <i>not</i> a lexical error, because <code>fi</code> is a valid identifier; a later phase reports it.</p>
+<h3 class="sub">Syntax error vs semantic error</h3>
+<table>
+<tr><th>Syntax error</th><th>Semantic error</th></tr>
+<tr><td>Breaks the grammar (structure) of the language</td><td>Breaks the meaning rules of the language</td></tr>
+<tr><td>Found by the parser using the CFG</td><td>Found by the semantic analyzer using the symbol table and type rules</td></tr>
+<tr><td>No parse tree can be built</td><td>Parse tree is built, annotation fails</td></tr>
+<tr><td><code>b = b - 3</code> with no <code>;</code></td><td><code>i = 1;</code> when i is not declared</td></tr>
+</table>
+<p><b>Error vs warning</b>: an error stops object code from being produced. A warning (unused variable, <code>=</code> inside a condition) does not.</p>
+
+<!-- ============================================================ -->
+<h2 id="det">12. Error detection and reporting</h2>
+<p><b>Detection</b></p>
+<ul>
+  <li><b>Lexer</b>: no pattern matches the remaining input.</li>
+  <li><b>LL(1) parser</b>: the terminal on top of the stack ≠ the input symbol, or the table entry M[A, a] is blank.</li>
+  <li><b>LR parser</b>: the ACTION entry is blank. <b>Operator precedence parser</b>: no relation holds between two terminals.</li>
+  <li><b>Semantic analyzer</b>: lookup in the symbol table fails, or a type rule gives <code>type_error</code>.</li>
+</ul>
+<p>LL and LR parsers have the <b>viable-prefix property</b>: they detect an error as soon as the input read so far cannot be the start of any valid program.</p>
+<p><b>Reporting</b>: a good message</p>
+<ul>
+  <li>gives the place (file, line, column) and marks the faulty token;</li>
+  <li>says what is wrong in the user's terms: "missing ; before i", not "error 37";</li>
+  <li>is specific and, if possible, suggests a fix;</li>
+  <li>is not repeated: one mistake should give one message.</li>
+</ul>
+<p><b>Goals of an error handler</b>: (1) report errors clearly and accurately; (2) recover quickly enough to find later errors; (3) add little overhead to the compilation of correct programs.</p>
+
+<!-- ============================================================ -->
+<h2 id="rec">13. Error recovery</h2>
+<div class="def"><b>Error recovery:</b> bringing the compiler back to a state from which it can continue after an error, so that one run reports as many real errors as possible.</div>
+<table>
+<tr><th>Strategy</th><th>How</th><th>Example</th><th>For / against</th></tr>
+<tr><td><b>Panic mode</b></td><td>Discard input until a <b>synchronizing token</b> (<code>;</code> <code>}</code> <code>end</code>) is found</td><td><code>int a, 5b, c; x = 1;</code> → skip to <code>;</code>, continue at <code>x</code></td><td>Simplest, never loops forever; but skips input without checking it</td></tr>
+<tr><td><b>Phrase level</b></td><td>Local correction of the remaining input</td><td>insert a missing <code>;</code>, replace <code>,</code> by <code>;</code>, delete an extra <code>;</code></td><td>Good for common slips; can loop forever if it keeps inserting; weak if the real error was earlier</td></tr>
+<tr><td><b>Error productions</b></td><td>Add grammar rules for common mistakes</td><td>YACC: <code>stmt : error ';'</code></td><td>Precise messages; only for errors expected in advance</td></tr>
+<tr><td><b>Global correction</b></td><td>Find the smallest set of changes that makes the program valid</td><td>a minimum-distance correction of the whole input</td><td>Best in theory; too costly in time and space</td></tr>
+</table>
+<h3 class="sub">Recovery in each phase</h3>
+<ul>
+  <li><b>Lexical</b>: panic mode (delete characters until a token starts); or delete, insert, replace or swap one character.</li>
+  <li><b>Syntactic</b>: the four strategies above.</li>
+  <li><b>Semantic</b>: for an undeclared name, report it and enter it in the symbol table with type <code>type_error</code>, so later uses give no new message; insert a type conversion where one is allowed.</li>
+</ul>
+<h3 class="sub">Panic mode in an LL(1) parser</h3>
+<p>Write <code>synch</code> in the blank cells M[A, b] for every b in FOLLOW(A). Then:</p>
+<ul>
+  <li>cell blank → skip the input symbol;</li>
+  <li>cell = synch → pop the non-terminal A;</li>
+  <li>terminal on the stack does not match the input → pop it and report that it was missing.</li>
+</ul>
+<p>Input <code>id * + id</code> with the expression grammar (<a href="unit-2-parsing-techniques.html#ll1">Unit 2 §6</a>):</p>
+<table class="mono"><tr><th>Stack</th><th>Input</th><th>Action</th></tr>
+<tr><td>E $</td><td>id * + id $</td><td>E→TE′, T→FT′, F→id, match id</td></tr>
+<tr><td>T′ E′ $</td><td>* + id $</td><td>T′→*FT′, match *</td></tr>
+<tr><td>F T′ E′ $</td><td>+ id $</td><td><b>error</b>: M[F, +] = synch → report "missing operand", pop F</td></tr>
+<tr><td>T′ E′ $</td><td>+ id $</td><td>T′→ε, E′→+TE′, match +</td></tr>
+<tr><td>T E′ $</td><td>id $</td><td>T→FT′, F→id, match id, T′→ε, E′→ε</td></tr>
+<tr><td>$</td><td>$</td><td>end: 1 error reported, rest of the input checked</td></tr></table>
+
+<!-- ============================================================ -->
+<h2 id="maint">14. Maintenance after an error</h2>
+<p class="src">The course description lists "Maintenance" without explaining it. This section takes it to mean keeping the compiler's own state usable after an error. Check it against your class notes.</p>
+<ul>
+  <li>Keep the <b>symbol table</b> consistent: enter unknown names once, marked as erroneous.</li>
+  <li>Keep the <b>parser stack</b> consistent with the point where input resumes.</li>
+  <li>Avoid <b>cascading errors</b> (one mistake causing many false messages). YACC, for example, stays silent until three tokens have been shifted successfully.</li>
+  <li>Keep an <b>error list</b> sorted by line number, with duplicates removed; stop after a fixed maximum.</li>
+  <li>Do not generate object code once an error has been found.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="find">15. Finding errors in given code</h2>
+<p>For each line ask, in this order:</p>
+<ol class="steps">
+  <li>Is every word a valid token? If not: <b>lexical</b>.</li>
+  <li>Is the punctuation complete and in place? If not: <b>syntax</b>.</li>
+  <li>Is every name declared, once, with a suitable type? If not: <b>semantic</b>.</li>
+  <li>Can an index go out of range, a divisor become 0, or a loop never end? <b>Run-time / logical</b>: it compiles, but is wrong.</li>
+</ol>
+<p>Write the answer as a table: line, error, phase, does it stop compilation, correction. Both exam programs are solved this way in the <a href="pyq-questions.html#q-err">PYQ sheet</a>.</p>
+
+<footer>
+Go deeper: Dragon Book, 2nd edition: ch. 8 (code generation, basic blocks, flow graphs, DAGs, peephole, registers), ch. 9 (optimization, dominators and loops), §4.1 and §4.4 (error recovery).<br>
+Stuck? Ask Claude: "give me a new loop to draw a flow graph for", or "check my leaders".
+</footer>
+</main>
+<script src="../assets/diagrams.js"></script>
+<script src="../../nav.js"></script>
+</body>
+</html>

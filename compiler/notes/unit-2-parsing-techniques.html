@@ -8,11 +8,10 @@
 </head>
 <body>
 <main>
-<nav class="course" aria-label="Course pages"><b>Mid-term:</b> <a href="unit-1-introduction-lexical-grammars.html">Unit 1</a> <a href="unit-2-parsing-techniques.html" aria-current="page">Unit 2</a> <a href="pyq-mid-questions.html">Mid-term PYQs</a> <b>Quiz 2:</b> <a href="unit-3-semantic-analysis-icg.html">Unit 3</a> <a href="unit-4-symbol-table-runtime.html">Unit 4</a> <a href="quiz-2-practice.html">Quiz 2 practice</a></nav>
 <header class="unit">
-  <div class="kicker">Compiler Design · CSN401 · Unit 2 (Mid-term syllabus)</div>
+  <div class="kicker">Compiler Design · CSN401 · Unit 2</div>
   <h1>Basic Parsing Techniques: Top-Down &amp; Bottom-Up</h1>
-  <p class="src">Sources: course slides <i>CSN401_CD_Unit2.pptx</i> + Dragon Book §4.4–4.7. Every table here was re-computed and checked. Back: <a href="unit-1-introduction-lexical-grammars.html">Unit 1</a> · Practice: <a href="pyq-mid-questions.html">PYQ sheet</a></p>
+  <p class="src">Sources: course slides <i>CSN401_CD_Unit2.pptx</i> + Dragon Book §4.4–4.7. Every table here was re-computed and checked. Back: <a href="unit-1-introduction-lexical-grammars.html">Unit 1</a> · Next: <a href="unit-3-semantic-analysis-icg.html">Unit 3</a> · Practice: <a href="pyq-questions.html#s3">solved PYQs</a></p>
 </header>
 
 <nav class="toc"><b>Contents</b>
@@ -361,7 +360,7 @@ $ &lt;· + ·&gt; $                              handle E+E → $ E $  → accep
 <tr><td>Possible conflicts</td><td>S/R, R/R</td><td>S/R, R/R</td><td>R/R from merging</td><td>only if grammar is not LR(1)</td></tr>
 </table>
 <div class="eq">LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ CLR(1) &nbsp;&nbsp; (and LL(1) ⊂ LR(1))</div>
-<p>Classic example: S → AaAb | BbBa, A → ε, B → ε. It is LL(1) and CLR(1), but <b>not SLR(1)</b>: FOLLOW(A) = FOLLOW(B) = {a, b}, so state 0 has reduce/reduce conflicts on a and b. CLR's lookaheads (A→·, a and B→·, b) separate them. Full solution in the <a href="pyq-mid-questions.html#q-clr">PYQ sheet</a>.</p>
+<p>Classic example: S → AaAb | BbBa, A → ε, B → ε. It is LL(1) and CLR(1), but <b>not SLR(1)</b>: FOLLOW(A) = FOLLOW(B) = {a, b}, so state 0 has reduce/reduce conflicts on a and b. CLR's lookaheads (A→·, a and B→·, b) separate them. Full solution in the <a href="pyq-questions.html#q-clr">PYQ sheet</a>.</p>
 
 <footer>
 Go deeper: Dragon Book §4.4 (top-down, FIRST/FOLLOW, LL(1)), §4.5–4.7 (shift-reduce, SLR, CLR, LALR); Stanford CS143 practice problems with solutions: <a href="https://web.stanford.edu/class/archive/cs/cs143/cs143.1118/handouts/170S_Problem_Set_2_Solutions.pdf">Problem Set 2 solutions</a>. Video: NPTEL <i>Compiler Design</i> (IIT Kharagpur), parsing weeks (<a href="https://onlinecourses.nptel.ac.in/noc22_cs14/preview">course page</a>).<br>
