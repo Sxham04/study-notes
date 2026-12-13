@@ -67,26 +67,11 @@ figure svg line.arrow{stroke:var(--ink);stroke-width:1.3}
 figure svg path.head{fill:var(--ink)}
 figure svg text.arrowlabel{fill:var(--muted);font-size:11.5px}
 .two figure{margin:.4em 0}
-/* quiz.js: click-to-check MCQs + reveal answers */
-.mcq{border:1px solid var(--line);border-radius:8px;padding:.5em 1em .6em;margin:1em 0;break-inside:avoid}
-.mcq>p:first-child{margin:.3em 0;font-weight:600}
-.mcq ol{margin:.3em 0;padding-left:1.6em}
-.mcq li{cursor:pointer;border-radius:4px;padding:.1em .4em;margin:.15em 0}
-.mcq li:hover,.mcq li:focus{background:var(--card);outline:none}
-.mcq.done li{cursor:default}
-.mcq li.right{background:#e3f1e5;box-shadow:inset 0 0 0 1px #2e7d32}
-.mcq li.wrong{background:#fdecea;box-shadow:inset 0 0 0 1px #b3261e}
-.mcq .why{display:none;font-size:.92rem;color:var(--muted);margin-top:.3em}
-.mcq.done .why{display:block}
-.mcq .why::before{content:"Why: ";font-weight:700;color:var(--key)}
+/* reveal answers */
 details.ans{background:var(--card);border-radius:6px;padding:.3em .8em;margin:.4em 0 1em}
 details.ans summary{cursor:pointer;font:600 13px system-ui,sans-serif;color:var(--key)}
 .qnum{font:700 13px system-ui,sans-serif;color:var(--accent);margin-right:.3em}
-/* score bar sits below the sticky site nav (66px; 86px on phones); link targets clear both */
-.scorebar{position:sticky;top:66px;background:var(--bg);border-bottom:1px solid var(--line);padding:.4em 0;font:600 14px system-ui,sans-serif;z-index:1}
-.scorebar~[id]{scroll-margin-top:105px}
-@media (max-width:640px){.scorebar{top:86px} .scorebar~[id]{scroll-margin-top:125px}}
-@media print{.mcq .why{display:block} details.ans{display:block} details.ans>*{display:block} .scorebar{display:none}}
+@media print{details.ans{display:block} details.ans>*{display:block}}
 /* flow graphs (diagrams.js, figure.cfg) */
 figure.cfg text.code{font:13px Consolas,Menlo,monospace;fill:var(--ink)}
 figure.cfg text.bname{font:700 13px system-ui,sans-serif;fill:var(--accent)}
