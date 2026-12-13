@@ -3,32 +3,495 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Practice Questions, Units 3–4 — Compiler Design</title>
+<title>Practice Questions, Units 1–5 — Compiler Design</title>
 <link rel="stylesheet" href="../assets/notes.css">
 </head>
 <body>
 <main>
 <header class="unit">
-  <div class="kicker">Compiler Design · CSN401 · Units 3 &amp; 4</div>
-  <h1>Practice Questions: Units 3 &amp; 4 in Every Format</h1>
-  <p class="src">Seven formats: MCQ (click to check), true/false, fill in the blank, match the following, assertion–reason, short answer and numericals. Question style is based on the Unit 3/4 questions in the end-term papers in <code>pyq/</code>. Notes: <a href="unit-3-semantic-analysis-icg.html">Unit 3</a> · <a href="unit-4-symbol-table-runtime.html">Unit 4</a></p>
+  <div class="kicker">Compiler Design · CSN401 · Units 1–5</div>
+  <h1>Practice Questions: Units 1–5 in Every Format</h1>
+  <p class="src">Seven formats per unit: MCQ (click to check), true/false, fill in the blank, match the following, assertion–reason, short answer and numericals. Question style follows the papers in <code>pyq/</code>; the papers themselves are solved in the <a href="pyq-questions.html">PYQ sheet</a>. Notes: Unit <a href="unit-1-introduction-lexical-grammars.html">1</a> · <a href="unit-2-parsing-techniques.html">2</a> · <a href="unit-3-semantic-analysis-icg.html">3</a> · <a href="unit-4-symbol-table-runtime.html">4</a> · <a href="unit-5-code-optimization-error-handling.html">5</a></p>
 </header>
 
 <nav class="toc"><b>Sections</b>
-<ol>
-  <li><a href="#mcq">MCQs (30)</a></li>
-  <li><a href="#tf">True / false (12)</a></li>
-  <li><a href="#fib">Fill in the blank (12)</a></li>
-  <li><a href="#match">Match the following (3)</a></li>
-  <li><a href="#ar">Assertion–reason (4)</a></li>
-  <li><a href="#short">Short answer (8)</a></li>
-  <li><a href="#num">Numericals (11)</a></li>
-</ol></nav>
+<ul>
+  <li><a href="#u1"><b>Unit 1</b></a><br><a href="#u1-mcq">MCQs (15)</a> · <a href="#u1-tf">True or false (8)</a> · <a href="#u1-fib">Fill in the blank (8)</a> · <a href="#u1-match">Match the following (1)</a> · <a href="#u1-ar">Assertion–reason (3)</a> · <a href="#u1-short">Short answer (6)</a> · <a href="#u1-num">Numericals (10)</a></li>
+  <li><a href="#u2"><b>Unit 2</b></a><br><a href="#u2-mcq">MCQs (15)</a> · <a href="#u2-tf">True or false (8)</a> · <a href="#u2-fib">Fill in the blank (8)</a> · <a href="#u2-match">Match the following (1)</a> · <a href="#u2-ar">Assertion–reason (3)</a> · <a href="#u2-short">Short answer (6)</a> · <a href="#u2-num">Numericals (9)</a></li>
+  <li><a href="#u34"><b>Units 3 &amp; 4</b></a><br><a href="#mcq">MCQs (30)</a> · <a href="#tf">True or false (12)</a> · <a href="#fib">Fill in the blank (12)</a> · <a href="#match">Match the following (3)</a> · <a href="#ar">Assertion–reason (4)</a> · <a href="#short">Short answer (8)</a> · <a href="#num">Numericals (11)</a></li>
+  <li><a href="#u5"><b>Unit 5</b></a><br><a href="#u5-mcq">MCQs (15)</a> · <a href="#u5-tf">True or false (8)</a> · <a href="#u5-fib">Fill in the blank (8)</a> · <a href="#u5-match">Match the following (1)</a> · <a href="#u5-ar">Assertion–reason (3)</a> · <a href="#u5-short">Short answer (6)</a> · <a href="#u5-num">Numericals (9)</a></li>
+</ul></nav>
 <div class="tip">Answer each question <i>before</i> opening its answer. Mark the ones you got wrong and redo only those tomorrow: retrieving from memory is what makes it stick.</div>
+<div class="scorebar">Score: <span id="score">0</span> / <span id="total">75</span> &nbsp;·&nbsp; click one option per question</div>
 
 <!-- ============================================================ -->
-<h2 id="mcq">1. Multiple-choice questions</h2>
-<div class="scorebar">Score: <span id="score">0</span> / <span id="total">30</span> &nbsp;·&nbsp; click one option per question</div>
+<h2 id="u1">Unit 1 — Compiler structure, lexical analysis and grammars</h2>
+<h3 id="u1-mcq">MCQs (15)</h3>
+<div class="mcq" data-ans="b"><p><span class="qnum">M1</span>Which phase reports that a string is being added to an integer?</p>
+<ol type="a"><li>Syntax analysis</li><li>Semantic analysis</li><li>Lexical analysis</li><li>Code generation</li></ol>
+<div class="why">Type checking is done on the parse tree in semantic analysis.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M2</span>Which program combines several object files and library code into one executable?</p>
+<ol type="a"><li>Preprocessor</li><li>Assembler</li><li>Linker</li><li>Interpreter</li></ol>
+<div class="why">The linker resolves references between object files; the loader then places the program in memory.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M3</span>A compiler that runs on a PC and produces code for an ARM micro-controller is:</p>
+<ol type="a"><li>a cross compiler</li><li>a native compiler</li><li>an incremental compiler</li><li>a one-pass compiler</li></ol>
+<div class="why">Cross = host machine and target machine are different.</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M4</span>How many tokens are in <code>x = y+++z;</code> ?</p>
+<ol type="a"><li>5</li><li>6</li><li>8</li><li>7</li></ol>
+<div class="why">Longest match gives <code>x</code>, <code>=</code>, <code>y</code>, <code>++</code>, <code>+</code>, <code>z</code>, <code>;</code>.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M5</span>In <code>count = 10;</code> the character sequence <code>count</code> is:</p>
+<ol type="a"><li>a pattern</li><li>a lexeme</li><li>a token class</li><li>a literal</li></ol>
+<div class="why">The lexeme is the actual text. Its token is id, and the pattern is letter(letter | digit)*.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M6</span>In a Lex program, the text of the matched lexeme is available in:</p>
+<ol type="a"><li>yylex</li><li>yywrap</li><li>yytext</li><li>yyleng</li></ol>
+<div class="why">yyleng is its length, yylex() is the scanner, and yywrap() is called at end of input.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M7</span>Two Lex patterns match a lexeme of the same length. Lex picks:</p>
+<ol type="a"><li>the rule listed first</li><li>the rule listed last</li><li>the shorter pattern</li><li>neither, it is an error</li></ol>
+<div class="why">Longest match is tried first; a tie goes to the earlier rule. So keywords go before the identifier rule.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M8</span>The most restricted grammar type that can generate { aⁿbⁿ | n ≥ 1 } is:</p>
+<ol type="a"><li>Type 0</li><li>Type 1</li><li>Type 2</li><li>Type 3</li></ol>
+<div class="why">S → aSb | ab is context-free. A finite automaton cannot count, so Type 3 is not enough.</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M9</span>Which machine accepts exactly the context-sensitive (Type 1) languages?</p>
+<ol type="a"><li>Finite automaton</li><li>Pushdown automaton</li><li>Turing machine</li><li>Linear bounded automaton</li></ol>
+<div class="why">FA = Type 3, PDA = Type 2, LBA = Type 1, Turing machine = Type 0.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M10</span>How many prefixes does the string <code>compiler</code> have, counting ε and the string itself?</p>
+<ol type="a"><li>7</li><li>8</li><li>9</li><li>16</li></ol>
+<div class="why">A string of length n has n + 1 prefixes; n = 8 here.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M11</span>A grammar is ambiguous if some string it generates has:</p>
+<ol type="a"><li>both an LMD and an RMD</li><li>two different parse trees</li><li>more than one derivation step</li><li>no leftmost derivation</li></ol>
+<div class="why">Every string in the language has an LMD and an RMD. Ambiguity means two trees (equally, two LMDs or two RMDs).</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M12</span>Removing left recursion from A → Aα | β gives:</p>
+<ol type="a"><li>A → βA′, A′ → αA′ | ε</li><li>A → αA′, A′ → βA′ | ε</li><li>A → βA′, A′ → αA′ | β</li><li>A → A′β, A′ → A′α | ε</li></ol>
+<div class="why">Both grammars generate β followed by zero or more α.</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M13</span>Left factoring is done so that:</p>
+<ol type="a"><li>the grammar becomes unambiguous</li><li>the parse tree becomes smaller</li><li>left recursion is removed</li><li>one lookahead symbol is enough to choose</li></ol>
+<div class="why">It delays the choice between alternatives with a common prefix. It does not remove ambiguity (dangling else stays ambiguous).</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M14</span>Which of these is a lexical error in C?</p>
+<ol type="a"><li><code>x = 5</code> with no semicolon</li><li><code>int 3x;</code></li><li><code>x = "a" * 2;</code></li><li>using y before it is declared</li></ol>
+<div class="why">3x fits no token pattern. The others are syntactic, semantic and semantic.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M15</span>4 languages must run on 5 machines. With one shared intermediate code, how many front ends plus back ends are needed?</p>
+<ol type="a"><li>9</li><li>20</li><li>5</li><li>10</li></ol>
+<div class="why">m + n = 4 + 5 = 9, instead of m × n = 20 separate compilers.</div></div>
+
+<h3 id="u1-tf">True or false (8)</h3>
+<ol>
+<li>An interpreter produces an object file that can be run later.<details class="ans"><summary>Answer</summary><b>False.</b> It executes the source directly; a compiler produces object code.</details></li>
+<li>Comments and white space are normally removed by the lexical analyzer.<details class="ans"><summary>Answer</summary><b>True.</b></details></li>
+<li>Every regular language is also context-free.<details class="ans"><summary>Answer</summary><b>True.</b> Type 3 ⊂ Type 2.</details></li>
+<li>A string literal such as <code>"a + b"</code> counts as three tokens.<details class="ans"><summary>Answer</summary><b>False.</b> The whole literal is one token.</details></li>
+<li>If a string has two different leftmost derivations, the grammar is ambiguous.<details class="ans"><summary>Answer</summary><b>True.</b> Each LMD corresponds to a different parse tree.</details></li>
+<li>If the LMD and the RMD of a string look different, the grammar is ambiguous.<details class="ans"><summary>Answer</summary><b>False.</b> Both can describe the same parse tree.</details></li>
+<li>The symbol table is used only by the lexical analyzer.<details class="ans"><summary>Answer</summary><b>False.</b> Every phase uses it.</details></li>
+<li>A one-pass compiler can fill in forward jump addresses using backpatching.<details class="ans"><summary>Answer</summary><b>True.</b> It leaves the address blank and fills it when the label is reached.</details></li>
+</ol>
+
+<h3 id="u1-fib">Fill in the blank (8)</h3>
+<ol>
+<li>The rule that describes the form of the lexemes of a token is called its __________.<details class="ans"><summary>Answer</summary>Pattern</details></li>
+<li>Choosing the longest possible lexeme is called __________.<details class="ans"><summary>Answer</summary>Maximal munch (longest match)</details></li>
+<li>Flex writes the generated scanner to the file __________.<details class="ans"><summary>Answer</summary>lex.yy.c</details></li>
+<li>The sections of a Lex program are separated by __________.<details class="ans"><summary>Answer</summary><code>%%</code></details></li>
+<li>Context-free languages are recognised by a __________ automaton.<details class="ans"><summary>Answer</summary>Pushdown</details></li>
+<li>One complete reading of the source program or its intermediate form is called a __________.<details class="ans"><summary>Answer</summary>Pass</details></li>
+<li>L* = L⁺ ∪ __________.<details class="ans"><summary>Answer</summary>{ε}</details></li>
+<li>Replacing the leftmost non-terminal at every step gives a __________ derivation.<details class="ans"><summary>Answer</summary>Leftmost</details></li>
+</ol>
+
+<h3 id="u1-match">Match the following (1)</h3>
+<table><tr><th>Grammar type</th><th>Recogniser</th></tr>
+<tr><td>1. Type 0</td><td>p. Finite automaton</td></tr>
+<tr><td>2. Type 1</td><td>q. Turing machine</td></tr>
+<tr><td>3. Type 2</td><td>r. Linear bounded automaton</td></tr>
+<tr><td>4. Type 3</td><td>s. Pushdown automaton</td></tr></table><details class="ans"><summary>Answer</summary>1–q, 2–r, 3–s, 4–p.</details>
+
+<h3 id="u1-ar">Assertion–reason (3)</h3>
+<p>Options: <b>(A)</b> both true, R explains A · <b>(B)</b> both true, R does not explain A · <b>(C)</b> A true, R false · <b>(D)</b> A false, R true.</p>
+<ol>
+<li><b>A:</b> A top-down parser cannot use the rule E → E + T. <b>R:</b> Expanding E calls E again without consuming any input.<details class="ans"><summary>Answer</summary><b>(A).</b> This causes infinite recursion.</details></li>
+<li><b>A:</b> Keywords are listed before the identifier rule in a Lex program. <b>R:</b> On a tie, Lex prefers the rule listed last.<details class="ans"><summary>Answer</summary><b>(C).</b> A is true. R is false: on a tie Lex prefers the rule listed <i>first</i>.</details></li>
+<li><b>A:</b> Regular expressions can describe balanced parentheses. <b>R:</b> A finite automaton has only a fixed number of states.<details class="ans"><summary>Answer</summary><b>(D).</b> A is false because of R: a fixed number of states cannot count nesting depth.</details></li>
+</ol>
+
+<h3 id="u1-short">Short answer (6)</h3>
+<ol>
+<li>Differentiate token, pattern and lexeme with one example.<details class="ans"><summary>Answer</summary>Token: class of lexical unit (id). Pattern: rule for its form, letter(letter | digit)*. Lexeme: actual text matched (total).</details></li>
+<li>Compiler vs interpreter (any 4 points).<details class="ans"><summary>Answer</summary>Whole program at once vs statement by statement; object code vs none; errors reported after checking the whole program vs at the faulty statement; faster execution vs slower; C vs Python.</details></li>
+<li>Why is lexical analysis separated from parsing?<details class="ans"><summary>Answer</summary>Simpler design of both, better efficiency (special buffering), better portability (device and character-set details stay in the lexer).</details></li>
+<li>Differentiate phase and pass.<details class="ans"><summary>Answer</summary>Phase: a logical step that changes one representation into another. Pass: one physical reading of the input. Several phases can be grouped into one pass.</details></li>
+<li>Name the four Chomsky types with the form of their productions.<details class="ans"><summary>Answer</summary>Type 0: α → β, α contains a non-terminal. Type 1: |α| ≤ |β|. Type 2: A → γ, one non-terminal on the left. Type 3: A → aB | a (right-linear).</details></li>
+<li>What are the three sections of a Lex program?<details class="ans"><summary>Answer</summary>Definitions (C code between %{ %}, named patterns), rules (pattern { action }), user subroutines (main, yywrap).</details></li>
+</ol>
+
+<h3 id="u1-num">Numericals (10)</h3>
+<div class="q"><p><span class="qnum">N1</span><b>Show the output of every phase for <code>area = base * height / 2 + 10</code>. All variables are real; 2 and 10 are integers.</b></p>
+<details class="ans"><summary>Solution</summary>
+<table class="mono"><tr><th>Phase</th><th>Output</th></tr>
+<tr><td>Lexical</td><td>&lt;id,1&gt; &lt;=&gt; &lt;id,2&gt; &lt;*&gt; &lt;id,3&gt; &lt;/&gt; &lt;num,2&gt; &lt;+&gt; &lt;num,10&gt;</td></tr>
+<tr><td>Syntax</td><td>= ( id1 , + ( / ( * ( id2 , id3 ) , 2 ) , 10 ) )</td></tr>
+<tr><td>Semantic</td><td>same tree, with inttofloat(2) and inttofloat(10)</td></tr></table>
+<figure class="ptree" data-tree='=[ id1 +[ /[ *[ id2 id3 ] 2 ] 10 ] ]'><figcaption>Syntax tree. * and / have equal precedence and are left-associative, so * is done first.</figcaption></figure>
+<div class="two"><pre>Intermediate code
+t1 = id2 * id3
+t2 = inttofloat(2)
+t3 = t1 / t2
+t4 = inttofloat(10)
+t5 = t3 + t4
+id1 = t5</pre><pre>Optimized
+t1 = id2 * id3
+t2 = t1 / 2.0
+id1 = t2 + 10.0
+
+Target code
+MOVF id2, R1
+MULF id3, R1
+DIVF #2.0, R1
+ADDF #10.0, R1
+MOVF R1, id1</pre></div></details></div>
+
+<div class="q"><p><span class="qnum">N2</span><b>Count the tokens: (a) <code>for (i = 0; i &lt;= n; i++) sum += a[i] * 2;</code> &nbsp; (b) <code>while (x != 0) { printf("%d, %d", x, y); x--; } /* count down */</code></b></p>
+<details class="ans"><summary>Solution</summary>
+<table class="mono"><tr><th>Part</th><th>Tokens</th><th>Total</th></tr>
+<tr><td>(a)</td><td>for ( i = 0 ; i &lt;= n ; i ++ ) sum += a [ i ] * 2 ;</td><td>22</td></tr>
+<tr><td>(b)</td><td>while ( x != 0 ) { printf ( "%d, %d" , x , y ) ; x -- ; }</td><td>20</td></tr></table><p>The string literal is one token, and the comment is not a token. <code>&lt;=</code>, <code>++</code>, <code>+=</code>, <code>!=</code> and <code>--</code> are one token each.</p></details></div>
+
+<div class="q"><p><span class="qnum">N3</span><b>Write a Lex program that counts the vowels and consonants in each input line.</b></p>
+<details class="ans"><summary>Solution</summary>
+<pre>%{
+  #include &lt;stdio.h&gt;
+  int v = 0, c = 0;
+%}
+%%
+[aeiouAEIOU]   { v++; }
+[a-zA-Z]       { c++; }
+\n             { printf("Vowels = %d, Consonants = %d\n", v, c); v = c = 0; }
+.              ;
+%%
+int yywrap() { return 1; }
+int main() { yylex(); return 0; }</pre><p>Input <code>Compiler Design 401</code> prints <code>Vowels = 5, Consonants = 9</code>. The vowel rule comes first: a vowel matches both rules with length 1, and the earlier rule wins.</p></details></div>
+
+<div class="q"><p><span class="qnum">N4</span><b>Write regular expressions for: (a) strings over {a, b} ending in abb; (b) non-empty strings over {a, b} that start and end with the same symbol; (c) strings over {a, b} in which the number of a’s is a multiple of 3; (d) strings over {0, 1} with no two consecutive 0s.</b></p>
+<details class="ans"><summary>Solution</summary>
+<p>(a) <code>(a|b)*abb</code> &nbsp; (b) <code>a(a|b)*a | b(a|b)*b | a | b</code> &nbsp; (c) <code>b*(ab*ab*ab*)*</code> &nbsp; (d) <code>1*(01⁺)*(0|ε)</code></p><p>Other equivalent answers are also correct. Test yours on ε, the shortest strings, and one string that must be rejected.</p></details></div>
+
+<div class="q"><p><span class="qnum">N5</span><b>Give the transition table of a DFA that accepts the strings over {0, 1} ending in 01. Trace 11001.</b></p>
+<details class="ans"><summary>Solution</summary>
+<table class="mono"><tr><th>State</th><th>on 0</th><th>on 1</th><th>Meaning</th></tr>
+<tr><td>→ A</td><td>B</td><td>A</td><td>no useful suffix</td></tr>
+<tr><td>B</td><td>B</td><td>C</td><td>last symbol is 0</td></tr>
+<tr><td>* C (final)</td><td>B</td><td>A</td><td>ends in 01</td></tr></table><p>11001: A →1 A →1 A →0 B →0 B →1 C. C is final, so the string is <b>accepted</b>.</p></details></div>
+
+<div class="q"><p><span class="qnum">N6</span><b>For E → E − T | T, &nbsp; T → T / F | F, &nbsp; F → id, give the LMD, RMD and parse tree of <code>id − id / id</code>.</b></p>
+<details class="ans"><summary>Solution</summary>
+<pre>LMD: E ⇒ E−T ⇒ T−T ⇒ F−T ⇒ id−T ⇒ id−T/F ⇒ id−F/F ⇒ id−id/F ⇒ id−id/id
+RMD: E ⇒ E−T ⇒ E−T/F ⇒ E−T/id ⇒ E−F/id ⇒ E−id/id ⇒ T−id/id ⇒ F−id/id ⇒ id−id/id</pre>
+<figure class="ptree" data-tree='E[ E[ T[ F[ id ] ] ] − T[ T[ F[ id ] ] / F[ id ] ] ]'><figcaption>Both derivations give this one tree: / is lower in the tree, so it is done first.</figcaption></figure></details></div>
+
+<div class="q"><p><span class="qnum">N7</span><b>Show that S → SaS | b is ambiguous using <code>babab</code>, and write an unambiguous grammar for the same language.</b></p>
+<details class="ans"><summary>Solution</summary>
+<div class="two">
+<figure class="ptree" data-tree='S[ S[ S[ b ] a S[ b ] ] a S[ b ] ]'><figcaption>Tree 1: (b a b) a b</figcaption></figure>
+<figure class="ptree" data-tree='S[ S[ b ] a S[ S[ b ] a S[ b ] ] ]'><figcaption>Tree 2: b a (b a b)</figcaption></figure></div>
+<p>Two parse trees for one string, so the grammar is <b>ambiguous</b>. Make a left-associative: <code>S → SaT | T, &nbsp; T → b</code>.</p></details></div>
+
+<div class="q"><p><span class="qnum">N8</span><b>Remove left recursion (direct and indirect): S → Bx | y, &nbsp; B → Bz | Sw | v.</b></p>
+<details class="ans"><summary>Solution</summary>
+<p>Order the non-terminals S, B. Substitute S into B → Sw:</p><pre>B → Bz | Bxw | yw | v</pre><p>Now remove the direct left recursion (α = z, xw; β = yw, v):</p><pre>S  → Bx | y
+B  → ywB′ | vB′
+B′ → zB′ | xwB′ | ε</pre></details></div>
+
+<div class="q"><p><span class="qnum">N9</span><b>Left-factor: (a) A → xyB | xyC | xD | z &nbsp; (b) S → bSSaaS | bSSaSb | bSb | a</b></p>
+<details class="ans"><summary>Solution</summary>
+<div class="two"><pre>(a)
+A   → xA′ | z
+A′  → yA″ | D
+A″  → B | C</pre><pre>(b)
+S   → bSS′ | a
+S′  → SaS″ | b
+S″  → aS | Sb</pre></div><p>Take out the common prefix of each group, then check the new rules for common prefixes again.</p></details></div>
+
+<div class="q"><p><span class="qnum">N10</span><b>Give the most restricted Chomsky type of each grammar: (a) S → aA | b, A → aS | b &nbsp; (b) S → aSb | ab &nbsp; (c) S → aSBc | abc, cB → Bc, bB → bb &nbsp; (d) S → AB, AB → a</b></p>
+<details class="ans"><summary>Solution</summary>
+<table><tr><th>Grammar</th><th>Type</th><th>Reason</th></tr>
+<tr><td>(a)</td><td>3</td><td>every body is a terminal, or a terminal followed by one non-terminal</td></tr>
+<tr><td>(b)</td><td>2</td><td>one non-terminal on the left, but aSb is not right-linear</td></tr>
+<tr><td>(c)</td><td>1</td><td>left sides like cB are not single non-terminals; no body is shorter than its left side. Language: aⁿbⁿcⁿ</td></tr>
+<tr><td>(d)</td><td>0</td><td>in AB → a the right side is shorter, so it is not Type 1</td></tr></table></details></div>
+
+<!-- ============================================================ -->
+<h2 id="u2">Unit 2 — Parsing techniques</h2>
+<h3 id="u2-mcq">MCQs (15)</h3>
+<div class="mcq" data-ans="b"><p><span class="qnum">M1</span>In LL(1), the second L stands for:</p>
+<ol type="a"><li>left-to-right scan</li><li>leftmost derivation</li><li>left recursion</li><li>lookahead of one</li></ol>
+<div class="why">First L = input scanned left to right, second L = leftmost derivation, 1 = one lookahead symbol.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M2</span>A bottom-up parser traces out:</p>
+<ol type="a"><li>a leftmost derivation</li><li>a leftmost derivation in reverse</li><li>a rightmost derivation in reverse</li><li>a rightmost derivation forwards</li></ol>
+<div class="why">It starts from the input and reduces handles until it reaches the start symbol.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M3</span>Which symbol is always in FOLLOW of the start symbol?</p>
+<ol type="a"><li>$</li><li>ε</li><li>every terminal</li><li>its own FIRST set</li></ol>
+<div class="why">$ marks the end of input. Other terminals may be added by the productions.</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M4</span>Which can never appear in a FOLLOW set?</p>
+<ol type="a"><li>$</li><li>a terminal</li><li>an operator</li><li>ε</li></ol>
+<div class="why">When the rest of a body can become ε, FOLLOW of the left side is added instead.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M5</span>For A → α | β where β ⇒* ε, the grammar can be LL(1) only if:</p>
+<ol type="a"><li>FIRST(β) and FOLLOW(A) are equal</li><li>FIRST(α) and FOLLOW(A) are disjoint</li><li>FOLLOW(A) is empty</li><li>FIRST(α) contains ε</li></ol>
+<div class="why">A → β is entered under FOLLOW(A) and A → α under FIRST(α), so the two sets must not share a symbol.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M6</span>Which grammar is an operator grammar?</p>
+<ol type="a"><li>E → EAE | id, A → +</li><li>E → EE+ | id</li><li>E → E + E | id</li><li>E → E + E | ε</li></ol>
+<div class="why">No ε-productions and no two adjacent non-terminals are allowed.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M7</span>If ^ is right-associative, then the relation between ^ on the stack and ^ in the input is:</p>
+<ol type="a"><li>^ &lt;· ^</li><li>^ ·&gt; ^</li><li>^ ≐ ^</li><li>blank (error)</li></ol>
+<div class="why">Yield to the new ^: shift it, so the right-hand one is reduced first.</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M8</span>A handle is:</p>
+<ol type="a"><li>any substring of the input</li><li>the leftmost terminal of a sentential form</li><li>the symbol on top of the stack</li><li>a body whose reduction reverses one RMD step</li></ol>
+<div class="why">Matching a body is not enough: the reduction must lead back to the start symbol.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M9</span>An SLR(1) parser places reduce A → α in the columns of:</p>
+<ol type="a"><li>FIRST(A)</li><li>FOLLOW(A)</li><li>every terminal</li><li>the lookahead stored in the item</li></ol>
+<div class="why">LR(0) uses every terminal; CLR and LALR use the lookahead in the item.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M10</span>LALR(1) states are formed by merging CLR(1) states that have:</p>
+<ol type="a"><li>the same lookaheads</li><li>the same number of items</li><li>the same LR(0) core</li><li>the same gotos only</li></ol>
+<div class="why">Core = the items without lookaheads. The lookahead sets are united.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M11</span>Merging CLR(1) states of an LR(1) grammar can introduce:</p>
+<ol type="a"><li>reduce/reduce conflicts only</li><li>shift/reduce conflicts only</li><li>both kinds of conflict</li><li>no conflict at all</li></ol>
+<div class="why">A shift/reduce conflict after merging would already have been present before it, because shifts depend only on the core.</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M12</span>For one grammar, the SLR(1) and LALR(1) parsers have:</p>
+<ol type="a"><li>more states in SLR</li><li>more states in LALR</li><li>unrelated numbers of states</li><li>the same number of states</li></ol>
+<div class="why">Both have one state per LR(0) item set. CLR(1) may have many more.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M13</span>Which method accepts the largest class of grammars?</p>
+<ol type="a"><li>SLR(1)</li><li>CLR(1)</li><li>LALR(1)</li><li>LL(1)</li></ol>
+<div class="why">LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ CLR(1), and LL(1) ⊂ LR(1).</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M14</span>By default, YACC generates which kind of parser?</p>
+<ol type="a"><li>Recursive descent</li><li>Operator precedence</li><li>LALR(1)</li><li>CLR(1)</li></ol>
+<div class="why">LALR tables are small and cover most programming-language constructs.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M15</span>A state contains the items A → α· and B → β·aγ. In an LR(0) parser this is:</p>
+<ol type="a"><li>a shift/reduce conflict</li><li>a reduce/reduce conflict</li><li>an accepting state</li><li>not a conflict</li></ol>
+<div class="why">On a, the parser could shift a or reduce by A → α.</div></div>
+
+<h3 id="u2-tf">True or false (8)</h3>
+<ol>
+<li>Every LL(1) grammar is unambiguous.<details class="ans"><summary>Answer</summary><b>True.</b> At most one production per table cell gives exactly one LMD.</details></li>
+<li>A left-recursive grammar can be LL(1) if it is unambiguous.<details class="ans"><summary>Answer</summary><b>False.</b> The recursive and the non-recursive alternative always share a table cell.</details></li>
+<li>An ambiguous grammar can never be LR(1).<details class="ans"><summary>Answer</summary><b>True.</b> It always gives a conflict in the table.</details></li>
+<li>Every SLR(1) grammar is LALR(1).<details class="ans"><summary>Answer</summary><b>True.</b></details></li>
+<li>A recursive descent parser has one procedure per terminal.<details class="ans"><summary>Answer</summary><b>False.</b> One per <i>non-terminal</i>; terminals are handled by match().</details></li>
+<li>In operator precedence parsing, non-terminals on the stack are ignored when comparing.<details class="ans"><summary>Answer</summary><b>True.</b> Only the topmost terminal is compared with the input.</details></li>
+<li>If a &lt;· b holds, then b ·&gt; a must also hold.<details class="ans"><summary>Answer</summary><b>False.</b> These are not ordinary &lt; and &gt;. With the usual table, ( &lt;· + holds, but + against ( is also &lt;·, not ·&gt;.</details></li>
+<li>LR(0) item sets are enough, together with FOLLOW sets, to build the SLR(1) table.<details class="ans"><summary>Answer</summary><b>True.</b></details></li>
+</ol>
+
+<h3 id="u2-fib">Fill in the blank (8)</h3>
+<ol>
+<li>A predictive parser without backtracking needs a grammar that is left-factored and free of __________.<details class="ans"><summary>Answer</summary>Left recursion</details></li>
+<li>In FIRST(XY), FIRST(Y) is added only if X can derive __________.<details class="ans"><summary>Answer</summary>ε</details></li>
+<li>The four actions of a shift-reduce parser are shift, reduce, accept and __________.<details class="ans"><summary>Answer</summary>Error</details></li>
+<li>S′ → S is added to a grammar to form the __________ grammar.<details class="ans"><summary>Answer</summary>Augmented</details></li>
+<li>An LR(1) item is an LR(0) item plus a __________.<details class="ans"><summary>Answer</summary>Lookahead (terminal or $)</details></li>
+<li>A cell of the LL(1) table with two productions means the grammar is __________.<details class="ans"><summary>Answer</summary>Not LL(1)</details></li>
+<li>An item with the dot at the end, such as A → α·, is called a __________ item.<details class="ans"><summary>Answer</summary>Complete (final / reduce)</details></li>
+<li>In the goto part of an LR table the columns are __________.<details class="ans"><summary>Answer</summary>Non-terminals</details></li>
+</ol>
+
+<h3 id="u2-match">Match the following (1)</h3>
+<table><tr><th>Parser</th><th>Where reduce A → α is written</th></tr>
+<tr><td>1. LR(0)</td><td>p. Lookahead of the LR(1) item</td></tr>
+<tr><td>2. SLR(1)</td><td>q. United lookaheads of merged states</td></tr>
+<tr><td>3. CLR(1)</td><td>r. All terminals and $</td></tr>
+<tr><td>4. LALR(1)</td><td>s. Terminals (and $) in FOLLOW(A)</td></tr></table><details class="ans"><summary>Answer</summary>1–r, 2–s, 3–p, 4–q.</details>
+
+<h3 id="u2-ar">Assertion–reason (3)</h3>
+<p>Options: <b>(A)</b> both true, R explains A · <b>(B)</b> both true, R does not explain A · <b>(C)</b> A true, R false · <b>(D)</b> A false, R true.</p>
+<ol>
+<li><b>A:</b> S → AaAb | BbBa, A → ε, B → ε is not SLR(1). <b>R:</b> FOLLOW(A) and FOLLOW(B) are both {a, b}.<details class="ans"><summary>Answer</summary><b>(A).</b> State 0 would hold both reductions under a and under b.</details></li>
+<li><b>A:</b> CLR(1) parsers are less powerful than LALR(1) parsers. <b>R:</b> CLR(1) tables usually have more states.<details class="ans"><summary>Answer</summary><b>(D).</b> CLR is the more powerful one; R is true.</details></li>
+<li><b>A:</b> LALR(1) is used in practice more often than CLR(1). <b>R:</b> LALR(1) accepts every LR(1) grammar.<details class="ans"><summary>Answer</summary><b>(C).</b> A is true because the tables are smaller. R is false: merging can create reduce/reduce conflicts.</details></li>
+</ol>
+
+<h3 id="u2-short">Short answer (6)</h3>
+<ol>
+<li>Top-down vs bottom-up parsing (any 4 points).<details class="ans"><summary>Answer</summary>Root to leaves vs leaves to root; LMD vs RMD in reverse; expand vs reduce; left recursion not allowed vs allowed; LL(1), recursive descent vs LR, operator precedence.</details></li>
+<li>State the conditions for A → α | β to be LL(1).<details class="ans"><summary>Answer</summary>(1) FIRST(α) ∩ FIRST(β) = ∅. (2) At most one of α, β derives ε. (3) If β ⇒* ε, then FIRST(α) ∩ FOLLOW(A) = ∅ (and the same with α and β exchanged).</details></li>
+<li>Write the rules for FOLLOW.<details class="ans"><summary>Answer</summary>$ ∈ FOLLOW(S). For A → αBβ add FIRST(β) − {ε} to FOLLOW(B). For A → αB, or A → αBβ with β ⇒* ε, add FOLLOW(A) to FOLLOW(B).</details></li>
+<li>What are shift/reduce and reduce/reduce conflicts?<details class="ans"><summary>Answer</summary>S/R: for the same state and input symbol both a shift and a reduce are possible. R/R: two different reductions are possible.</details></li>
+<li>Compare SLR, LALR and CLR.<details class="ans"><summary>Answer</summary>Reduce on FOLLOW / merged lookaheads / exact lookaheads. States: SLR = LALR ≤ CLR. Power: SLR &lt; LALR &lt; CLR. Cost to build: SLR cheapest, CLR most expensive.</details></li>
+<li>Advantages and disadvantages of operator precedence parsing.<details class="ans"><summary>Answer</summary>For: simple, easy to write by hand, good for expressions. Against: only operator grammars, unary minus is hard to handle, some errors go undetected.</details></li>
+</ol>
+
+<h3 id="u2-num">Numericals (9)</h3>
+<div class="q"><p><span class="qnum">N1</span><b>Find FIRST and FOLLOW: S → ACB | CbB | Ba, &nbsp; A → da | BC, &nbsp; B → g | ε, &nbsp; C → h | ε. Is the grammar LL(1)?</b></p>
+<details class="ans"><summary>Solution</summary>
+<table class="mono"><tr><th>Non-terminal</th><th>FIRST</th><th>FOLLOW</th></tr>
+<tr><td>S</td><td>{ a, b, d, g, h, ε }</td><td>{ $ }</td></tr>
+<tr><td>A</td><td>{ d, g, h, ε }</td><td>{ g, h, $ }</td></tr>
+<tr><td>B</td><td>{ g, ε }</td><td>{ a, g, h, $ }</td></tr>
+<tr><td>C</td><td>{ h, ε }</td><td>{ b, g, h, $ }</td></tr></table><p>a ∈ FIRST(S) from Ba with B ⇒ ε, and b ∈ FIRST(S) from CbB with C ⇒ ε. <b>Not LL(1)</b>: e.g. M[S, h] holds S → ACB and S → CbB, and M[B, g] holds B → g and B → ε.</p></details></div>
+
+<div class="q"><p><span class="qnum">N2</span><b>Remove left recursion, build the LL(1) table and parse <code>t or not t</code>: &nbsp; B → B or T | T, &nbsp; T → T and F | F, &nbsp; F → not F | ( B ) | t</b></p>
+<details class="ans"><summary>Solution</summary>
+<pre>B → T B′      B′ → or T B′ | ε
+T → F T′      T′ → and F T′ | ε
+F → not F | ( B ) | t</pre><table class="mono"><tr><th>Non-terminal</th><th>FIRST</th><th>FOLLOW</th></tr>
+<tr><td>B</td><td>{ not, (, t }</td><td>{ ), $ }</td></tr>
+<tr><td>B′</td><td>{ or, ε }</td><td>{ ), $ }</td></tr>
+<tr><td>T</td><td>{ not, (, t }</td><td>{ or, ), $ }</td></tr>
+<tr><td>T′</td><td>{ and, ε }</td><td>{ or, ), $ }</td></tr>
+<tr><td>F</td><td>{ not, (, t }</td><td>{ and, or, ), $ }</td></tr></table><table class="mono"><tr><th></th><th>or</th><th>and</th><th>not</th><th>(</th><th>)</th><th>t</th><th>$</th></tr>
+<tr><td>B</td><td></td><td></td><td>B→TB′</td><td>B→TB′</td><td></td><td>B→TB′</td><td></td></tr>
+<tr><td>B′</td><td>B′→or T B′</td><td></td><td></td><td></td><td>B′→ε</td><td></td><td>B′→ε</td></tr>
+<tr><td>T</td><td></td><td></td><td>T→FT′</td><td>T→FT′</td><td></td><td>T→FT′</td><td></td></tr>
+<tr><td>T′</td><td>T′→ε</td><td>T′→and F T′</td><td></td><td></td><td>T′→ε</td><td></td><td>T′→ε</td></tr>
+<tr><td>F</td><td></td><td></td><td>F→not F</td><td>F→( B )</td><td></td><td>F→t</td><td></td></tr></table><p>No cell has two entries, so the grammar is LL(1).</p><table class="mono"><tr><th>Stack (top on the left)</th><th>Input</th><th>Action</th></tr>
+<tr><td>B $</td><td>t or not t $</td><td>B → T B′</td></tr>
+<tr><td>T B′ $</td><td>t or not t $</td><td>T → F T′</td></tr>
+<tr><td>F T′ B′ $</td><td>t or not t $</td><td>F → t</td></tr>
+<tr><td>t T′ B′ $</td><td>t or not t $</td><td>match t</td></tr>
+<tr><td>T′ B′ $</td><td>or not t $</td><td>T′ → ε</td></tr>
+<tr><td>B′ $</td><td>or not t $</td><td>B′ → or T B′</td></tr>
+<tr><td>or T B′ $</td><td>or not t $</td><td>match or</td></tr>
+<tr><td>T B′ $</td><td>not t $</td><td>T → F T′</td></tr>
+<tr><td>F T′ B′ $</td><td>not t $</td><td>F → not F</td></tr>
+<tr><td>not F T′ B′ $</td><td>not t $</td><td>match not</td></tr>
+<tr><td>F T′ B′ $</td><td>t $</td><td>F → t</td></tr>
+<tr><td>t T′ B′ $</td><td>t $</td><td>match t</td></tr>
+<tr><td>T′ B′ $</td><td>$</td><td>T′ → ε</td></tr>
+<tr><td>B′ $</td><td>$</td><td>B′ → ε</td></tr>
+<tr><td>$</td><td>$</td><td>accept</td></tr></table></details></div>
+
+<div class="q"><p><span class="qnum">N3</span><b>Check whether each grammar is LL(1) without drawing the full table: (a) S → aS | bA, A → c | ε &nbsp; (b) S → Ab, A → a | b | ε &nbsp; (c) S → (S)S | ε &nbsp; (d) S → aSA | ε, A → b | ε</b></p>
+<details class="ans"><summary>Solution</summary>
+<table><tr><th>Grammar</th><th>Check</th><th>Result</th></tr>
+<tr><td>(a)</td><td>FIRST(aS) = {a}, FIRST(bA) = {b}; FIRST(c) = {c}, FOLLOW(A) = {$}</td><td>LL(1)</td></tr>
+<tr><td>(b)</td><td>FIRST(b) = {b}, FOLLOW(A) = {b}</td><td>not LL(1): M[A, b] has A → b and A → ε</td></tr>
+<tr><td>(c)</td><td>FIRST((S)S) = { ( }, FOLLOW(S) = { ), $ }</td><td>LL(1)</td></tr>
+<tr><td>(d)</td><td>FOLLOW(A) = FOLLOW(S) = {b, $}, FIRST(b) = {b}</td><td>not LL(1): M[A, b] has A → b and A → ε</td></tr></table></details></div>
+
+<div class="q"><p><span class="qnum">N4</span><b>Write a recursive descent parser for S → aSb | c and trace <code>aacbb$</code>.</b></p>
+<details class="ans"><summary>Solution</summary>
+<pre>char l;                                      /* lookahead */
+void error() { printf("rejected"); exit(0); }
+void match(char t) { if (l == t) l = getchar(); else error(); }
+void S() {
+  if (l == 'a')      { match('a'); S(); match('b'); }   /* S → aSb */
+  else if (l == 'c') match('c');                        /* S → c   */
+  else error();
+}
+int main() { l = getchar(); S(); if (l == '$') printf("accepted"); else error(); }</pre><p>Trace: S: match a → S: match a → S: match c → back: match b → back: match b → l = $ → <b>accepted</b>. <code>aacb$</code> is rejected: the last match('b') finds $.</p></details></div>
+
+<div class="q"><p><span class="qnum">N5</span><b>Show the shift-reduce parse of <code>(a,a)</code> with S → (L) | a, &nbsp; L → L,S | S. State each handle.</b></p>
+<details class="ans"><summary>Solution</summary>
+<table class="mono"><tr><th>Stack</th><th>Input</th><th>Action</th></tr>
+<tr><td>$</td><td>(a,a)$</td><td>shift</td></tr>
+<tr><td>$(</td><td>a,a)$</td><td>shift</td></tr>
+<tr><td>$(a</td><td>,a)$</td><td>reduce S → a (handle a)</td></tr>
+<tr><td>$(S</td><td>,a)$</td><td>reduce L → S (handle S)</td></tr>
+<tr><td>$(L</td><td>,a)$</td><td>shift</td></tr>
+<tr><td>$(L,</td><td>a)$</td><td>shift</td></tr>
+<tr><td>$(L,a</td><td>)$</td><td>reduce S → a (handle a)</td></tr>
+<tr><td>$(L,S</td><td>)$</td><td>reduce L → L,S (handle L,S)</td></tr>
+<tr><td>$(L</td><td>)$</td><td>shift</td></tr>
+<tr><td>$(L)</td><td>$</td><td>reduce S → (L) (handle (L))</td></tr>
+<tr><td>$S</td><td>$</td><td>accept</td></tr></table><p>At $(L,S the handle is <code>L,S</code>, not S alone: reducing S to L would leave (L,L, from which no reduction leads back to S.</p></details></div>
+
+<div class="q"><p><span class="qnum">N6</span><b>Build the operator precedence table for E → E − T | T, &nbsp; T → T / F | F, &nbsp; F → P ^ F | P, &nbsp; P → id, and parse <code>id − id / id</code>.</b></p>
+<details class="ans"><summary>Solution</summary>
+<p>Precedence: id &gt; ^ &gt; / &gt; −. − and / are left-associative (left recursion); ^ is right-associative (F → P ^ F).</p><table class="mono"><tr><th></th><th>−</th><th>/</th><th>^</th><th>id</th><th>$</th></tr>
+<tr><td>−</td><td>·&gt;</td><td>&lt;·</td><td>&lt;·</td><td>&lt;·</td><td>·&gt;</td></tr>
+<tr><td>/</td><td>·&gt;</td><td>·&gt;</td><td>&lt;·</td><td>&lt;·</td><td>·&gt;</td></tr>
+<tr><td>^</td><td>·&gt;</td><td>·&gt;</td><td>&lt;·</td><td>&lt;·</td><td>·&gt;</td></tr>
+<tr><td>id</td><td>·&gt;</td><td>·&gt;</td><td>·&gt;</td><td></td><td>·&gt;</td></tr>
+<tr><td>$</td><td>&lt;·</td><td>&lt;·</td><td>&lt;·</td><td>&lt;·</td><td>accept</td></tr></table><pre>$ &lt;· id ·&gt; − &lt;· id ·&gt; / &lt;· id ·&gt; $     reduce the three ids → $ E − E / E $
+$ &lt;· − &lt;· / ·&gt; $                       handle E / E → $ E − E $
+$ &lt;· − ·&gt; $                            handle E − E → $ E $ → accept</pre></details></div>
+
+<div class="q"><p><span class="qnum">N7</span><b>For S → (S) (r1) | a (r2), build the LR(0) items, the SLR(1) table, and parse <code>((a))</code>.</b></p>
+<details class="ans"><summary>Solution</summary>
+<table class="mono"><tr><th>State</th><th>Items</th><th>Gotos</th></tr>
+<tr><td>I0</td><td>S′→·S, S→·(S), S→·a</td><td>S→1, (→2, a→3</td></tr>
+<tr><td>I1</td><td>S′→S·</td><td>accept</td></tr>
+<tr><td>I2</td><td>S→(·S), S→·(S), S→·a</td><td>S→4, (→2, a→3</td></tr>
+<tr><td>I3</td><td>S→a·</td><td>reduce r2</td></tr>
+<tr><td>I4</td><td>S→(S·)</td><td>)→5</td></tr>
+<tr><td>I5</td><td>S→(S)·</td><td>reduce r1</td></tr></table><p>FOLLOW(S) = { ), $ }.</p><table class="mono"><tr><th>State</th><th>(</th><th>)</th><th>a</th><th>$</th><th>S</th></tr>
+<tr><td>0</td><td>s2</td><td></td><td>s3</td><td></td><td>1</td></tr>
+<tr><td>1</td><td></td><td></td><td></td><td>acc</td><td></td></tr>
+<tr><td>2</td><td>s2</td><td></td><td>s3</td><td></td><td>4</td></tr>
+<tr><td>3</td><td></td><td>r2</td><td></td><td>r2</td><td></td></tr>
+<tr><td>4</td><td></td><td>s5</td><td></td><td></td><td></td></tr>
+<tr><td>5</td><td></td><td>r1</td><td></td><td>r1</td><td></td></tr></table><table class="mono"><tr><th>Stack</th><th>Input</th><th>Action</th></tr>
+<tr><td>0</td><td>((a))$</td><td>s2</td></tr>
+<tr><td>0 ( 2</td><td>(a))$</td><td>s2</td></tr>
+<tr><td>0 ( 2 ( 2</td><td>a))$</td><td>s3</td></tr>
+<tr><td>0 ( 2 ( 2 a 3</td><td>))$</td><td>r2, goto(2, S) = 4</td></tr>
+<tr><td>0 ( 2 ( 2 S 4</td><td>))$</td><td>s5</td></tr>
+<tr><td>0 ( 2 ( 2 S 4 ) 5</td><td>)$</td><td>r1, goto(2, S) = 4</td></tr>
+<tr><td>0 ( 2 S 4</td><td>)$</td><td>s5</td></tr>
+<tr><td>0 ( 2 S 4 ) 5</td><td>$</td><td>r1, goto(0, S) = 1</td></tr>
+<tr><td>0 S 1</td><td>$</td><td>accept</td></tr></table><p>It is also LR(0): I3 and I5 hold a single complete item, so writing r2 and r1 under every terminal causes no conflict.</p></details></div>
+
+<div class="q"><p><span class="qnum">N8</span><b>Build the CLR(1) table for the same grammar, S → (S) (r1) | a (r2), then the LALR(1) table.</b></p>
+<details class="ans"><summary>Solution</summary>
+<table class="mono"><tr><th>State</th><th>LR(1) items</th><th>Gotos</th></tr>
+<tr><td>I0</td><td>[S′→·S, $] [S→·(S), $] [S→·a, $]</td><td>S→1, (→2, a→3</td></tr>
+<tr><td>I1</td><td>[S′→S·, $]</td><td>accept</td></tr>
+<tr><td>I2</td><td>[S→(·S), $] [S→·(S), )] [S→·a, )]</td><td>S→5, (→4, a→6</td></tr>
+<tr><td>I3</td><td>[S→a·, $]</td><td>reduce r2</td></tr>
+<tr><td>I4</td><td>[S→(·S), )] [S→·(S), )] [S→·a, )]</td><td>S→7, (→4, a→6</td></tr>
+<tr><td>I5</td><td>[S→(S·), $]</td><td>)→8</td></tr>
+<tr><td>I6</td><td>[S→a·, )]</td><td>reduce r2</td></tr>
+<tr><td>I7</td><td>[S→(S·), )]</td><td>)→9</td></tr>
+<tr><td>I8</td><td>[S→(S)·, $]</td><td>reduce r1</td></tr>
+<tr><td>I9</td><td>[S→(S)·, )]</td><td>reduce r1</td></tr></table><p>Inside brackets S is followed by ), so the closure items in I2 get lookahead ), not $.</p><div class="two"><table class="mono"><tr><th>CLR</th><th>(</th><th>)</th><th>a</th><th>$</th><th>S</th></tr>
+<tr><td>0</td><td>s2</td><td></td><td>s3</td><td></td><td>1</td></tr>
+<tr><td>1</td><td></td><td></td><td></td><td>acc</td><td></td></tr>
+<tr><td>2</td><td>s4</td><td></td><td>s6</td><td></td><td>5</td></tr>
+<tr><td>3</td><td></td><td></td><td></td><td>r2</td><td></td></tr>
+<tr><td>4</td><td>s4</td><td></td><td>s6</td><td></td><td>7</td></tr>
+<tr><td>5</td><td></td><td>s8</td><td></td><td></td><td></td></tr>
+<tr><td>6</td><td></td><td>r2</td><td></td><td></td><td></td></tr>
+<tr><td>7</td><td></td><td>s9</td><td></td><td></td><td></td></tr>
+<tr><td>8</td><td></td><td></td><td></td><td>r1</td><td></td></tr>
+<tr><td>9</td><td></td><td>r1</td><td></td><td></td><td></td></tr></table><table class="mono"><tr><th>LALR</th><th>(</th><th>)</th><th>a</th><th>$</th><th>S</th></tr>
+<tr><td>0</td><td>s24</td><td></td><td>s36</td><td></td><td>1</td></tr>
+<tr><td>1</td><td></td><td></td><td></td><td>acc</td><td></td></tr>
+<tr><td>24</td><td>s24</td><td></td><td>s36</td><td></td><td>57</td></tr>
+<tr><td>36</td><td></td><td>r2</td><td></td><td>r2</td><td></td></tr>
+<tr><td>57</td><td></td><td>s89</td><td></td><td></td><td></td></tr>
+<tr><td>89</td><td></td><td>r1</td><td></td><td>r1</td><td></td></tr></table></div><p>Same cores: 2+4, 3+6, 5+7, 8+9. 10 CLR states become 6 LALR states with no conflict.</p></details></div>
+
+<div class="q"><p><span class="qnum">N9</span><b>Show that S → L = R (r1) | R (r2), &nbsp; L → *R (r3) | id (r4), &nbsp; R → L (r5) is not SLR(1). Is it LALR(1)?</b></p>
+<details class="ans"><summary>Solution</summary>
+<p>From I0 = closure(S′ → ·S), goto(I0, L) gives</p><pre>I2:  S → L· = R
+     R → L·</pre><p>FOLLOW(L) = FOLLOW(R) = { =, $ }: S → L = R puts = in FOLLOW(L), and L → *R passes it on to FOLLOW(R). On input = in I2, SLR(1) has both <b>shift</b> (S → L· = R) and <b>reduce r5</b> (R → L·). Shift/reduce conflict → <b>not SLR(1)</b>.</p><p>With LR(1) items I2 is [S → L· = R, $] and [R → L·, $]. The reduce is only on $, so there is no conflict. CLR(1) has 14 states; merging equal cores gives 10 LALR(1) states, still without conflict → the grammar <b>is LALR(1)</b>.</p></details></div>
+
+<!-- ============================================================ -->
+<h2 id="u34">Units 3 &amp; 4 — Semantic analysis, intermediate code, symbol table and run-time</h2>
+<h3 id="mcq">MCQs (30)</h3>
 
 <div class="mcq" data-ans="b"><p><span class="qnum">M1</span>An attribute whose value at a node is computed only from the attributes of its children is:</p>
 <ol type="a"><li>Inherited attribute</li><li>Synthesized attribute</li><li>Lexical attribute</li><li>Static attribute</li></ol>
@@ -150,8 +613,7 @@
 <ol type="a"><li>3</li><li>4</li><li>5</li><li>6</li></ol>
 <div class="why">t1 = minus c; t2 = b*t1; t3 = minus c; t4 = b*t3; t5 = t2+t4; a = t5. From the DAG it is 4.</div></div>
 
-<!-- ============================================================ -->
-<h2 id="tf">2. True or false</h2>
+<h3 id="tf">True or false (12)</h3>
 <ol>
 <li>Every L-attributed definition is S-attributed.<details class="ans"><summary>Answer</summary><b>False.</b> The reverse is true.</details></li>
 <li>In quadruples, temporaries are usually entered into the symbol table.<details class="ans"><summary>Answer</summary><b>True.</b> Results are named temporaries t1, t2 … that need entries.</details></li>
@@ -167,8 +629,7 @@
 <li>Call by value changes the caller's actual parameter.<details class="ans"><summary>Answer</summary><b>False.</b> The callee works on a copy. Call by reference changes it.</details></li>
 </ol>
 
-<!-- ============================================================ -->
-<h2 id="fib">3. Fill in the blank</h2>
+<h3 id="fib">Fill in the blank (12)</h3>
 <ol>
 <li>__________ attributes get their values from the parent and/or siblings.<details class="ans"><summary>Answer</summary>Inherited</details></li>
 <li>The representation of TAC with fields (op, arg1, arg2, result) is called __________.<details class="ans"><summary>Answer</summary>Quadruples</details></li>
@@ -184,8 +645,7 @@
 <li>Passing a parameter by copying the value in and copying the final value back out is called __________.<details class="ans"><summary>Answer</summary>Copy-restore (call by value-result)</details></li>
 </ol>
 
-<!-- ============================================================ -->
-<h2 id="match">4. Match the following</h2>
+<h3 id="match">Match the following (3)</h3>
 <div class="two">
 <table><tr><th>Column A</th><th>Column B</th></tr>
 <tr><td>1. Quadruple</td><td>p. List of pointers to triples</td></tr>
@@ -206,8 +666,7 @@
 <tr><td>4. Hash table</td><td>s. O(log n) always (binary search)</td></tr></table>
 <details class="ans"><summary>Answer</summary>1–r, 2–s, 3–q, 4–p.</details>
 
-<!-- ============================================================ -->
-<h2 id="ar">5. Assertion–reason</h2>
+<h3 id="ar">Assertion–reason (4)</h3>
 <p>Options: <b>(A)</b> both true, R explains A · <b>(B)</b> both true, R does not explain A · <b>(C)</b> A true, R false · <b>(D)</b> A false, R true.</p>
 <ol>
 <li><b>A:</b> Static allocation cannot handle recursive calls. <b>R:</b> Static allocation binds each name to one storage location at compile time.<details class="ans"><summary>Answer</summary><b>(A).</b> One location per name is exactly why recursive activations would clash.</details></li>
@@ -216,8 +675,7 @@
 <li><b>A:</b> Hash tables are the most common symbol-table structure. <b>R:</b> Hash tables keep names in sorted order.<details class="ans"><summary>Answer</summary><b>(C).</b> A is true (O(1) average). R is false: hashing does not keep order.</details></li>
 </ol>
 
-<!-- ============================================================ -->
-<h2 id="short">6. Short answer</h2>
+<h3 id="short">Short answer (8)</h3>
 <ol>
 <li>Differentiate SDD and SDT.<details class="ans"><summary>Answer</summary>SDD = grammar + attributes + semantic rules; says <i>what</i> to compute, no order. SDT = grammar with semantic actions embedded in production bodies; the action's position fixes <i>when</i> it runs. SDD is a specification, SDT an implementation.</details></li>
 <li>Differentiate synthesized and inherited attributes with one example each.<details class="ans"><summary>Answer</summary>Synthesized: from children, flows up, e.g. E.val in E → E1 + T {E.val = E1.val + T.val}. Inherited: from parent/siblings, flows down, e.g. L.in in D → T L {L.in = T.type}.</details></li>
@@ -229,8 +687,7 @@
 <li>Why do compilers generate intermediate code? Name its forms.<details class="ans"><summary>Answer</summary>Machine independence, easy retargeting, machine-independent optimization, simpler translation. Forms: postfix notation, syntax tree, DAG, three-address code (quadruples / triples / indirect triples).</details></li>
 </ol>
 
-<!-- ============================================================ -->
-<h2 id="num">7. Numericals</h2>
+<h3 id="num">Numericals (11)</h3>
 
 <div class="q"><p><span class="qnum">N1</span><b>Write quadruples, triples and indirect triples for <code>a = b * -c + b * -c</code>.</b></p>
 <details class="ans"><summary>Solution</summary>
@@ -341,8 +798,302 @@ x  = t4</pre></details></div>
 (9) …next…</pre>
 </div></details></div>
 
+<!-- ============================================================ -->
+<h2 id="u5">Unit 5 — Code optimization and error handling</h2>
+<h3 id="u5-mcq">MCQs (15)</h3>
+<div class="mcq" data-ans="c"><p><span class="qnum">M1</span>Replacing <code>x = 2 * 8</code> by <code>x = 16</code> at compile time is:</p>
+<ol type="a"><li>copy propagation</li><li>strength reduction</li><li>constant folding</li><li>code motion</li></ol>
+<div class="why">All operands are constants, so the compiler computes the result.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M2</span>Which statement is <b>not</b> made a leader by the leader rules?</p>
+<ol type="a"><li>the first statement</li><li>the statement just before a goto</li><li>the target of a goto</li><li>the statement just after a goto</li></ol>
+<div class="why">The three rules are: first statement, target of a jump, statement after a jump.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M3</span>Control can enter a basic block:</p>
+<ol type="a"><li>only at its first statement</li><li>at any labelled statement inside it</li><li>only at its last statement</li><li>at any statement</li></ol>
+<div class="why">A jump into the middle would make that statement a leader, so it would start a new block.</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M4</span>An edge n → d in a flow graph is a back edge if:</p>
+<ol type="a"><li>n comes after d in the code</li><li>n dominates d</li><li>d has two predecessors</li><li>d dominates n</li></ol>
+<div class="why">The head of the edge must dominate its tail.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M5</span>Moving <code>t = limit - 2</code> out of a loop that never changes <code>limit</code> is:</p>
+<ol type="a"><li>loop fusion</li><li>code motion</li><li>loop unrolling</li><li>dead-code elimination</li></ol>
+<div class="why">It is a loop-invariant computation, so it is computed once before the loop.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M6</span>Inside a loop on i, replacing <code>t = 4 * i</code> by <code>t = t + 4</code> is:</p>
+<ol type="a"><li>strength reduction</li><li>constant propagation</li><li>code motion</li><li>loop jamming</li></ol>
+<div class="why">A multiplication is replaced by a cheaper addition, using the induction variable.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M7</span>A statement placed directly after <code>return</code> with no label is:</p>
+<ol type="a"><li>a leader of a loop</li><li>dead code that still runs</li><li>unreachable code</li><li>a common subexpression</li></ol>
+<div class="why">No path leads to it, so it can never run.</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M8</span>Peephole optimization examines:</p>
+<ol type="a"><li>the whole flow graph</li><li>the grammar of the language</li><li>all procedures together</li><li>a small window of instructions</li></ol>
+<div class="why">A few neighbouring target instructions at a time.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M9</span>Register allocation is commonly solved by:</p>
+<ol type="a"><li>topological sorting</li><li>graph colouring</li><li>binary search</li><li>hashing</li></ol>
+<div class="why">Nodes are values, edges join values that are live together, colours are registers.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M10</span>Which optimization is machine-dependent?</p>
+<ol type="a"><li>Constant folding</li><li>Common subexpression elimination</li><li>Instruction scheduling</li><li>Dead-code elimination</li></ol>
+<div class="why">It depends on the pipeline of the target machine.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M11</span>Using a variable that was never declared is:</p>
+<ol type="a"><li>a semantic error</li><li>a lexical error</li><li>a syntax error</li><li>a run-time error</li></ol>
+<div class="why">The statement fits the grammar; the symbol-table lookup fails.</div></div>
+
+<div class="mcq" data-ans="d"><p><span class="qnum">M12</span>Which recovery method skips input until a token such as <code>;</code> or <code>}</code>?</p>
+<ol type="a"><li>Phrase level</li><li>Error productions</li><li>Global correction</li><li>Panic mode</li></ol>
+<div class="why">These tokens are called synchronizing tokens.</div></div>
+
+<div class="mcq" data-ans="b"><p><span class="qnum">M13</span>Which recovery method is mainly of theoretical interest because of its cost?</p>
+<ol type="a"><li>Panic mode</li><li>Global correction</li><li>Phrase level</li><li>Error productions</li></ol>
+<div class="why">It searches for the smallest set of changes that makes the whole input valid.</div></div>
+
+<div class="mcq" data-ans="a"><p><span class="qnum">M14</span><code>for (i = 0; i &lt; 100; i++) f(i);</code> is unrolled by a factor of 4. How many times does the new loop body run?</p>
+<ol type="a"><li>25</li><li>50</li><li>96</li><li>400</li></ol>
+<div class="why">100 / 4 = 25. Each run of the body calls f four times, so f is still called 100 times.</div></div>
+
+<div class="mcq" data-ans="c"><p><span class="qnum">M15</span>For <code>fi (x &gt; 0) y = 1;</code> the lexical analyzer:</p>
+<ol type="a"><li>reports a lexical error at fi</li><li>changes fi to if</li><li>returns fi as an identifier</li><li>skips to the semicolon</li></ol>
+<div class="why">fi matches the identifier pattern, so the error is found later by the parser.</div></div>
+
+<h3 id="u5-tf">True or false (8)</h3>
+<ol>
+<li>The number of basic blocks equals the number of leaders.<details class="ans"><summary>Answer</summary><b>True.</b> Each block starts at exactly one leader.</details></li>
+<li>Every node of a flow graph dominates itself.<details class="ans"><summary>Answer</summary><b>True.</b></details></li>
+<li>Every edge that goes to an earlier block in the code is a back edge.<details class="ans"><summary>Answer</summary><b>False.</b> The target must also dominate the source.</details></li>
+<li>Dead code and unreachable code mean the same thing.<details class="ans"><summary>Answer</summary><b>False.</b> Dead code may run but its result is unused; unreachable code never runs.</details></li>
+<li>Loop unrolling makes the code shorter.<details class="ans"><summary>Answer</summary><b>False.</b> It makes the code longer but runs fewer tests and jumps.</details></li>
+<li>Code optimization may change the output if the program becomes faster.<details class="ans"><summary>Answer</summary><b>False.</b> The meaning must be preserved.</details></li>
+<li>Logical errors are found by the semantic analyzer.<details class="ans"><summary>Answer</summary><b>False.</b> The compiler cannot know what was intended; they are found by testing.</details></li>
+<li>One mistake in a program can cause several error messages.<details class="ans"><summary>Answer</summary><b>True.</b> These are cascading errors, which good recovery tries to avoid.</details></li>
+</ol>
+
+<h3 id="u5-fib">Fill in the blank (8)</h3>
+<ol>
+<li>A sequence of statements with one entry at the top and one exit at the bottom is a __________.<details class="ans"><summary>Answer</summary>Basic block</details></li>
+<li>The entry node of a natural loop is called the loop __________.<details class="ans"><summary>Answer</summary>Header</details></li>
+<li>Loop-invariant code is moved to the __________ of the loop.<details class="ans"><summary>Answer</summary>Pre-header</details></li>
+<li>Merging two adjacent loops with the same range is called loop __________.<details class="ans"><summary>Answer</summary>Fusion (jamming)</details></li>
+<li>After x = y, replacing later uses of x by y is called __________.<details class="ans"><summary>Answer</summary>Copy propagation</details></li>
+<li>When there are not enough registers, a value is __________ to memory.<details class="ans"><summary>Answer</summary>Spilled</details></li>
+<li>The simple code generator tracks values with a register descriptor and an __________ descriptor.<details class="ans"><summary>Answer</summary>Address</details></li>
+<li>Adding grammar rules for common mistakes is the __________ method of error recovery.<details class="ans"><summary>Answer</summary>Error productions</details></li>
+</ol>
+
+<h3 id="u5-match">Match the following (1)</h3>
+<table><tr><th>Before → after</th><th>Technique</th></tr>
+<tr><td>1. y = 2; a = x / y  →  a = x / 2</td><td>p. Strength reduction</td></tr>
+<tr><td>2. x = x + 0  →  (removed)</td><td>q. Function inlining</td></tr>
+<tr><td>3. t1 = a*b; t2 = a*b  →  t1 = a*b; t2 = t1</td><td>r. Constant propagation</td></tr>
+<tr><td>4. x = y * 2  →  x = y + y</td><td>s. Algebraic simplification</td></tr>
+<tr><td>5. y = sq(x)  →  y = x * x</td><td>t. Common subexpression elimination</td></tr></table><details class="ans"><summary>Answer</summary>1–r, 2–s, 3–t, 4–p, 5–q.</details>
+
+<h3 id="u5-ar">Assertion–reason (3)</h3>
+<p>Options: <b>(A)</b> both true, R explains A · <b>(B)</b> both true, R does not explain A · <b>(C)</b> A true, R false · <b>(D)</b> A false, R true.</p>
+<ol>
+<li><b>A:</b> Loop optimization usually gives the largest gain. <b>R:</b> Programs spend most of their running time in inner loops.<details class="ans"><summary>Answer</summary><b>(A).</b></details></li>
+<li><b>A:</b> Division by a variable that is zero is a syntax error. <b>R:</b> The value of a variable is generally known only at run time.<details class="ans"><summary>Answer</summary><b>(D).</b> It is a run-time error; R is true.</details></li>
+<li><b>A:</b> Panic-mode recovery never goes into an infinite loop. <b>R:</b> Panic mode corrects the input by inserting missing tokens.<details class="ans"><summary>Answer</summary><b>(C).</b> A is true because it always discards input. R describes phrase-level recovery.</details></li>
+</ol>
+
+<h3 id="u5-short">Short answer (6)</h3>
+<ol>
+<li>Machine-independent vs machine-dependent optimization.<details class="ans"><summary>Answer</summary>Works on intermediate code vs target code; needs only the program vs registers and instruction set; CSE, code motion vs register allocation, instruction scheduling.</details></li>
+<li>State the rules for finding leaders.<details class="ans"><summary>Answer</summary>(1) The first statement. (2) Any target of a conditional or unconditional goto. (3) Any statement immediately after a goto.</details></li>
+<li>Define dominator, back edge and natural loop.<details class="ans"><summary>Answer</summary>d dominates n if every path from the entry to n passes through d. Back edge: n → d where d dominates n. Natural loop: d plus all nodes that reach n without passing through d.</details></li>
+<li>List five kinds of peephole optimization.<details class="ans"><summary>Answer</summary>Redundant load/store removal, unreachable code removal, jump-to-jump removal, algebraic simplification, strength reduction (also machine idioms).</details></li>
+<li>Syntax error vs semantic error, with examples.<details class="ans"><summary>Answer</summary>Syntax: breaks the grammar, found by the parser, no parse tree (missing ;). Semantic: structure is fine but the meaning is wrong, found by the semantic analyzer (undeclared variable).</details></li>
+<li>Compare panic mode and phrase-level recovery.<details class="ans"><summary>Answer</summary>Panic: skip to a synchronizing token; simple, always terminates, but skips input unchecked. Phrase level: make a local correction (insert or replace a token); skips less, but can loop forever if it keeps inserting.</details></li>
+</ol>
+
+<h3 id="u5-num">Numericals (9)</h3>
+<div class="q"><p><span class="qnum">N1</span><b>Optimize the block and name each technique. Only e is used later.</b></p><pre>a = 4 * 2
+b = a * x
+c = a * x
+d = c + 0
+e = b + d</pre>
+<details class="ans"><summary>Solution</summary>
+<table><tr><th>Step</th><th>Technique</th><th>Result</th></tr>
+<tr><td>1</td><td>constant folding</td><td>a = 8</td></tr>
+<tr><td>2</td><td>constant propagation</td><td>b = 8 * x, c = 8 * x</td></tr>
+<tr><td>3</td><td>common subexpression elimination</td><td>c = b</td></tr>
+<tr><td>4</td><td>algebraic simplification</td><td>d = c</td></tr>
+<tr><td>5</td><td>copy propagation</td><td>e = b + b</td></tr>
+<tr><td>6</td><td>dead-code elimination</td><td>a, c and d are removed</td></tr></table><pre>b = 8 * x
+e = b + b</pre><p>5 statements become 2. For x = 7 both versions give e = 112.</p></details></div>
+
+<div class="q"><p><span class="qnum">N2</span><b>Write three-address code, find the leaders and blocks, draw the flow graph and find the loops.</b></p><pre>s = 0; p = 1; i = 1;
+while (i &lt;= 6) {
+    if (i % 2 == 0) s = s + i;
+    else            p = p * i;
+    i = i + 1;
+}
+print s, p;</pre>
+<details class="ans"><summary>Solution</summary>
+<div class="two"><pre>(1)  s = 0                 L
+(2)  p = 1
+(3)  i = 1
+(4)  if i &gt; 6 goto (12)    L
+(5)  t1 = i % 2            L
+(6)  if t1 != 0 goto (9)
+(7)  s = s + i             L
+(8)  goto (10)
+(9)  p = p * i             L
+(10) i = i + 1             L
+(11) goto (4)
+(12) print s, p            L</pre><table class="mono"><tr><th>Block</th><th>Statements</th><th>Dominators</th></tr>
+<tr><td>B1</td><td>1–3</td><td>B1</td></tr>
+<tr><td>B2</td><td>4</td><td>B1, B2</td></tr>
+<tr><td>B3</td><td>5–6</td><td>B1, B2, B3</td></tr>
+<tr><td>B4</td><td>7–8</td><td>B1, B2, B3, B4</td></tr>
+<tr><td>B5</td><td>9</td><td>B1, B2, B3, B5</td></tr>
+<tr><td>B6</td><td>10–11</td><td>B1, B2, B3, B6</td></tr>
+<tr><td>B7</td><td>12</td><td>B1, B2, B7</td></tr></table></div>
+<figure class="cfg" data-cfg='[["B1",["s = 0","p = 1","i = 1"],[2]],["B2",["if i &gt; 6 goto B7"],[3,7]],["B3",["t1 = i % 2","if t1 != 0 goto B5"],[4,5]],["B4",["s = s + i","goto B6"],[6]],["B5",["p = p * i"],[6]],["B6",["i = i + 1","goto B2"],[2]],["B7",["print s, p"],[]]]'><figcaption>7 leaders, 7 blocks, 1 loop.</figcaption></figure><p>Back edge B6 → B2 (B2 dominates B6). Loop = {B2, B3, B4, B5, B6}. The program prints 12 and 15. B4 and B5 do not dominate B6, because each can be bypassed through the other.</p></details></div>
+
+<div class="q"><p><span class="qnum">N3</span><b>Find the leaders, blocks and loops of this code (it makes a 10 × 10 identity matrix of 8-byte elements).</b></p><pre>(1)  i = 1
+(2)  j = 1
+(3)  t1 = 10 * i
+(4)  t2 = t1 + j
+(5)  t3 = 8 * t2
+(6)  t4 = t3 - 88
+(7)  a[t4] = 0
+(8)  j = j + 1
+(9)  if j &lt;= 10 goto (3)
+(10) i = i + 1
+(11) if i &lt;= 10 goto (2)
+(12) i = 1
+(13) t5 = i - 1
+(14) t6 = 88 * t5
+(15) a[t6] = 1
+(16) i = i + 1
+(17) if i &lt;= 10 goto (13)</pre>
+<details class="ans"><summary>Solution</summary>
+<p>Leaders: 1 (first); 2, 3, 13 (targets); 10, 12 (after a jump). So there are <b>6 blocks</b>, plus the exit.</p><table class="mono"><tr><th>Block</th><th>Statements</th><th>Successors</th></tr>
+<tr><td>B1</td><td>1</td><td>B2</td></tr>
+<tr><td>B2</td><td>2</td><td>B3</td></tr>
+<tr><td>B3</td><td>3–9</td><td>B3, B4</td></tr>
+<tr><td>B4</td><td>10–11</td><td>B2, B5</td></tr>
+<tr><td>B5</td><td>12</td><td>B6</td></tr>
+<tr><td>B6</td><td>13–17</td><td>B6, exit</td></tr></table><figure class="cfg" data-cfg='[["B1",["i = 1"],[2]],["B2",["j = 1"],[3]],["B3",["(3) to (8)","if j &lt;= 10 goto B3"],[3,4]],["B4",["i = i + 1","if i &lt;= 10 goto B2"],[2,5]],["B5",["i = 1"],[6]],["B6",["(13) to (16)","if i &lt;= 10 goto B6"],[6,7]],["exit",["…next…"],[]]]'><figcaption>Flow graph: 6 blocks and the exit.</figcaption></figure><p>Back edges: B3 → B3, B4 → B2, B6 → B6. <b>3 loops</b>: {B3}, {B2, B3, B4}, {B6}. The first is nested inside the second.</p></details></div>
+
+<div class="q"><p><span class="qnum">N4</span><b>A flow graph has edges 1→2, 2→3, 2→4, 3→5, 4→5, 5→2, 5→6, 6→7, 7→6, 7→8 (entry 1). Find the dominators, back edges and natural loops.</b></p>
+<details class="ans"><summary>Solution</summary>
+<table class="mono"><tr><th>Node</th><th>Dominators</th></tr>
+<tr><td>1</td><td>1</td></tr>
+<tr><td>2</td><td>1, 2</td></tr>
+<tr><td>3</td><td>1, 2, 3</td></tr>
+<tr><td>4</td><td>1, 2, 4</td></tr>
+<tr><td>5</td><td>1, 2, 5</td></tr>
+<tr><td>6</td><td>1, 2, 5, 6</td></tr>
+<tr><td>7</td><td>1, 2, 5, 6, 7</td></tr>
+<tr><td>8</td><td>1, 2, 5, 6, 7, 8</td></tr></table><p>Back edges: 5 → 2 with loop <b>{2, 3, 4, 5}</b>, and 7 → 6 with loop <b>{6, 7}</b>. Neither loop is inside the other.</p><p>Compare with edges 1→2, 1→3, 2→3, 3→2: there is a cycle 2–3, but neither 2 nor 3 dominates the other, so there is no back edge. That graph is irreducible.</p></details></div>
+
+<div class="q"><p><span class="qnum">N5</span><b>Apply code motion and strength reduction to the loop, and write the result in three-address code.</b></p><pre>for (i = 0; i &lt; n; i++) {
+    x = y * z;
+    a[i] = 6 * i + x;
+}</pre>
+<details class="ans"><summary>Solution</summary>
+<div class="two"><pre>Before
+(1) i = 0
+(2) if i &gt;= n goto (9)
+(3) x = y * z
+(4) t1 = 6 * i
+(5) t2 = t1 + x
+(6) a[i] = t2
+(7) i = i + 1
+(8) goto (2)
+(9) …next…</pre><pre>After
+(1)  i = 0
+(2)  x = y * z
+(3)  t1 = 0
+(4)  if i &gt;= n goto (10)
+(5)  t2 = t1 + x
+(6)  a[i] = t2
+(7)  t1 = t1 + 6
+(8)  i = i + 1
+(9)  goto (4)
+(10) …next…</pre></div><p>y * z does not change in the loop, so it moves out. When i goes up by 1, 6 * i goes up by 6, so the multiplication becomes an addition. The loop now has no multiplication (array addressing is not shown).</p><p>If n ≤ 0 the new code still sets x. So the move is safe only if x is not needed after the loop, or the loop runs at least once.</p></details></div>
+
+<div class="q"><p><span class="qnum">N6</span><b>Optimize the block using a DAG. Then repeat, assuming only a is live after the block.</b></p><pre>d = b * c
+e = a + b
+b = b * c
+a = e - d</pre>
+<details class="ans"><summary>Solution</summary>
+<p>Leaves a₀, b₀, c₀. Node b₀ * c₀ is labelled <b>d, b</b>; node a₀ + b₀ is labelled <b>e</b>; node e − d is labelled <b>a</b>. Statements 1 and 3 share one node, because b and c are unchanged between them.</p><div class="two"><pre>All variables live
+d = b * c
+e = a + b
+b = d
+a = e - d</pre><pre>Only a live
+d = b * c
+e = a + b
+a = e - d</pre></div><p><code>e = a + b</code> must come before <code>b = d</code>, since it uses the old b.</p></details></div>
+
+<div class="q"><p><span class="qnum">N7</span><b>Apply peephole optimization (MOV source, destination; integers; no other jumps to L1 or L2).</b></p><pre>    MOV R0, x
+    MOV x, R0
+    ADD #0, R0
+    MUL #4, R0
+    JMP L1
+    MOV R1, y
+L1: JMP L2
+    MOV R2, z
+L2: MOV R0, w</pre>
+<details class="ans"><summary>Solution</summary>
+<table><tr><th>Instruction</th><th>Kind</th><th>Change</th></tr>
+<tr><td>MOV x, R0</td><td>redundant load</td><td>delete: R0 already holds x</td></tr>
+<tr><td>ADD #0, R0</td><td>algebraic simplification</td><td>delete</td></tr>
+<tr><td>MUL #4, R0</td><td>strength reduction</td><td>SHL #2, R0</td></tr>
+<tr><td>JMP L1</td><td>jump to a jump</td><td>JMP L2</td></tr>
+<tr><td>MOV R1, y</td><td>unreachable code</td><td>delete (follows JMP, no label)</td></tr>
+<tr><td>L1: JMP L2</td><td>unreachable after the step above</td><td>delete (nothing jumps to L1 now)</td></tr>
+<tr><td>MOV R2, z</td><td>unreachable code</td><td>delete</td></tr>
+<tr><td>JMP L2</td><td>jump to the next instruction</td><td>delete</td></tr></table><pre>MOV R0, x
+SHL #2, R0
+MOV R0, w</pre><p>One improvement exposes the next, so the pass is repeated until nothing changes.</p></details></div>
+
+<div class="q"><p><span class="qnum">N8</span><b>(a) Generate code for <code>x = (a + b) * (c - d)</code> with two registers, showing the descriptors. (b) Values a, b, c, d, e interfere as a–b, a–c, b–c, c–d, d–e. How many registers are needed?</b></p>
+<details class="ans"><summary>Solution</summary>
+<p>(a)</p><table class="mono"><tr><th>Statement</th><th>Code</th><th>Register descriptor</th><th>Address descriptor</th></tr>
+<tr><td>t1 = a + b</td><td>MOV a, R0 ; ADD b, R0</td><td>R0: t1</td><td>t1 in R0</td></tr>
+<tr><td>t2 = c - d</td><td>MOV c, R1 ; SUB d, R1</td><td>R0: t1, R1: t2</td><td>t1 in R0, t2 in R1</td></tr>
+<tr><td>x = t1 * t2</td><td>MUL R1, R0</td><td>R0: x, R1: t2</td><td>x in R0</td></tr>
+<tr><td>end of block</td><td>MOV R0, x</td><td>R0: x</td><td>x in R0 and memory</td></tr></table><p>(b) a, b and c all interfere with each other (a triangle), so at least 3 registers are needed. 3 are enough: a = R0, b = R1, c = R2, d = R0, e = R1. <b>Answer: 3.</b> With only 2 registers one value must be spilled. Spilling c leaves only a–b and d–e, which 2 registers can handle.</p></details></div>
+
+<div class="q"><p><span class="qnum">N9</span><b>Find the errors, name the type of each, and correct the program.</b></p><pre>1  #include &lt;stdio.h&gt;
+2  int main() {
+3    int x = 5, 2y;
+4    float z = "abc";
+5    x = x + ;
+6    total = x;
+7    if (x = 3)
+8      printf("%d", x / 0)
+9  }</pre>
+<details class="ans"><summary>Solution</summary>
+<table><tr><th>Line</th><th>Error</th><th>Type</th><th>Stops compilation?</th></tr>
+<tr><td>3</td><td>2y starts with a digit</td><td>lexical</td><td>yes</td></tr>
+<tr><td>4</td><td>string assigned to a float</td><td>semantic (type mismatch)</td><td>yes</td></tr>
+<tr><td>5</td><td>operand missing after +</td><td>syntactic</td><td>yes</td></tr>
+<tr><td>6</td><td>total is not declared</td><td>semantic</td><td>yes</td></tr>
+<tr><td>7</td><td>= used instead of ==; the condition is always true</td><td>logical</td><td>no</td></tr>
+<tr><td>8</td><td>division by zero</td><td>run-time</td><td>no (warning only)</td></tr>
+<tr><td>8</td><td>; missing after printf(…)</td><td>syntactic</td><td>yes</td></tr></table><pre>#include &lt;stdio.h&gt;
+int main() {
+  int x = 5, y2, total;
+  float z = 1.5;
+  x = x + 1;
+  total = x;
+  if (x == 3)
+    printf("%d", x / 2);
+  return 0;
+}</pre><p>The new values on lines 4, 5 and 8 are free choices; any valid ones are correct.</p></details></div>
+
 <footer>
-Want a fresh set? Ask Claude: "give me 10 new MCQs on Unit 4", or "check my TAC for this loop". The notes for each topic: <a href="unit-3-semantic-analysis-icg.html">Unit 3</a> · <a href="unit-4-symbol-table-runtime.html">Unit 4</a>.
+Want a fresh set? Ask Claude: "give me 10 new MCQs on Unit 4", or "check my CLR table for this grammar". Notes: Unit <a href="unit-1-introduction-lexical-grammars.html">1</a> · <a href="unit-2-parsing-techniques.html">2</a> · <a href="unit-3-semantic-analysis-icg.html">3</a> · <a href="unit-4-symbol-table-runtime.html">4</a> · <a href="unit-5-code-optimization-error-handling.html">5</a>.
 </footer>
 </main>
 <script src="../assets/quiz.js"></script>
