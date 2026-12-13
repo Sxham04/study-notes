@@ -51,6 +51,13 @@ footer{margin-top:3em;border-top:1px solid var(--line);padding-top:1em;font-size
 blockquote{margin:.6em 0;padding:.2em 1em;border-left:3px solid var(--accent);color:var(--muted);font-style:italic}
 .who td:first-child{font-weight:700;white-space:nowrap}
 .pill{display:inline-block;font:600 11px/1.6 system-ui,sans-serif;padding:0 .55em;border-radius:99px;background:var(--key-soft);color:var(--key);margin-right:.3em}
+/* quiz.js sheet mode */
+ol.mcq{padding-left:2.2em}
+ol.mcq>li{margin:.9em 0;break-inside:avoid;font-weight:600}
+ol.mcq>li>ol,ol.mcq details{font-weight:400}
+ol.mcq>li>ol{margin:.2em 0}
+ol.mcq summary{cursor:pointer;color:var(--key);font:600 13px system-ui,sans-serif}
+ol.mcq details[open]{background:var(--key-soft);padding:.3em .7em;border-radius:6px;font-size:.93rem}
 /* quiz.js */
 .quiz{margin:1.2em 0}
 .qbar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:.5em 0;font:600 14px system-ui,sans-serif;display:flex;gap:1em;align-items:center;flex-wrap:wrap}

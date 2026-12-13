@@ -3,7 +3,8 @@
    {t:"topic", q:"stem", a:["CORRECT", "wrong", "wrong", "wrong"], why:"explanation"}.
    The correct option is always written first; the engine shuffles option order.
    Mount with: <div class="quiz" data-units="1,2" data-count="25"></div>
-   Questions you miss are remembered in this browser and served first next time. */
+   Questions you miss are remembered in this browser and served first next time.
+   Printable list instead of a drill: <div class="quiz" data-units="1" data-mode="sheet"></div> */
 (function () {
   const BANK = (window.QBANK = window.QBANK || []);
   window.addQuestions = (unit, items) =>
@@ -15,10 +16,29 @@
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  // Same order on every load, so "(c)" means the same thing on paper and on screen.
+  const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return Math.imul(h ^ (h >>> 15), 2654435761) >>> 0; };
+
+  function sheet(el, pool) {
+    let n = 0;
+    el.innerHTML = [...new Set(pool.map((q) => q.t))].map((t) => {
+      const start = n + 1;
+      return `<h3>${esc(t)}</h3><ol class="mcq" start="${start}">` + pool.filter((q) => q.t === t).map((q) => {
+        n++;
+        const opts = q.a.map((text, i) => ({ text, ok: i === 0, k: hash(q.id + text) })).sort((x, y) => x.k - y.k);
+        const right = opts.findIndex((o) => o.ok);
+        return `<li>${esc(q.q)}<ol type="a">${opts.map((o) => `<li>${esc(o.text)}</li>`).join("")}</ol>` +
+          `<details><summary>Answer</summary><b>(${String.fromCharCode(97 + right)}) ${esc(opts[right].text)}.</b> ${esc(q.why)}</details></li>`;
+      }).join("") + "</ol>";
+    }).join("");
+  }
+
   function mount(el) {
     const units = (el.dataset.units || "1,2").split(",").map(Number);
     const count = +el.dataset.count || 25;
     const pool = BANK.filter((q) => units.includes(q.unit));
+
+    if (el.dataset.mode === "sheet") return sheet(el, pool);
 
     function run(set) {
       const misses = load();

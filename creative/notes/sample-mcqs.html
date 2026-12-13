@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample MCQs — Creative Writing</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Creative Writing · ENGN401 · End-term · All four units</div>
+  <h1>Sample MCQs with Answers</h1>
+  <p class="src">Every question in the bank, grouped by topic. These are practice questions written from the course material, not past-paper questions. For scored, shuffled practice use the drills: <a href="../lessons/0001-unit-1-mcq-drill.html">Unit 1</a> · <a href="../lessons/0002-unit-2-mcq-drill.html">Unit 2</a> · <a href="../lessons/0004-unit-3-mcq-drill.html">Unit 3</a> · <a href="../lessons/0005-unit-4-mcq-drill.html">Unit 4</a> · <a href="../lessons/0006-endterm-mock-test.html">End-term mock</a></p>
+</header>
+<nav class="toc"><b>Jump to</b>
+<ol>
+  <li><a href="#u1">Unit 1: Introduction</a></li>
+  <li><a href="#u2">Unit 2: To be a writer</a></li>
+  <li><a href="#u3">Unit 3: Short stories</a></li>
+  <li><a href="#u4">Unit 4: Drama &amp; poetry</a></li>
+</ol></nav>
+<p><button class="btn" id="toggle" type="button" aria-pressed="false">Show all answers</button></p>
+<h2 id="u1">Unit 1: Introduction</h2>
+<p class="src">Notes: <a href="unit-1-introduction.html">Unit 1</a></p>
+<div class="quiz" data-units="1" data-mode="sheet"></div>
+<h2 id="u2">Unit 2: To be a writer</h2>
+<p class="src">Notes: <a href="unit-2-to-be-a-writer.html">Unit 2</a></p>
+<div class="quiz" data-units="2" data-mode="sheet"></div>
+<h2 id="u3">Unit 3: Short stories</h2>
+<p class="src">Notes: <a href="unit-3-short-stories.html">Unit 3</a></p>
+<div class="quiz" data-units="3" data-mode="sheet"></div>
+<h2 id="u4">Unit 4: Drama and poetry</h2>
+<p class="src">Notes: <a href="unit-4-drama-poetry.html">Unit 4</a></p>
+<div class="quiz" data-units="4" data-mode="sheet"></div>
+<footer>Printing opens every answer automatically.</footer>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/q-unit1.js"></script>
+<script src="../assets/q-unit2.js"></script>
+<script src="../assets/q-unit3.js"></script>
+<script src="../assets/q-unit4.js"></script>
+<script>
+document.getElementById("toggle").onclick = function () {
+  const show = this.getAttribute("aria-pressed") !== "true";
+  this.setAttribute("aria-pressed", show);
+  this.textContent = show ? "Hide all answers" : "Show all answers";
+  document.querySelectorAll(".mcq details").forEach((d) => { d.open = show; });
+};
+</script>
+<script src="../../nav.js"></script>
+</body>
+</html>

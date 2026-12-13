@@ -31,6 +31,7 @@
     ['creative', 'Creative Writing', [
       ['index.html', 'Kit'], ['notes/unit-1-introduction.html', 'Unit 1'], ['notes/unit-2-to-be-a-writer.html', 'Unit 2'],
       ['notes/unit-3-short-stories.html', 'Unit 3'], ['notes/unit-4-drama-poetry.html', 'Unit 4'],
+      ['notes/sample-mcqs.html', 'Sample MCQs'],
       ['lessons/0001-unit-1-mcq-drill.html', 'MCQ 1'], ['lessons/0002-unit-2-mcq-drill.html', 'MCQ 2'],
       ['lessons/0004-unit-3-mcq-drill.html', 'MCQ 3'], ['lessons/0005-unit-4-mcq-drill.html', 'MCQ 4'],
       ['notes/endterm-pyq-answers.html', 'End PYQs'], ['lessons/0003-mixed-mock-test.html', 'Mock'],
