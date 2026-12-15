@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher Notes — Compiler Design</title>
+<link rel="stylesheet" href="../assets/notes.css">
+</head>
+<body>
+<main>
+<header class="unit">
+  <div class="kicker">Compiler Design · CSN401 · Handwritten class notes, condensed</div>
+  <h1>Teacher Notes</h1>
+  <p class="src">Source: the teacher's handwritten notebook (106 scanned pages). Repeated pages and easy examples are left out; the harder examples are kept. ★ = marked important in the notebook. Boxes titled "Corrected" show where the notebook has a slip. Fuller theory: <a href="unit-1-introduction-lexical-grammars.html">Unit 1</a> · <a href="unit-2-parsing-techniques.html">Unit 2</a> · <a href="unit-3-semantic-analysis-icg.html">Unit 3</a> · <a href="unit-4-symbol-table-runtime.html">Unit 4</a> · <a href="unit-5-code-optimization-error-handling.html">Unit 5</a></p>
+</header>
+
+<nav class="toc"><b>Contents</b>
+<ol>
+  <li><a href="#intro">Compiler, phases, language processing</a></li>
+  <li><a href="#types">Interpreter, cross compiler, passes</a></li>
+  <li><a href="#lex">Lexical analysis &amp; token counting</a></li>
+  <li><a href="#errors">Lexical, syntax or semantic error?</a></li>
+  <li><a href="#flex">Flex</a></li>
+  <li><a href="#prep">Left recursion &amp; left factoring</a></li>
+  <li><a href="#topdown">Brute force &amp; recursive descent</a></li>
+  <li><a href="#ff">FIRST and FOLLOW</a></li>
+  <li><a href="#ll1">LL(1) parser</a></li>
+  <li><a href="#bottomup">Bottom-up parsing: handle, pruning</a></li>
+  <li><a href="#prec">Operator precedence</a></li>
+  <li><a href="#slr">LR(0) and SLR(1)</a></li>
+  <li><a href="#clr">CLR(1) and LALR(1)</a></li>
+  <li><a href="#sdt">Semantic analysis, SDD, SDT</a></li>
+  <li><a href="#icg">Intermediate code, SSA, DAG</a></li>
+  <li><a href="#tac">Quadruples, triples, backpatching</a></li>
+  <li><a href="#run">Activation record &amp; memory layout</a></li>
+  <li><a href="#opt">Code optimization</a></li>
+  <li><a href="#cfg">Basic blocks &amp; flow graph</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="intro">1. Compiler, phases, language processing ★</h2>
+<div class="def"><b>Compiler:</b> a program that translates a high-level language program into a functionally equivalent low-level language program.</div>
+<p><b>Functions:</b> translation, error detection, intermediate code generation, optimization, symbol table management.</p>
+
+<h3>Language processing system (cousins of the compiler)</h3>
+<figure class="flow" data-flow='["Preprocessor","prog.i","Compiler","prog.s","Assembler","prog.o","Linker","prog.exe","Loader"]'><figcaption>Input to the preprocessor is prog.c. Files up to prog.i are machine independent; from prog.s onwards they are machine dependent.</figcaption></figure>
+<table>
+<tr><th>Program</th><th>Job</th></tr>
+<tr><td>Preprocessor</td><td>Includes header files, expands macros and shorthands: <code>#define MAX 10</code> turns <code>int x=MAX;</code> into <code>int x=10;</code></td></tr>
+<tr><td>Compiler</td><td>Produces assembly code, e.g. <code>MOV [100],10</code></td></tr>
+<tr><td>Assembler</td><td>Produces relocatable object code</td></tr>
+<tr><td>Linker</td><td>Joins object files and resolves external references, where code in one file refers to a location in another</td></tr>
+<tr><td>Loader</td><td>Loads the program into memory and adjusts the addresses of code and data (<b>relocation</b>)</td></tr>
+</table>
+
+<h3>Phases, traced on <code>a = b * c</code></h3>
+<table>
+<tr><th>Phase</th><th>What it does</th><th>Output here</th></tr>
+<tr><td>1. Lexical</td><td>Groups characters into tokens</td><td><code>id1 = id2 * id3</code></td></tr>
+<tr><td>2. Syntax</td><td>Puts the tokens into a hierarchical structure</td><td>parse tree: = over id1 and (id2 * id3)</td></tr>
+<tr><td>3. Semantic</td><td>Checks meaning and type consistency</td><td>annotated parse tree</td></tr>
+<tr><td>4. ICG</td><td>Generates three-address code</td><td><code>T1 = id2 * id3</code> ; <code>id1 = T1</code></td></tr>
+<tr><td>5. Optimization</td><td>Makes the code run more efficiently</td><td><code>id1 = id2 * id3</code></td></tr>
+<tr><td>6. Code generation</td><td>Allocates memory and translates each instruction to machine instructions</td><td>target code</td></tr>
+</table>
+<p>All phases use the <b>symbol table</b> (a data structure that records every identifier with its attributes: type, scope, storage) and the <b>error handler</b> (routines that deal with errors found during compilation). Draw both beside the phases: <a href="unit-1-introduction-lexical-grammars.html#phases">phase diagram</a>.</p>
+<div class="two">
+<div class="def"><b>Front end (analysis):</b> depends on the source language, independent of the target machine. Lexical, syntax and semantic analysis.</div>
+<div class="def"><b>Back end (synthesis):</b> depends on the target machine, independent of the source language. Optimization and code generation.</div>
+</div>
+<div class="def"><b>Corrected:</b> the notebook writes the second ICG line as id1 = T2. There is no T2, so it must be <code>id1 = T1</code>.</div>
+
+<!-- ============================================================ -->
+<h2 id="types">2. Interpreter, cross compiler, passes ★</h2>
+<table>
+<tr><th>Compiler</th><th>Interpreter</th></tr>
+<tr><td>Translates the whole program at once</td><td>Translates and runs line by line</td></tr>
+<tr><td>Reports all errors after compilation</td><td>Reports one error at a time, while running</td></tr>
+<tr><td>Produces a separate executable file</td><td>Produces no separate file</td></tr>
+<tr><td>Longer translation time, faster execution</td><td>Shorter translation time, slower execution</td></tr>
+</table>
+<p><b>Cross compiler:</b> runs on one machine and produces object code for a different machine. Used for embedded systems and mobile devices.</p>
+<table>
+<tr><th>Single-pass compiler</th><th>Multi-pass compiler</th></tr>
+<tr><td>Reads the source once and goes directly to target code</td><td>Goes through the code several times, with the phases separated</td></tr>
+<tr><td>Fast, less memory, simple design</td><td>Better error detection, more optimized code, handles complex features</td></tr>
+<tr><td>Early Pascal, Turbo C</td><td>Java compiler</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="lex">3. Lexical analysis &amp; token counting ★</h2>
+<p><b>Functions of the lexical analyzer:</b> groups valid character sequences into tokens; follows the <b>longest-prefix rule</b>; ignores comments and white space; enters identifiers and their attributes in the symbol table; reports lexical errors. It works with regular expressions and finite automata.</p>
+<table>
+<tr><th>Term</th><th>Meaning</th><th>In <code>int x = 10;</code></th></tr>
+<tr><td>Lexeme</td><td>The actual character sequence</td><td><code>int</code>, <code>x</code>, <code>=</code>, <code>10</code>, <code>;</code></td></tr>
+<tr><td>Token</td><td>The category name given to a lexeme</td><td>keyword, identifier, operator, constant, separator</td></tr>
+<tr><td>Pattern</td><td>The rule that describes the lexeme, often a regular expression</td><td><code>[0-9]+</code> for the constant</td></tr>
+</table>
+
+<h3>Rules used while counting</h3>
+<ul>
+  <li>Take the longest operator first: <code>+++++</code> is <code>++ ++ +</code>, and <code>===</code> is <code>== =</code>.</li>
+  <li>A whole string <code>"…"</code> is 1 token. A character constant is 1 token. So <code>printf("i=%d, &amp;i=%x", i, &amp;i);</code> has 10.</li>
+  <li>A comment counts as 0 tokens but it <b>separates</b> words: <code>in/* Hello */t yz;</code> has 4 tokens (<code>in</code>, <code>t</code>, <code>yz</code>, <code>;</code>).</li>
+  <li>A comment ends at the first <code>*/</code>.</li>
+  <li>Order does not matter to the lexer: <code>void main)( { int x; {</code> has 9 tokens and no lexical error.</li>
+  <li>Integer suffixes belong to the number: <code>123U</code>, <code>123L</code>, <code>123UL</code>, <code>123LL</code>, <code>123ULL</code> are 1 token each. <code>123abc</code> is a lexical error.</li>
+</ul>
+
+<h3>Hard example 1: answer 33</h3>
+<table class="mono">
+<tr><th>Code</th><th>Tokens</th><th class="c">Count</th><th class="c">Total</th></tr>
+<tr><td>int x=4; /*Hell Arvind*/</td><td>int · x · = · 4 · ;</td><td class="c">5</td><td class="c">5</td></tr>
+<tr><td>X===Y /*abcd***/ *abcd*/;</td><td>X · == · = · Y · * · abcd · * · / · ;</td><td class="c">9</td><td class="c">14</td></tr>
+<tr><td>int **p;</td><td>int · * · * · p · ;</td><td class="c">5</td><td class="c">19</td></tr>
+<tr><td>X=*p+++++Y;</td><td>X · = · * · p · ++ · ++ · + · Y · ;</td><td class="c">9</td><td class="c">28</td></tr>
+<tr><td>char ch="Hell";</td><td>char · ch · = · "Hell" · ;</td><td class="c">5</td><td class="c">33</td></tr>
+</table>
+
+<h3>Hard example 2: answer 50</h3>
+<table class="mono">
+<tr><th>Code</th><th class="c">Count</th><th class="c">Total</th></tr>
+<tr><td>main)( {</td><td class="c">4</td><td class="c">4</td></tr>
+<tr><td>char *c="Arvind";</td><td class="c">6</td><td class="c">10</td></tr>
+<tr><td>float b=100.74;</td><td class="c">5</td><td class="c">15</td></tr>
+<tr><td>char d='e';</td><td class="c">5</td><td class="c">20</td></tr>
+<tr><td>int f=200;</td><td class="c">5</td><td class="c">25</td></tr>
+<tr><td>in t f=200;</td><td class="c">6</td><td class="c">31</td></tr>
+<tr><td>in/*Hell Arvind*/t if=200;</td><td class="c">6</td><td class="c">37</td></tr>
+<tr><td>ch ar d='e';</td><td class="c">6</td><td class="c">43</td></tr>
+<tr><td>ch/*xyz*/ar d='e';</td><td class="c">6</td><td class="c">49</td></tr>
+<tr><td>{</td><td class="c">1</td><td class="c">50</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="errors">4. Lexical, syntax or semantic error?</h2>
+<p><b>Lexical</b> = is the character sequence valid? <b>Syntax</b> = is the token order valid? <b>Semantic</b> = are types and declarations valid?</p>
+<h3>Lexical errors</h3>
+<table>
+<tr><th>Code</th><th>Reason</th></tr>
+<tr><td><code>int @age;</code></td><td>Invalid character</td></tr>
+<tr><td><code>int 21age;</code></td><td>Identifier cannot start with a digit</td></tr>
+<tr><td><code>float value=12.3.4;</code></td><td>Invalid numeric constant</td></tr>
+<tr><td><code>char ch='AB';</code> · <code>char c='';</code></td><td>More than one character · empty character constant</td></tr>
+<tr><td><code>char c2='a;</code> · <code>printf("Hello);</code></td><td>Missing closing quote</td></tr>
+<tr><td><code>/* comment</code></td><td>Comment never closed</td></tr>
+</table>
+<h3>Which phase catches it?</h3>
+<table>
+<tr><th>Code</th><th>Tokens</th><th>Error</th><th>Why</th></tr>
+<tr><td><code>x=y+;4'a'+</code></td><td>8</td><td>Syntax</td><td>Every token is valid; the order is not</td></tr>
+<tr><td><code>int = float;</code></td><td>4</td><td>Syntax</td><td>Keyword where a name is needed</td></tr>
+<tr><td><code>int 2,3;</code></td><td>5</td><td>Syntax</td><td>Constant where a name is needed</td></tr>
+<tr><td><code>int x = y;</code></td><td>5</td><td>Semantic</td><td>y is not declared</td></tr>
+<tr><td><code>int x = "gate";</code></td><td>5</td><td>Semantic</td><td>Type mismatch</td></tr>
+<tr><td><code>1 = 2;</code></td><td>4</td><td>Semantic</td><td>Left side must be a variable (l-value)</td></tr>
+<tr><td><code>1 == 2;</code></td><td>4</td><td>None</td><td>A valid expression statement</td></tr>
+<tr><td><code>x y;</code></td><td>3</td><td>Semantic</td><td>The notebook reads x as a type name that was never declared. If x is an ordinary variable, the parser rejects it, so state your assumption.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="flex">5. Flex ★</h2>
+<div class="def"><b>Flex (Fast Lexical Analyzer Generator):</b> a tool that converts patterns, written as regular expressions, into a C program that performs lexical analysis.</div>
+<figure class="flow" data-flow='["firstprog.l","flex","lex.yy.c","gcc","a.exe","run","tokens"]'><figcaption>Flex reads the patterns, converts them to a DFA and writes a C file containing yylex().</figcaption></figure>
+<p>A Flex file has three sections, separated by <code>%%</code>: <b>definitions</b>, <b>rules</b> (pattern and action), <b>user code</b>.</p>
+<pre>%{
+#include &lt;stdio.h&gt;
+%}
+%%
+[0-9]+   { printf("Number: %s\n", yytext); }
+[+]      { printf("Plus sign: %s\n", yytext); }
+%%
+int main() {
+    printf("\nEnter basic arithmetic expression: ");
+    yylex();
+    return 0;
+}
+int yywrap() { return 1; }</pre>
+<table>
+<tr><th>Name</th><th>Role</th></tr>
+<tr><td><code>yylex()</code></td><td>Reads input, matches patterns, runs the actions, returns tokens</td></tr>
+<tr><td><code>yytext</code></td><td>Holds the matched text</td></tr>
+<tr><td><code>yywrap()</code></td><td>Called at end of input: returns 1 = stop, 0 = more input follows</td></tr>
+</table>
+<p>Run with <code>flex firstprog.l</code>, then <code>gcc lex.yy.c</code>, then <code>a.exe</code>. Ctrl+Z ends the input.</p>
+
+<!-- ============================================================ -->
+<h2 id="prep">6. Left recursion &amp; left factoring ★</h2>
+<div class="def"><b>Parser (syntax analyzer):</b> receives tokens from the lexer, checks whether their arrangement follows the grammar, reports syntax errors and builds the parse tree.</div>
+<figure class="ptree" data-box data-tree='Parsers[ "Top-down"["Recursive descent" "LL(1)"] "Bottom-up"["Operator precedence" LR["LR(0)" "SLR(1)" "LALR(1)" "CLR(1)"]] ]'><figcaption>Top-down starts from the start symbol and derives the input. Bottom-up starts from the input and reduces it to the start symbol.</figcaption></figure>
+<p><b>A grammar for a top-down parser must be:</b> unambiguous, free of left recursion, and left factored (deterministic).</p>
+
+<h3>Removing left recursion</h3>
+<p>A top-down parser expands the leftmost non-terminal first, so <code>A → Aα</code> makes it call A for ever.</p>
+<span class="eq">A → Aα | β &nbsp; becomes &nbsp; A → βA′ , &nbsp; A′ → αA′ | ε &nbsp; (language βα*)</span>
+<p><b>Hard example:</b> <code>A → ABd | Aa | a</code>, <code>B → Be | b</code>. For A: α₁ = Bd, α₂ = a, β = a. For B: α = e, β = b.</p>
+<pre>A  → aA′               B  → bB′
+A′ → BdA′ | aA′ | ε    B′ → eB′ | ε</pre>
+
+<h3>Left factoring</h3>
+<p>Needed when two productions share a prefix, so one lookahead symbol cannot choose between them.</p>
+<span class="eq">A → αβ₁ | αβ₂ &nbsp; becomes &nbsp; A → αA′ , &nbsp; A′ → β₁ | β₂</span>
+<p><b>Hard example:</b> <code>S → bSSaaS | bSSaSb | bSb | a</code>. Take out bS first, then Sa.</p>
+<pre>S  → bSS′ | a
+S′ → SaS″ | b
+S″ → aS | Sb</pre>
+<p>Dangling else: <code>S → iEtS | iEtSeS | a</code> becomes <code>S → iEtSS′ | a</code>, <code>S′ → eS | ε</code>.</p>
+<div class="def"><b>Corrected:</b> the notebook says left factoring removes "ambiguity in choices". It removes the common prefix only. The dangling-else grammar above is still ambiguous after factoring.</div>
+
+<h3>Both together (exam question)</h3>
+<p><span class="qnum">Q.</span>Left factor, then remove left recursion: <code>S → A | B</code>, <code>A → ABC | Acd | a | aa</code>, <code>B → Bee | b</code>.</p>
+<ol class="steps">
+  <li>Factor <code>a | aa</code>: <code>A → ABC | Acd | aA′</code>, <code>A′ → ε | a</code>.</li>
+  <li>Left recursion in A (α₁ = BC, α₂ = cd, β = aA′): <code>A → aA′A″</code>, <code>A″ → BCA″ | cdA″ | ε</code>.</li>
+  <li>Left recursion in B (α = ee, β = b): <code>B → bB′</code>, <code>B′ → eeB′ | ε</code>.</li>
+</ol>
+<pre>S → A | B       A → aA′A″       A′ → ε | a
+A″ → BCA″ | cdA″ | ε       B → bB′       B′ → eeB′ | ε</pre>
+<div class="def"><b>Corrected:</b> the notebook's final answer also lists A → aA′. It is not needed, because A″ can be ε. Its last line, B → eeB′, should read B′ → eeB′.</div>
+
+<!-- ============================================================ -->
+<h2 id="topdown">7. Brute force &amp; recursive descent ★</h2>
+<p><b>Brute-force parsing:</b> try the productions one by one and <b>backtrack</b> on failure. It can handle common prefixes, but it is costly, hard to debug, and loops for ever on left recursion.</p>
+<p>Example: <code>S → cAd</code>, <code>A → ab | a</code>, input <code>cad</code>. Match c; try A → ab: a matches, b fails against d; backtrack; try A → a: matches; then d matches. Accepted.</p>
+<p><b>Recursive descent parser:</b> one recursive function per non-terminal, using the system call stack. For <code>E → iE′</code>, <code>E′ → +iE′ | ε</code>:</p>
+<pre>char input;  int error = 0;
+
+void E() {
+    if (input == 'i') { advance(); Eprime(); }
+    else error = 1;
+}
+void Eprime() {
+    if (input == '+') {
+        advance();
+        if (input == 'i') { advance(); Eprime(); }
+        else error = 1;
+    }
+    else if (input == '$') return;      /* E′ → ε */
+    else error = 1;
+}
+main:  input = first symbol;  E();
+       accept if error == 0 and input == '$'</pre>
+<p><code>advance()</code> moves to the next input symbol.</p>
+<p><b>Drawbacks:</b> manual effort, since each non-terminal needs its own function; weak error reporting and recovery; exponential time if backtracking is used; recursion limited by the size of the call stack.</p>
+
+<!-- ============================================================ -->
+<h2 id="ff">8. FIRST and FOLLOW ★</h2>
+<div class="two">
+<div class="def"><b>FIRST(A):</b> terminals that can begin a string derived from A. It helps choose the production.</div>
+<div class="def"><b>FOLLOW(A):</b> terminals that can appear immediately after A. It tells when to use A → ε.</div>
+</div>
+<table>
+<tr><th>FIRST</th><th>FOLLOW</th></tr>
+<tr><td>A → aα: add a</td><td>Start symbol: add $</td></tr>
+<tr><td>A → ε: add ε</td><td>A → αBβ: add FIRST(β) − {ε} to FOLLOW(B)</td></tr>
+<tr><td>A → BC: add FIRST(B) − {ε}; if B can be ε, also add FIRST(C)</td><td>A → αB, or β can be ε: add FOLLOW(A) to FOLLOW(B)</td></tr>
+</table>
+<p><b>Intuition:</b> <code>S → aAb</code>, <code>A → c | ε</code>. On input <code>acb</code>, c is in FIRST(A), so use A → c. On input <code>ab</code>, b is in FOLLOW(A), so use A → ε.</p>
+
+<h3>Hard example 1</h3>
+<p><code>S → aBDh</code>, <code>B → cC</code>, <code>C → bC | ε</code>, <code>D → EF</code>, <code>E → g | ε</code>, <code>F → f | ε</code></p>
+<table class="mono">
+<tr><th></th><th>FIRST</th><th>FOLLOW</th></tr>
+<tr><td>S</td><td>a</td><td>$</td></tr>
+<tr><td>B</td><td>c</td><td>g, f, h</td></tr>
+<tr><td>C</td><td>b, ε</td><td>g, f, h</td></tr>
+<tr><td>D</td><td>g, f, ε</td><td>h</td></tr>
+<tr><td>E</td><td>g, ε</td><td>f, h</td></tr>
+<tr><td>F</td><td>f, ε</td><td>h</td></tr>
+</table>
+<h3>Hard example 2</h3>
+<p><code>S → ACB | CbB | Ba</code>, <code>A → da | BC</code>, <code>B → g | ε</code>, <code>C → h | ε</code></p>
+<table class="mono">
+<tr><th></th><th>FIRST</th><th>FOLLOW</th></tr>
+<tr><td>S</td><td>d, g, h, b, a, ε</td><td>$</td></tr>
+<tr><td>A</td><td>d, g, h, ε</td><td>h, g, $</td></tr>
+<tr><td>B</td><td>g, ε</td><td>a, h, g, $</td></tr>
+<tr><td>C</td><td>h, ε</td><td>b, g, h, $</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="ll1">9. LL(1) parser ★</h2>
+<p>Also called predictive or non-recursive descent parser. First <b>L</b>: left-to-right scan. Second <b>L</b>: leftmost derivation. <b>1</b>: one lookahead symbol. Time is O(n).</p>
+<p><b>Components</b> (<a href="unit-2-parsing-techniques.html#ll1">diagram</a>): input buffer (string then $), stack ($ at the bottom, start symbol on top), parsing table M (rows = non-terminals, columns = terminals and $), parsing algorithm.</p>
+<div class="def"><b>Table rules, for each A → α:</b> (1) add it to M[A, a] for every terminal a in FIRST(α); (2) if ε is in FIRST(α), also add it to M[A, b] for every b in FOLLOW(A). <b>More than one production in a cell means the grammar is not LL(1).</b></div>
+<p><span class="qnum">Q.</span>Show that this grammar is LL(1) and parse <code>id+id</code>: <code>E → TE′</code>, <code>E′ → +TE′ | ε</code>, <code>T → FT′</code>, <code>T′ → *FT′ | ε</code>, <code>F → id | (E)</code>.</p>
+<table class="mono">
+<tr><th></th><th>FIRST</th><th>FOLLOW</th></tr>
+<tr><td>E</td><td>id, (</td><td>), $</td></tr>
+<tr><td>E′</td><td>+, ε</td><td>), $</td></tr>
+<tr><td>T</td><td>id, (</td><td>+, ), $</td></tr>
+<tr><td>T′</td><td>*, ε</td><td>+, ), $</td></tr>
+<tr><td>F</td><td>id, (</td><td>*, +, ), $</td></tr>
+</table>
+<table class="mono">
+<tr><th>M</th><th class="c">id</th><th class="c">+</th><th class="c">*</th><th class="c">(</th><th class="c">)</th><th class="c">$</th></tr>
+<tr><td>E</td><td class="c">E→TE′</td><td></td><td></td><td class="c">E→TE′</td><td></td><td></td></tr>
+<tr><td>E′</td><td></td><td class="c">E′→+TE′</td><td></td><td></td><td class="c">E′→ε</td><td class="c">E′→ε</td></tr>
+<tr><td>T</td><td class="c">T→FT′</td><td></td><td></td><td class="c">T→FT′</td><td></td><td></td></tr>
+<tr><td>T′</td><td></td><td class="c">T′→ε</td><td class="c">T′→*FT′</td><td></td><td class="c">T′→ε</td><td class="c">T′→ε</td></tr>
+<tr><td>F</td><td class="c">F→id</td><td></td><td></td><td class="c">F→(E)</td><td></td><td></td></tr>
+</table>
+<p>No cell has two entries, so the grammar is LL(1).</p>
+<table class="mono">
+<tr><th>Stack (top at left)</th><th>Input</th><th>Action</th></tr>
+<tr><td>E $</td><td>id+id$</td><td>E → TE′</td></tr>
+<tr><td>T E′ $</td><td>id+id$</td><td>T → FT′</td></tr>
+<tr><td>F T′ E′ $</td><td>id+id$</td><td>F → id</td></tr>
+<tr><td>id T′ E′ $</td><td>id+id$</td><td>match id</td></tr>
+<tr><td>T′ E′ $</td><td>+id$</td><td>T′ → ε</td></tr>
+<tr><td>E′ $</td><td>+id$</td><td>E′ → +TE′</td></tr>
+<tr><td>+ T E′ $</td><td>+id$</td><td>match +</td></tr>
+<tr><td>T E′ $</td><td>id$</td><td>T → FT′</td></tr>
+<tr><td>F T′ E′ $</td><td>id$</td><td>F → id</td></tr>
+<tr><td>id T′ E′ $</td><td>id$</td><td>match id</td></tr>
+<tr><td>T′ E′ $</td><td>$</td><td>T′ → ε</td></tr>
+<tr><td>E′ $</td><td>$</td><td>E′ → ε</td></tr>
+<tr><td>$</td><td>$</td><td>accept</td></tr>
+</table>
+<figure class="ptree" data-tree='E[ T[ F[id] T′[ε] ] E′[ + T[ F[id] T′[ε] ] E′[ε] ] ]'><figcaption>Parse tree of id+id. The notebook leaves id*(id) as practice.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="bottomup">10. Bottom-up parsing: handle and pruning ★</h2>
+<p>An <b>LR parser</b> is a shift-reduce parser. It reads the input left to right and produces a <b>rightmost derivation in reverse</b>, using a stack and an input buffer.</p>
+<table>
+<tr><th>Action</th><th>Meaning</th></tr>
+<tr><td>Shift</td><td>Push the next input symbol onto the stack</td></tr>
+<tr><td>Reduce</td><td>Replace the right-hand side on top of the stack with its left-hand side</td></tr>
+<tr><td>Accept</td><td>Only the start symbol is on the stack and the input is finished</td></tr>
+<tr><td>Error</td><td>No valid action exists (blank table cell)</td></tr>
+</table>
+<div class="def"><b>Handle:</b> a substring of a sentential form that matches the right-hand side of a production, and whose reduction is one step of the rightmost derivation in reverse.</div>
+<div class="def"><b>Handle pruning:</b> reducing handles repeatedly, so that the parse tree is pruned upward until only the start symbol remains.</div>
+<p>For <code>E → E+T | T</code>, <code>T → id</code> and input <code>id+id</code> (handle in bold):</p>
+<span class="eq"><b>id</b>+id ⇒ <b>T</b>+id ⇒ E+<b>id</b> ⇒ <b>E+T</b> ⇒ E</span>
+<div class="def"><b>Corrected:</b> the notebook describes "error" as a conflict. A conflict (two actions in one cell) means the grammar is unsuitable for that parser. An error means the input string is wrong and the cell is blank.</div>
+
+<!-- ============================================================ -->
+<h2 id="prec">11. Operator precedence</h2>
+<p><b>Operator grammar:</b> no production has ε or two adjacent non-terminals on the right side. The parser compares the topmost terminal on the stack with the next input terminal: on ⋖ or ≐ it shifts, on ⋗ it reduces.</p>
+<table>
+<tr><th>LEAD(A)</th><th>TRAIL(A)</th></tr>
+<tr><td>R1: A → γaδ, where γ is ε or one non-terminal: add a (the first terminal)</td><td>R1: A → γaδ, where δ is ε or one non-terminal: add a (the last terminal)</td></tr>
+<tr><td>R2: A → Bα: add LEAD(B)</td><td>R2: A → αB: add TRAIL(B)</td></tr>
+</table>
+<p><b>Relations:</b> for …aB…, a ⋖ LEAD(B). For …Bb…, TRAIL(B) ⋗ b. For …ab… or …aBb…, a ≐ b. Also $ ⋖ LEAD(start) and TRAIL(start) ⋗ $.</p>
+<p><span class="qnum">Q.</span>Construct the relation table for <code>E → E+T | T</code>, <code>T → T−F | F</code>, <code>F → F*G | G</code>, <code>G → G/H | H</code>, <code>H → I^H | I</code>, <code>I → id</code>.</p>
+<table class="mono">
+<tr><th></th><th>LEAD = TRAIL</th></tr>
+<tr><td>E</td><td>+, −, *, /, ^, id</td></tr>
+<tr><td>T</td><td>−, *, /, ^, id</td></tr>
+<tr><td>F</td><td>*, /, ^, id</td></tr>
+<tr><td>G</td><td>/, ^, id</td></tr>
+<tr><td>H</td><td>^, id</td></tr>
+<tr><td>I</td><td>id</td></tr>
+</table>
+<table class="mono">
+<tr><th></th><th class="c">id</th><th class="c">+</th><th class="c">−</th><th class="c">*</th><th class="c">/</th><th class="c">^</th><th class="c">$</th></tr>
+<tr><td>id</td><td class="c"></td><td class="c">⋗</td><td class="c">⋗</td><td class="c">⋗</td><td class="c">⋗</td><td class="c">⋗</td><td class="c">⋗</td></tr>
+<tr><td>+</td><td class="c">⋖</td><td class="c">⋗</td><td class="c">⋖</td><td class="c">⋖</td><td class="c">⋖</td><td class="c">⋖</td><td class="c">⋗</td></tr>
+<tr><td>−</td><td class="c">⋖</td><td class="c">⋗</td><td class="c">⋗</td><td class="c">⋖</td><td class="c">⋖</td><td class="c">⋖</td><td class="c">⋗</td></tr>
+<tr><td>*</td><td class="c">⋖</td><td class="c">⋗</td><td class="c">⋗</td><td class="c">⋗</td><td class="c">⋖</td><td class="c">⋖</td><td class="c">⋗</td></tr>
+<tr><td>/</td><td class="c">⋖</td><td class="c">⋗</td><td class="c">⋗</td><td class="c">⋗</td><td class="c">⋗</td><td class="c">⋖</td><td class="c">⋗</td></tr>
+<tr><td>^</td><td class="c">⋖</td><td class="c">⋗</td><td class="c">⋗</td><td class="c">⋗</td><td class="c">⋗</td><td class="c">⋖</td><td class="c">⋗</td></tr>
+<tr><td>$</td><td class="c">⋖</td><td class="c">⋖</td><td class="c">⋖</td><td class="c">⋖</td><td class="c">⋖</td><td class="c">⋖</td><td class="c">accept</td></tr>
+</table>
+<p>Quick check on the diagonal: left-associative operators give ⋗ with themselves; ^ is right associative, so ^ ⋖ ^.</p>
+
+<!-- ============================================================ -->
+<h2 id="slr">12. LR(0) and SLR(1) ★</h2>
+<p>The <b>dot</b> marks the parser's position in a production: <code>S → ·AB</code> nothing parsed yet; <code>S → A·B</code> A parsed, B expected; <code>S → AB·</code> complete, a reduce item.</p>
+<p><span class="qnum">Q.</span>Construct LR(0) and SLR(1) tables for r1: <code>E → T+E</code>, r2: <code>E → T</code>, r3: <code>T → id</code>.</p>
+<p>Augment with <code>E′ → E</code>. Canonical collection:</p>
+<table class="mono">
+<tr><th>State</th><th>Items</th><th>Goto</th></tr>
+<tr><td>I0</td><td>E′→·E , E→·T+E , E→·T , T→·id</td><td>E: I1, T: I2, id: I3</td></tr>
+<tr><td>I1</td><td>E′→E·</td><td></td></tr>
+<tr><td>I2</td><td>E→T·+E , E→T·</td><td>+: I4</td></tr>
+<tr><td>I3</td><td>T→id·</td><td></td></tr>
+<tr><td>I4</td><td>E→T+·E , E→·T+E , E→·T , T→·id</td><td>E: I5, T: I2, id: I3</td></tr>
+<tr><td>I5</td><td>E→T+E·</td><td></td></tr>
+</table>
+<p><b>LR(0)</b> writes a reduce entry under <b>every</b> terminal. <b>SLR(1)</b> writes it only under <b>FOLLOW of the left-hand side</b>: FOLLOW(E) = {$}, FOLLOW(T) = {+, $}.</p>
+<div class="two">
+<div>
+<h3 class="sub">LR(0) table</h3>
+<table class="mono">
+<tr><th></th><th class="c">id</th><th class="c">+</th><th class="c">$</th><th class="c">E</th><th class="c">T</th></tr>
+<tr><td>0</td><td class="c">s3</td><td></td><td></td><td class="c">1</td><td class="c">2</td></tr>
+<tr><td>1</td><td></td><td></td><td class="c">acc</td><td></td><td></td></tr>
+<tr><td>2</td><td class="c">r2</td><td class="c"><b>s4/r2</b></td><td class="c">r2</td><td></td><td></td></tr>
+<tr><td>3</td><td class="c">r3</td><td class="c">r3</td><td class="c">r3</td><td></td><td></td></tr>
+<tr><td>4</td><td class="c">s3</td><td></td><td></td><td class="c">5</td><td class="c">2</td></tr>
+<tr><td>5</td><td class="c">r1</td><td class="c">r1</td><td class="c">r1</td><td></td><td></td></tr>
+</table>
+<p>Shift-reduce conflict in state 2, so <b>not LR(0)</b>.</p>
+</div>
+<div>
+<h3 class="sub">SLR(1) table</h3>
+<table class="mono">
+<tr><th></th><th class="c">id</th><th class="c">+</th><th class="c">$</th><th class="c">E</th><th class="c">T</th></tr>
+<tr><td>0</td><td class="c">s3</td><td></td><td></td><td class="c">1</td><td class="c">2</td></tr>
+<tr><td>1</td><td></td><td></td><td class="c">acc</td><td></td><td></td></tr>
+<tr><td>2</td><td></td><td class="c">s4</td><td class="c">r2</td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td class="c">r3</td><td class="c">r3</td><td></td><td></td></tr>
+<tr><td>4</td><td class="c">s3</td><td></td><td></td><td class="c">5</td><td class="c">2</td></tr>
+<tr><td>5</td><td></td><td></td><td class="c">r1</td><td></td><td></td></tr>
+</table>
+<p>At most one entry per cell, so the grammar <b>is SLR(1)</b>.</p>
+</div>
+</div>
+<p>Parsing <code>id+id</code> with the SLR(1) table:</p>
+<table class="mono">
+<tr><th>Stack</th><th>Input</th><th>Action</th></tr>
+<tr><td>0</td><td>id+id$</td><td>s3</td></tr>
+<tr><td>0 id 3</td><td>+id$</td><td>r3: T → id</td></tr>
+<tr><td>0 T 2</td><td>+id$</td><td>s4</td></tr>
+<tr><td>0 T 2 + 4</td><td>id$</td><td>s3</td></tr>
+<tr><td>0 T 2 + 4 id 3</td><td>$</td><td>r3: T → id</td></tr>
+<tr><td>0 T 2 + 4 T 2</td><td>$</td><td>r2: E → T</td></tr>
+<tr><td>0 T 2 + 4 E 5</td><td>$</td><td>r1: E → T+E</td></tr>
+<tr><td>0 E 1</td><td>$</td><td>accept</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="clr">13. CLR(1) and LALR(1) ★</h2>
+<p>CLR(1) and LR(1) are the same. Items carry a lookahead, and a reduce entry goes only under that lookahead. For an item <code>A → α·Bβ, a</code>, the closure adds <code>B → ·γ, b</code> for every b in FIRST(βa).</p>
+<p><span class="qnum">Q.</span>Construct CLR(1) and LALR(1) tables for r1: <code>S → CC</code>, r2: <code>C → cC</code>, r3: <code>C → d</code>.</p>
+<figure>
+<svg viewBox="0 0 690 470" width="690" xmlns="http://www.w3.org/2000/svg" font-family="Consolas,Menlo,monospace" font-size="13" role="img" aria-label="CLR(1) goto diagram with ten states for S to CC, C to cC or d">
+<defs><marker id="tn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d1d1f"/></marker></defs>
+<g fill="#e1f0f1" stroke="#1d1d1f">
+<rect x="10" y="110" width="130" height="88" rx="5"/>
+<rect x="230" y="20" width="130" height="30" rx="5" fill="#f6e7dc"/>
+<rect x="230" y="100" width="130" height="70" rx="5"/>
+<rect x="520" y="20" width="130" height="30" rx="5" fill="#f6e7dc"/>
+<rect x="430" y="110" width="130" height="70" rx="5"/>
+<rect x="590" y="225" width="95" height="30" rx="5" fill="#f6e7dc"/>
+<rect x="430" y="255" width="110" height="30" rx="5" fill="#f6e7dc"/>
+<rect x="230" y="300" width="130" height="70" rx="5"/>
+<rect x="10" y="420" width="120" height="30" rx="5" fill="#f6e7dc"/>
+<rect x="450" y="320" width="130" height="30" rx="5" fill="#f6e7dc"/>
+</g>
+<g stroke="#1d1d1f" fill="none">
+<path d="M140,125L228,40" marker-end="url(#tn)"/><path d="M140,140H228" marker-end="url(#tn)"/>
+<path d="M140,180L228,310" marker-end="url(#tn)"/><path d="M65,198V418" marker-end="url(#tn)"/>
+<path d="M360,110L518,40" marker-end="url(#tn)"/><path d="M360,140H428" marker-end="url(#tn)"/>
+<path d="M345,170L428,262" marker-end="url(#tn)"/>
+<path d="M560,165L625,223" marker-end="url(#tn)"/><path d="M485,180V253" marker-end="url(#tn)"/>
+<path d="M560,122C605,112 605,152 562,145" marker-end="url(#tn)"/>
+<path d="M360,335H448" marker-end="url(#tn)"/><path d="M230,358L132,428" marker-end="url(#tn)"/>
+<path d="M270,370C262,412 322,412 314,372" marker-end="url(#tn)"/>
+</g>
+<g fill="#1d1d1f">
+<text x="18" y="130">S′→·S, $</text><text x="18" y="149">S→·CC, $</text><text x="18" y="168">C→·cC, c/d</text><text x="18" y="187">C→·d, c/d</text>
+<text x="240" y="40">S′→S·, $</text>
+<text x="240" y="119">S→C·C, $</text><text x="240" y="138">C→·cC, $</text><text x="240" y="157">C→·d, $</text>
+<text x="530" y="40">S→CC·, $</text>
+<text x="440" y="129">C→c·C, $</text><text x="440" y="148">C→·cC, $</text><text x="440" y="167">C→·d, $</text>
+<text x="597" y="245">C→cC·, $</text><text x="440" y="275">C→d·, $</text>
+<text x="240" y="319">C→c·C, c/d</text><text x="240" y="338">C→·cC, c/d</text><text x="240" y="357">C→·d, c/d</text>
+<text x="20" y="440">C→d·, c/d</text><text x="460" y="340">C→cC·, c/d</text>
+</g>
+<g font-family="system-ui,sans-serif" font-weight="700" fill="#8a3b12">
+<text x="10" y="104">I0</text><text x="230" y="14">I1</text><text x="230" y="94">I2</text><text x="230" y="294">I3</text><text x="10" y="414">I4</text>
+<text x="520" y="14">I5</text><text x="430" y="104">I6</text><text x="430" y="249">I7</text><text x="450" y="314">I8</text><text x="655" y="219">I9</text>
+</g>
+<g fill="#0d5c63" font-weight="700">
+<text x="168" y="80">S</text><text x="180" y="134">C</text><text x="190" y="236">c</text><text x="72" y="310">d</text>
+<text x="430" y="70">C</text><text x="390" y="134">c</text><text x="372" y="222">d</text>
+<text x="602" y="194">C</text><text x="472" y="222">d</text><text x="600" y="132">c</text>
+<text x="400" y="328">C</text><text x="170" y="384">d</text><text x="288" y="416">c</text>
+</g>
+</svg>
+<figcaption>Goto diagram with LR(1) items: 10 states. Brown boxes are complete items.</figcaption></figure>
+<div class="two">
+<div>
+<h3 class="sub">CLR(1) table</h3>
+<table class="mono">
+<tr><th></th><th class="c">c</th><th class="c">d</th><th class="c">$</th><th class="c">S</th><th class="c">C</th></tr>
+<tr><td>0</td><td class="c">s3</td><td class="c">s4</td><td></td><td class="c">1</td><td class="c">2</td></tr>
+<tr><td>1</td><td></td><td></td><td class="c">acc</td><td></td><td></td></tr>
+<tr><td>2</td><td class="c">s6</td><td class="c">s7</td><td></td><td></td><td class="c">5</td></tr>
+<tr><td>3</td><td class="c">s3</td><td class="c">s4</td><td></td><td></td><td class="c">8</td></tr>
+<tr><td>4</td><td class="c">r3</td><td class="c">r3</td><td></td><td></td><td></td></tr>
+<tr><td>5</td><td></td><td></td><td class="c">r1</td><td></td><td></td></tr>
+<tr><td>6</td><td class="c">s6</td><td class="c">s7</td><td></td><td></td><td class="c">9</td></tr>
+<tr><td>7</td><td></td><td></td><td class="c">r3</td><td></td><td></td></tr>
+<tr><td>8</td><td class="c">r2</td><td class="c">r2</td><td></td><td></td><td></td></tr>
+<tr><td>9</td><td></td><td></td><td class="c">r2</td><td></td><td></td></tr>
+</table>
+</div>
+<div>
+<h3 class="sub">LALR(1) table</h3>
+<table class="mono">
+<tr><th></th><th class="c">c</th><th class="c">d</th><th class="c">$</th><th class="c">S</th><th class="c">C</th></tr>
+<tr><td>0</td><td class="c">s36</td><td class="c">s47</td><td></td><td class="c">1</td><td class="c">2</td></tr>
+<tr><td>1</td><td></td><td></td><td class="c">acc</td><td></td><td></td></tr>
+<tr><td>2</td><td class="c">s36</td><td class="c">s47</td><td></td><td></td><td class="c">5</td></tr>
+<tr><td>36</td><td class="c">s36</td><td class="c">s47</td><td></td><td></td><td class="c">89</td></tr>
+<tr><td>47</td><td class="c">r3</td><td class="c">r3</td><td class="c">r3</td><td></td><td></td></tr>
+<tr><td>5</td><td></td><td></td><td class="c">r1</td><td></td><td></td></tr>
+<tr><td>89</td><td class="c">r2</td><td class="c">r2</td><td class="c">r2</td><td></td><td></td></tr>
+</table>
+<p>Merge states with the same items but different lookaheads: I3 + I6, I4 + I7, I8 + I9.</p>
+</div>
+</div>
+<p>Neither table has a shift-reduce or reduce-reduce conflict, so the grammar is both CLR(1) and LALR(1).</p>
+
+<h3>Relationship between the parsers</h3>
+<span class="eq">LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ CLR(1)</span>
+<ul>
+  <li>CLR(1) is the most powerful. Every LL(1) grammar is also CLR(1); the LL(1) circle only overlaps the smaller ones.</li>
+  <li>Number of states: LR(0) = SLR(1) = LALR(1) ≤ CLR(1). LALR(1) is the minimized form of CLR(1).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="sdt">14. Semantic analysis, SDD, SDT ★</h2>
+<p><b>Semantic analysis</b> checks whether a syntactically correct program also makes sense under the language rules: declarations, scope, data types, function arguments and return types. It uses the symbol table and may annotate the syntax tree. Example: <code>int x = "hello";</code> has valid syntax but a type mismatch.</p>
+<table>
+<tr><th>SDD (Syntax Directed Definition)</th><th>SDT (Syntax Directed Translation)</th></tr>
+<tr><td>Grammar + semantic rules</td><td>Grammar + semantic rules with actions (code)</td></tr>
+<tr><td>Shows attribute dependencies</td><td>Performs the actual translation</td></tr>
+<tr><td>Defines <b>what</b> to compute</td><td>Has embedded actions, so it also fixes <b>when</b> to run them</td></tr>
+</table>
+<p><b>Applications of SDT:</b> semantic analysis; evaluating expressions; converting infix to prefix or postfix; converting between number systems; producing three-address code, parse trees and syntax trees.</p>
+
+<h3>Attributes</h3>
+<div class="def"><b>Attribute:</b> a value or property attached to a grammar symbol, such as its type, value or memory location.</div>
+<table>
+<tr><th>Synthesized</th><th>Inherited</th></tr>
+<tr><td>Computed from the attributes of the <b>children</b></td><td>Computed from the attributes of the <b>parent or siblings</b></td></tr>
+<tr><td>Flows up the tree</td><td>Flows down or across the tree</td></tr>
+<tr><td><code>E → E₁+T { E.val = E₁.val + T.val }</code></td><td><code>D → TL { L.type = T.type }</code></td></tr>
+</table>
+<figure class="ptree" data-tree='"E.val=17"[ "E.val=2"["T.val=2"["F.val=2"["num.lexval=2"]]] + "T.val=15"[ "T.val=3"["F.val=3"["num.lexval=3"]] * "F.val=5"["num.lexval=5"] ] ]'><figcaption>Annotated parse tree of 2+3*5: a parse tree with attribute values at each node.</figcaption></figure>
+<p>A <b>parse tree</b> shows every grammar symbol. A <b>syntax tree</b> is its condensed form, with operators inside and operands at the leaves.</p>
+<p><b>Dependency graph:</b> a directed graph whose nodes are attributes and whose edges show which attribute needs which. If b depends on c, c is evaluated first. It gives the evaluation order and detects circular dependencies.</p>
+
+<h3>S-attributed and L-attributed</h3>
+<table>
+<tr><th>S-attributed</th><th>L-attributed</th></tr>
+<tr><td>Synthesized attributes only</td><td>Synthesized, and inherited from the parent or <b>left</b> siblings only</td></tr>
+<tr><td>Evaluated with bottom-up parsing</td><td>Evaluated with top-down parsing</td></tr>
+<tr><td>Actions at the right end: <code>X → AB {…}</code></td><td>Actions anywhere on the right side: <code>X → A {…} B</code></td></tr>
+</table>
+<p>Every S-attributed definition is also L-attributed.</p>
+
+<p><span class="qnum">GATE 2020.</span>Which rule is L-attributed?<br>
+Rule 1, <code>A → PQ</code>: <code>P.i = A.i + 2</code>, <code>Q.i = P.i + A.i</code>, <code>A.s = P.s + Q.s</code>.<br>
+Rule 2, <code>A → XY</code>: <code>X.i = A.i + Y.s</code>, <code>Y.i = X.s + A.i</code>.</p>
+<p><b>Answer: only Rule 1.</b> In Rule 2, X.i needs Y.s, and Y is to the <b>right</b> of X.</p>
+
+<p><span class="qnum">Q.</span>Classify the attributes in this declaration SDD:</p>
+<table class="mono">
+<tr><td>D → TL</td><td>L.in = T.type</td></tr>
+<tr><td>T → int | real</td><td>T.type = integer | real</td></tr>
+<tr><td>L → L₁ , id</td><td>L₁.in = L.in ; addtype(id.entry, L.in)</td></tr>
+<tr><td>L → id</td><td>addtype(id.entry, L.in)</td></tr>
+</table>
+<p><code>T.type</code> comes from its own child, so it is <b>synthesized</b>. <code>L.in</code> comes from its sibling T or its parent L, so it is <b>inherited</b>. The SDD is L-attributed but not S-attributed. <code>addtype</code> makes the entry in the symbol table.</p>
+<div class="def"><b>Corrected:</b> the notebook ticks these two the other way round ("in" synthesized, "type" inherited).</div>
+
+<h3>Output of an SDT (exam question)</h3>
+<p><span class="qnum">Q.</span>Find the output for input <code>1111233</code>:</p>
+<pre>S → 11A   { printf("Messi"); }
+S → 2     { printf("Suarez"); }
+A → S3    { printf("Neymar"); }</pre>
+<p>Derivation: S ⇒ 11A ⇒ 11S3 ⇒ 1111A3 ⇒ 1111S33 ⇒ 1111233. Every action is at the right end, so visit the tree depth first and print when a node's children are finished.</p>
+<figure class="ptree" data-tree='"S (Messi)"[ 1 1 "A (Neymar)"[ "S (Messi)"[ 1 1 "A (Neymar)"[ "S (Suarez)"[2] 3 ] ] 3 ] ]'><figcaption>The deepest node finishes first.</figcaption></figure>
+<p><b>Output: Suarez Neymar Messi Neymar Messi</b></p>
+
+<h3>Infix to postfix with an SDT</h3>
+<p><code>E → E₁+T { E.code = concat(E₁.code, T.code, "+") }</code>, the same with <code>*</code> for T, and <code>F → id { F.code = getname(id.place) }</code>. For <code>a+b*c</code>:</p>
+<figure class="ptree" data-tree='"E.code=abc*+"[ "E.code=a"["T.code=a"["F.code=a"["id.place=a"]]] + "T.code=bc*"[ "T.code=b"["F.code=b"["id.place=b"]] * "F.code=c"["id.place=c"] ] ]'><figcaption>The root holds the postfix form abc*+.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="icg">15. Intermediate code, SSA, DAG ★</h2>
+<p>Intermediate code is machine independent. It is easy to convert to assembly because each step does a single operation.</p>
+<figure class="ptree" data-box data-tree='"Intermediate code"[ Linear[ Postfix "3-address code" SSA ] "Non-linear"[ "Syntax tree" DAG "Flow graph" ] ]'><figcaption>Forms of intermediate code. Three-address code is stored as quadruples, triples or indirect triples.</figcaption></figure>
+<p><b>Three-address code (TAC):</b> each instruction has at most three addresses, two for operands and one for the result: <code>a = b op c</code>.</p>
+<p><b>Static single assignment (SSA):</b> TAC in which every variable is assigned exactly once and is defined before it is used. <code>a = a*b</code> is not SSA; <code>t1 = a*b</code> is.</p>
+<p><b>DAG (directed acyclic graph):</b> a graph of an expression with no cycles, in which a common subexpression has a single shared node. A syntax tree repeats it, which costs space and computation. For <code>(a+b)*(a+b)</code> the syntax tree has 7 nodes and 6 edges; the DAG has 4 nodes and 4 edges.</p>
+<p><b>Advantages of a DAG:</b> identifies common subexpressions, eliminates redundant computation, helps generate optimized code.</p>
+
+<h3>One expression, three questions</h3>
+<p><span class="qnum">Q.</span>For <code>x = a+a+b+a+b+b</code>, find the minimum DAG, the minimum variables in TAC, and the variables in SSA.</p>
+<p>Regroup as <code>(a+b) + (a+b) + (a+b)</code>.</p>
+<div class="two">
+<figure>
+<svg viewBox="0 0 240 260" width="220" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif" font-size="15" role="img" aria-label="DAG with three plus nodes and leaves a and b">
+<g stroke="#8a8f98" stroke-width="1.3" fill="none">
+<path d="M110,42Q92,62 108,84"/><path d="M130,38Q200,110 132,166"/>
+<path d="M108,110Q84,135 108,160"/><path d="M130,108Q146,135 128,160"/>
+<path d="M110,184L75,222"/><path d="M130,184L165,222"/></g>
+<g fill="#fdfcf9" stroke="#1d1d1f"><circle cx="120" cy="30" r="14"/><circle cx="120" cy="97" r="14"/><circle cx="120" cy="173" r="14"/></g>
+<g text-anchor="middle"><g fill="#8a3b12" font-weight="bold"><text x="120" y="35">+</text><text x="120" y="102">+</text><text x="120" y="178">+</text></g>
+<g fill="#0d5c63" font-family="Consolas,monospace" font-size="14"><text x="70" y="240">a</text><text x="170" y="240">b</text></g></g>
+</svg>
+<figcaption>DAG: 5 nodes, 6 edges.</figcaption></figure>
+<div>
+<p><b>TAC</b>, reusing names: 2 variables, 3 statements.</p>
+<pre>a = a + b
+b = a + a
+a = b + a</pre>
+<p><b>SSA</b>, a new name per assignment: 5 variables, 3 statements.</p>
+<pre>a1 = a + b
+b1 = a1 + a1
+a2 = b1 + a1</pre>
+</div>
+</div>
+<div class="def"><b>Teacher's shortcut:</b> if the best TAC has n variables and k statements, the SSA form has n + k variables and k statements. Here 2 + 3 = 5.</div>
+
+<h3>Hard example</h3>
+<p><span class="qnum">Q.</span>Minimum variables in the TAC of <code>q + r/3 + s − t*5 + u*v/w</code>.</p>
+<pre>r = r / 3      u = u / w      q = q - t
+t = t * 5      q = q + r      q = q + u
+u = u * v      q = q + s</pre>
+<p>Read down the columns. <code>*</code> and <code>/</code> have equal precedence and are left associative, so u*v comes first. <b>7 variables</b> (q, r, s, t, u, v, w) and 8 statements.</p>
+
+<!-- ============================================================ -->
+<h2 id="tac">16. Quadruples, triples, backpatching ★</h2>
+<table>
+<tr><th></th><th>Quadruple</th><th>Triple</th><th>Indirect triple</th></tr>
+<tr><td>Fields</td><td>op, arg1, arg2, result</td><td>op, arg1, arg2</td><td>List of pointers to triples</td></tr>
+<tr><td>Result held in</td><td>A named temporary</td><td>The position (index) of the triple</td><td>The position of the triple</td></tr>
+<tr><td>Code reordering</td><td>Possible</td><td>Not possible</td><td>Possible: reorder the pointers</td></tr>
+<tr><td>Space</td><td>More: temporaries enter the symbol table</td><td>Less</td><td>More than triples, for the pointer list</td></tr>
+</table>
+<p><span class="qnum">Q.</span>Write postfix, quadruple, triple and indirect triple for <code>x = (a+b*c)^(d*e) + f*g^h</code>.</p>
+<p><b>Postfix:</b> <code>x abc*+ de*^ fgh^*+ =</code></p>
+<div class="two">
+<table class="mono">
+<tr><th>Quad</th><th>op</th><th>arg1</th><th>arg2</th><th>result</th></tr>
+<tr><td>(1)</td><td>*</td><td>b</td><td>c</td><td>t1</td></tr>
+<tr><td>(2)</td><td>+</td><td>a</td><td>t1</td><td>t2</td></tr>
+<tr><td>(3)</td><td>*</td><td>d</td><td>e</td><td>t3</td></tr>
+<tr><td>(4)</td><td>^</td><td>t2</td><td>t3</td><td>t4</td></tr>
+<tr><td>(5)</td><td>^</td><td>g</td><td>h</td><td>t5</td></tr>
+<tr><td>(6)</td><td>*</td><td>f</td><td>t5</td><td>t6</td></tr>
+<tr><td>(7)</td><td>+</td><td>t4</td><td>t6</td><td>t7</td></tr>
+<tr><td>(8)</td><td>=</td><td>t7</td><td></td><td>x</td></tr>
+</table>
+<table class="mono">
+<tr><th>Pointer</th><th>Triple</th><th>op</th><th>arg1</th><th>arg2</th></tr>
+<tr><td>11</td><td>(1)</td><td>*</td><td>b</td><td>c</td></tr>
+<tr><td>12</td><td>(2)</td><td>+</td><td>a</td><td>(1)</td></tr>
+<tr><td>13</td><td>(3)</td><td>*</td><td>d</td><td>e</td></tr>
+<tr><td>14</td><td>(4)</td><td>^</td><td>(2)</td><td>(3)</td></tr>
+<tr><td>15</td><td>(5)</td><td>^</td><td>g</td><td>h</td></tr>
+<tr><td>16</td><td>(6)</td><td>*</td><td>f</td><td>(5)</td></tr>
+<tr><td>17</td><td>(7)</td><td>+</td><td>(4)</td><td>(6)</td></tr>
+<tr><td>18</td><td>(8)</td><td>=</td><td>x</td><td>(7)</td></tr>
+</table>
+</div>
+<p>Indirect triple = the Pointer column (11 to 18) pointing to triples (1) to (8). In the exam, draw it as a separate two-column table.</p>
+<div class="def"><b>Corrected:</b> the notebook puts x at the end of the postfix (… x =) and writes the last triple as (7), x. The usual form puts the assignment target first, as above.</div>
+<p><b>Unary minus:</b> in <code>−(a*b) + (c*d+e)</code> the minus has one operand: <code>t1 = a*b</code>, <code>t2 = minus t1</code>, <code>t3 = c*d</code>, <code>t4 = t3+e</code>, <code>t5 = t2+t4</code>. Leave arg2 empty in its row.</p>
+
+<h3>Backpatching</h3>
+<div class="def"><b>Backpatching:</b> filling in the target addresses of incomplete jump instructions later, once the targets are known.</div>
+<p><b>Need:</b> when TAC is generated in a single pass, the target of a forward jump is not yet known. The jump is generated with a blank target, and the blank is filled when the label is reached.</p>
+<div class="two">
+<div>
+<p><code>if a&lt;b then x=y+z else p=q+r</code></p>
+<pre>(1) if a &lt; b goto 3
+(2) goto 6
+(3) t1 = y + z
+(4) x = t1
+(5) goto 8
+(6) t2 = q + r
+(7) p = t2
+(8) …next…</pre>
+</div>
+<div>
+<p><code>switch(i+j) { case 1: x=y+z; case 2: u=v+w; default: p=q+r; }</code></p>
+<pre>(1)  t1 = i + j
+(2)  if t1 == 1 goto 5
+(3)  if t1 == 2 goto 8
+(4)  goto 11
+(5)  t2 = y + z
+(6)  x = t2
+(7)  goto 13
+(8)  t3 = v + w
+(9)  u = t3
+(10) goto 13
+(11) t4 = q + r
+(12) p = t4
+(13) …next…</pre>
+</div>
+</div>
+<p>The switch answer assumes a <code>break</code> after each case. Without it, real C would fall through, and lines 7 and 10 would not exit.</p>
+<div class="def"><b>Corrected:</b> in the switch, the notebook writes line 12 as t4 = p. The value goes into p, so it is <code>p = t4</code>.</div>
+
+<!-- ============================================================ -->
+<h2 id="run">17. Activation record &amp; memory layout</h2>
+<div class="def"><b>Activation record:</b> the block of memory created on the run-time stack for each function call. It is pushed when the function is called and popped when it returns.</div>
+<table>
+<tr><th>Field</th><th>Holds</th></tr>
+<tr><td>Return value</td><td>The result of the call</td></tr>
+<tr><td>Actual parameters</td><td>The arguments passed to the called function</td></tr>
+<tr><td>Control link</td><td>Address of the caller's activation record</td></tr>
+<tr><td>Access link</td><td>Reference to non-local data held in other activation records</td></tr>
+<tr><td>Machine status</td><td>State of the machine just before the call</td></tr>
+<tr><td>Local variables</td><td>Data local to this execution of the function</td></tr>
+<tr><td>Temporary values</td><td>Values that arise while evaluating expressions</td></tr>
+</table>
+<p><b>Memory layout</b>, in order: code; static and global variables; stack (grows down); free memory; heap (grows up). The stack and the heap grow towards each other.</p>
+<div class="def"><b>Corrected:</b> the notebook says actual parameters send input to the "caller" function. They go to the <b>called</b> function.</div>
+
+<!-- ============================================================ -->
+<h2 id="opt">18. Code optimization</h2>
+<p>Optimization is <b>machine independent</b> (on the intermediate code) or <b>machine dependent</b> (on the target code).</p>
+<table>
+<tr><th>Technique</th><th>Idea</th><th>Before</th><th>After</th></tr>
+<tr><td>Constant folding</td><td>Calculate constant expressions at compile time</td><td><code>x = 2+3*5+a</code></td><td><code>x = 17+a</code></td></tr>
+<tr><td>Copy / constant propagation</td><td>Replace a copied variable with its original value</td><td><code>x = b; y = x+a</code></td><td><code>y = b+a</code></td></tr>
+<tr><td>Strength reduction</td><td>Replace a costly operation with a cheaper one</td><td><code>x = a*2</code></td><td><code>x = a&lt;&lt;1</code></td></tr>
+<tr><td>Common subexpression elimination</td><td>Calculate once and reuse; a DAG finds it</td><td><code>x = (a+b)*(a+b)+b</code></td><td><code>t = a+b; x = t*t+b</code></td></tr>
+<tr><td>Algebraic simplification</td><td>Use algebraic identities</td><td><code>x = a*1+b−c</code></td><td><code>x = a+b−c</code></td></tr>
+<tr><td>Dead code elimination</td><td>Remove code whose result is never used</td><td><code>x = 5; x = 10; print x</code></td><td><code>x = 10; print x</code></td></tr>
+</table>
+<div class="def"><b>Corrected:</b> the notebook gives a*2 as a&lt;&lt;3. Shifting left by k multiplies by 2ᵏ, so a*2 is <code>a&lt;&lt;1</code>, and a&lt;&lt;3 is a*8.</div>
+<p><b>Unreachable and dead code are different.</b> Unreachable code never runs, such as a statement between <code>goto L1;</code> and <code>L1:</code>. Dead code may run, but its result has no effect.</p>
+<h3>Loop optimization</h3>
+<table>
+<tr><th>Technique</th><th>Before</th><th>After</th></tr>
+<tr><td><b>Code motion</b> (frequency reduction): move loop-invariant code out</td><td><code>for(i=0;i&lt;n;i++) { x=10; y=y*x; }</code></td><td><code>x=10; for(i=0;i&lt;n;i++) y=y*x;</code></td></tr>
+<tr><td><b>Loop jamming</b> (merging): join loops with the same range</td><td><code>for(i=0;i&lt;n;i++) x=x+10;</code><br><code>for(j=0;j&lt;n;j++) y=y*2;</code></td><td><code>for(i=0;i&lt;n;i++) { x=x+10; y=y*2; }</code></td></tr>
+<tr><td><b>Loop unrolling:</b> repeat the body to run fewer tests</td><td><code>for(i=0;i&lt;100;i++) printf("a");</code></td><td><code>for(i=0;i&lt;50;i++) { printf("a"); printf("a"); }</code></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="cfg">19. Basic blocks &amp; flow graph ★</h2>
+<p>A <b>basic block</b> runs from one leader up to, but not including, the next leader. A <b>control flow graph (CFG)</b> is the set of basic blocks with the control flow between them. It helps find unreachable code, follow how data flows, and apply loop optimization.</p>
+<div class="def"><b>Leaders:</b> (1) the first TAC instruction; (2) any instruction that is the target of a conditional or unconditional jump; (3) any instruction that immediately follows a jump.</div>
+
+<h3>Factorial</h3>
+<div class="two">
+<div>
+<pre>fact(n) {
+  int f = 1;
+  for (i=2; i&lt;=n; i++)
+    f = f * i;
+  return f;
+}</pre>
+<pre>(1) f = 1           ← leader
+(2) i = 2
+(3) if i &gt; n goto 8 ← leader
+(4) t1 = f * i      ← leader
+(5) f = t1
+(6) i = i + 1
+(7) goto 3
+(8) return f        ← leader</pre>
+</div>
+<figure class="cfg" data-cfg='[["B1",["f = 1","i = 2"],[2]],["B2",["if i > n goto B4"],[3,4]],["B3",["t1 = f * i","f = t1","i = i + 1","goto B2"],[2]],["B4",["return f"],[]]]'><figcaption>4 blocks. The loop is B2, B3, so loop optimization applies there.</figcaption></figure>
+</div>
+<div class="def"><b>Corrected:</b> the notebook titles this "Write DAG", but the answer is a flow graph. Its drawing also has i ≤ n in B2. The jump to the exit needs <code>i &gt; n</code>.</div>
+
+<h3>GATE: count nodes and edges</h3>
+<div class="two">
+<pre>(1)  i = 1            ← leader
+(2)  j = 1            ← leader
+(3)  t1 = 5 * i       ← leader
+(4)  t2 = t1 + j
+(5)  t3 = 4 * t2
+(6)  t4 = t3
+(7)  a[t4] = -1
+(8)  j = j + 1
+(9)  if j &lt;= 5 goto 3
+(10) i = i + 1        ← leader
+(11) if i &lt; 5 goto 2</pre>
+<figure class="cfg" data-cfg='[["Entry",[" "],[2]],["B1",["i = 1"],[3]],["B2",["j = 1"],[4]],["B3",["(3) to (9)"],[4,5]],["B4",["(10), (11)"],[3,6]],["Exit",[" "],[]]]'><figcaption>B3 jumps to itself and B4 jumps back to B2.</figcaption></figure>
+</div>
+<p><b>Answer: 6 nodes and 7 edges</b>, counting Entry and Exit: 5 edges down the chain plus 2 back edges. Without Entry and Exit it would be 4 blocks and 5 edges, so state what you counted.</p>
+
+<footer>
+Condensed from the teacher's handwritten notes. For full theory use the unit notes; for exam practice use the <a href="pyq-questions.html">solved PYQs</a> and <a href="practice-questions.html">practice questions</a>.
+</footer>
+</main>
+<script src="../assets/diagrams.js"></script>
+<script src="../../nav.js"></script>
+</body>
+</html>

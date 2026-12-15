@@ -20,6 +20,7 @@
       ['notes/unit-1-introduction-lexical-grammars.html', 'Unit 1'], ['notes/unit-2-parsing-techniques.html', 'Unit 2'],
       ['notes/unit-3-semantic-analysis-icg.html', 'Unit 3'], ['notes/unit-4-symbol-table-runtime.html', 'Unit 4'],
       ['notes/unit-5-code-optimization-error-handling.html', 'Unit 5'],
+      ['notes/teacher-notes.html', 'Teacher Notes'],
       ['notes/pyq-questions.html', 'PYQs'], ['notes/practice-questions.html', 'Practice']]],
     ['composite', 'Composite', [
       ['notes/unit-1-introduction-fibers-matrices.html', 'Unit 1'], ['notes/unit-2-behaviour-treatment-matrix-composites.html', 'Unit 2'],
